@@ -18,7 +18,18 @@
         </include>
     </source>
     <php>
-        <env name="APP_ENV" value="testing"/>
+        <!-- Laravel reads the container's $_SERVER before $_ENV. -->
+        <server name="APP_ENV" value="testing"/>
+        <server name="LOG_CHANNEL" value="single"/>
+        <server name="RAG_ENABLED" value="false"/>
+        <server name="OPENAI_API_KEY" value=""/>
+        <server name="DB_CONNECTION" value="mysql"/>
+        <server name="DB_DATABASE" value="shop_xe_dap_test"/>
+        <server name="DB_USERNAME" value="shop_test"/>
+        <server name="DB_URL" value=""/>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="RAG_ENABLED" value="false" force="true"/>
+        <env name="OPENAI_API_KEY" value="" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

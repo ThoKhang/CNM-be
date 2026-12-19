@@ -1,0 +1,31 @@
+# docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+services:
+  api:
+    image: ${COMPOSE_PROJECT_NAME:-cnm-be}-api-dev
+    build:
+      target: development
+    environment:
+      APP_ENV: local
+    volumes:
+      - ./api:/var/www/html
+      - ./database/queries:/var/www/database/queries:ro
+      - dev_vendor:/var/www/html/vendor
+      - dev_cache:/var/www/html/bootstrap/cache
+      - dev_framework:/var/www/html/storage/framework
+      - dev_logs:/var/www/html/storage/logs
+    # Sync the Linux volume with composer.lock even after switching branches.
+    command:
+      - sh
+      - -ec
+      - |
+        composer install --no-interaction --prefer-dist --no-progress
+        php artisan config:clear
+        php artisan route:clear
+        php artisan migrate --force
+        exec apache2-foreground
+
+volumes:
+  dev_vendor:
+  dev_cache:
+  dev_framework:
+  dev_logs:

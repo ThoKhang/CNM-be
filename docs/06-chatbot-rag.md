@@ -91,7 +91,7 @@ flowchart TD
 
 1. TK dựng DB MySQL riêng theo [hướng dẫn MySQL](10-cai-dat-mysql.md). Docker tự nạp 01 rồi 02 trên volume trống. Kiểm tra `SELECT VERSION(), DATABASE();` và `SHOW INDEX FROM doan_tri_thuc;`. Cần thấy `ft_doan_tu_khoa` thuộc loại FULLTEXT.
 2. Đặt khóa riêng ở Laravel, không đưa vào React, file PDF hoặc log. Theo [hướng dẫn bắt đầu](https://developers.openai.com/api/docs/quickstart), kiểm tra truy cập API bằng dữ liệu giả. [OpenAI Developers](https://developers.openai.com/api/docs/quickstart) là một lựa chọn hỗ trợ tra cứu khi nhóm làm tích hợp đầu tiên.
-3. Ví dụ cấu hình trong `api/.env.example` dưới đây để trống khóa. Đưa biến vào `config/services.php` hoặc `config/rag.php` và chỉ gọi `config()` từ lớp dịch vụ.
+3. Docker Compose lấy giá trị ở `CNM-be/.env` theo [mẫu gốc](../.env.example). Khi chạy PHP trực tiếp, dùng `CNM-be/api/.env` theo [mẫu Laravel](../api/.env.example). Laravel đọc qua [config/rag.php](../api/config/rag.php). Khóa trong các tệp mẫu luôn để trống.
 
 ```dotenv
 OPENAI_API_KEY=
@@ -108,6 +108,27 @@ RAG_GENERATE_CAP_MS=2600
 
 Chỉ bật khi cấu hình và test đã đạt. [Embedding mẫu](https://developers.openai.com/api/docs/guides/embeddings) có mặc định 1.536 chiều. [Mô hình sinh ví dụ](https://developers.openai.com/api/docs/models/gpt-4.1-mini) cần hỗ trợ Structured Outputs. Không trộn vector khác mô hình hoặc khác số chiều dù tên tài liệu giống nhau.
 
+<a id="thu-embedding"></a>
+
+### Thử EmbeddingService
+
+Trong thư mục `CNM-be`, chạy [Docker development](../README.md) rồi thử [bộ kiểm thử embedding](../api/tests/Feature/EmbeddingServiceTest.php). PHPUnit tắt RAG, xóa khóa ở môi trường kiểm thử và mô phỏng HTTP trong từng ca. Có thể chạy ngay khi chưa có tài khoản API.
+
+```powershell
+docker compose exec api php artisan test --filter=EmbeddingServiceTest
+```
+
+**Thử dịch vụ thật khi cần.** Kiểm tra hạn mức và chi phí trong [hướng dẫn OpenAI](https://developers.openai.com/api/docs/quickstart). Đặt `OPENAI_API_KEY` bằng khóa cá nhân và `RAG_ENABLED=true` trong `CNM-be/.env`. Nếu tệp được tạo từ trước, chỉ cần thêm hai biến này, các giá trị khác có mặc định trong Compose. Giữ nguyên khóa Laravel và mật khẩu MySQL. Nạp lại môi trường và chạy lệnh sau.
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml up -d --wait
+docker compose exec api php artisan rag:embed
+```
+
+[Lệnh rag:embed](../api/app/Console/Commands/TestEmbedding.php) gửi một câu mẫu cố định về xe đi học tới [API embeddings](https://developers.openai.com/api/reference/resources/embeddings/methods/create). Mỗi lần chạy khi đã bật và có khóa hợp lệ có thể tính phí. Khi thành công, lệnh in tên mô hình, số chiều và thời gian. Lệnh không ghi MySQL, không gửi dữ liệu khách và chưa chạy các bước tìm tài liệu hoặc sinh câu trả lời.
+
+Nếu thấy “RAG đang tắt.”, kiểm tra biến tại đúng tệp và chạy lại lệnh `up` ở trên. HTTP 401 cần kiểm tra khóa, HTTP 429 cần kiểm tra hạn mức. Nếu quá thời gian, kiểm tra mạng và `RAG_EMBED_CAP_MS`. Muốn dừng cuộc gọi thật, đặt `RAG_ENABLED=false` và chạy lại lệnh `up`. Giữ khóa ngoài Git, ảnh chụp và log. Tránh chia sẻ đầu ra `docker compose config` vì có thể chứa bí mật.
+
 ### 2.1. Xây từng bước để sớm có luồng chạy được
 
 | Bước | Tạo hoặc sửa | Tự kiểm trước khi nối bước tiếp |
@@ -121,7 +142,7 @@ Chỉ bật khi cấu hình và test đã đạt. [Embedding mẫu](https://deve
 | 7 | Gắn widget React và giao diện nhận phiên cho admin, đo theo từng lượt | Thử đổi tab, bấm lặp, đổi tiêu chí, nhận phiên khi đang sinh, API chậm |
 | 8 | So sánh phương án, khóa cấu hình, chạy bộ kiểm định riêng và báo cáo B04 | Có bảng kết quả, giới hạn và ca lỗi tái hiện được. Chưa có số đo phải ghi “chưa đo” |
 
-Các lớp và lệnh `rag:*` trong tài liệu là phần nhóm tự viết. Các đoạn PHP, SQL, TypeScript minh họa từng bước, không phải một gói có thể chạy trước khi tạo ứng dụng.
+Hiện đã có lệnh `rag:embed` và lớp tạo embedding. Các lệnh nạp nguồn, đánh giá, truy hồi và sinh câu trả lời vẫn đang trong kế hoạch.
 
 ### 2.2. Chia lớp để thay từng phần độc lập
 
@@ -275,37 +296,22 @@ Dùng [đường dẫn JSON của MySQL](https://dev.mysql.com/doc/refman/8.4/en
 
 ### 4.4. Tạo vector truy vấn
 
-Chỉ chuyển phần tư vấn công khai đã làm sạch. Ví dụ gọi [Embeddings](https://developers.openai.com/api/docs/guides/embeddings) qua [HTTP Client của Laravel](https://laravel.com/docs/13.x/http-client). Cùng hàm dùng cho đoạn tài liệu và truy vấn.
+Chỉ chuyển phần tư vấn công khai đã làm sạch. Dùng chung [EmbeddingService](../api/app/Services/Rag/EmbeddingService.php) cho đoạn tài liệu và truy vấn. Lớp gọi phải tách thông tin riêng trước theo mục 4.1. Truyền mốc hết hạn của lượt tính bằng `hrtime(true)` theo mục 7.1.
 
 ```php
-use Illuminate\Support\Facades\Http;
+use App\Services\Rag\EmbeddingException;
+use App\Services\Rag\EmbeddingService;
 
-$payload = Http::withToken(config('rag.key'))
-    ->acceptJson()->withOptions(['connect_timeout' => 0.45, 'timeout' => 0.9])
-    ->post('https://api.openai.com/v1/embeddings', [
-        'model' => config('rag.embed_model'),
-        'input' => $cleanText,
-        'encoding_format' => 'float',
-    ])->throw()->json();
-
-$v = data_get($payload, 'data.0.embedding');
-if (!is_array($v) || count($v) !== 1536 || !array_is_list($v)) {
-    throw new RuntimeException('Sai kích thước embedding');
+try {
+    $vector = app(EmbeddingService::class)->embed($cleanText, $deadlineNs);
+    $vectorJson = json_encode($vector, JSON_THROW_ON_ERROR);
+} catch (EmbeddingException) {
+    // Chỉ khi tìm kiếm, tiếp tục bằng FULLTEXT nếu còn thời gian.
+    $vectorJson = '[]';
 }
-$norm = 0.0;
-foreach ($v as $x) {
-    if ((!is_float($x) && !is_int($x)) || !is_finite((float) $x)) {
-        throw new RuntimeException('Phần tử embedding không hợp lệ');
-    }
-    $norm += $x * $x;
-}
-if (!is_finite($norm) || $norm <= 0) {
-    throw new RuntimeException('Vector không hợp lệ');
-}
-$vectorJson = json_encode($v, JSON_THROW_ON_ERROR);
 ```
 
-Khai báo trong `config/rag.php` các khóa `key, embed_model, answer_model` ánh xạ từ các biến nêu trên. Ví dụ cố định 1.536 chiều theo `02-rag.sql`. Truyền `$vectorJson` bằng tham số ràng buộc, không nối vào SQL. Nếu dùng Eloquent với cast `array` để lưu đoạn, gán mảng `$v` trực tiếp để tránh mã hóa JSON hai lần.
+Văn bản trống, sai UTF-8 hoặc quá giới hạn gây `InvalidArgumentException` trước khi gọi API. Dịch vụ kiểm mô hình, vector đúng 1.536 số hữu hạn và độ dài khác 0. Truyền `$vectorJson` bằng tham số ràng buộc. Khi **nạp tài liệu**, chỉ lưu vector hợp lệ. Nếu lỗi, giữ nguồn cũ và ghi nhận lần nạp thất bại. Với Eloquent cast `array`, gán trực tiếp mảng `$vector` để tránh mã hóa hai lần.
 
 ### 4.5. Tìm kiếm kết hợp trên MySQL
 
@@ -582,7 +588,7 @@ Dùng các mức sau làm điểm bắt đầu cho một lượt tư vấn hoàn
 
 Đặt hạn xử lý ở BE bằng đồng hồ đơn điệu, ví dụ `hrtime(true)` lúc vào controller cộng 4.500 ms quy đổi ra nano giây. Trước mỗi lần gọi từ xa tính số ms còn lại, trừ ít nhất 350 ms để hoàn tất. Nếu không đủ thời gian hữu ích thì chuyển dự phòng luôn. Đừng đặt mỗi API chờ 5 giây độc lập rồi gọi tuần tự. Thời gian của lượt riêng hoặc tra SKU chỉ gồm kiểm tra quyền, đọc DB và trả giao diện, mục tiêu 1 giây.
 
-Ví dụ PHP dùng `withOptions` để truyền timeout dạng giây có phần lẻ. Biến `$deadlineNs` giữ nguyên cho cả lượt. Áp dụng giới hạn này khi tạo request, thay hai tùy chọn ở ví dụ embedding mục 4.4, không cộng thêm thời gian chờ.
+Ví dụ dưới mô tả cách tính thời gian còn lại cho từng bước. Giữ nguyên `$deadlineNs` cho cả lượt. [EmbeddingService](../api/app/Services/Rag/EmbeddingService.php) đã áp dụng giới hạn này ở bước tạo vector. Truyền cùng mốc hết hạn cho bước sinh để tránh bắt đầu tính lại từ đầu.
 
 ```php
 function remainingOptions(int $deadlineNs, int $capMs): ?array
@@ -801,7 +807,7 @@ Không điền số ví dụ vào báo cáo thật. Lưu kèm cấu hình, mô t
 - **03/01** khóa cấu hình, đo với bộ độc lập và kiểm tra độ trễ trên máy demo.
 - **04/01** gửi biên bản đo cho NC đưa vào PDF. Kèm câu thành công, một câu thiếu nguồn và một ca bị chặn. Bàn giao cách chạy lại cho người duyệt trước 06/01.
 
-Đã thử hai bảng RAG và truy vấn kết hợp trên MySQL 8.0.46 bằng dữ liệu giả. Nhóm còn cần triển khai các lệnh tùy chỉnh, endpoint, dịch vụ Laravel và giao diện. Chưa có kết quả đo chất lượng hoặc độ trễ toàn luồng của chatbot.
+Đã thử hai bảng RAG và truy vấn kết hợp trên MySQL 8.0.46 bằng dữ liệu giả. Đã kiểm thử lớp tạo embedding với HTTP mô phỏng. Nhóm còn cần ghép truy hồi, sinh câu trả lời, API và giao diện. Chưa có kết quả đo chất lượng hoặc độ trễ toàn luồng của chatbot.
 
 ---
 

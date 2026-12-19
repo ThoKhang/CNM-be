@@ -11,11 +11,13 @@ Laravel 13 dùng MySQL và Sanctum với phiên đăng nhập của SPA. Đặt 
 | `/api/v1/health` | HTTP 200 nếu truy cập được bảng đại diện cho shop và RAG, HTTP 503 khi truy vấn gặp lỗi |
 | `/sanctum/csrf-cookie` | HTTP 204 và cookie CSRF cho SPA |
 
-Các chức năng đăng ký, đăng nhập, bán hàng và chatbot còn trong kế hoạch. Model [User](app/Models/User.php) ánh xạ bảng `nguoi_dung` và ẩn `mat_khau`. Bảng nghiệp vụ và bảng RAG được tạo từ hai file trong [database/mysql](../database/mysql). Migration trong thư mục này quản lý các thay đổi tiếp theo.
+Đã có [EmbeddingService](app/Services/Rag/EmbeddingService.php) và lệnh [rag:embed](../docs/06-chatbot-rag.md#thu-embedding). Các API đăng ký, đăng nhập, bán hàng và chat còn trong kế hoạch. Model [User](app/Models/User.php) ánh xạ bảng `nguoi_dung` và ẩn `mat_khau`. Bảng nghiệp vụ và bảng RAG được tạo từ hai file trong [database/mysql](../database/mysql). Migration trong thư mục này quản lý các thay đổi tiếp theo.
 
 ## Kiểm tra khi phát triển
 
-Từ thư mục `CNM-be/api` với PHP 8.4 đã bật `pdo_mysql` và `intl`, chạy các lệnh sau.
+**Dùng Docker** theo [hướng dẫn development](../README.md). Chạy `docker compose exec api php artisan test` từ `CNM-be`. Container dùng cấu hình của `CNM-be/.env`.
+
+**Dùng PHP cục bộ** từ thư mục `CNM-be/api` với PHP 8.4 đã bật `pdo_mysql` và `intl`. Chạy các lệnh sau.
 
 ```sh
 composer install

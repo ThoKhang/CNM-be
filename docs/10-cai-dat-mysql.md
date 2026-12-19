@@ -38,10 +38,10 @@ Nếu đã có `.env` từ bản chỉ chạy MySQL, giữ mật khẩu cũ và 
 
 ### Lần đầu · Dựng và chạy backend
 
-Cần Internet để tải image và các gói PHP. Sau khi có `.env`, chạy các lệnh sau.
+Cần Internet để tải image và các gói PHP. Sau khi có `.env`, chạy chế độ development để lập trình và chạy kiểm thử Laravel. [Hướng dẫn backend](../README.md) cũng mô tả cách chuyển sang bản đóng gói.
 
 ```powershell
-docker compose up -d --build
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build
 docker compose ps
 ```
 
@@ -52,9 +52,10 @@ docker compose ps
 | Khi nào | Lệnh trong thư mục `CNM-be` |
 | --- | --- |
 | Dừng khi làm xong, giữ dữ liệu | `docker compose stop` |
-| Mở lại sau khi đã dùng `stop` và mã chưa đổi | `docker compose start` |
-| Vừa sửa mã, kéo mã mới về hoặc đổi cấu hình | `docker compose up -d --build` |
-| Đã dùng `docker compose down` để gỡ container | `docker compose up -d` |
+| Mở lại sau khi đã dùng `stop` | `docker compose start` |
+| Đang phát triển và vừa sửa PHP | Lưu tệp rồi gọi lại API hoặc chạy lại test |
+| Đổi `.env` hoặc đã dùng `down` | `docker compose -f compose.yaml -f compose.dev.yaml up -d` |
+| Cập nhật Dockerfile hoặc `composer.lock` | `docker compose -f compose.yaml -f compose.dev.yaml up -d --build` |
 | Kiểm tra trạng thái | `docker compose ps -a` |
 
 Mỗi máy có DB riêng. Git không đồng bộ các bản ghi MySQL. Bạn chỉ cần tạo cấu hình một lần và giữ nguyên volume của dự án.
