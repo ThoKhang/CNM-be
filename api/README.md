@@ -26,6 +26,6 @@ php vendor/bin/phpunit
 php vendor/bin/pint --test
 ```
 
-Bốn bài kiểm thử ban đầu kiểm tra model, CORS và phản hồi health khi truy vấn thành công hoặc lỗi. Bài kiểm tra HTTP mô phỏng truy vấn MySQL. Để kiểm tra DB thực, khởi động Compose từ `CNM-be`, gọi [health](http://localhost:8080/api/v1/health) và chạy `docker compose exec api php artisan db:show --database=mysql`.
+Các test HTTP mô phỏng truy vấn MySQL của health, dùng session và cache trong bộ nhớ. Test SPA gửi origin của FE và kiểm tra CORS, cookie phiên và `XSRF-TOKEN`. PHPUnit dùng [mẫu testing](.env.testing.example) nếu chưa có `.env.testing`.
 
-Khi viết test có dữ liệu, tạo DB `shop_xe_dap_test` và user `shop_test` riêng theo [hướng dẫn MySQL](../docs/10-cai-dat-mysql.md). Không dùng quy trình tự xóa bảng vì migration Laravel chỉ tạo phần bổ sung sau SQL nền.
+Khi viết test có dữ liệu, tạo DB `shop_xe_dap_test` và user `shop_test` riêng theo [hướng dẫn MySQL](../docs/10-cai-dat-mysql.md). Sao chép mẫu thành `api/.env.testing` và điền `DB_TEST_PASSWORD` cho tài khoản này. Trong Docker, PHPUnit dùng `db:3306` do Compose cung cấp. Không dùng quy trình tự xóa bảng vì migration Laravel chỉ tạo phần bổ sung sau SQL nền.
