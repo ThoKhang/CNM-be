@@ -1,0 +1,129 @@
+# Hợp đồng API đề xuất · Shop xe đạp
+
+[Thư mục tài liệu](README.md) · Nhóm 7ae · Bản kế hoạch ngày 19/12/2026
+
+## 1. Thỏa thuận trước khi viết mã
+
+Đây là **đề xuất v1**, chưa có route nào được triển khai tại lúc kiểm kê. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
+
+- Đường dẫn dưới đây mặc định có tiền tố `/api/v1`. Ngoại lệ ghi rõ. API trả JSON UTF-8. Dùng `Accept: application/json`, `Content-Type: application/json` khi gửi JSON, `multipart/form-data` khi tải ảnh. Dùng cookie phiên và CSRF cho SPA.
+- Tên trường theo tiếng Việt không dấu như DB, URL dùng tiếng Anh. ID bigint trả dạng chuỗi để tránh mất độ chính xác trong JavaScript. Tiền là số nguyên VND trong phạm vi an toàn đã kiểm tra. Số lượng là số nguyên dương. Ngày giờ ISO 8601 có múi giờ. Các cờ là boolean. Thuộc tính không tồn tại ghi `null` theo hợp đồng.
+- Danh sách dùng `page` bắt đầu từ 1, `per_page` mặc định 12, tối đa 50. Sắp xếp thêm khóa chính khi trùng giá hoặc thời gian. Trả `data` và `meta` gồm `page, per_page, total, last_page`. Mã 201 cho tạo mới, 200 cho đọc hoặc thay đổi, 202 khi chờ xử lý và 204 khi không có nội dung.
+- Cách ghi `CRUD /path` dưới đây nghĩa là `GET /path`, `GET /path/{id}`, `POST /path`, `PATCH /path/{id}`, `DELETE /path/{id}`. Nếu có lịch sử phải từ chối xóa hoặc vô hiệu hóa theo từng nghiệp vụ. Không cho trình duyệt tự quyết vai trò, người sở hữu, giá cuối hoặc trạng thái đã thu.
+
+## 2. Danh sách API và người chịu trách nhiệm
+
+| Người | Nhóm | Đường dẫn đề xuất và dữ liệu trao đổi |
+| --- | --- | --- |
+| MH | Nền, đăng nhập | `GET /health`, `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`. Login nhận `dinh_danh, mat_khau`. Trả hồ sơ công khai trong phiên và vai trò |
+| MH | Tài khoản | `POST /auth/verify`, `/auth/resend`, `/auth/forgot-password`, `/auth/reset-password`, `PATCH /me/password`. Mã xác thực dùng một lần theo mục đích và thời hạn |
+| MH | Mạng xã hội | Ngoài tiền tố, dùng route có session `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`. `POST /me/social/{provider}/link` mở ý định liên kết, `DELETE /me/social/{provider}` gỡ. Chỉ Google, Facebook |
+| MH | Quản trị tài khoản | `CRUD /admin/users` với xóa logic theo quyết định B02. `PATCH /admin/users/{id}/status`. Lọc `q, vai_tro, trang_thai_hoat_dong`. Đọc lịch sử qua API admin/orders của CH |
+| NC | Hồ sơ và địa chỉ | `PATCH /me`, `POST /me/avatar`, `CRUD /me/addresses`, `PATCH /me/addresses/{id}/default`. Trả ID mới cho checkout. Dùng cho cả hồ sơ admin |
+| NH | Trang chủ và phân loại | `GET /home`, `/categories`, `/brands`. `CRUD /admin/categories`, `CRUD /admin/brands`, `POST /admin/brands/{id}/logo`. Cây trả ID cha, tên, slug và cờ hiển thị |
+| NH | Tìm kiếm | `GET /products` với `q, danh_muc, thuong_hieu, gia_tu, gia_den, mau, khung, banh, con_hang, sort`. Cho phép `gia_tang, gia_giam, moi_nhat`. Giá từ biến thể thỏa lọc |
+| DH | Chi tiết | `GET /products/{slug}` trả mẫu, ảnh, thông số và SKU có thể hiển thị. `GET /products/{slug}/related`. Nhúng phần đánh giá do NC cung cấp |
+| DH | Quản trị hàng hóa | `CRUD /admin/products`, `CRUD /admin/products/{id}/variants`, `CRUD /admin/products/{id}/images`. Ảnh nhận SKU tùy chọn, thứ tự, ảnh chính. Không sửa tồn bằng form biến thể |
+| DH | Kho | `GET /admin/inventory`, `GET /admin/inventory/{id}/history`, `POST /admin/inventory/{id}/movements` nhận loại, mức thay đổi và lý do. Chỉ mở nhập và điều chỉnh cho admin |
+| CH | Giỏ | `GET /cart`, `POST /cart/items` nhận `ma_bien_the, so_luong`, `PATCH /cart/items/{id}` thay số lượng, `DELETE /cart/items/{id}` và `DELETE /cart/items` |
+| CH | Đặt và theo dõi | `POST /checkout/quote`, `POST /orders`, `GET /orders`, `GET /orders/{ma}`, `POST /orders/{ma}/cancel`, `POST /orders/{ma}/reorder`. Mã trên URL là mã hiển thị. Kiểm chủ đơn kể cả khi biết mã |
+| CH | Khôi phục sau mất kết nối | `POST /orders/lookup` nhận `khoa_yeu_cau_dat_hang` trong body. Chỉ tìm theo khóa và chủ phiên, trả đơn nếu đã tạo, trả 404 chung nếu chưa thấy. Không tìm thấy ngay sau mất mạng chưa chứng minh giao dịch cũ đã hủy. Gửi lại yêu cầu đặt với đúng khóa và nội dung nếu cần |
+| CH | Quản trị đơn | `GET /admin/orders`, `GET /admin/orders/{ma}`, `POST /admin/orders/{ma}/transition`. Lọc theo chủ đơn, ngày, mã, trạng thái đơn và tiền. Body chuyển bước gồm trạng thái đích và lý do khi hủy |
+| DQ | Thanh toán | `POST /orders/{ma}/checkout-session` trả URL hoặc trạng thái đang tạo. `GET /orders/{ma}/payments` trả từng lần thử và tình trạng hoàn. `POST /stripe/webhook` chỉ nhận sự kiện đã xác thực chữ ký |
+| DQ | Đối soát | `GET /admin/payments`, `GET /admin/payments/{id}`, `POST /admin/payments/{id}/reconcile`, `POST /admin/payments/{id}/refund`, `GET /admin/webhooks`, `POST /admin/webhooks/{id}/retry` |
+| NC | Đánh giá | `GET /products/{slug}/reviews` trả sao trung bình và phân trang, `POST /reviews` nhận ID dòng đơn, sao, nội dung, `GET /me/reviews`. `GET /admin/reviews` và `GET /admin/reviews/{id}` |
+| NC | Nhật ký mail | `GET /admin/mail-logs` và `GET /admin/mail-logs/{id}` với loại, trạng thái, mã đơn. Không trả token hay thông tin đăng nhập SMTP |
+| NH | Thống kê | `GET /admin/dashboard?tu_ngay=2026-12-19&den_ngay=2027-01-07`. Nhận tổng và chuỗi ngày, danh sách tồn yếu, top bán, danh sách chờ. Định nghĩa theo mục 7 bản mô tả |
+| TK | Tiêu chí hội thoại | `GET /chat/sessions/{id}` trả bộ lọc đang dùng cho đúng chủ. Khi sửa chip trên FE, `POST /chat/sessions/{id}/messages` nhận thêm `phien_ban_bo_loc`, `thay_doi_bo_loc` theo danh sách trường cho phép. Bản cũ trả 409. Đọc lại trước khi gửi tiếp |
+| TK | Hỗ trợ | `GET/POST /chat/sessions`, `GET/POST /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/handoff`. `GET /admin/chat/sessions`, `GET/POST /admin/chat/sessions/{id}/messages`, `POST /admin/chat/sessions/{id}/claim` và `/close`. Xem [hợp đồng RAG](06-chatbot-rag.md) |
+
+## 3. Mẫu dữ liệu chung
+
+Ví dụ phản hồi chi tiết. `gia_co_ban` là giá tham khảo. FE hiển thị `gia_ban` của SKU đã chọn. Đường dẫn minh họa cần có dữ liệu seed tương ứng.
+
+```json
+{
+  "data": {
+    "ma_san_pham": "11",
+    "ten_san_pham": "Xe mẫu Đi Học 01",
+    "duong_dan_tinh": "xe-mau-di-hoc-01",
+    "gia_co_ban": 6500000,
+    "thong_so_ky_thuat": {"muc_dich": "di_hoc"},
+    "hinh_anh": [],
+    "bien_the": [
+      {"ma_bien_the":"101","ma_sku":"DH01-DEN-M-275","mau_sac":"Đen","kich_thuoc_khung":"M","kich_thuoc_banh":"27.5","gia_ban":6400000,"so_luong_ton":1,"trang_thai_ban":true},
+      {"ma_bien_the":"102","ma_sku":"DH01-DEN-L-275","mau_sac":"Đen","kich_thuoc_khung":"L","kich_thuoc_banh":"27.5","gia_ban":7200000,"so_luong_ton":0,"trang_thai_ban":true}
+    ]
+  }
+}
+```
+
+### Từ báo giá tới đơn
+
+1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.
+2. Trả mã báo giá tạm gắn với chủ phiên, danh sách hàng và giá, hạn, phí và tổng. Có thể lưu trong cache phía máy chủ. Báo giá không giữ hàng. Khi thay đổi SKU, số lượng hoặc địa chỉ, yêu cầu báo giá mới.
+3. `POST /orders` nhận thêm mã báo giá và header `Idempotency-Key` duy nhất cho ý định đặt. Giữ nguyên khóa khi retry cùng nội dung. Lưu dấu nội dung đã chuẩn hóa với khóa và chủ. Tìm yêu cầu đã xử lý trước khi đọc lại giỏ hoặc báo giá đã tiêu thụ. Cùng khóa khác nội dung trả 409. Xử lý cả cuộc đua trên chỉ mục duy nhất.
+
+```json
+{
+  "nguon":"gio_hang",
+  "ma_dia_chi":"31",
+  "dong":[{"ma_chi_tiet_gio_hang":"51","so_luong":1}],
+  "ma_bao_gia":"bg_demo_001",
+  "ghi_chu":"Gọi trước khi giao"
+}
+```
+
+```json
+{
+  "data":{
+    "ma_hien_thi_don_hang":"XD-20261226-0001",
+    "trang_thai_don_hang":"cho_thanh_toan",
+    "tam_tinh":6400000,
+    "phi_van_chuyen":30000,
+    "tong_tien":6430000,
+    "don_vi_tien_te":"VND",
+    "han_thanh_toan":"2026-12-26T14:00:00Z"
+  }
+}
+```
+
+4. Trong transaction khóa dòng giỏ và SKU theo thứ tự cố định, đọc trạng thái bán và giá từ DB, kiểm tra địa chỉ và số lượng. Nếu dữ liệu thay đổi, yêu cầu xác nhận lại. Ghi đơn, dòng, lịch sử, trừ tồn khả dụng và bỏ riêng dòng đã mua. Không giữ khóa DB trong lúc gọi Stripe.
+5. `POST /orders/XD-20261226-0001/checkout-session` dùng khóa riêng cho lần trả. BE khóa đơn, tái sử dụng phiên còn hợp lệ hoặc đặt chỗ một lần thử mới, commit, gọi Stripe với khóa ổn định và cập nhật kết quả. Nếu mất phản hồi thì đối soát lần cũ. Không tạo phiên thứ hai khi chưa biết kết quả.
+6. Đề xuất hạn giữ hàng 60 phút. [Stripe Checkout](https://docs.stripe.com/api/checkout/sessions/create) quy định `expires_at` từ 30 phút đến 24 giờ sau lúc tạo phiên. Căn hạn phiên theo hạn đơn, có dự phòng sai lệch đồng hồ. Nếu còn dưới ngưỡng cho phép, chỉ dùng phiên còn hợp lệ, nếu không có thì hướng dẫn hủy an toàn rồi đặt lại. Không tự kéo dài giữ kho qua mỗi lần bấm.
+7. Khi quay về, FE gọi lại trạng thái theo chu kỳ có giới hạn và có nút kiểm tra lại. Kết thúc polling khi đã rõ, khi rời trang hoặc quá thời gian. URL quay về hay nút hủy Stripe không tự đổi trạng thái đơn.
+
+### Hợp đồng nội bộ
+
+| Bên phát → bên nhận | Sự kiện hoặc thao tác | Dữ liệu và điều kiện |
+| --- | --- | --- |
+| CH → DH | `ghiBienDong` sau `giuHang` hoặc `traHang` do CH xử lý | CH khóa và cập nhật SKU, truyền mã đơn, biến thể, loại, số trước, thay đổi và số sau. DH ghi sổ ngay trong transaction của CH, không cập nhật lại tồn. Lỗi ghi sổ phải rollback cả đơn. Lịch sử duy nhất theo đơn, SKU và loại |
+| DQ → CH | `xacNhanDaThu` | Mã đơn, lần trả, số tiền, tiền tệ, thời điểm đã kiểm. Chốt lần thu và cập nhật đơn trong một giao dịch |
+| CH → DQ | `doiSoatTruocHuy`, `deNghiHoan` | Kiểm phiên đang mở và tiền đến muộn. Hoàn dùng yêu cầu riêng chống lặp và chỉ sau quyết định hủy hợp lệ |
+| MH, CH, DQ → NC | Xác thực, reset, trạng thái đơn, thu, hoàn | Khóa sự kiện, mã người nhận, mã đơn hoặc mã yêu cầu. Ghi sự kiện bền vững rồi chạy job sau commit. Không ghi token thô vào log |
+| NC → MH | `guiMotLan` và kết quả ghi nhận | MH cấp mã sự kiện và điều phối hàng đợi, NC gửi theo mẫu và ghi từng lần thử. Chỉ thử lại lỗi tạm thời, không phát lại thư thành công. Nếu mất phản hồi sau khi gửi thì đánh dấu cần kiểm tra |
+| NH, DH → TK | Thay đổi tên, thông số, hiển thị, nguồn | Vô hiệu hóa nguồn cũ khi cần, lập chỉ mục lại. Giá và tồn đọc trực tiếp |
+| NH → TK | `locBienThe` | Cùng quy tắc hiển thị, màu, size, giá và trạng thái kho. Trả danh sách ID hợp lệ trước xếp hạng. So tập ứng viên trên cùng bộ lọc trước khi giới hạn số thẻ |
+| CH → TK | `traDonCuaToi` | Chủ từ phiên máy chủ và mã đơn. Chỉ trả trạng thái an toàn qua mẫu cố định |
+| CH, DQ, DH → NH | Đơn, thu, hoàn, tồn | Dùng thống nhất ngày và trạng thái để không đếm lặp khi nối nhiều dòng |
+
+## 4. Lỗi và cách FE phản hồi
+
+```json
+{"message":"SKU đã hết hàng","code":"HET_HANG","errors":{"dong.0.so_luong":["Chỉ còn 0 sản phẩm"]},"request_id":"demo-001"}
+```
+
+| HTTP | FE cần làm |
+| --- | --- |
+| 401 / 419 | Yêu cầu đăng nhập lại hoặc khởi tạo CSRF. Tránh gửi lại thao tác tạo đơn hay hoàn với khóa mới |
+| 403 / 404 | Báo thiếu quyền hoặc không tìm thấy. Tài nguyên riêng của người khác trả 404 để tránh lộ sự tồn tại |
+| 409 | Với `HET_HANG`, `GIA_DA_DOI`, `BAO_GIA_HET_HAN` thì làm mới. Với `KHOA_TRUNG_NOI_DUNG_KHAC` hoặc `SAI_TRANG_THAI` thì đối chiếu ý định cũ |
+| 422 | Hiển thị lỗi theo trường, giữ dữ liệu không nhạy cảm còn hợp lệ |
+| 429 | Chờ theo `Retry-After` và khóa gửi tạm thời |
+| 500 / 503 / mất kết nối | Hiện mã truy vết, kiểm tra trạng thái cũ trước khi thử lại. Không hiện stack trace hoặc bí mật |
+
+PR thay đổi API phải có ví dụ thành công và lỗi, test quyền, mô tả tương thích và liên kết PR tiêu thụ ở repo kia. Trước khi merge, kiểm đối chiếu danh sách route thực với bảng trên và sửa tài liệu nếu có thay đổi.
+
+---
+
+[Quay về mục lục](README.md) · [Quy ước Git](09-quy-uoc-git.md)
