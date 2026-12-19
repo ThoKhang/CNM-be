@@ -3,14 +3,11 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['ho_ten', 'email', 'mat_khau', 'so_dien_thoai', 'anh_dai_dien'])]
-#[Hidden(['mat_khau'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -24,21 +21,29 @@ class User extends Authenticatable
 
     protected $primaryKey = 'ma_nguoi_dung';
 
+    protected $fillable = ['ho_ten', 'email', 'mat_khau', 'so_dien_thoai', 'anh_dai_dien'];
+
+    protected $hidden = ['mat_khau'];
+
+    protected $casts = [
+        'mat_khau' => 'hashed',
+        'trang_thai_hoat_dong' => 'boolean',
+        'thoi_gian_xac_thuc_email' => 'datetime',
+        'ngay_tao' => 'datetime',
+        'ngay_cap_nhat' => 'datetime',
+    ];
+
     protected $authPasswordName = 'mat_khau';
 
     protected $rememberTokenName = null;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public function socialAccounts(): HasMany
     {
-        return [
-            'thoi_gian_xac_thuc_email' => 'datetime',
-            'trang_thai_hoat_dong' => 'boolean',
-            'mat_khau' => 'hashed',
-        ];
+        return $this->hasMany(SocialAccount::class, 'ma_nguoi_dung', 'ma_nguoi_dung');
+    }
+
+    public function verificationTokens(): HasMany
+    {
+        return $this->hasMany(VerificationToken::class, 'ma_nguoi_dung', 'ma_nguoi_dung');
     }
 }

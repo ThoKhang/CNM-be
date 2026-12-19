@@ -28,4 +28,15 @@ php vendor/bin/pint --test
 
 Các test HTTP mô phỏng truy vấn MySQL của health, dùng session và cache trong bộ nhớ. Test SPA gửi origin của FE và kiểm tra CORS, cookie phiên và `XSRF-TOKEN`. PHPUnit dùng [mẫu testing](.env.testing.example) nếu chưa có `.env.testing`.
 
-Khi viết test có dữ liệu, tạo DB `shop_xe_dap_test` và user `shop_test` riêng theo [hướng dẫn MySQL](../docs/10-cai-dat-mysql.md). Sao chép mẫu thành `api/.env.testing` và điền `DB_TEST_PASSWORD` cho tài khoản này. Trong Docker, PHPUnit dùng `db:3306` do Compose cung cấp. Không dùng quy trình tự xóa bảng vì migration Laravel chỉ tạo phần bổ sung sau SQL nền.
+### Kiểm thử model tài khoản
+
+Bộ test đầy đủ cần MySQL thật cho [AccountModelsTest](tests/Feature/AccountModelsTest.php). Trên máy mới, tạo DB `shop_xe_dap_test`, cấp quyền riêng cho `shop_test` và nạp 01 rồi 02 theo [hướng dẫn MySQL](../docs/10-cai-dat-mysql.md). Sao chép mẫu thành `api/.env.testing` và điền `DB_TEST_PASSWORD`. Trong Docker, PHPUnit dùng `db:3306` do Compose cung cấp.
+
+Chạy riêng hai nhóm test từ gốc `CNM-be`.
+
+```sh
+docker compose exec api php artisan test --filter=UserTest
+docker compose exec api php artisan test --filter=AccountModelsTest
+```
+
+`UserTest` kiểm tra ánh xạ và các trường được bảo vệ trong bộ nhớ. `AccountModelsTest` kiểm tra DB và tài khoản MySQL thực tế trước khi ghi, dùng `DatabaseTransactions` để hoàn tác từng ca. Không cần xóa bảng hoặc chạy lại migration.
