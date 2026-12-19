@@ -4,7 +4,7 @@
 
 ## Kết luận ngày 19/12/2026
 
-**Đề tài shop xe đạp đã được xác nhận. Nhóm có thể bắt đầu triển khai. Chưa đủ điều kiện để chạy thử hoặc cam kết xong toàn bộ.** Tài liệu nghiệp vụ khá cụ thể, đặc biệt ở biến thể xe và truy vết thanh toán. Nhóm còn thiếu khung ứng dụng, dữ liệu mẫu và bằng chứng tích hợp. Ba mốc thời gian khác nhau cũng cần được xác nhận. [Kế hoạch](03-ke-hoach-23-ngay.md) dành ngày 07/01 để đóng gói trước mốc sớm nhất.
+**Backend đã chạy được trên Docker. Nhóm còn cần triển khai các chức năng của shop.** Tài liệu nghiệp vụ khá cụ thể, đặc biệt ở biến thể xe và truy vết thanh toán. Nhóm còn thiếu giao diện React, dữ liệu mẫu và bằng chứng tích hợp nghiệp vụ. Ba mốc thời gian khác nhau cũng cần được xác nhận. [Kế hoạch](03-ke-hoach-23-ngay.md) dành ngày 07/01 để đóng gói trước mốc sớm nhất.
 
 ## 1. Đã kiểm tra những gì
 
@@ -17,7 +17,7 @@ Kiểm kê **sáu tệp đầu vào** trong cây làm việc trước khi viết
 | `Thiet_Ke_Co_So_Du_Lieu_Shop_Xe_Dap.docx` | Phần đầu ghi xe đạp, hạn 11/01/2027. Phần 1–3 có 18 bảng và bảng tổng hợp 22 quan hệ | Có ích cho phân tích. Cần vẽ lại ERD theo migration cuối |
 | `CNM/README` | Nhóm 7ae, đúng bảy họ tên, chưa chỉ định trưởng nhóm | Chưa có hướng dẫn chạy, bản React, script build hoặc test |
 | `CNM/Shop_Xe_Dap_MySQL.sql` | Đã đọc 828 dòng. Đếm được 21 lệnh tạo bảng, 27 khóa ngoại và 107 CHECK, gồm 63 CHECK bổ sung | Là bản MySQL ở repo FE. Có 21 lệnh DROP TABLE và chưa có dữ liệu mẫu. Chỉ thử phần tạo bảng trên DB tạm |
-| `CNM-be/Readme` | Chỉ có chữ `backend` | Ban đầu thiếu cấu hình và hướng dẫn. Hiện đã có cấu hình MySQL, hai tệp khởi tạo, truy vấn RAG và hướng dẫn. Chưa có mã Laravel |
+| `CNM-be/Readme` | Chỉ có chữ `backend` | Ban đầu thiếu cấu hình và hướng dẫn. Hiện đã có Laravel 13, Sanctum, MySQL 8.4, Docker, hai tệp khởi tạo, truy vấn RAG và hướng dẫn |
 
 Git ban đầu sạch trên `main`. FE tại [6f499ce](https://github.com/ThoKhang/CNM/commit/6f499ce), BE tại [09346da](https://github.com/ThoKhang/CNM-be/commit/09346da). Tên repo thực tế là [CNM](https://github.com/ThoKhang/CNM) và [CNM-be](https://github.com/ThoKhang/CNM-be). Chưa có bằng chứng để chấm tỷ lệ phần trăm tính năng chạy được. Không suy đoán nhóm đã hay chưa đăng ký tài khoản dịch vụ chỉ từ cây mã.
 
@@ -27,7 +27,7 @@ Git ban đầu sạch trên `main`. FE tại [6f499ce](https://github.com/ThoKha
 | --- | --- | --- | --- |
 | Đã chốt | Website bán xe đạp và phụ kiện | Thiết kế danh mục, SKU, lọc theo cỡ, tư vấn và dữ liệu thử đều dùng nghiệp vụ xe đạp | Nhóm đã xác nhận phạm vi. TK theo dõi riêng việc gửi danh sách vì ảnh không ghi ngày gửi tuyệt đối |
 | Chặn lịch | 08/01 trong ảnh, 10/01 theo yêu cầu nhóm, 11/01 trong Word | TK chốt giờ, kênh và cách nộp. Sẵn sàng trước 08/01. Nếu đã mở cổng thì nộp ngay 07/01 | Có bằng chứng tiếp nhận đúng hạn |
-| Chặn tích hợp | Thiếu ứng dụng kết nối MySQL | MH dựng Laravel với `pdo_mysql`, NH dựng React, TK kiểm bộ SQL trên máy thứ hai | Máy khác khởi động được, FE đọc dữ liệu seed từ MySQL |
+| Chặn tích hợp | Cần ghép React với API | MH kiểm tra lại Laravel và Sanctum trên máy thứ hai, NH dựng React, TK kiểm bộ SQL trên máy thứ hai | Máy khác khởi động được, FE đọc dữ liệu seed từ MySQL |
 | Cao | Ảnh yêu cầu username/password và CRUD. Word chỉ có email, quản trị chủ yếu khóa và mở | MH thêm `ten_dang_nhap` duy nhất sau chuẩn hóa, cho đăng nhập bằng username hoặc email, không cho username chứa @. Đề xuất CRUD hồ sơ, admin tạo/sửa và vô hiệu hóa có kiểm soát. Xác nhận yêu cầu xóa thực tế | Hai kiểu đăng nhập, admin/user bị phân quyền đúng, chứng minh CRUD theo tiêu chí đã chốt |
 | Cao | OAuth, Mailtrap, Stripe, mô hình và truy hồi RAG chưa được chứng minh trên máy demo | MH, NC, DQ, TK chạy thử riêng trước 22/12. Kiểm tra quyền app Facebook, tài khoản test, callback, Stripe có hỗ trợ VND trên tài khoản thử, quota AI | Có log thử đã che khóa. Kết quả mô phỏng phải gắn nhãn |
 | Cao | Tồn và thu tiền có thể thay đổi đồng thời | DH, CH, DQ thử SKU còn 1, bấm lặp, webhook trễ, hoàn lỗi, đóng trình duyệt | Chỉ một đơn giữ thành công, số dư kho và số lần thu/hoàn khớp |
@@ -55,7 +55,7 @@ Giữ cách đặt tên tiếng Việt không dấu dạng `snake_case`, phân t
 
 ## 4. MySQL đã triển khai đến đâu
 
-Dùng MySQL 8.4 cho Docker và MySQL 8.0.16 trở lên nếu cài trực tiếp. Nhóm cần [CHECK được thực thi](https://dev.mysql.com/doc/refman/8.4/en/create-table-check-constraints.html) để chặn dữ liệu sai. [Hướng dẫn khởi tạo](05-cong-nghe.md) mô tả cả hai cách.
+Dùng MySQL 8.4 cho Docker và MySQL 8.0.16 trở lên nếu cài trực tiếp. Nhóm cần [CHECK được thực thi](https://dev.mysql.com/doc/refman/8.4/en/create-table-check-constraints.html) để chặn dữ liệu sai. [Hướng dẫn khởi tạo](10-cai-dat-mysql.md) mô tả cả hai cách.
 
 Đã thử trên một máy chủ MySQL 8.0.46 tạm, tách khỏi dữ liệu thật. Kết quả lũy kế lấy từ `information_schema.TABLE_CONSTRAINTS`.
 
@@ -105,7 +105,7 @@ ALTER TABLE danh_muc
 - [ ] Dùng OAuth thật trên tài khoản thử, hộp thư Mailtrap, Stripe sandbox và RAG có nguồn. Ghi riêng chỗ chưa chạy được.
 - [ ] Đối chiếu ERD trong PDF với MySQL sau khi nạp 23 bảng và chạy migration bổ sung.
 
-Đã kiểm thử SQL riêng. Chưa có ứng dụng để chạy kiểm thử tích hợp, chưa xác minh tài khoản dịch vụ hoặc việc giảng viên đã chấp thuận mốc nào.
+Đã thử Docker với Laravel 13.48.0 và MySQL 8.4.11 trên máy phát triển. Ba migration tạo thêm sáu bảng hạ tầng cùng bảng theo dõi migration, tổng cộng 30 bảng. `GET /api/v1/health` trả về 200 và `GET /sanctum/csrf-cookie` trả về 204. Chưa xác minh tích hợp React, tài khoản dịch vụ hoặc mốc nộp chính thức.
 
 ---
 

@@ -8,9 +8,9 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 
 ## Bắt đầu trong 10 phút
 
-**Dựng MySQL** theo [hướng dẫn ở mục 2](05-cong-nghe.md). Dùng hai tệp trong `CNM-be/database/mysql` cho DB trống. Tệp SQL gốc trong `CNM` có lệnh xóa bảng. React chỉ kết nối tới API Laravel.
+**Chạy backend** theo [hướng dẫn cài MySQL và Laravel bằng Docker](10-cai-dat-mysql.md). Bản mặc định mở API trên `http://localhost:8080` và MySQL trên `127.0.0.1:3308`. React chỉ gọi API.
 
-1. Đọc mô tả và đánh giá. Hai repo ban đầu chưa có ứng dụng chạy được.
+1. Đọc mô tả và đánh giá. Backend đã có Laravel, MySQL và API kiểm tra. Nhóm tiếp tục triển khai các chức năng bán xe.
 2. Mở lịch và hai phiếu mang tên mình. Chốt với người phối hợp trường dữ liệu, lỗi và ngày bàn giao. Tạo nhánh theo mẫu trong phiếu.
 3. Khi hoàn thành một đầu việc, cập nhật phiếu ở **đúng repo**, gắn PR và bằng chứng kiểm thử. Người duyệt đối chiếu bảng kiểm chung trước khi đánh dấu đạt.
 
@@ -25,6 +25,7 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 7. [Bảng kiểm nghiệm thu](07-bang-kiem-yeu-cau.md) — 259 yêu cầu gốc, người nhận, hạn, tiêu chí đạt và ô minh chứng.
 8. [Hợp đồng API đề xuất](08-hop-dong-api.md) — Giao tiếp React – Laravel, dữ liệu mẫu và cách xử lý lỗi.
 9. [Quy ước Git và mẫu lệnh](09-quy-uoc-git.md) — Đặt tên nhánh theo người và chức năng, dùng tên nhánh làm tiền tố commit.
+10. [Cài đặt MySQL và Docker](10-cai-dat-mysql.md) — Tự động nạp SQL, dùng Workbench, chạy Laravel và đưa lên máy chủ.
 
 ## Phiếu giao việc và báo cáo
 

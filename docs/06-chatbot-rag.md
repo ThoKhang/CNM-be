@@ -89,7 +89,7 @@ flowchart TD
 
 ## 2. Phần cần chuẩn bị
 
-1. TK dựng DB MySQL riêng theo [cách dựng nền](05-cong-nghe.md). Nạp 01 rồi 02, kiểm tra `SELECT VERSION(), DATABASE();` và `SHOW INDEX FROM doan_tri_thuc;`. Cần thấy `ft_doan_tu_khoa` thuộc loại FULLTEXT.
+1. TK dựng DB MySQL riêng theo [hướng dẫn MySQL](10-cai-dat-mysql.md). Docker tự nạp 01 rồi 02 trên volume trống. Kiểm tra `SELECT VERSION(), DATABASE();` và `SHOW INDEX FROM doan_tri_thuc;`. Cần thấy `ft_doan_tu_khoa` thuộc loại FULLTEXT.
 2. Đặt khóa riêng ở Laravel, không đưa vào React, file PDF hoặc log. Theo [hướng dẫn bắt đầu](https://developers.openai.com/api/docs/quickstart), kiểm tra truy cập API bằng dữ liệu giả. [OpenAI Developers](https://developers.openai.com/api/docs/quickstart) là một lựa chọn hỗ trợ tra cứu khi nhóm làm tích hợp đầu tiên.
 3. Ví dụ cấu hình trong `api/.env.example` dưới đây để trống khóa. Đưa biến vào `config/services.php` hoặc `config/rag.php` và chỉ gọi `config()` từ lớp dịch vụ.
 
