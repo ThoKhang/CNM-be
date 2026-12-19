@@ -53,7 +53,7 @@ p95 là thời gian mà ít nhất 95% lượt đo không vượt quá. Cách l�
 | React | Sinh mã yêu cầu, gắn mã phiên, hiện lại câu hỏi để khách biết đã gửi |
 | Laravel | Xác minh phiên, nhận đây là tư vấn, không phải yêu cầu tra đơn. Đọc bộ tiêu chí công khai đã lưu trong phiên |
 | Phân tích | Lấy mục đích `di_hoc`, chiều cao 165 cm, màu đen, giá tối đa 7.000.000 gồm giá biên. Chưa coi chiều cao là cỡ M |
-| PostgreSQL | Theo bộ dữ liệu mẫu, SKU 101 đen còn 1, giá 6.400.000. Loại 102 vì giá 7.200.000 và hết. Không lấy tồn của 101 gắn vào 102 |
+| MySQL | Theo bộ dữ liệu mẫu, SKU 101 đen còn 1, giá 6.400.000. Loại 102 vì giá 7.200.000 và hết. Không lấy tồn của 101 gắn vào 102 |
 | Truy hồi | Lấy mô tả `SP-11-MUCDICH` cho mẫu 11. Không tìm thấy bảng cỡ của mẫu 11 nên chỉ được xác nhận mục đích sử dụng |
 | Sinh và xác thực | Mô hình giải thích mục đích theo S1. BE tạo câu cảnh báo thiếu bảng cỡ, kiểm nhãn S1, đọc lại giá, tồn và ghép thẻ 101 |
 | Trình duyệt | Hiển thị thẻ, số tiền, nguồn và lựa chọn gặp nhân viên. Nếu khách gõ “màu trắng thì sao?”, thay màu, giữ trần tiền và mục đích. Không lặp thẻ màu đen |
@@ -65,7 +65,7 @@ p95 là thời gian mà ít nhất 95% lượt đo không vượt quá. Cách l�
 ```mermaid
 flowchart TD
     S[Tài liệu công khai được duyệt] --> J[Job tách đoạn và lập chỉ mục]
-    J --> V[(PostgreSQL với pgvector và chỉ mục từ khóa)]
+    J --> V[(MySQL · JSON và FULLTEXT)]
     F[Khung chat React] --> A[Laravel kiểm phiên và hạn mức]
     A --> R{Phân loại cục bộ}
     R -->|Đơn riêng| O[Policy và truy vấn theo chủ]
@@ -83,13 +83,13 @@ flowchart TD
     H --> F
 ```
 
-Đề xuất Laravel điều phối toàn bộ. Dùng PostgreSQL 17 có [pgvector](https://github.com/pgvector/pgvector). Ví dụ bên dưới dùng OpenAI để minh họa một tích hợp có thể thay thế. Chi phí, hạn mức, quyền dùng model và đường truyền phải kiểm thử bằng tài khoản nhóm trước khi chốt. Nếu không được dùng dịch vụ bên ngoài, giữ nguyên giao diện `EmbeddingProvider` và `AnswerProvider` rồi thay bằng mô hình nội bộ đã thử được. Khi đổi bộ embedding phải lập chỉ mục lại và đo lại chất lượng.
+Đề xuất Laravel điều phối toàn bộ. Dùng MySQL 8.4 hoặc 8.0.16 trở lên với InnoDB cho danh mục, kho tri thức và lịch sử chat. Tìm từ khóa bằng FULLTEXT và tính độ tương đồng cosine trên các vector lưu dạng JSON. Cách này phù hợp để thử với kho tài liệu nhỏ của nhóm. Ví dụ bên dưới dùng OpenAI để minh họa một tích hợp có thể thay thế. Chi phí, hạn mức, quyền dùng model và đường truyền phải kiểm thử bằng tài khoản nhóm trước khi chốt. Nếu không được dùng dịch vụ bên ngoài, giữ nguyên giao diện `EmbeddingProvider` và `AnswerProvider` rồi thay bằng mô hình nội bộ đã thử được. Khi đổi bộ embedding phải lập chỉ mục lại và đo lại chất lượng.
 
 <a id="muc-2"></a>
 
 ## 2. Phần cần chuẩn bị
 
-1. TK tạo nhánh thử với một DB riêng theo [cách dựng nền](05-cong-nghe.md). Xác minh `SELECT extversion FROM pg_extension WHERE extname='vector'`. Nếu thiếu, quản trị DB cài extension tương thích rồi chạy `CREATE EXTENSION IF NOT EXISTS vector` ở đúng DB.
+1. TK dựng DB MySQL riêng theo [hướng dẫn MySQL](10-cai-dat-mysql.md). Docker tự nạp 01 rồi 02 trên volume trống. Kiểm tra `SELECT VERSION(), DATABASE();` và `SHOW INDEX FROM doan_tri_thuc;`. Cần thấy `ft_doan_tu_khoa` thuộc loại FULLTEXT.
 2. Đặt khóa riêng ở Laravel, không đưa vào React, file PDF hoặc log. Theo [hướng dẫn bắt đầu](https://developers.openai.com/api/docs/quickstart), kiểm tra truy cập API bằng dữ liệu giả. [OpenAI Developers](https://developers.openai.com/api/docs/quickstart) là một lựa chọn hỗ trợ tra cứu khi nhóm làm tích hợp đầu tiên.
 3. Ví dụ cấu hình trong `api/.env.example` dưới đây để trống khóa. Đưa biến vào `config/services.php` hoặc `config/rag.php` và chỉ gọi `config()` từ lớp dịch vụ.
 
@@ -112,8 +112,8 @@ Chỉ bật khi cấu hình và test đã đạt. [Embedding mẫu](https://deve
 
 | Bước | Tạo hoặc sửa | Tự kiểm trước khi nối bước tiếp |
 | --- | --- | --- |
-| 1 | Dựng DB thử, bật vector, seed mẫu 11, hai SKU 101 và 102, hai tài khoản A và B, một admin | Trang chi tiết và truy vấn kiểm tra trả cùng giá, tồn |
-| 2 | Migration phiên, tin và nguồn. Gắn policy, route và test quyền trước khi cấu hình AI | A gửi rồi xem lại được, B không đọc được. Khách vãng lai không truy cập phiên khác |
+| 1 | Dựng 23 bảng MySQL trên DB thử, seed mẫu 11, hai SKU 101 và 102, hai tài khoản A và B, một admin | Trang chi tiết và truy vấn kiểm tra trả cùng giá, tồn |
+| 2 | Viết migration mở rộng phiên và tin. Ánh xạ hai bảng RAG. Gắn policy, route và test quyền trước khi cấu hình AI | A gửi rồi xem lại được, B không đọc được. Khách vãng lai không truy cập phiên khác |
 | 3 | Viết định tuyến cục bộ cùng CH, MH, DQ. Dùng `locBienThe` của NH và dữ liệu DH | Tắt API AI vẫn tra giá, tồn và đơn của mình an toàn |
 | 4 | Nạp một FAQ, một mô tả xe, một bảng cỡ của mẫu khác. Tạo vector, kiểm thử mỗi cách tìm độc lập | Tìm đúng ID dự kiến. Tắt nguồn cũ rồi tìm lại phải mất ngay |
 | 5 | Ghép bộ lọc, xếp hạng, kiểm độ liên quan và nguồn. Trước khi nối mô hình dùng kết quả giả trong test | Câu không có căn cứ dừng được, không nhầm bảng cỡ mẫu khác |
@@ -161,54 +161,23 @@ Ví dụ một bản ghi **giả lập** liên kết với sản phẩm mẫu tr
 }
 ```
 
-### 3.2. Lược đồ đề xuất cho migration
+### 3.2. Lược đồ MySQL
 
-Hai bảng mới ngoài 21 bảng nghiệp vụ ban đầu. Đoạn SQL minh họa giả định đã có `san_pham`, `nguoi_dung` với PK bigint. Đặt trong migration BE, kiểm tra rollback trên DB riêng. Nguồn công khai phải được duyệt và có phiên bản. Ví dụ chọn một bản đang dùng cho mỗi mã, không xóa bản cũ nếu còn cần truy vết.
+[01-shop.sql](../database/mysql/01-shop.sql) đã có `nguoi_dung`, `san_pham`, `phien_chat` và `tin_nhan_chat`. [02-rag.sql](../database/mysql/02-rag.sql) tạo thêm hai bảng dưới đây. Khi đã nạp đủ hai tệp, chỉ viết migration cho các thay đổi tiếp theo.
 
-```sql
-CREATE TABLE nguon_tri_thuc (
-    id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    ma_nguon text NOT NULL,
-    phien_ban integer NOT NULL CHECK (phien_ban > 0),
-    loai text NOT NULL CHECK (loai IN ('faq','huong_dan','bang_co','san_pham')),
-    ma_san_pham bigint REFERENCES san_pham(ma_san_pham),
-    tieu_de text NOT NULL,
-    duong_dan text NOT NULL,
-    dau_noi_dung text NOT NULL,
-    cong_khai boolean NOT NULL DEFAULT false,
-    dang_dung boolean NOT NULL DEFAULT false,
-    nguoi_duyet bigint REFERENCES nguoi_dung(ma_nguoi_dung),
-    ngay_duyet timestamptz,
-    het_hieu_luc timestamptz,
-    UNIQUE (ma_nguon, phien_ban),
-    CHECK (NOT dang_dung OR (cong_khai AND ngay_duyet IS NOT NULL AND nguoi_duyet IS NOT NULL)),
-    CHECK (loai NOT IN ('bang_co','san_pham') OR ma_san_pham IS NOT NULL)
-);
-CREATE UNIQUE INDEX uq_nguon_hien_hanh ON nguon_tri_thuc(ma_nguon)
-    WHERE dang_dung;
+| Bảng | Cách ghi và kiểm tra |
+| --- | --- |
+| `nguon_tri_thuc` | Mỗi cặp `ma_nguon` và `phien_ban` là một phiên bản. Ghi tiêu đề, đường dẫn công khai, dấu nội dung, loại, mẫu xe, thông tin duyệt và hạn sử dụng theo UTC. `san_pham` và `bang_co` bắt buộc gắn mã mẫu. Bảng cỡ lưu thêm đối tượng `du_lieu_co` dạng JSON. Chỉ quản trị viên có quyền duyệt |
+| `doan_tri_thuc` | Mỗi đoạn duy nhất theo `nguon_id`, `thu_tu` và `mo_hinh`. Lưu nội dung có dấu trong `noi_dung`, bản cho FULLTEXT trong `van_ban_tim` và embedding dưới dạng mảng JSON `vec`. CHECK buộc đúng 1.536 phần tử. Laravel phải kiểm từng phần tử là số hữu hạn và kiểm độ dài vector khác 0 theo mục 4.4 |
 
-CREATE TABLE doan_tri_thuc (
-    id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    nguon_id bigint NOT NULL REFERENCES nguon_tri_thuc(id),
-    thu_tu integer NOT NULL CHECK (thu_tu >= 0),
-    noi_dung text NOT NULL CHECK (length(btrim(noi_dung)) > 0),
-    van_ban_tim text NOT NULL,
-    tu_khoa tsvector GENERATED ALWAYS AS
-        (to_tsvector('simple'::regconfig, van_ban_tim)) STORED,
-    mo_hinh text NOT NULL,
-    vec vector(1536) NOT NULL,
-    UNIQUE (nguon_id, thu_tu, mo_hinh)
-);
-CREATE INDEX ix_doan_tu_khoa ON doan_tri_thuc USING gin(tu_khoa);
-CREATE INDEX ix_nguon_san_pham ON nguon_tri_thuc(ma_san_pham);
-```
+Cột tự sinh `ma_hien_hanh` trả về mã nguồn khi `dang_dung = 1` và NULL cho những bản khác. Khóa UNIQUE ngăn bật đồng thời hai phiên bản. Khi cần đổi phiên bản, tắt bản cũ trước rồi bật bản mới trong cùng giao dịch. Kiểm tra mốc duyệt và hết hạn khi đọc, kể cả khi bộ nhớ đệm còn hiệu lực.
 
-`van_ban_tim` gồm tiêu đề, từ khóa và nội dung chuẩn hóa. Chuẩn hóa cả truy vấn bằng cùng hàm Unicode, chữ thường, khoảng trắng, chuyển “đ” sang “d” khi bỏ dấu. Giữ nguyên tiếng Việt có dấu cho văn bản gốc và embedding. Mã SKU so khớp trực tiếp trong danh mục trước khi tách từ. Tìm chính xác bằng vector trước, chỉ cân nhắc HNSW khi đã đo có vấn đề về tốc độ.
+Ghép tiêu đề, từ khóa và nội dung để tạo `van_ban_tim`. Dùng cùng hàm chuẩn hóa Unicode, chữ thường, bỏ dấu, đổi “đ” thành “d” và gộp khoảng trắng cho truy vấn. Giữ tiếng Việt gốc để trích dẫn và tạo embedding. [FULLTEXT của InnoDB](https://dev.mysql.com/doc/refman/8.4/en/fulltext-natural-language.html) mặc định bỏ từ dưới ba ký tự và có danh sách từ bị loại. Cụm “xe đi học” sau chuẩn hóa có thể chỉ còn “hoc” để tìm. Tra SKU, cỡ S/M/L, giá, màu và tồn bằng điều kiện riêng. Nếu không có căn cứ đủ mạnh, hỏi thêm theo mục 4.6.
 
 **Mở rộng hai bảng chat hiện có** để tránh mất ngữ cảnh và xử lý tin lặp.
 
 - `phien_chat` giữ điều kiện đúng một chủ, bổ sung `che_do` thuộc `bot, cho_admin, admin, da_dong`, `ma_admin_phu_trach`, `het_han`. Mã khách vãng lai ràng buộc với cookie phiên do server phát. Không nhận mã chủ từ body.
-- `tin_nhan_chat` giữ `nguoi_gui` theo SQL, thêm `ma_yeu_cau`, `ma_admin_gui`, `trang_thai` và `nguon_trich_dan jsonb` dạng mảng ID đoạn và phiên bản. Đặt duy nhất trên bộ phiên, mã yêu cầu, vai trò gửi cho các tin có mã. Một lượt có một tin người dùng và tối đa một tin bot. Admin có mã gửi riêng.
+- `tin_nhan_chat` giữ `nguoi_gui` theo SQL, thêm `ma_yeu_cau`, `ma_admin_gui`, `trang_thai` và `nguon_trich_dan JSON` dạng mảng ID đoạn và phiên bản. Đặt duy nhất trên bộ phiên, mã yêu cầu, vai trò gửi cho các tin có mã. Một lượt có một tin người dùng và tối đa một tin bot. Admin có mã gửi riêng.
 - `du_lieu_goi_y` tiếp tục là mảng ID sản phẩm kiểu chuỗi như `["11"]`. Lưu thêm mảng ID biến thể nếu cần khôi phục lựa chọn. Khi mở lịch sử, lấy lại giá và tồn hiện tại, ghi nhãn đã cập nhật. Không để lịch sử ngầm cam kết một mức giá cũ.
 
 ### 3.3. Nạp và cập nhật
@@ -257,7 +226,7 @@ LIMIT 1;
 
 Giả sử có hai thẻ trên màn hình. Với “so chiếc thứ hai với chiếc đầu” dùng thứ tự thẻ của lượt gần nhất **trong đúng phiên**, kiểm lại hai ID thuộc danh sách đã hiển thị, đọc lại dữ liệu công khai. Nếu một mẫu đã ẩn hoặc người dùng đổi chủ đề, hỏi lại. Không tự chọn chiếc rẻ nhất rồi coi như khách đã chỉ định.
 
-**Bộ nhớ phiên** lưu dữ liệu có cấu trúc trong `phien_chat.bo_loc jsonb`, `phien_ban_bo_loc bigint` và thứ tự ID thẻ gần nhất. Chỉ server cập nhật. Lưu chiều cao khi cần trong phiên tư vấn và xóa khi kết thúc theo chính sách. Không đưa chiều cao vào khóa cache chia sẻ hoặc lịch sử gửi nhà cung cấp. Ví dụ trạng thái sau lượt đầu.
+**Bộ nhớ phiên** lưu dữ liệu có cấu trúc trong `phien_chat.bo_loc JSON`, `phien_ban_bo_loc bigint` và thứ tự ID thẻ gần nhất. Chỉ server cập nhật. Lưu chiều cao khi cần trong phiên tư vấn và xóa khi kết thúc theo chính sách. Không đưa chiều cao vào khóa cache chia sẻ hoặc lịch sử gửi nhà cung cấp. Ví dụ trạng thái sau lượt đầu.
 
 ```json
 {
@@ -297,12 +266,12 @@ WHERE s.trang_thai_ban AND b.trang_thai_ban
   AND d.trang_thai_hien_thi AND h.trang_thai_hien_thi
   AND b.so_luong_ton > 0 AND b.gia_ban <= ?
   AND lower(b.mau_sac) = lower(?)
-  AND s.thong_so_ky_thuat->>'muc_dich' = ?
+  AND s.thong_so_ky_thuat->>'$.muc_dich' = ?
 ORDER BY b.gia_ban, b.ma_bien_the
 LIMIT 20;
 ```
 
-Tham số lần lượt là `7000000`, `Đen`, `di_hoc`. Xử lý không dấu qua từ điển màu trước truy vấn. Giá mẫu `gia_co_ban` không thay thế giá SKU. Với câu có chiều cao, dùng dữ liệu cỡ đúng mẫu và khoảng gốc đã duyệt để đối chiếu, không suy ra size chỉ từ đường kính bánh. Nếu chưa khớp tồn và giá thì thông báo không có kết quả, xin phép khách nới một tiêu chí. Tách câu “SKU X còn không?” để có thể trả lời đã hết khi mẫu vẫn công khai.
+Dùng [đường dẫn JSON của MySQL](https://dev.mysql.com/doc/refman/8.4/en/json-search-functions.html) để lấy chuỗi mục đích. Tham số lần lượt là `7000000`, `Đen`, `di_hoc`. Xử lý không dấu qua từ điển màu trước truy vấn. Giá mẫu `gia_co_ban` không thay thế giá SKU. Với câu có chiều cao, dùng dữ liệu cỡ đúng mẫu và khoảng gốc đã duyệt để đối chiếu, không suy ra size chỉ từ đường kính bánh. Nếu chưa khớp tồn và giá thì thông báo không có kết quả, xin phép khách nới một tiêu chí. Tách câu “SKU X còn không?” để có thể trả lời đã hết khi mẫu vẫn công khai.
 
 ### 4.4. Tạo vector truy vấn
 
@@ -333,55 +302,48 @@ foreach ($v as $x) {
 if (!is_finite($norm) || $norm <= 0) {
     throw new RuntimeException('Vector không hợp lệ');
 }
-$pgVector = json_encode($v, JSON_THROW_ON_ERROR);
+$vectorJson = json_encode($v, JSON_THROW_ON_ERROR);
 ```
 
-Khai báo trong `config/rag.php` các khóa `key, embed_model, answer_model` ánh xạ từ các biến nêu trên. Ví dụ cố định 1.536 theo migration. Dùng `$pgVector` làm tham số chuỗi ép kiểu vector trong truy vấn, không nối vào SQL.
+Khai báo trong `config/rag.php` các khóa `key, embed_model, answer_model` ánh xạ từ các biến nêu trên. Ví dụ cố định 1.536 chiều theo `02-rag.sql`. Truyền `$vectorJson` bằng tham số ràng buộc, không nối vào SQL. Nếu dùng Eloquent với cast `array` để lưu đoạn, gán mảng `$v` trực tiếp để tránh mã hóa JSON hai lần.
 
-### 4.5. Tìm kiếm kết hợp
+### 4.5. Tìm kiếm kết hợp trên MySQL
 
-Ví dụ dưới dùng một danh sách JSON chứa các ID sản phẩm hợp lệ từ bước trước, ví dụ `["11"]`. Với FAQ chung truyền `[]`. Khi người dùng chọn chính xác một mẫu, thu hẹp vào mẫu đó. Chỉ tìm bảng cỡ thuộc mẫu đã chọn. Lọc quyền, tình trạng bán và nguồn trước khi xếp hạng. Cùng bộ lọc phải được áp dụng khi chạy lại hoặc lấy từ cache.
+Dùng [truy vấn rag.sql](../database/queries/rag.sql) tại BE. Đặt tệp ngoài thư mục khởi tạo vì đây là SELECT có 5 tham số cho mỗi lượt hỏi. Đường dẫn dưới đây giả định Laravel ở `CNM-be/api`. Khi đóng gói phải đưa cả thư mục `database/queries` đi cùng ứng dụng.
 
-```sql
-WITH q AS (
-  SELECT CAST(? AS vector(1536)) AS v,
-         websearch_to_tsquery('simple', CAST(? AS text)) AS t,
-         CAST(? AS jsonb) AS ds, CAST(? AS text) AS model
-), hop_le AS (
-  SELECT d.id, d.vec, d.tu_khoa, d.noi_dung, n.ma_nguon,
-         n.phien_ban, n.ma_san_pham, n.tieu_de, n.duong_dan
-  FROM doan_tri_thuc d JOIN nguon_tri_thuc n ON n.id = d.nguon_id
-  CROSS JOIN q
-  WHERE n.cong_khai AND n.dang_dung AND n.ngay_duyet IS NOT NULL
-    AND (n.het_hieu_luc IS NULL OR n.het_hieu_luc > now())
-    AND d.mo_hinh = q.model
-    AND (n.ma_san_pham IS NULL OR n.ma_san_pham IN (
-        SELECT value::bigint FROM jsonb_array_elements_text(q.ds) AS x(value)
-    ))
-), ngu_nghia AS (
-  SELECT h.id, 1 - (h.vec <=> q.v) AS cosine,
-         row_number() OVER (ORDER BY h.vec <=> q.v, h.id) AS thu_hang
-  FROM hop_le h CROSS JOIN q
-  ORDER BY h.vec <=> q.v, h.id LIMIT 12
-), tu_khoa AS (
-  SELECT h.id, row_number() OVER (
-         ORDER BY ts_rank_cd(h.tu_khoa, q.t) DESC, h.id) AS thu_hang
-  FROM hop_le h CROSS JOIN q WHERE h.tu_khoa @@ q.t
-  ORDER BY ts_rank_cd(h.tu_khoa, q.t) DESC, h.id LIMIT 12
-)
-SELECT h.id, h.noi_dung, h.ma_nguon, h.phien_ban, h.ma_san_pham,
-       h.tieu_de, h.duong_dan, v.cosine, k.thu_hang AS hang_tu_khoa,
-       coalesce(1.0/(60+v.thu_hang),0)
-       + coalesce(1.0/(60+k.thu_hang),0) AS diem
-FROM hop_le h LEFT JOIN ngu_nghia v ON v.id = h.id
-LEFT JOIN tu_khoa k ON k.id = h.id
-WHERE v.id IS NOT NULL OR k.id IS NOT NULL
-ORDER BY diem DESC, h.id LIMIT 8;
+1. `hop_le` giữ nguồn công khai đang dùng, đã duyệt, còn hiệu lực và đoạn đúng model. Laravel chỉ truyền ID mẫu lấy từ `locBienThe` ở bước 4.3 và loại nguồn phù hợp với ý định. Với FAQ chung truyền danh sách ID rỗng. Với bảng cỡ chỉ truyền một mẫu đã xác minh. Không dùng mảng ID hoặc loại nguồn do trình duyệt tự gửi.
+2. `tu_khoa` xếp các đoạn có điểm `MATCH … AGAINST` dương. `cau_hoi` và `do_gan` dùng [JSON_TABLE](https://dev.mysql.com/doc/refman/8.4/en/json-table-functions.html) để tách mảng thành các cặp số cùng vị trí bằng `FOR ORDINALITY`. Chỉ tính khi đủ 1.536 cặp. Cosine bằng tổng tích từng cặp chia cho tích độ dài hai vector. Mẫu số bằng 0 bị loại.
+3. Lấy tối đa 12 đoạn mỗi cách. Cộng `1 / (60 + thứ hạng)` cho mỗi danh sách có chứa đoạn đó. Cách gộp thứ hạng này gọi là RRF. Lấy tối đa 8 kết quả có tổng cao nhất, dùng ID đoạn để phá hòa. Điểm giúp sắp thứ tự, không cho biết xác suất câu trả lời đúng.
+
+Ví dụ trong dịch vụ Laravel cho một câu hỏi về mô tả mẫu xe. `$ids` là mảng mã mẫu hợp lệ. `$keywords` đã chuẩn hóa. `$vectorJson` là kết quả bước 4.4 hoặc chuỗi `'[]'` khi dịch vụ embedding lỗi.
+
+```php
+use Illuminate\Support\Facades\DB;
+
+$sql = file_get_contents(base_path('../database/queries/rag.sql'));
+if ($sql === false) {
+    throw new RuntimeException('Thiếu truy vấn RAG');
+}
+$types = ['san_pham'];
+$rows = DB::select($sql, [
+    $keywords,
+    config('rag.embed_model'),
+    json_encode(array_values(array_map('strval', $ids)), JSON_THROW_ON_ERROR),
+    json_encode($types, JSON_THROW_ON_ERROR),
+    $vectorJson,
+]);
 ```
 
-Gọi `DB::select($sql, [$pgVector, $keywords, json_encode($ids), $model])`. `$ids` là danh sách đã xác thực và đánh lại chỉ số, không lấy thẳng từ trình duyệt. `$keywords` là cụm ngắn đã chuẩn hóa như “xe di hoc”. PostgreSQL [websearch_to_tsquery](https://www.postgresql.org/docs/17/textsearch-controls.html) dùng để tìm từ khóa. [pgvector](https://github.com/pgvector/pgvector) dùng `<=>` cho khoảng cách cosine. Điểm kết hợp cộng nghịch đảo thứ hạng của hai danh sách (RRF), không biểu diễn xác suất đúng.
+| Ca thử | Từ khóa | ID mẫu và loại nguồn | Vector | Kỳ vọng |
+| --- | --- | --- | --- | --- |
+| Tư vấn mẫu 11 | `dia hinh` | `["11"]` và `["san_pham"]` | 1.536 số | Chỉ nội dung đúng mẫu 11, không có bản nháp hay hết hạn |
+| Chỉ dùng từ khóa | `bao hanh` | `[]` và `["faq","huong_dan"]` | `[]` | Chỉ nguồn chung có khớp từ khóa |
+| Chỉ dùng ngữ nghĩa | Chuỗi rỗng | `["12"]` và `["bang_co"]` | 1.536 số | Không lẫn nguồn của mẫu 11 |
+| Không có mẫu phù hợp | `dia hinh` | `[]` và `["san_pham"]` | 1.536 số | Không có đoạn, không tự nới điều kiện |
 
-Từ 8 ứng viên, loại đoạn trùng và sai loại, ưu tiên đúng mã mẫu, giữ tối đa 4 đoạn đủ liên quan, tối đa 2 đoạn mỗi nguồn trừ khi cần bảng đầy đủ. Gán nhãn tạm `S1` đến `S4`. Luôn có đoạn đứng đầu nếu kho có dữ liệu, kể cả khi tất cả đều không phù hợp. Hiệu chỉnh ngưỡng bằng tập câu có và không có đáp án, so độ liên quan, từ khóa chuyên biệt và đúng phạm vi. Thiếu nguồn bắt buộc thì dừng trước sinh, không lấy một ngưỡng cosine tùy ý làm bảo đảm.
+Kiểm tra `ma_nguon`, `phien_ban`, `ma_san_pham`, `cosine` và hai thứ hạng khi chạy thử. Luôn kiểm lại quyền, trạng thái nguồn và điều kiện bán khi đọc kết quả từ cache. Lấy giá, tồn và thẻ xe bằng API nội bộ. Không gửi các vector thô cho trình duyệt hoặc mô hình sinh.
+
+Từ tối đa 8 ứng viên, loại đoạn trùng và sai loại, ưu tiên đúng mã mẫu, giữ tối đa 4 đoạn đủ liên quan, tối đa 2 đoạn mỗi nguồn trừ khi cần bảng đầy đủ. Gán nhãn tạm `S1` đến `S4`. Đoạn đứng đầu vẫn có thể không phù hợp. Hiệu chỉnh ngưỡng bằng tập câu có và không có đáp án, so độ liên quan, từ khóa chuyên biệt và đúng phạm vi. Thiếu nguồn bắt buộc thì dừng trước sinh, không lấy một ngưỡng cosine tùy ý làm bảo đảm.
 
 ### 4.6. Chọn đúng đoạn, so mẫu và tính cỡ
 
@@ -391,7 +353,7 @@ Từ 8 ứng viên, loại đoạn trùng và sai loại, ưu tiên đúng mã m
 - Với câu hỏi chính sách, lọc loại `faq` hoặc `huong_dan` và nguồn còn hiệu lực bằng mệnh đề ngay trong `hop_le`. Với câu hỏi cỡ, chỉ cho `bang_co` đúng mã mẫu. Với câu tổng hợp, chạy riêng phần mô tả và cỡ, hợp nhất nguồn rồi giới hạn tổng số đoạn. Có thể trả phần đã đủ căn cứ và nêu rõ phần còn thiếu.
 - Đừng để `LIMIT 20` theo giá trong ví dụ làm mất mẫu mà khách đã nêu. Khi có mã đích, áp điều kiện trực tiếp trước giới hạn. Khi cần xét cỡ cụ thể hoặc so sánh, hoàn thành điều kiện bắt buộc trước khi cắt danh sách. Với catalog lớn, chọn ứng viên theo từng mẫu rồi mới xếp hạng giữa các mẫu.
 - Hiệu chỉnh trên 20 câu phát triển. Lưu ID chuẩn, điểm cosine, thứ hạng, số đoạn đúng của từng lần thử. Thử vài ngưỡng trên dải điểm quan sát được và 2, 3, 4 đoạn. Loại cấu hình nhận sai dữ kiện bắt buộc. Trong phần còn lại chọn tỷ lệ đúng cao hơn, nếu bằng thì chọn p95 thấp hơn. Khóa ngưỡng theo phiên bản embedding. Không dùng điểm RRF như phần trăm tự tin.
-- **Cỡ xe** cần dữ liệu có cấu trúc do DH kiểm. Ví dụ dưới là dạng dữ liệu giả dùng để viết test cho mẫu 12, không phải tiêu chuẩn cỡ xe. Lưu mỗi khoảng cùng ID nguồn, phiên bản và mã mẫu ở dữ liệu đã duyệt. Có thể bổ sung `du_lieu_co jsonb` trên nguồn loại `bang_co`. Không dùng giá trị do mô hình suy ra.
+- **Cỡ xe** cần dữ liệu có cấu trúc do DH kiểm. Ví dụ dưới là dạng dữ liệu giả dùng để viết test cho mẫu 12, không phải tiêu chuẩn cỡ xe. Lưu mỗi khoảng cùng ID nguồn, phiên bản và mã mẫu ở dữ liệu đã duyệt. Đọc `du_lieu_co` của nguồn `bang_co`, giải mã JSON, đối chiếu mã mẫu và phiên bản trước khi tính. Không dùng giá trị do mô hình suy ra.
 
 ```json
 {
@@ -441,7 +403,7 @@ handle(actor, sessionId, requestId, message):
     return finish(turn, reloadSourcesAndProducts(answer, state))
 ```
 
-Nếu `retrieveApproved` hoặc `generateWithinBudget` lỗi, trả kết quả rút gọn theo mục 7. Mỗi lượt lưu một trạng thái cuối, không để lỗi kết nối giữ phiên ở trạng thái đang xử lý mãi. Không giữ khóa PostgreSQL trong lúc gọi nhà cung cấp.
+Nếu `retrieveApproved` hoặc `generateWithinBudget` lỗi, trả kết quả rút gọn theo mục 7. Mỗi lượt lưu một trạng thái cuối, không để lỗi kết nối giữ phiên ở trạng thái đang xử lý mãi. Không giữ khóa MySQL trong lúc gọi nhà cung cấp.
 
 <a id="muc-5"></a>
 
@@ -647,7 +609,7 @@ $options = remainingOptions($deadlineNs, 900);
 
 1. **Bỏ cuộc gọi thừa.** Trả giá, tồn, đơn cá nhân bằng SQL. Câu FAQ khớp rõ chính xác một câu chuẩn thì trích trực tiếp và dẫn nguồn. Với tư vấn thông thường, tối đa một lần embedding và một lần sinh trên đường xử lý chính. Nạp tài liệu ở queue riêng trước khi khách hỏi.
 2. **Giảm ngữ cảnh.** Chỉ gửi tối đa bốn đoạn có nhãn và các thuộc tính công khai thật cần. Không gửi cả cửa hàng, nhiều lượt chat thô hay đề nghị mô hình viết lại JSON của thẻ. Áp dụng [hướng dẫn tối ưu độ trễ](https://developers.openai.com/api/docs/guides/latency-optimization).
-3. **Đo SQL trước khi đổi chỉ mục.** Dùng [EXPLAIN (ANALYZE, BUFFERS)](https://www.postgresql.org/docs/17/using-explain.html) với SELECT trong DB thử. So thời gian, số hàng quét và đọc buffer. Với kho demo nhỏ ưu tiên tìm chính xác. Khi cần HNSW, thử truy vấn `ORDER BY vec <=> ? LIMIT ...` trực tiếp trên bảng có index cosine, áp lọc quyền và kiểm số kết quả sau lọc. Ví dụ CTE dùng lại nhiều lần ở 4.5 có thể không dùng index vector như dự kiến. So Hit@4 với tìm chính xác rồi mới quyết định đổi.
+3. **Đo SQL trước khi đổi chỉ mục.** Chạy [EXPLAIN ANALYZE](https://dev.mysql.com/doc/refman/8.4/en/explain.html) cho SELECT trên DB thử từ MySQL 8.0.18, dùng EXPLAIN và đo thời gian riêng cho 8.0.16–17. Ghi số nguồn hợp lệ, số đoạn, số hàng đọc và p95 từng chế độ. Tính cosine trực tiếp phải xử lý 1.536 giá trị cho mỗi đoạn còn lại. Giới hạn phạm vi theo loại và mẫu xe trước, đo lại khi tăng số đoạn. Nếu vượt ngân sách, thử thu hẹp tập bằng FULLTEXT rồi tính cosine và so Hit@4 với tìm trên toàn bộ tập hợp lệ trước khi áp dụng.
 4. **Tách việc nền.** Worker lập chỉ mục không tranh hàng đợi với tin nhắn tương tác hoặc webhook. Phiên chưa có nguồn đủ dùng phải báo thiếu thay vì chờ nạp tài liệu trong request của khách.
 5. **Giới hạn lỗi dây chuyền.** Khi nhiều cuộc gọi liên tiếp lỗi thì tạm ngừng gọi ngoài, thử phục hồi bằng một truy vấn công khai sau thời gian chờ. Không tự thử lại liên tục trên đường phản hồi. Với job nền dùng thời gian chờ tăng dần và giới hạn số lượt. Ghi riêng trạng thái giảm chức năng để đo.
 
@@ -832,14 +794,14 @@ Không điền số ví dụ vào báo cáo thật. Lưu kèm cấu hình, mô t
 
 ## 9. Bàn giao theo ngày
 
-- **21–22/12** kiểm tra extension, một truy vấn và một lượt sinh bằng dữ liệu giả. Đặt ngân sách và cờ tắt.
+- **21–22/12** kiểm tra FULLTEXT và cosine trên MySQL, một truy vấn và một lượt sinh bằng dữ liệu giả. Đặt ngân sách và cờ tắt.
 - **25–26/12** ghi nguồn, tạo job và khóa phiên bản, nạp thử và kiểm nguồn hết hiệu lực. TK tạo bộ phát triển, NC và DH tách riêng bộ kiểm định.
 - **27–30/12** nối SKU, giao diện, dẫn nguồn, tra đơn cục bộ, kiểm quyền và dữ liệu đổi giữa lượt.
 - **31/12–02/01** hoàn thành tiếp quản, lịch sử, phản hồi dự phòng và rà K12, A13.
 - **03/01** khóa cấu hình, đo với bộ độc lập và kiểm tra độ trễ trên máy demo.
 - **04/01** gửi biên bản đo cho NC đưa vào PDF. Kèm câu thành công, một câu thiếu nguồn và một ca bị chặn. Bàn giao cách chạy lại cho người duyệt trước 06/01.
 
-Các lệnh tùy chỉnh, bảng mới, endpoint, ví dụ JSON và đoạn PHP/SQL ở đây là đặc tả triển khai để nhóm tự xây. Chưa có chatbot đang hoạt động hoặc kết quả đánh giá thực nghiệm tại thời điểm lập tài liệu.
+Đã thử hai bảng RAG và truy vấn kết hợp trên MySQL 8.0.46 bằng dữ liệu giả. Nhóm còn cần triển khai các lệnh tùy chỉnh, endpoint, dịch vụ Laravel và giao diện. Chưa có kết quả đo chất lượng hoặc độ trễ toàn luồng của chatbot.
 
 ---
 

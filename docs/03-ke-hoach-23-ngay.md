@@ -52,8 +52,8 @@ Mã người, phần việc riêng và người duyệt ở [bảng phân công]
 | Ngày | Việc cần hoàn thành trong ngày | Kiểm chứng trước khi kết thúc |
 | --- | --- | --- |
 | T7 19/12 | TK chốt câu hỏi cho giảng viên, danh sách và giờ rảnh. MH/NH thử [mẫu nhánh và commit](09-quy-uoc-git.md) ở hai repo. Mỗi người đọc phiếu và ghi phụ thuộc | Bảng giờ thực, quyền truy cập hai repo, PR dự kiến, bản đầu hợp đồng API |
-| CN 20/12 | MH dựng Laravel, NH dựng React. TK chuẩn bị PostgreSQL có vector. NC lập mục lục PDF. DQ kiểm tra tài khoản thử. DH/CH chốt SKU, tồn và tiền | Cài được khung, FE gọi health, kiểm tra DB và lịch nộp. Nếu chưa có phản hồi ghi rõ trạng thái |
-| T2 21/12 | MH tạo tài khoản, NH danh mục/hãng, DH mẫu/SKU, NC địa chỉ. CH và DQ chốt khóa đặt, trả. TK thử embedding tài liệu mẫu | Dữ liệu dùng chung có hai khách và admin. Đọc một SKU qua API. Kiểm tra truy vấn vector |
+| CN 20/12 | MH xác nhận Laravel và Sanctum trên máy thứ hai, NH dựng React. TK kiểm 23 bảng nền và migration hạ tầng MySQL, thử JSON và FULLTEXT. NC lập mục lục PDF. DQ kiểm tra tài khoản thử. DH/CH chốt SKU, tồn và tiền | Cài được khung, FE gọi health, kiểm tra DB và lịch nộp. Nếu chưa có phản hồi ghi rõ trạng thái |
+| T2 21/12 | MH tạo tài khoản, NH danh mục/hãng, DH mẫu/SKU, NC địa chỉ. CH và DQ chốt khóa đặt, trả. TK thử embedding tài liệu mẫu | Dữ liệu dùng chung có hai khách và admin. Đọc một SKU qua API. Thử truy vấn từ khóa và cosine trong MySQL |
 | T3 22/12 | MH kiểm Google, Facebook, cookie. NC thử Mailtrap. DQ thử Checkout VND và listener. TK gọi mô hình và tìm nguồn. CH dựng giỏ | Có minh chứng thử từng dịch vụ hoặc báo trở ngại có người xử lý ngay trong ngày |
 | T4 23/12 | NC giao K03. MH chặn sai quyền. NH/DH nối danh sách và chi tiết. CH thêm, sửa dòng. DQ và TK kiểm quyền đơn với dữ liệu mẫu | Một tài khoản thật đăng nhập, chọn địa chỉ, đọc xe và thêm biến thể |
 | T5 24/12 | Hoàn A01, A04–05, K07. Ghép các migration, thử địa chỉ mặc định và ảnh chính. Lập danh sách phần phụ thuộc chưa xong | Dựng DB mới được, admin quản lý nhóm hàng, user bị chặn, giỏ giữ đúng dòng. Ước lượng lại lần 1 |

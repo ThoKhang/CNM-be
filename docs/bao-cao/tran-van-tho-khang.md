@@ -1,7 +1,8 @@
 # BE-TK · Trần Văn Thọ Khang
 
-**Hạ tầng vector, truy hồi, tin nhắn và đánh giá chất lượng**  
-Backend · Laravel và PostgreSQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
+**MySQL, truy hồi RAG, tin nhắn và đánh giá chất lượng**
+
+Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
 
 [Mục lục repo](../README.md) · [Phiếu FE của Trần Văn Thọ Khang](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/tran-van-tho-khang.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md) · [RAG](../06-chatbot-rag.md)
 
@@ -42,8 +43,8 @@ MH cấp chính sách phiên. NH và DH giao phạm vi hiển thị, thông số
 
 Hạn tháng 12 thuộc năm 2026, tháng 01 thuộc năm 2027. Đánh dấu sau khi có minh chứng trong phần báo cáo bên dưới.
 
-- [ ] **BE-TK-1 · 19–22/12** — Ghi trạng thái B01 và kế hoạch giờ. Chuẩn bị PostgreSQL có vector, DB thử riêng, kiểm extension với MH. Thử một lượt tạo vector và sinh bằng dữ liệu giả, kiểm hạn mức và cờ tắt.
-- [ ] **BE-TK-2 · 23–26/12** — Migration phien_chat, tin_nhan_chat, nguon_tri_thuc, doan_tri_thuc. Policy chủ hoặc khách, quy trình duyệt, nạp và thay bản không lặp. Gắn nguồn đến đúng mẫu.
+- [ ] **BE-TK-1 · 19–22/12** — Ghi trạng thái B01 và kế hoạch giờ. Dựng MySQL riêng theo [hướng dẫn](../10-cai-dat-mysql.md), cùng MH kiểm tra 23 bảng nền và các migration, kiểm FULLTEXT và truy vấn cosine trên JSON. Thử một lượt tạo vector và sinh bằng dữ liệu giả, kiểm hạn mức và cờ tắt.
+- [ ] **BE-TK-2 · 23–26/12** — Viết migration mở rộng phien_chat và tin_nhan_chat. Ánh xạ nguon_tri_thuc, doan_tri_thuc từ 02-rag.sql. Policy chủ hoặc khách, quy trình duyệt, nạp và thay bản không lặp. Gắn nguồn đến đúng mẫu.
 - [ ] **BE-TK-3 · 27–30/12** — Tách tra đơn cục bộ trước gọi AI, chuẩn hóa giá và chiều cao, lọc SQL cùng SKU, tìm từ khóa và cosine, hợp nhất hạng, sinh có cấu trúc. Kiểm nhãn và kiểm lại SKU trước trả.
 - [ ] **BE-TK-4 · 31/12–02/01** — Khóa lượt trùng, giới hạn tốc độ, xử lý khi nhà cung cấp lỗi. Quản trị phiên và tiếp quản có phân quyền. Hoàn K12 và A13.
 - [ ] **BE-TK-5 · 25/12–07/01** — Chốt 20 câu phát triển ngày 25/12. DH/NC giữ riêng 20 câu kiểm định đến khi khóa cấu hình. Đo và gửi kết quả B04 ngày 04/01. Kiểm cặp commit, PDF, cách dựng, nguồn gốc và trạng thái nộp B05–06 cùng NC.
@@ -67,7 +68,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Văn Thọ K
 
 - [ ] **BE-TK-T4** — Chạy B04 trên tập độc lập, không đưa đơn riêng ra dịch vụ AI, thử nguồn thu hồi, hết hàng và quá thời gian. Đính kèm số mẫu và số lỗi từng chỉ tiêu.
 
-**Bằng chứng cần có** — Biên bản thử extension và phiên bản dữ liệu, test policy, bảng so sánh Hit@4, căn cứ, p95 và chi phí, log đã làm sạch, cặp SHA nộp và tình trạng bàn giao.
+**Bằng chứng cần có** — Biên bản thử MySQL, FULLTEXT, cosine và chế độ chỉ từ khóa và phiên bản dữ liệu, test policy, bảng so sánh Hit@4, căn cứ, p95 và chi phí, log đã làm sạch, cặp SHA nộp và tình trạng bàn giao.
 
 **Phần đưa vào báo cáo chung** — Mô tả kho nguồn, chọn đoạn, cơ chế ngăn lộ đơn, kết quả đánh giá và giới hạn. Tổng hợp cặp commit, cách dựng lại và biên bản bàn giao với NC. Gửi bản đầu cho NC trước 31/12, bổ sung kết quả thực trước 05/01. Phần viết chung giữa hai phiếu chỉ cần gửi một lần.
 
@@ -92,7 +93,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 ### Chốt bàn giao
 
-- [ ] Đã đính kèm kết quả test PostgreSQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
+- [ ] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
 - [ ] Đã nêu cách chạy lại, lỗi còn tồn tại và phần ngoài phạm vi.
 - [ ] Đã liên kết PR của cả hai repo và cập nhật dòng phụ trách trong bảng kiểm chung sau khi được duyệt.
 - [ ] Đã gửi phần PDF, chuẩn bị demo và xác nhận không còn dữ liệu nhạy cảm trong bằng chứng.

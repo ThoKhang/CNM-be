@@ -1,0 +1,17 @@
+**
+!docker/apache.conf
+!database/queries/*.sql
+!api/composer.json
+!api/composer.lock
+!api/artisan
+!api/app/**
+!api/bootstrap/**
+!api/config/**
+!api/database/**/*.php
+!api/public/**
+!api/routes/**
+!api/resources/**
+api/public/storage
+api/bootstrap/cache/*
+**/.env*
+**/auth.json

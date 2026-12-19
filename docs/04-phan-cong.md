@@ -22,7 +22,7 @@ Số dòng tính theo đầu mối chính ở [bảng kiểm](07-bang-kiem-yeu-c
 
 Giờ FE và BE là cách chia mức ước lượng thấp để cả nhóm theo dõi phụ thuộc. Công việc chung như PDF tính một lần trong phần BE của người phụ trách.
 
-| Chủ việc | CNM · ReactJS | CNM-be · Laravel và PostgreSQL | Kiểm chứng khi ghép hai repo |
+| Chủ việc | CNM · ReactJS | CNM-be · Laravel và MySQL | Kiểm chứng khi ghép hai repo |
 | --- | --- | --- | --- |
 | MH | **18 giờ** · Quản lý đăng nhập nhiều tab, chuyển tài khoản, xóa dữ liệu riêng sau khi bị khóa, xác minh lại trước khi liên kết và hiển thị tiến trình gửi lại thư. | **27 giờ** · Sanctum và OAuth có state, thu hồi phiên, kiểm chính sách từng API, bảo vệ mã dùng một lần. Phụ trách khóa chống gửi trùng và chính sách thử lại thư H01-10. | Đăng xuất ở tab A làm tab B mất dữ liệu riêng. Một sự kiện thư bị phát lại không gửi thêm thư đã thành công. |
 | NH | **22 giờ** · Đồng bộ bộ lọc với URL, hủy yêu cầu tìm cũ, phân trang ổn định, dashboard tự cập nhật theo kỳ và xử lý dữ liệu trả về sai thứ tự. | **22 giờ** · Xây bộ lọc SKU chung cho danh sách và chatbot, chuẩn hóa tiếng Việt, kiểm kế hoạch truy vấn và tổng hợp thu, hoàn theo ngày riêng trước khi nối. | Bộ lọc cùng điều kiện trả cùng tập ứng viên ở API và chatbot. Đơn nhiều lần thử chỉ tính một lần thu. |
@@ -42,9 +42,9 @@ Giờ FE và BE là cách chia mức ước lượng thấp để cả nhóm the
 | CH | Báo giá, đơn mẫu, tra cứu theo chủ, lịch sử, chuyển trạng thái dùng chung. CH trực tiếp giữ và trả tồn khi đặt, hủy hoặc hết hạn. DQ xác minh trạng thái tiền trước khi CH hủy | DQ nhận mẫu 21/12 và đơn thật 25–26/12. NC, NH, MH, TK nhận dữ liệu đơn trước 29/12 |
 | NC | UI tài khoản và avatar kể cả A01-04, địa chỉ K08-03, khối đánh giá K06-12. Nhận thông báo chung qua sự kiện và ghi kết quả từng lần. MH điều phối thử lại | CH nhận địa chỉ 23/12. MH nhận form 24/12. DH nhận khối đánh giá trước 28/12. Mọi người gửi nội dung PDF trước 31/12 |
 | DQ | Thử Stripe, mã phiên, trạng thái, kiểm webhook, thông tin đã thu và hoàn, điều kiện có thể hủy. Không tự sửa số tồn | CH nhận ví dụ 22/12, xác nhận thu 27/12. NC và NH nhận sự kiện và dữ liệu trước 30/12 |
-| TK | DB có vector, schema nguồn, API phiên và widget, câu trả lời dự phòng, tổng hợp hai mã phiên bản của nhóm | MH có môi trường từ 20/12. NH gắn widget trước 28/12. Chạy tiếp quản với NC 31/12, chuyển kết quả đo cho NC 04/01 |
+| TK | MySQL, nguồn RAG, JSON và FULLTEXT, API phiên và widget, câu trả lời dự phòng, tổng hợp hai mã phiên bản của nhóm | MH có môi trường từ 20/12. NH gắn widget trước 28/12. Chạy tiếp quản với NC 31/12, chuyển kết quả đo cho NC 04/01 |
 
-**Quy tắc sửa chung**. MH quản lý cấu hình API, model xác thực và tập hợp route, NH quản lý router và giao diện chung. Người phụ trách từng phần tự viết migration, endpoint và component của phần mình. Thống nhất thứ tự FK trước khi merge. Người cần thay API mở PR ghi cả thay đổi phía gọi và lỗi dự kiến. Không sửa migration đã dùng chung để thay lược đồ mà thiếu migration tiến lên.
+**Quy tắc sửa chung**. MH quản lý cấu hình API, model xác thực và tập hợp route, NH quản lý router và giao diện chung. Nạp [21 bảng nghiệp vụ](../database/mysql/01-shop.sql) rồi [2 bảng RAG](../database/mysql/02-rag.sql) một lần trên DB trống. Người phụ trách từng phần viết migration cho thay đổi sau mốc 23 bảng, endpoint và component của phần mình. Thống nhất thứ tự FK trước khi merge. Người cần thay API mở PR ghi cả thay đổi phía gọi và lỗi dự kiến. Không sửa migration đã dùng chung để thay lược đồ mà thiếu migration tiến lên.
 
 ## 3. Quy trình Git và báo cáo bắt buộc của nhóm
 
@@ -89,7 +89,7 @@ Dùng nguyên tên nhánh, thêm dấu hai chấm, một khoảng trắng và n�
 
 - [ ] Mã yêu cầu có đầu ra và ranh giới quyền rõ. Đã ghép với phiên bản repo kia, dữ liệu và tài khoản thử hợp lệ.
 - [ ] Luồng đúng, trống, lỗi, lặp hoặc sai quyền đã kiểm theo phạm vi. Không còn lỗi nghiêm trọng tại phần giao.
-- [ ] FE chạy build, BE chạy test trên PostgreSQL, có bằng chứng kết quả và ghi rõ test nào chưa thể chạy.
+- [ ] FE chạy build, BE chạy test trên MySQL, có bằng chứng kết quả và ghi rõ test nào chưa thể chạy.
 - [ ] Mã do nhóm tự thực hiện. Có hướng dẫn dựng, biến môi trường mẫu, nguồn tham khảo và cách khôi phục nếu thay đổi DB.
 - [ ] Hai phiếu cá nhân cập nhật, người duyệt xác nhận, bảng kiểm có liên kết. Chương PDF và phần demo khớp kết quả.
 

@@ -1,6 +1,6 @@
 # Shop xe đạp trực tuyến · Nhóm 7ae · Backend
 
-**Ngày lập 19/12/2026** · ReactJS trên `CNM` · Laravel và PostgreSQL trên `CNM-be`
+**Ngày lập 19/12/2026** · ReactJS trên `CNM` · Laravel và MySQL trên `CNM-be`
 
 Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt hàng, thanh toán qua Stripe rồi theo dõi giao hàng. Quản trị viên quản lý hàng, kho, giao dịch và hỗ trợ khách. Chatbot giải thích dựa trên tài liệu được duyệt và kiểm tra lại sản phẩm đang bán.
 
@@ -8,14 +8,16 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 
 ## Bắt đầu trong 10 phút
 
-1. Đọc mô tả và đánh giá. Hai repo ban đầu chưa có ứng dụng chạy được.
+**Chạy backend** theo [hướng dẫn cài MySQL và Laravel bằng Docker](10-cai-dat-mysql.md). Bản mặc định mở API trên `http://localhost:8080` và MySQL trên `127.0.0.1:3308`. React chỉ gọi API.
+
+1. Đọc mô tả và đánh giá. Backend đã có Laravel, MySQL và API kiểm tra. Nhóm tiếp tục triển khai các chức năng bán xe.
 2. Mở lịch và hai phiếu mang tên mình. Chốt với người phối hợp trường dữ liệu, lỗi và ngày bàn giao. Tạo nhánh theo mẫu trong phiếu.
 3. Khi hoàn thành một đầu việc, cập nhật phiếu ở **đúng repo**, gắn PR và bằng chứng kiểm thử. Người duyệt đối chiếu bảng kiểm chung trước khi đánh dấu đạt.
 
 ## Tài liệu chung
 
 1. [Mô tả dự án](01-mo-ta-du-an.md) — Dự án bán xe gì, ai sử dụng, cách đặt hàng và cách nghiệm thu.
-2. [Đánh giá hiện trạng](02-danh-gia-hien-trang.md) — Hiện trạng hai repo, mâu thuẫn tài liệu và phương án chuyển PostgreSQL.
+2. [Đánh giá hiện trạng](02-danh-gia-hien-trang.md) — Hiện trạng hai repo, mâu thuẫn tài liệu và cách triển khai MySQL.
 3. [Kế hoạch 19/12/2026 – 10/01/2027](03-ke-hoach-23-ngay.md) — Lịch từng ngày, ước lượng, điểm kiểm tra và phương án khi chậm.
 4. [Phân công bảy thành viên](04-phan-cong.md) — Phụ trách từng phần, phối hợp, quy tắc Git và báo cáo.
 5. [Hướng dẫn công nghệ](05-cong-nghe.md) — Công nghệ, tài liệu chính thức, cách dựng môi trường và bài tập thử.
@@ -23,10 +25,11 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 7. [Bảng kiểm nghiệm thu](07-bang-kiem-yeu-cau.md) — 259 yêu cầu gốc, người nhận, hạn, tiêu chí đạt và ô minh chứng.
 8. [Hợp đồng API đề xuất](08-hop-dong-api.md) — Giao tiếp React – Laravel, dữ liệu mẫu và cách xử lý lỗi.
 9. [Quy ước Git và mẫu lệnh](09-quy-uoc-git.md) — Đặt tên nhánh theo người và chức năng, dùng tên nhánh làm tiền tố commit.
+10. [Cài đặt MySQL và Docker](10-cai-dat-mysql.md) — Tự động nạp SQL, dùng Workbench, chạy Laravel và đưa lên máy chủ.
 
 ## Phiếu giao việc và báo cáo
 
-| Thành viên | Phần việc | ReactJS | Laravel và PostgreSQL |
+| Thành viên | Phần việc | ReactJS | Laravel và MySQL |
 | --- | --- | --- | --- |
 | Phạm Minh Huy (MH) | Xác thực đa kênh, quản lý phiên, phân quyền và phục hồi tác vụ mail | [FE-MH](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/pham-minh-huy.md) | [BE-MH](bao-cao/pham-minh-huy.md) |
 | Nguyễn Huỳnh (NH) | Tìm kiếm theo SKU, đồng bộ bộ lọc, tối ưu truy vấn và dashboard | [FE-NH](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/nguyen-huynh.md) | [BE-NH](bao-cao/nguyen-huynh.md) |

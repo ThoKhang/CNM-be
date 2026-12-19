@@ -4,12 +4,16 @@
 
 ## 1. Thỏa thuận trước khi viết mã
 
-Đây là **đề xuất v1**, chưa có route nào được triển khai tại lúc kiểm kê. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
+Đã triển khai `GET /api/v1/health`, `GET /up` và `GET /sanctum/csrf-cookie`. Các API nghiệp vụ bên dưới là **đề xuất v1**. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
 
 - Đường dẫn dưới đây mặc định có tiền tố `/api/v1`. Ngoại lệ ghi rõ. API trả JSON UTF-8. Dùng `Accept: application/json`, `Content-Type: application/json` khi gửi JSON, `multipart/form-data` khi tải ảnh. Dùng cookie phiên và CSRF cho SPA.
 - Tên trường theo tiếng Việt không dấu như DB, URL dùng tiếng Anh. ID bigint trả dạng chuỗi để tránh mất độ chính xác trong JavaScript. Tiền là số nguyên VND trong phạm vi an toàn đã kiểm tra. Số lượng là số nguyên dương. Ngày giờ ISO 8601 có múi giờ. Các cờ là boolean. Thuộc tính không tồn tại ghi `null` theo hợp đồng.
 - Danh sách dùng `page` bắt đầu từ 1, `per_page` mặc định 12, tối đa 50. Sắp xếp thêm khóa chính khi trùng giá hoặc thời gian. Trả `data` và `meta` gồm `page, per_page, total, last_page`. Mã 201 cho tạo mới, 200 cho đọc hoặc thay đổi, 202 khi chờ xử lý và 204 khi không có nội dung.
 - Cách ghi `CRUD /path` dưới đây nghĩa là `GET /path`, `GET /path/{id}`, `POST /path`, `PATCH /path/{id}`, `DELETE /path/{id}`. Nếu có lịch sử phải từ chối xóa hoặc vô hiệu hóa theo từng nghiệp vụ. Không cho trình duyệt tự quyết vai trò, người sở hữu, giá cuối hoặc trạng thái đã thu.
+
+### Thử kết nối với backend
+
+Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `http://localhost:5173` gọi `GET http://localhost:8080/api/v1/health`. Kết quả `200 {"status":"ok"}` cho biết Laravel truy cập được các bảng đại diện của shop và RAG. Khi truy vấn kiểm tra gặp lỗi kết nối hoặc thiếu bảng, API trả `503 {"status":"unavailable"}`. Đây là route kiểm tra dịch vụ, không trả thông tin tài khoản hay cấu hình kết nối. Dùng `/up` để kiểm tra Laravel riêng.
 
 ## 2. Danh sách API và người chịu trách nhiệm
 
