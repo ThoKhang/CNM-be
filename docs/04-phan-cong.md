@@ -2,6 +2,8 @@
 
 [Thư mục tài liệu](README.md) · Nhóm 7ae · Bản kế hoạch ngày 19/12/2026
 
+Mở [công việc chi tiết của từng thành viên](11-cong-viec-tung-thanh-vien.md) để tra theo tên, xem đầu việc FE và BE cạnh nhau, đối chiếu ngày bàn giao và tình huống cần thử.
+
 ## 1. Phân công theo kết quả bàn giao
 
 Đề tài của nhóm là website bán xe đạp và phụ kiện. Mỗi người phụ trách một phần từ giao diện tới API, có người duyệt chéo và kết quả cần chứng minh. Khang điều phối tích hợp, Châu biên tập PDF. Giờ bên dưới là ước lượng dùng lập lịch, cần đối chiếu lịch học ngày 19/12. Ba thành viên tên Huy dùng mã MH, DH và CH.
