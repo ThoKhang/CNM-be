@@ -24,7 +24,7 @@ Giữ ba lựa chọn của nhóm là **ReactJS, Laravel và MySQL**. Các công
 
 ### Laravel và MySQL trong CNM-be
 
-Mở Docker Desktop và chạy các lệnh tại gốc `CNM-be`. Lần đầu, làm theo [README](../README.md) để tạo `.env` riêng rồi chạy `docker compose up -d --build`. Khi làm xong, dùng `docker compose stop`. Lần sau dùng `docker compose start` nếu mã chưa đổi. Sau khi sửa hoặc nhận mã mới, chạy lại `docker compose up -d --build`.
+Mở Docker Desktop và chạy các lệnh tại gốc `CNM-be`. Lần đầu, làm theo [README](../README.md) để tạo `.env` riêng rồi chạy `docker compose -f compose.yaml -f compose.dev.yaml up -d --build`. Khi làm xong, dùng `docker compose stop`. Lần sau dùng `docker compose start`. Chế độ development dùng trực tiếp mã trong `api`, có Composer và PHPUnit. Bản đóng gói dùng `docker compose up -d --build`.
 
 Kiểm tra [health](http://localhost:8080/api/v1/health). Compose nạp 23 bảng trên volume mới và chạy migration hạ tầng, hiện có 30 bảng. Dùng các migration bổ sung cho thay đổi tiếp theo. Xem [Cài MySQL và Docker](10-cai-dat-mysql.md) nếu chạy trên macOS, Linux hoặc muốn dùng MySQL đã cài.
 
@@ -66,7 +66,7 @@ OPENAI_API_KEY=
 
 ## 3. Quy trình phát triển cục bộ
 
-Nếu chạy bằng Docker, sau khi cập nhật mã chỉ cần chạy lại theo mục 2. Các bước PHP dưới đây dành cho chế độ chạy trực tiếp, khi đã chọn DB đúng theo [mục 4 của hướng dẫn](10-cai-dat-mysql.md).
+Khi dùng Docker development, lưu PHP rồi gọi lại API hoặc chạy `docker compose exec api php artisan test`. Xem [README](../README.md) khi đổi thư viện hoặc cấu hình. Các bước PHP dưới đây dành cho chế độ chạy trực tiếp, khi đã chọn DB đúng theo [mục 4 của hướng dẫn](10-cai-dat-mysql.md).
 
 1. Trong `CNM/web` chạy `npm.cmd ci` rồi `npm.cmd run dev`. Trước PR chạy `npm.cmd run lint`, `npm.cmd run build` và script test nhóm đã khai báo. Theo dõi `package-lock.json` trên Git.
 2. Trong `CNM-be/api` chạy `composer install` theo `composer.lock`. Chỉ khi chưa có `.env` mới sao chép `.env.example`, điền cấu hình và tạo `APP_KEY` bằng `php artisan key:generate`. Không đổi khóa ứng dụng mỗi lần chạy.

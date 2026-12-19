@@ -1,6 +1,6 @@
 # Shop xe đạp · Backend Laravel
 
-Mở Docker Desktop và đợi Docker Engine sẵn sàng. Chạy các lệnh dưới đây trong PowerShell ở thư mục **CNM-be** chứa `compose.yaml` và `Dockerfile`. **Nếu đã chạy thành công, xem mục 2.**
+Mở Docker Desktop và đợi Docker Engine sẵn sàng. Chạy các lệnh trong PowerShell ở thư mục **CNM-be** chứa `compose.yaml` và `Dockerfile`. Nếu máy đã chạy backend và bạn muốn sửa PHP, chuyển thẳng đến **mục 2**.
 
 ## 1. Chạy lần đầu
 
@@ -17,10 +17,12 @@ Set-Location CNM-be
 docker run --rm --mount "type=bind,source=$($PWD.Path),target=/work" -w /work php:8.4-apache php tools/tao-env.php
 ```
 
-**Dựng và chạy Laravel cùng MySQL.**
+## 2. Chạy để lập trình Laravel
+
+Chạy một lần khi mới cài hoặc khi chuyển từ bản đóng gói sang development. Lệnh dùng lại MySQL và tệp người dùng của dự án.
 
 ```powershell
-docker compose up -d --build
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build
 docker compose ps
 ```
 
@@ -28,16 +30,32 @@ docker compose ps
 
 Docker tự cài thư viện, nạp [01-shop.sql](database/mysql/01-shop.sql) và [02-rag.sql](database/mysql/02-rag.sql) trên volume mới rồi chạy migration Laravel. Mỗi thành viên có MySQL riêng tại `127.0.0.1:3308`. Không cần nhập lại SQL.
 
-## 2. Các lần tiếp theo
+Sửa mã trong `api/app`, `api/routes`, `api/config`, `api/tests` rồi lưu. Gọi lại API hoặc chạy lại test để xem thay đổi. Tệp PHP tạo bằng Artisan trong container cũng xuất hiện trên máy. Thư viện Linux và cache trong Docker có volume riêng. Nếu có chạy queue worker thì cần khởi động lại worker sau khi sửa.
+
+Kiểm tra bằng các lệnh sau. Các bài test hiện tại mô phỏng truy vấn và API bên ngoài. Máy không cần cài thêm PHP hay Composer.
+
+```powershell
+docker compose exec api php artisan test
+docker compose exec api php vendor/bin/pint --test
+```
+
+Xem [cách thử EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) để chạy riêng các test RAG hoặc cấu hình một lần gọi OpenAI thật. Mặc định tính năng này tắt.
+
+## 3. Các lần tiếp theo
 
 | Khi nào | Lệnh trong thư mục `CNM-be` |
 | --- | --- |
 | Dừng khi làm xong, giữ dữ liệu | `docker compose stop` |
-| Mở lại sau khi đã dùng `stop` và mã chưa đổi | `docker compose start` |
-| Vừa sửa mã, kéo mã mới về hoặc đổi cấu hình | `docker compose up -d --build` |
-| Đã dùng `docker compose down` để gỡ container | `docker compose up -d` |
+| Mở lại đúng chế độ đã dùng sau `stop` | `docker compose start` |
+| Vừa thêm migration khi đang phát triển | `docker compose exec api php artisan migrate` |
+| Đổi `CNM-be/.env` hoặc đã dùng `down` | `docker compose -f compose.yaml -f compose.dev.yaml up -d` |
+| Đổi Dockerfile hoặc cập nhật `composer.lock` | `docker compose -f compose.yaml -f compose.dev.yaml up -d --build` |
 | Kiểm tra trạng thái | `docker compose ps -a` |
 
 Giữ volume MySQL để bảo toàn dữ liệu. Tránh `docker compose down -v` vì tùy chọn `-v` xóa cả volume.
+
+## 4. Bản đóng gói
+
+Dùng `docker compose up -d --build` để chạy bản đóng gói, ví dụ khi kiểm tra bản bàn giao. Chế độ này sao chép mã vào image và bỏ các gói phát triển. Cần build lại khi mã thay đổi. Hai chế độ dùng chung tên dịch vụ và cổng. Muốn quay lại development, chạy lệnh mục 2.
 
 [Xem hướng dẫn MySQL, Workbench, Linux và macOS](docs/10-cai-dat-mysql.md) · [Tài liệu nhóm](docs/README.md) · [Hợp đồng API](docs/08-hop-dong-api.md) · [Quy ước Git](docs/09-quy-uoc-git.md)
