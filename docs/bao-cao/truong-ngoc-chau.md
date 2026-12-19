@@ -1,7 +1,7 @@
 # BE-NC · Trương Ngọc Châu
 
 **API hồ sơ, địa chỉ, đánh giá, queue và Mailtrap**  
-Backend · Laravel và PostgreSQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
+Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
 
 [Mục lục repo](../README.md) · [Phiếu FE của Trương Ngọc Châu](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/truong-ngoc-chau.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md)
 
@@ -42,9 +42,9 @@ MH giao giao diện xác thực và loại mã. CH giao đơn, dòng và sự ki
 
 Hạn tháng 12 thuộc năm 2026, tháng 01 thuộc năm 2027. Đánh dấu sau khi có minh chứng trong phần báo cáo bên dưới.
 
-- [ ] **BE-NC-1 · 20–23/12** — Tạo dia_chi_nguoi_dung với chỉ mục mặc định, policy theo chủ, đổi mặc định trong transaction. Thử SMTP Mailtrap trước 22/12. Địa chỉ trả ID dùng được ngay khi checkout.
-- [ ] **BE-NC-2 · 24–26/12** — Cập nhật hồ sơ allowlist, cấm sửa vai trò. Xác thực ảnh, lưu an toàn. Tạo lich_su_gui_mail và mẫu xác thực, reset với MH. Bảo vệ bí mật trong payload queue và log.
-- [ ] **BE-NC-3 · 27–29/12** — Tạo danh_gia sau chi_tiet_don_hang. Nối đúng chủ, sản phẩm và trạng thái da_giao. API trung bình, lọc và lịch sử. API nhật ký thư chỉ admin, ghi loại, kết quả và lỗi an toàn.
+- [ ] **BE-NC-1 · 20–23/12** — Ánh xạ dia_chi_nguoi_dung, kiểm khóa duy nhất cho địa chỉ mặc định, policy theo chủ, đổi mặc định trong transaction. Thử SMTP Mailtrap trước 22/12. Địa chỉ trả ID dùng được ngay khi checkout.
+- [ ] **BE-NC-2 · 24–26/12** — Cập nhật hồ sơ allowlist, cấm sửa vai trò. Xác thực ảnh, lưu an toàn. Mở rộng lich_su_gui_mail chống gửi lặp, tạo mẫu xác thực, reset với MH. Bảo vệ bí mật trong payload queue và log.
+- [ ] **BE-NC-3 · 27–29/12** — Ánh xạ danh_gia và kiểm FK đến chi_tiet_don_hang. Nối đúng chủ, sản phẩm và trạng thái da_giao. API trung bình, lọc và lịch sử. API nhật ký thư chỉ admin, ghi loại, kết quả và lỗi an toàn.
 - [ ] **BE-NC-4 · 30/12** — Kiểm 1–5 sao và unique theo dòng, lọc admin. Chốt sự kiện thư với CH, DQ, dùng mã sự kiện của MH, ghi nhận lỗi tạm thời hoặc mất phản hồi SMTP để MH kiểm soát retry.
 - [ ] **BE-NC-5 · 31/12–02/01** — Kiểm đủ xác thực, reset, trả tiền, xác nhận đơn, đang giao, đã giao, hủy, hoàn. Đối chiếu nguồn phát, job, log và hộp thư. Kiểm chương DB trong PDF theo migration thật.
 
@@ -99,7 +99,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 ### Chốt bàn giao
 
-- [ ] Đã đính kèm kết quả test PostgreSQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
+- [ ] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
 - [ ] Đã nêu cách chạy lại, lỗi còn tồn tại và phần ngoài phạm vi.
 - [ ] Đã liên kết PR của cả hai repo và cập nhật dòng phụ trách trong bảng kiểm chung sau khi được duyệt.
 - [ ] Đã gửi phần PDF, chuẩn bị demo và xác nhận không còn dữ liệu nhạy cảm trong bằng chứng.

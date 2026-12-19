@@ -4,7 +4,7 @@
 
 ## 1. Nên học gì trước
 
-Giữ ba lựa chọn của nhóm là **ReactJS, Laravel và PostgreSQL**. Các công nghệ còn lại dưới đây là đề xuất để xử lý vấn đề cụ thể của đồ án. Mốc phiên bản là cấu hình tham khảo cho dự án mới, cần khóa theo bản chạy được trên máy nhóm. Chưa có `package.json` hay `composer.json` ở hai repo tại lúc viết.
+Giữ ba lựa chọn của nhóm là **ReactJS, Laravel và MySQL**. Các công nghệ còn lại dưới đây là đề xuất để xử lý vấn đề cụ thể của đồ án. Mốc phiên bản là cấu hình tham khảo cho dự án mới, cần khóa theo bản chạy được trên máy nhóm. Chưa có `package.json` hay `composer.json` ở hai repo tại lúc viết.
 
 | Công nghệ và tài liệu | Vì sao dùng cho shop | Bài thực hành và người thử |
 | --- | --- | --- |
@@ -12,10 +12,10 @@ Giữ ba lựa chọn của nhóm là **ReactJS, Laravel và PostgreSQL**. Các 
 | [React Router](https://reactrouter.com/start/declarative/installation) và [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/query-invalidation) | Lưu bộ lọc trên URL, đồng bộ dữ liệu máy chủ, nạp lại dữ liệu liên quan khi ghi thành công | NH đi từ tìm kiếm sang chi tiết rồi quay lại. CH đổi giỏ và kiểm huy hiệu số lượng |
 | [Laravel 13](https://laravel.com/docs/13.x/releases), PHP 8.4 và Composer | Một API cho cả cửa hàng, quản trị và chatbot. Dùng Request để kiểm dữ liệu, Resource để định dạng JSON, Policy kiểm quyền, Service xử lý giao dịch | MH dựng health, phiên và test sai vai trò. Kiểm tra phiên bản các gói khi cài |
 | [Sanctum](https://laravel.com/docs/13.x/sanctum), [Socialite](https://laravel.com/docs/13.x/socialite) và [Policy](https://laravel.com/docs/13.x/authorization) | Cookie phiên cho SPA cùng miền chính, đăng nhập Google/Facebook và quyền theo đối tượng | MH thử hai trình duyệt, kiểm khóa tài khoản và gỡ liên kết |
-| [PostgreSQL 17](https://www.postgresql.org/docs/17/), [khóa dòng](https://www.postgresql.org/docs/17/explicit-locking.html), JSONB và chỉ mục có điều kiện | Tiền và tồn có ràng buộc chặt. JSONB chứa thông số thay đổi theo xe | DH và CH mở hai giao dịch trên DB thử tranh SKU cuối và chứng minh chỉ một bên giữ được |
+| [MySQL 8.4](https://dev.mysql.com/doc/refman/8.4/en/), InnoDB, [khóa dòng](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html) và JSON | Lưu tiền, tồn và đơn có ràng buộc. Thông số từng xe dùng JSON | DH và CH mở hai giao dịch trên DB thử để tranh SKU cuối và chứng minh chỉ một bên giữ được |
 | [Laravel Queue](https://laravel.com/docs/13.x/queues), [Scheduler](https://laravel.com/docs/13.x/scheduling), [Mailtrap Email Sandbox](https://docs.mailtrap.io/email-sandbox/setup/sandbox-smtp-integration) | Gửi thư, thử lại, chạy hết hạn theo lịch, quan sát mail thử | NC dừng worker, tạo đơn, chạy lại worker rồi đối chiếu mail và log. CH kiểm lịch |
 | [Stripe Checkout](https://docs.stripe.com/checkout/fulfillment?ui=full-page) và [webhook](https://docs.stripe.com/webhooks) | Trang trả tiền do Stripe cung cấp, xử lý kết quả ở BE khi khách rời trang | DQ thanh toán bằng dữ liệu [thử nghiệm](https://docs.stripe.com/testing), đóng tab và xác nhận BE vẫn ghi nhận |
-| [pgvector](https://github.com/pgvector/pgvector) + [tìm toàn văn](https://www.postgresql.org/docs/17/textsearch-controls.html) + RAG | Tìm câu gần nghĩa và từ khóa kỹ thuật cùng trong PostgreSQL. Kết hợp thông tin SKU đang bán | TK so sánh “xe đi làm” với “xe di chuyển hằng ngày” và một SKU chính xác |
+| [FULLTEXT](https://dev.mysql.com/doc/refman/8.4/en/fulltext-natural-language.html), [JSON_TABLE](https://dev.mysql.com/doc/refman/8.4/en/json-table-functions.html) và RAG | MySQL tìm từ khóa, tách vector JSON thành số để tính cosine trong kho demo. Giá, tồn tra trực tiếp theo SKU | TK thử [truy vấn kết hợp](../database/queries/rag.sql), so với chỉ từ khóa, kiểm dữ liệu ngoài phạm vi và đo thời gian |
 | [Playwright](https://playwright.dev/docs/intro) và [Laravel HTTP Tests](https://laravel.com/docs/13.x/http-tests) | Tái hiện luồng qua trình duyệt, kiểm phản hồi, quyền và DB | Mỗi người thêm một ca thành công và ít nhất một ca bị từ chối cho phần mình |
 
 **Ưu tiên học** theo trình tự có thể giao hàng. Ngày đầu tập trung Git, HTTP, React, Laravel, migration. Tiếp theo học phiên, transaction, xác thực mạng xã hội và thử kết nối nhà cung cấp. Học queue, webhook và tìm kiếm vector theo phần được giao. Có thể dùng queue và cache bằng DB để giảm hạ tầng. Chưa cần thêm Redis, máy chủ vector độc lập, microservice, huấn luyện mô hình hay WebSocket nếu polling đáp ứng được demo.
@@ -36,38 +36,82 @@ composer --version
 docker compose version
 ```
 
-Chọn Node.js 24, PHP 8.4 có `pdo_pgsql`, `mbstring`, `openssl`, `curl`, `fileinfo` và các extension Composer yêu cầu. Có thể dùng PostgreSQL cài trực tiếp với pgvector tương thích hoặc Docker. Nhóm ghi phiên bản thật vào README sau khi thử. Không coi việc tìm thấy lệnh là đã kết nối được DB.
+Chọn Node.js 24 và PHP 8.4 có `pdo_mysql`, `mbstring`, `openssl`, `curl`, `fileinfo` cùng các extension Composer yêu cầu. Kiểm tra `php -m | Select-String pdo_mysql`. Cơ sở dữ liệu có thể dựng ngay. Phần tạo ứng dụng bên dưới dành cho người khởi tạo lần đầu.
 
-### Cơ sở dữ liệu phát triển
+### Dựng MySQL cho shop xe đạp
 
-TK đề xuất tạo `CNM-be/compose.yaml` sau khi thống nhất. Ví dụ dành cho máy cá nhân. Biến mật khẩu quản trị của Docker nằm ở tệp môi trường riêng của Compose ngoài Git. Laravel dùng tài khoản ứng dụng riêng.
+Chọn **một** trong hai cách dưới đây. Thực hiện từ `CNM-be`. Bản SQL dùng InnoDB và `utf8mb4`. Dùng MySQL 8.4 cho Docker, hoặc MySQL cài sẵn từ 8.0.16 để có [CHECK](https://dev.mysql.com/doc/refman/8.4/en/create-table-check-constraints.html). Đã thử tệp SQL trên 8.0.46.
 
-```yaml
-services:
-  db:
-    image: pgvector/pgvector:pg17
-    environment:
-      POSTGRES_DB: shop_xe_dap
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Can dat mat khau cho DB cuc bo}
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-volumes:
-  pgdata:
+> **Có dữ liệu sẵn thì sao lưu trước.** Tệp `CNM/Shop_Xe_Dap_MySQL.sql` tự chọn `shop_xe_dap` và chứa 21 lệnh xóa bảng. Để khởi tạo, dùng [01-shop.sql](../database/mysql/01-shop.sql) và [02-rag.sql](../database/mysql/02-rag.sql) trong BE. Nếu DB đã có đủ 21 bảng đúng cấu trúc gốc, kiểm tra trên bản sao rồi chỉ nạp 02. Nếu đã có đủ 23 bảng, bỏ qua cả hai tệp. Khi lược đồ khác, đối chiếu `SHOW CREATE TABLE` và viết migration cho phần thiếu.
+
+**Cách A · Docker Compose**
+
+1. Tạo `.env` riêng từ [tệp mẫu](../.env.example) ở gốc BE. Giữ nguyên tệp đang dùng nếu đã có.
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 ```
 
-Từ `CNM-be` chạy `docker compose up -d db` rồi `docker compose exec db psql -U postgres -d shop_xe_dap`. Trong psql, quản trị viên khởi tạo DB thử riêng và vai trò phát triển. Chỉ tạo lần đầu, đặt mật khẩu qua lời nhắc `\password`.
+2. Điền hai mật khẩu khác nhau cho `DB_PASSWORD` và `MYSQL_ROOT_PASSWORD`. Nếu máy đã chạy MySQL trên 3306, đặt `DB_PORT=3307` tại đây và trong `api/.env`. [Compose](../compose.yaml) chỉ mở cổng trên 127.0.0.1. Laravel chạy trên máy dùng cổng đã chọn. Trong mạng Compose tên máy là `db` và cổng nội bộ vẫn là 3306.
+3. Kiểm tra cấu hình và khởi động dịch vụ.
+
+```powershell
+docker compose config --quiet
+docker compose up -d db
+docker compose ps
+docker compose logs --tail=60 db
+docker compose exec db mysql -u shop_app -p shop_xe_dap
+```
+
+Lệnh cuối yêu cầu mật khẩu ứng dụng. Nếu đổi tên DB hoặc tài khoản, sửa lệnh cho khớp. [Image MySQL](https://hub.docker.com/_/mysql) chạy 01 rồi 02 trong `/docker-entrypoint-initdb.d` khi khởi tạo vùng dữ liệu trống. Với volume đã có dữ liệu, thay `.env` hoặc khởi động lại sẽ không tạo lại tài khoản hay bảng. Nếu lỗi giữa chừng, xem log và kiểm kê phần đã tạo. Dừng bằng `docker compose stop db`, giữ volume.
+
+**Cách B · MySQL cài sẵn hoặc Workbench**
+
+Kết nối tới máy chủ cục bộ bằng tài khoản quản trị. Ví dụ `mysql -h 127.0.0.1 -P 3306 -u root -p`. Chỉ chạy phần tạo mới nếu tên DB và tài khoản chưa được dùng. Thay chuỗi mật khẩu bằng giá trị riêng trước khi chạy. Đây là tài khoản phát triển cần quyền tạo và sửa bảng trong DB cá nhân.
 
 ```sql
-CREATE ROLE shop_app LOGIN;
-\password shop_app
-CREATE EXTENSION IF NOT EXISTS vector;
-GRANT USAGE, CREATE ON SCHEMA public TO shop_app;
-SELECT extversion FROM pg_extension WHERE extname = 'vector';
+CREATE DATABASE shop_xe_dap CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'shop_app'@'localhost' IDENTIFIED BY '<mat-khau-rieng>';
+GRANT ALL PRIVILEGES ON shop_xe_dap.* TO 'shop_app'@'localhost';
 ```
 
-Tạo DB thử độc lập, ví dụ `shop_xe_dap_test`, cấp quyền tương tự và bật extension trong **từng DB** dùng RAG. Không trỏ test xóa dữ liệu vào DB phát triển hay DB dùng chung. Nếu cổng 5432 bận, đổi cổng bên trái và `DB_PORT` trên máy chủ. Khóa phiên bản image cụ thể sau khi nhóm chạy ổn.
+Kết nối lại bằng `mysql -h 127.0.0.1 -P 3306 -u shop_app -p shop_xe_dap` từ thư mục `CNM-be`. Trong trình khách MySQL, xác nhận đúng schema trống. Chạy lần lượt hai lệnh `SOURCE`, dừng nếu thấy lỗi. Trong Workbench chọn schema mặc định, mở và chạy từng tệp SQL theo đúng thứ tự.
+
+```sql
+SELECT DATABASE(), VERSION();
+SHOW TABLES;
+SOURCE database/mysql/01-shop.sql
+SOURCE database/mysql/02-rag.sql
+```
+
+**Kiểm tra chung sau khi nạp**
+
+```sql
+SELECT DATABASE(), VERSION(), @@session.time_zone;
+SELECT ENGINE, TABLE_COLLATION, COUNT(*) AS so_bang
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'
+GROUP BY ENGINE, TABLE_COLLATION;
+SELECT CONSTRAINT_TYPE, COUNT(*) AS so_luong
+FROM information_schema.TABLE_CONSTRAINTS
+WHERE CONSTRAINT_SCHEMA = DATABASE()
+GROUP BY CONSTRAINT_TYPE;
+SHOW INDEX FROM doan_tri_thuc WHERE Key_name = 'ft_doan_tu_khoa';
+```
+
+Trước khi thêm migration Laravel, kết quả phải có 23 bảng InnoDB, 23 khóa chính, 31 UNIQUE, 30 khóa ngoại, 114 CHECK và chỉ mục FULLTEXT. Chưa có sản phẩm mẫu sau khi chỉ nạp SQL. Thống nhất dùng UTC cho thời gian ghi, tính ngày báo cáo theo giờ Việt Nam.
+
+**DB kiểm thử độc lập**
+
+Dùng tài khoản quản trị trên máy cá nhân hoặc `docker compose exec db mysql -u root -p`. Tạo DB `shop_xe_dap_test` và tài khoản riêng chỉ có quyền trong DB này. Với Docker, tài khoản truy cập từ máy chủ dùng host `'%'` trong mạng container. Giữ cổng Compose ở 127.0.0.1. Với MySQL cục bộ dùng `'localhost'`.
+
+```sql
+CREATE DATABASE shop_xe_dap_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'shop_test'@'localhost' IDENTIFIED BY '<mat-khau-test-rieng>';
+GRANT ALL PRIVILEGES ON shop_xe_dap_test.* TO 'shop_test'@'localhost';
+```
+
+Trên Docker, thay cả hai `'localhost'` trong ví dụ bằng `'%'`. Chọn `USE shop_xe_dap_test;` rồi chạy `SOURCE /docker-entrypoint-initdb.d/01-shop.sql` và `SOURCE /docker-entrypoint-initdb.d/02-rag.sql` trong mysql. Nếu cài trực tiếp, dùng đường dẫn của cách B. Kiểm lại `SELECT DATABASE();` trước từng lần nạp.
 
 ### FE do NH khởi tạo trong CNM
 
@@ -84,25 +128,38 @@ Nếu dùng JavaScript thuần thì chọn template `react` thay vì `react-ts` 
 ### BE do MH khởi tạo trong CNM-be
 
 ```powershell
-composer create-project laravel/laravel api "13.*"
+composer create-project laravel/laravel api "13.*" --no-scripts
 Set-Location api
-php artisan install:api
-composer require laravel/socialite stripe/stripe-php
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 ```
 
-Kiểm tra migration mặc định trước khi áp dụng lên PostgreSQL. Nếu công cụ đề nghị migrate ngay khi chưa chốt DB, để sau. Thống nhất một mô hình xác thực `nguoi_dung`, loại bỏ việc tạo hai bộ bảng nghiệp vụ song song ngay trong thiết kế migration ban đầu. Giữ bảng hạ tầng cần thiết cho session, cache và queue. Cài xong chạy `composer check-platform-reqs`.
+Sửa các dòng `DB_*` trong `api/.env` theo [cấu hình MySQL](../.env.example) và mật khẩu ứng dụng. Bỏ biến `DB_URL` cũ nếu nó ghi đè cấu hình. Chỉ chuyển các biến `DB_*` từ Compose. Không đặt mật khẩu quản trị trong Laravel, FE hoặc Git. Chỉnh `api/.env.example` cho máy mới, để trống mật khẩu. Kiểm tra kết nối `mysql` trong [config/database.php](https://laravel.com/docs/13.x/database), đặt `'timezone' => '+00:00'` cho phiên MySQL và dùng UTC ở ứng dụng.
+
+```powershell
+composer dump-autoload
+php artisan key:generate
+php artisan config:clear
+php artisan db:show --database=mysql
+php artisan install:api
+composer require laravel/socialite stripe/stripe-php
+composer check-platform-reqs
+```
+
+Nếu công cụ hỏi chạy migration, hoãn đến khi đã kiểm tra bảng mặc định. Dùng model `nguoi_dung` cho xác thực, tránh tạo thêm `users`. Giữ các bảng hạ tầng cần dùng cho session, cache, queue và Sanctum. Không tạo lại 23 bảng đã nạp. Kiểm tra FK trong migration bổ sung, rồi chạy `php artisan migrate --seed` khi đã có seeder. Tránh `migrate:fresh` với cách nạp này vì lệnh có thể xóa các bảng nền mà migration không dựng lại.
 
 Ví dụ các biến cho `api/.env.example`. Thay giá trị rỗng trong `.env` cá nhân. Cấu hình các biến tích hợp trong `config/services.php` và đọc qua `config()` trong dịch vụ. Tên biến dịch vụ bên ngoài là quy ước nhóm.
 
 ```dotenv
 APP_URL=http://localhost:8000
 FRONTEND_URL=http://localhost:5173
-DB_CONNECTION=pgsql
+DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
-DB_PORT=5432
+DB_PORT=3306
 DB_DATABASE=shop_xe_dap
 DB_USERNAME=shop_app
 DB_PASSWORD=
+DB_CHARSET=utf8mb4
+DB_COLLATION=utf8mb4_0900_ai_ci
 SESSION_DRIVER=database
 SANCTUM_STATEFUL_DOMAINS=localhost:5173
 QUEUE_CONNECTION=database
@@ -127,9 +184,9 @@ OPENAI_API_KEY=
 
 1. Trong `CNM/web` chạy `npm.cmd ci` rồi `npm.cmd run dev`. Trước PR chạy `npm.cmd run lint`, `npm.cmd run build` và script test nhóm đã khai báo. Theo dõi `package-lock.json` trên Git.
 2. Trong `CNM-be/api` chạy `composer install` theo `composer.lock`. Chỉ khi chưa có `.env` mới sao chép `.env.example`, điền cấu hình và tạo `APP_KEY` bằng `php artisan key:generate`. Không đổi khóa ứng dụng mỗi lần chạy.
-3. Kiểm tra lại DB mục tiêu và migration. Trên DB cá nhân mới chạy `php artisan migrate --seed`. Các lần sau chạy `php artisan migrate` và chỉ seed lại khi seeder hỗ trợ chạy lặp. Chạy `php artisan storage:link` nếu sử dụng ổ public cho ảnh.
+3. Kiểm tra lại DB mục tiêu và migration. Trên DB cá nhân đã nạp 01 và 02, chạy `php artisan migrate --seed`. Các lần sau chạy `php artisan migrate` và chỉ seed lại khi seeder hỗ trợ chạy lặp. Chạy `php artisan storage:link` nếu sử dụng ổ public cho ảnh.
 4. Mở ba terminal trong `api` cho `php artisan serve --host=localhost --port=8000`, `php artisan queue:work --tries=3` và `php artisan schedule:work`. Kiểm tra `php artisan route:list`, `php artisan schedule:list`. Worker chạy lâu cần khởi động lại khi đổi mã.
-5. Tạo cấu hình test riêng dùng PostgreSQL thử. Xác nhận tên DB test trước `php artisan test`. Không chỉ thử SQLite cho khóa dòng, jsonb, chỉ mục có điều kiện và vector. Tạo dữ liệu seed đã mô tả trong [hợp đồng](08-hop-dong-api.md).
+5. Cấu hình `api/.env.testing` với `DB_CONNECTION=mysql`, `DB_DATABASE=shop_xe_dap_test` và tài khoản `shop_test`. Kiểm tra `phpunit.xml` để bỏ cấu hình SQLite hoặc `:memory:` ghi đè. Chạy `php artisan config:clear`, `php artisan db:show --env=testing`, xác nhận DB thử rồi mới `php artisan migrate --env=testing --seed` và `php artisan test`. Dùng transaction để cô lập dữ liệu từng ca khi phù hợp. Ca thử hai kết nối cần dữ liệu đã commit trong DB thử. Dữ liệu mẫu theo [hợp đồng](08-hop-dong-api.md).
 
 ## 4. Các điểm dễ sai khi nối hai repo
 
@@ -168,13 +225,13 @@ Trong [Eloquent](https://laravel.com/docs/13.x/eloquent) cấu hình `$table`, `
 | Dấu hiệu | Việc kiểm đầu tiên |
 | --- | --- |
 | 419 hoặc không giữ đăng nhập | Domain và port, CORS credentials, route lấy CSRF, cookie được trình duyệt nhận, stateful middleware, tránh dùng lẫn localhost và 127.0.0.1 ở URL web |
-| Báo thiếu driver | So `php --ini` và `php -m` của đúng PHP CLI dùng chạy Artisan, bật `pdo_pgsql` |
+| Báo thiếu driver | So `php --ini` và `php -m` của đúng PHP CLI dùng chạy Artisan, bật `pdo_mysql` |
 | Báo thiếu cột id hoặc updated_at | Sửa tên khóa và timestamp theo bảng thật |
 | Không nhận mail hoặc hết hạn không chạy | Đúng hộp Sandbox, queue worker, bảng failed_jobs, lịch đã đăng ký, múi giờ |
 | Chữ ký Stripe sai | Raw body, secret của đúng endpoint hoặc listener và đúng môi trường thử |
-| Báo không tồn tại vector | Máy chủ có cài extension, đúng DB đã bật, đúng độ dài embedding. Xem [hướng dẫn chatbot](06-chatbot-rag.md) |
+| Tìm kiếm RAG không ra kết quả | Kiểm tra 02-rag.sql, chỉ mục FULLTEXT, quyền công khai, ngày duyệt, mã mẫu, tên model và mảng JSON đủ 1.536 số. Xem [hướng dẫn chatbot](06-chatbot-rag.md) |
 
-Giữ lịch sử tự viết code và trích dẫn thư viện theo yêu cầu trong ảnh. Các ví dụ là hướng dẫn để nhóm triển khai và kiểm chứng. Chưa có thao tác cài đặt hoặc chạy ứng dụng nào trong bộ tài liệu này.
+Giữ lịch sử tự viết code và trích dẫn thư viện theo yêu cầu trong ảnh. Hai tệp khởi tạo và truy vấn RAG đã được thử trên MySQL 8.0.46. Cấu hình Compose đã qua kiểm tra cú pháp. Nhóm còn cần thử khởi động container 8.4, kết nối ứng dụng và chạy test tích hợp.
 
 ---
 

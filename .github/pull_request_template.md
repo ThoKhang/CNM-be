@@ -13,7 +13,7 @@
 | Luồng chính | | | Chưa chạy | |
 | Lỗi hoặc sai quyền | | | Chưa chạy | |
 
-- [ ] Đã chạy test PostgreSQL, kiểm quyền, migration, lỗi và dữ liệu trước/sau
+- [ ] Đã chạy test MySQL, kiểm quyền, migration, lỗi và dữ liệu trước/sau
 - [ ] Đã cập nhật phiếu BE và dẫn đúng phiên bản kiểm thử
 - [ ] Đã ghi rõ điểm chưa kiểm chứng, cách khôi phục và ảnh hưởng đến repo kia
 

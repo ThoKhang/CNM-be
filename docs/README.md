@@ -1,12 +1,14 @@
 # Shop xe đạp trực tuyến · Nhóm 7ae · Backend
 
-**Ngày lập 19/12/2026** · ReactJS trên `CNM` · Laravel và PostgreSQL trên `CNM-be`
+**Ngày lập 19/12/2026** · ReactJS trên `CNM` · Laravel và MySQL trên `CNM-be`
 
 Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt hàng, thanh toán qua Stripe rồi theo dõi giao hàng. Quản trị viên quản lý hàng, kho, giao dịch và hỗ trợ khách. Chatbot giải thích dựa trên tài liệu được duyệt và kiểm tra lại sản phẩm đang bán.
 
 > **Đề tài đã chốt là website bán xe đạp và phụ kiện.** Nhóm hoàn thiện bản nộp ngày 07/01/2027, sẵn sàng trước mốc 08/01 trong ảnh giao bài. Bản thiết kế ghi 11/01 nên TK cần xác nhận giờ và kênh nộp chính thức. Kế hoạch theo dõi đến hết 10/01.
 
 ## Bắt đầu trong 10 phút
+
+**Dựng MySQL** theo [hướng dẫn ở mục 2](05-cong-nghe.md). Dùng hai tệp trong `CNM-be/database/mysql` cho DB trống. Tệp SQL gốc trong `CNM` có lệnh xóa bảng. React chỉ kết nối tới API Laravel.
 
 1. Đọc mô tả và đánh giá. Hai repo ban đầu chưa có ứng dụng chạy được.
 2. Mở lịch và hai phiếu mang tên mình. Chốt với người phối hợp trường dữ liệu, lỗi và ngày bàn giao. Tạo nhánh theo mẫu trong phiếu.
@@ -15,7 +17,7 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 ## Tài liệu chung
 
 1. [Mô tả dự án](01-mo-ta-du-an.md) — Dự án bán xe gì, ai sử dụng, cách đặt hàng và cách nghiệm thu.
-2. [Đánh giá hiện trạng](02-danh-gia-hien-trang.md) — Hiện trạng hai repo, mâu thuẫn tài liệu và phương án chuyển PostgreSQL.
+2. [Đánh giá hiện trạng](02-danh-gia-hien-trang.md) — Hiện trạng hai repo, mâu thuẫn tài liệu và cách triển khai MySQL.
 3. [Kế hoạch 19/12/2026 – 10/01/2027](03-ke-hoach-23-ngay.md) — Lịch từng ngày, ước lượng, điểm kiểm tra và phương án khi chậm.
 4. [Phân công bảy thành viên](04-phan-cong.md) — Phụ trách từng phần, phối hợp, quy tắc Git và báo cáo.
 5. [Hướng dẫn công nghệ](05-cong-nghe.md) — Công nghệ, tài liệu chính thức, cách dựng môi trường và bài tập thử.
@@ -26,7 +28,7 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 
 ## Phiếu giao việc và báo cáo
 
-| Thành viên | Phần việc | ReactJS | Laravel và PostgreSQL |
+| Thành viên | Phần việc | ReactJS | Laravel và MySQL |
 | --- | --- | --- | --- |
 | Phạm Minh Huy (MH) | Xác thực đa kênh, quản lý phiên, phân quyền và phục hồi tác vụ mail | [FE-MH](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/pham-minh-huy.md) | [BE-MH](bao-cao/pham-minh-huy.md) |
 | Nguyễn Huỳnh (NH) | Tìm kiếm theo SKU, đồng bộ bộ lọc, tối ưu truy vấn và dashboard | [FE-NH](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/nguyen-huynh.md) | [BE-NH](bao-cao/nguyen-huynh.md) |

@@ -1,7 +1,7 @@
 # BE-CH · Trần Công Huy
 
 **Giỏ, báo giá, giao dịch đặt, chuyển bước và xử lý hết hạn**  
-Backend · Laravel và PostgreSQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
+Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
 
 [Mục lục repo](../README.md) · [Phiếu FE của Trần Công Huy](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/tran-cong-huy.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md)
 
@@ -42,7 +42,7 @@ MH giao chủ phiên, DH giao hàm ghi sổ, NC giao địa chỉ. DQ và CH ch�
 
 Hạn tháng 12 thuộc năm 2026, tháng 01 thuộc năm 2027. Đánh dấu sau khi có minh chứng trong phần báo cáo bên dưới.
 
-- [ ] **BE-CH-1 · 21–24/12** — Tạo gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
+- [ ] **BE-CH-1 · 21–24/12** — Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
 - [ ] **BE-CH-2 · 25–26/12** — Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
 - [ ] **BE-CH-3 · 27–28/12** — Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
 - [ ] **BE-CH-4 · 29–30/12** — Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
@@ -69,7 +69,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Công Huy qu
 - [ ] **BE-CH-T2** — Đặt hai dòng có một dòng hết hàng thì DB, giỏ và lịch sử nguyên vẹn.
 - [ ] **BE-CH-T3** — User B không đọc được đơn A. Chuyển thẳng từ chờ trả sang giao bị chặn. Hủy lặp không trùng lịch sử.
 
-- [ ] **BE-CH-T4** — Dùng hai kết nối PostgreSQL độc lập cho hai khách mua chiếc cuối. Cho callback và lịch hết hạn chạy cùng lúc rồi chạy lại theo thứ tự ngược. Đối chiếu đơn, số dư và các dòng sổ.
+- [ ] **BE-CH-T4** — Dùng hai kết nối MySQL độc lập cho hai khách mua chiếc cuối. Cho callback và lịch hết hạn chạy cùng lúc rồi chạy lại theo thứ tự ngược. Đối chiếu đơn, số dư và các dòng sổ.
 
 **Bằng chứng cần có** — Test API giỏ và đơn, tổng tiền đối chiếu theo dòng, log mốc chuyển, nhật ký lúc webhook đến trùng thời điểm hết hạn và ảnh lịch sử giữ/trả đã ẩn khách.
 
@@ -96,7 +96,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 ### Chốt bàn giao
 
-- [ ] Đã đính kèm kết quả test PostgreSQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
+- [ ] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
 - [ ] Đã nêu cách chạy lại, lỗi còn tồn tại và phần ngoài phạm vi.
 - [ ] Đã liên kết PR của cả hai repo và cập nhật dòng phụ trách trong bảng kiểm chung sau khi được duyệt.
 - [ ] Đã gửi phần PDF, chuẩn bị demo và xác nhận không còn dữ liệu nhạy cảm trong bằng chứng.

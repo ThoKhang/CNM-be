@@ -1,7 +1,7 @@
 # BE-NH · Nguyễn Huỳnh
 
 **API phân loại, tìm SKU và tổng hợp dashboard**  
-Backend · Laravel và PostgreSQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
+Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
 
 [Mục lục repo](../README.md) · [Phiếu FE của Nguyễn Huỳnh](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/nguyen-huynh.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md)
 
@@ -42,13 +42,13 @@ DH cần ID hãng, danh mục ngày 21/12. Dùng chung điều kiện hiển th�
 
 Hạn tháng 12 thuộc năm 2026, tháng 01 thuộc năm 2027. Đánh dấu sau khi có minh chứng trong phần báo cáo bên dưới.
 
-- [ ] **BE-NH-1 · 20–21/12** — Migration thuong_hieu, danh_muc. Seed cây hai cấp và hãng có trạng thái hiển thị. Chốt slug, phân trang, thứ tự ổn định với DH.
+- [ ] **BE-NH-1 · 20–21/12** — Ánh xạ thuong_hieu, danh_muc. Viết migration chặn trùng tên danh mục gốc sau khi kiểm tra dữ liệu. Seed cây hai cấp và hãng có trạng thái hiển thị. Chốt slug, phân trang, thứ tự ổn định với DH.
 - [ ] **BE-NH-2 · 22–24/12** — API public và admin CRUD, quyền, logo, chống cha con vòng lặp, trùng tên cùng cha kể cả gốc, từ chối xóa khi có tham chiếu. Quy định ẩn cả nhánh.
 - [ ] **BE-NH-3 · 25–27/12** — Gom điều kiện biến thể vào cùng truy vấn tồn tại, tính giá thấp nhất thỏa lọc, giới hạn sort và phân trang, xử lý tìm không dấu. Kiểm tra số truy vấn khi tải danh sách.
 - [ ] **BE-NH-4 · 28/12** — /home trả cấu hình banner, nhóm mới, nổi bật theo cờ DH, bán chạy theo số lượng đã giao và theo danh mục. Không đưa SKU tắt vào kết quả.
 - [ ] **BE-NH-5 · 31/12–02/01** — /admin/dashboard tổng hợp theo khoảng ngày Việt Nam. Tính thu và hoàn riêng trước khi nối dòng hàng. Trả đủ 13 chỉ số và danh sách A02, nhóm tồn kho chụp tại thời điểm xem.
 
-- [ ] **BE-NH-6 · 25–27/12 và 02/01** — Cung cấp một dịch vụ locBienThe cho API và RAG. Chuẩn hóa truy vấn có/không dấu, giữ phân biệt mã SKU. Dùng EXPLAIN (ANALYZE, BUFFERS) trên truy vấn SELECT với dữ liệu thử, so số truy vấn và thời gian trước/sau tối ưu. Kiểm case dashboard hoàn tiền khác ngày thu.
+- [ ] **BE-NH-6 · 25–27/12 và 02/01** — Cung cấp một dịch vụ locBienThe cho API và RAG. Chuẩn hóa truy vấn có/không dấu, giữ phân biệt mã SKU. Dùng `EXPLAIN ANALYZE` (MySQL 8.0.18 trở lên) trên truy vấn SELECT với dữ liệu thử, so số truy vấn và thời gian trước/sau tối ưu. Kiểm case dashboard hoàn tiền khác ngày thu.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -95,7 +95,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 ### Chốt bàn giao
 
-- [ ] Đã đính kèm kết quả test PostgreSQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
+- [ ] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
 - [ ] Đã nêu cách chạy lại, lỗi còn tồn tại và phần ngoài phạm vi.
 - [ ] Đã liên kết PR của cả hai repo và cập nhật dòng phụ trách trong bảng kiểm chung sau khi được duyệt.
 - [ ] Đã gửi phần PDF, chuẩn bị demo và xác nhận không còn dữ liệu nhạy cảm trong bằng chứng.

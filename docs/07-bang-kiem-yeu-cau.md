@@ -8,7 +8,7 @@
 
 **Cách đánh dấu**. Mỗi dòng có một đầu mối chịu trách nhiệm cho kết quả cuối. Đầu mối của mục tổ chức chạy tình huống xuyên suốt. Ghi mã này vào báo cáo FE và BE tương ứng, dán liên kết đến PR hoặc kết quả test vào ô cuối rồi đổi `☐` thành `☑` sau khi người duyệt xác nhận. Nếu chỉ có tác vụ nền, ghi minh chứng BE và trạng thái quan sát được trên FE. Không dùng ảnh mock làm bằng chứng tích hợp.
 
-Ngoài Word, kiểm tra riêng [yêu cầu từ ảnh, lựa chọn PostgreSQL và RAG](#bo-sung). Tình huống “Đạt khi” của mỗi mục dùng để kiểm tra cả luồng sau khi đã thử từng dòng.
+Ngoài Word, kiểm tra riêng [yêu cầu từ ảnh, lựa chọn MySQL và RAG](#bo-sung). Tình huống “Đạt khi” của mỗi mục dùng để kiểm tra cả luồng sau khi đã thử từng dòng.
 
 ## K01 · Xác thực tài khoản (Authentication)
 
@@ -547,7 +547,7 @@ MH chủ trì · Kiểm tra trước khi kết thúc ngày 02/01
 | --- | --- | --- | --- | --- | --- |
 | B01 | Xác nhận hạn và kênh nộp, cách hiểu CRUD Admin/User, danh sách nhóm và người đại diện | TK | 20/12 | ☐ | — |
 | B02 | Tạo, đọc, cập nhật, vô hiệu hóa tài khoản theo quyền. Đăng nhập được bằng username và mật khẩu | MH | 28/12 | ☐ | — |
-| B03 | Dựng DB PostgreSQL mới từ migration, seed, chạy lại test ràng buộc, có extension vector | MH + TK | 24/12 | ☐ | — |
+| B03 | Dựng MySQL trống từ 01-shop.sql và 02-rag.sql, xác nhận 23 bảng trước migration bổ sung, chạy seed và test ràng buộc, truy hồi FULLTEXT và cosine | MH + TK | 24/12 | ☐ | — |
 | B04 | Chạy bộ câu hỏi giữ riêng và đo theo [chỉ tiêu RAG](06-chatbot-rag.md). Ghi Hit@4, tỷ lệ có căn cứ, quyền, thẻ, p95 từng luồng, dự phòng và chi phí | TK | 04/01 | ☐ | — |
 | B05 | Nguyên bản hai repo tự phát triển, có lịch sử PR, hướng dẫn cài và danh mục thư viện, tài sản có nguồn | Cả nhóm | 06/01 | ☐ | — |
 | B06 | Hai mã commit khớp bản demo, PDF mở được, máy khác dựng được, phân quyền tải thử hợp lệ | TK + NC | 07/01 | ☐ | — |

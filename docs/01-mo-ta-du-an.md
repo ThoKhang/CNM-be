@@ -56,7 +56,7 @@ flowchart LR
     C[Khách] --> FE[ReactJS / CNM]
     A[Quản trị] --> FE
     FE -->|JSON và cookie phiên| API[Laravel / CNM-be]
-    API --> DB[(PostgreSQL và pgvector)]
+    API --> DB[(MySQL · InnoDB)]
     API --> O[Google và Facebook]
     API --> S[Stripe Checkout]
     S -->|Webhook có chữ ký| API
@@ -69,9 +69,9 @@ flowchart LR
     R --> L[Embedding và mô hình sinh]
 ```
 
-Dùng một ứng dụng Laravel với các mô-đun tài khoản, danh mục, kho, đơn, thanh toán, thông báo và tư vấn. React chỉ gọi API và mở luồng được máy chủ cấp. Dùng PostgreSQL làm nơi lưu dữ liệu nghiệp vụ, hàng đợi lúc đầu có thể dùng cùng máy chủ DB. Không đưa mật khẩu DB hoặc khóa nhà cung cấp vào bản build trình duyệt.
+Dùng một ứng dụng Laravel với các mô-đun tài khoản, danh mục, kho, đơn, thanh toán, thông báo và tư vấn. React chỉ gọi API và mở luồng được máy chủ cấp. Dùng MySQL làm nơi lưu dữ liệu nghiệp vụ, hàng đợi lúc đầu có thể dùng cùng máy chủ DB. Không đưa mật khẩu DB hoặc khóa nhà cung cấp vào bản build trình duyệt.
 
-### Dữ liệu gốc cần chuyển sang PostgreSQL
+### Dữ liệu MySQL của shop xe đạp
 
 | Nhóm | Bảng tham chiếu theo bản SQL 21 bảng | Quan hệ quan trọng |
 | --- | --- | --- |
@@ -81,11 +81,11 @@ Dùng một ứng dụng Laravel với các mô-đun tài khoản, danh mục, k
 | Tiền và kiểm toán | `thanh_toan`, `su_kien_webhook_stripe`, `lich_su_trang_thai_don_hang`, `lich_su_ton_kho`, `lich_su_gui_mail` | Có thể thử trả nhiều lần. Chỉ một lần được chốt. Lưu sự kiện, lịch sử và người thao tác |
 | Hỗ trợ | `phien_chat`, `tin_nhan_chat` | Phiên thuộc đúng một tài khoản hoặc một khách vãng lai. Tin có vai trò gửi và mảng gợi ý |
 
-Các bảng nguồn, đoạn tư liệu RAG và dữ liệu hoàn tiền cần bổ sung trong [thiết kế chuyển đổi](02-danh-gia-hien-trang.md). Bảng hạ tầng Laravel được kiểm kê riêng.
+Trong repo BE, [01-shop.sql](../database/mysql/01-shop.sql) tạo 21 bảng nghiệp vụ với 27 khóa ngoại. [02-rag.sql](../database/mysql/02-rag.sql) thêm `nguon_tri_thuc` liên kết với mẫu xe và người duyệt, cùng `doan_tri_thuc` liên kết với nguồn. Tổng cộng có 23 bảng và 30 khóa ngoại. Phần hoàn tiền, các trường mở rộng và hạ tầng Laravel sẽ được bổ sung theo [đánh giá hiện trạng](02-danh-gia-hien-trang.md).
 
-### Sơ đồ quan hệ của bản SQL tham chiếu
+### Sơ đồ quan hệ của 23 bảng MySQL
 
-Ba sơ đồ chia 27 khóa ngoại thành các nhóm nhỏ để dễ đọc. Cùng một tên ở hai sơ đồ là cùng một bảng. Ký hiệu `||` là đúng một, `o|` là không hoặc một, `o{` là không hoặc nhiều. Sơ đồ phản ánh ràng buộc hiện có trong tệp MySQL. Khi hoàn thành migration, nhóm cần cập nhật bản dùng trong PDF với phần hoàn tiền, RAG và các trường mới.
+Bốn sơ đồ chia 30 khóa ngoại thành các nhóm nhỏ để dễ đọc. Cùng một tên ở hai sơ đồ là cùng một bảng. Ký hiệu `||` là đúng một, `o|` là không hoặc một, `o{` là không hoặc nhiều. Sơ đồ phản ánh hai tệp SQL khởi tạo trong BE. Khi hoàn thành migration, nhóm cần cập nhật bản dùng trong PDF với phần hoàn tiền và các trường mới.
 
 **Tài khoản, liên lạc và hỗ trợ**
 
@@ -131,6 +131,17 @@ erDiagram
     don_hang o|--o{ lich_su_ton_kho : "giu hoac tra"
     nguoi_dung o|--o{ lich_su_ton_kho : "thao tac"
 ```
+
+**Kho tư liệu của chatbot**
+
+```mermaid
+erDiagram
+    nguoi_dung o|--o{ nguon_tri_thuc : "duyet phien ban"
+    san_pham o|--o{ nguon_tri_thuc : "ap dung cho mau xe"
+    nguon_tri_thuc ||--o{ doan_tri_thuc : "tach thanh doan"
+```
+
+Nguồn có thể chưa có người duyệt khi còn là bản nháp. Mô tả xe và bảng cỡ bắt buộc gắn mã mẫu. FAQ chung có thể để trống mã mẫu. Quy trình [duyệt và tìm nguồn](06-chatbot-rag.md) chỉ sử dụng phiên bản công khai còn hiệu lực.
 
 Lược đồ cho phép tạo bản ghi cha trước dòng con. Tầng nghiệp vụ phải bảo đảm đơn đã lưu thành công có ít nhất một dòng, tổng dòng đúng với tạm tính và sự kiện Stripe chỉ cập nhật giao dịch sau khi đối soát.
 
