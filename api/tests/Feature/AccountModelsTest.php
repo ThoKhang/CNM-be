@@ -30,8 +30,10 @@ class AccountModelsTest extends TestCase
     public function test_user_password_defaults_and_vietnamese_timestamps(): void
     {
         $createdAt = now();
+        $username = 'minh_'.Str::uuid();
         $user = User::create([
             'ho_ten' => 'Nguyễn Minh',
+            'ten_dang_nhap' => $username,
             'email' => Str::uuid().'@example.test',
             'so_dien_thoai' => '+84912345678',
             'anh_dai_dien' => '/avatars/minh.png',
@@ -56,6 +58,7 @@ class AccountModelsTest extends TestCase
         $this->assertTrue($user->thoi_gian_xac_thuc_email->equalTo(now()));
         $this->assertDatabaseHas('nguoi_dung', [
             'ma_nguoi_dung' => $user->getKey(),
+            'ten_dang_nhap' => $username,
             'ho_ten' => 'Nguyễn Minh',
             'so_dien_thoai' => '+84912345678',
             'anh_dai_dien' => '/avatars/minh.png',

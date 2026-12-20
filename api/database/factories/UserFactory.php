@@ -25,6 +25,7 @@ class UserFactory extends Factory
     {
         return [
             'ho_ten' => fake()->name(),
+            'ten_dang_nhap' => 'test_'.fake()->unique()->uuid(),
             'email' => fake()->unique()->safeEmail(),
             'thoi_gian_xac_thuc_email' => now(),
             'mat_khau' => static::$password ??= Hash::make('password'),

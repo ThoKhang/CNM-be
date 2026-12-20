@@ -13,6 +13,18 @@ Laravel 13 dùng MySQL và Sanctum với phiên đăng nhập của SPA. Đặt 
 
 Đã có [EmbeddingService](app/Services/Rag/EmbeddingService.php) và lệnh [rag:embed](../docs/06-chatbot-rag.md#thu-embedding). Các API đăng ký, đăng nhập, bán hàng và chat còn trong kế hoạch. Model [User](app/Models/User.php) ánh xạ bảng `nguoi_dung` và ẩn `mat_khau`. Bảng nghiệp vụ và bảng RAG được tạo từ hai file trong [database/mysql](../database/mysql). Migration trong thư mục này quản lý các thay đổi tiếp theo.
 
+## Tài khoản mẫu
+
+Sau khi chạy migration, dùng `php artisan db:seed` trong môi trường `local` hoặc `testing`. Seeder nhận diện tài khoản theo email và khôi phục thông tin đăng nhập, vai trò, trạng thái hoạt động và xác thực email khi chạy lại. Các mật khẩu dưới đây chỉ dùng để phát triển và kiểm thử.
+
+| Vai trò | Tên đăng nhập | Email | Mật khẩu dev |
+|---|---|---|---|
+| Quản trị viên | `admin` | `admin@shop.test` | `XeDapDev!2026` |
+| Khách hàng | `khach01` | `khach01@shop.test` | `XeDapDev!2026` |
+| Khách hàng | `khach02` | `khach02@shop.test` | `XeDapDev!2026` |
+
+Migration cấp tên `user_<ma_nguoi_dung>` cho tài khoản cũ. Tên đăng nhập dài từ 1 đến 50 ký tự, không chứa khoảng trắng hay `@` và phải duy nhất theo collation `utf8mb4_0900_ai_ci`.
+
 ## Kiểm tra khi phát triển
 
 **Dùng Docker** theo [hướng dẫn development](../README.md). Chạy `docker compose exec api php artisan test` từ `CNM-be`. Container dùng cấu hình của `CNM-be/.env`.
@@ -32,11 +44,18 @@ Các test HTTP mô phỏng truy vấn MySQL của health, dùng session và cach
 
 Bộ test đầy đủ cần MySQL thật cho [AccountModelsTest](tests/Feature/AccountModelsTest.php). Trên máy mới, tạo DB `shop_xe_dap_test`, cấp quyền riêng cho `shop_test` và nạp 01 rồi 02 theo [hướng dẫn MySQL](../docs/10-cai-dat-mysql.md). Sao chép mẫu thành `api/.env.testing` và điền `DB_TEST_PASSWORD`. Trong Docker, PHPUnit dùng `db:3306` do Compose cung cấp.
 
-Chạy riêng hai nhóm test từ gốc `CNM-be`.
+Khi MySQL đã chạy, áp dụng migration và seed vào **DB thử** từ gốc `CNM-be`. Lệnh chỉ định rõ môi trường, DB và tài khoản để tránh các giá trị phát triển mà Compose truyền vào container.
+
+```sh
+docker compose -f compose.yaml -f compose.dev.yaml run --rm -T --no-deps -e APP_ENV=testing -e DB_DATABASE=shop_xe_dap_test -e DB_USERNAME=shop_test -e DB_URL= api php artisan migrate --seed --env=testing
+```
+
+Chạy riêng từng nhóm test khi container API development đang chạy.
 
 ```sh
 docker compose exec api php artisan test --filter=UserTest
 docker compose exec api php artisan test --filter=AccountModelsTest
+docker compose exec api php artisan test --filter=UsernameTest
 ```
 
-`UserTest` kiểm tra ánh xạ và các trường được bảo vệ trong bộ nhớ. `AccountModelsTest` kiểm tra DB và tài khoản MySQL thực tế trước khi ghi, dùng `DatabaseTransactions` để hoàn tác từng ca. Không cần xóa bảng hoặc chạy lại migration.
+`UserTest` kiểm tra ánh xạ và các trường được bảo vệ trong bộ nhớ. `AccountModelsTest` kiểm tra quan hệ Eloquent. `UsernameTest` kiểm tra ràng buộc tên đăng nhập và chạy seeder hai lần. Hai nhóm test MySQL dùng `DatabaseTransactions` để hoàn tác từng ca.

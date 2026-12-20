@@ -21,7 +21,7 @@ class User extends Authenticatable
 
     protected $primaryKey = 'ma_nguoi_dung';
 
-    protected $fillable = ['ho_ten', 'email', 'mat_khau', 'so_dien_thoai', 'anh_dai_dien'];
+    protected $fillable = ['ho_ten', 'ten_dang_nhap', 'email', 'mat_khau', 'so_dien_thoai', 'anh_dai_dien'];
 
     protected $hidden = ['mat_khau'];
 
