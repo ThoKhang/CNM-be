@@ -6,15 +6,17 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['ho_ten', 'email', 'mat_khau', 'so_dien_thoai', 'anh_dai_dien'])]
 #[Hidden(['mat_khau'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     public const CREATED_AT = 'ngay_tao';
 
@@ -27,6 +29,11 @@ class User extends Authenticatable
     protected $authPasswordName = 'mat_khau';
 
     protected $rememberTokenName = null;
+
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class, 'ma_nguoi_dung');
+    }
 
     /**
      * Get the attributes that should be cast.
