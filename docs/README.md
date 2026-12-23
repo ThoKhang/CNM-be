@@ -27,6 +27,7 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 9. [Quy ước Git và mẫu lệnh](09-quy-uoc-git.md) — Đặt tên nhánh theo người và chức năng, dùng tên nhánh làm tiền tố commit.
 10. [Cài đặt MySQL và Docker](10-cai-dat-mysql.md) — Tự động nạp SQL, dùng Workbench, chạy Laravel và đưa lên máy chủ.
 11. [Công việc chi tiết của từng thành viên](11-cong-viec-tung-thanh-vien.md) — Chọn tên để xem từng việc FE và BE, hạn giao, người phối hợp và cách tự kiểm.
+12. [API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md) — Hợp đồng cho frontend, Postman và cách chạy trên MySQL test.
 
 ## Phiếu giao việc và báo cáo
 
