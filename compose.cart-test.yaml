@@ -1,0 +1,53 @@
+name: cnm-be-cart-test
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: shop_xe_dap_test
+      MYSQL_USER: shop_test
+      MYSQL_PASSWORD: cart-test-only
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - ./database/mysql:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1 FROM chi_tiet_gio_hang LIMIT 0"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    image: cnm-be-cart-test-api:local
+    build:
+      context: .
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      CART_MYSQL_TESTS: '1'
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: '3306'
+      DB_DATABASE: shop_xe_dap_test
+      DB_USERNAME: shop_test
+      DB_PASSWORD: cart-test-only
+    volumes:
+      - ./api:/source:ro
+      - ./database/queries:/var/www/database/queries:ro
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        cp -r /source/app /source/config /source/database /source/public /source/routes /source/tests .
+        cp /source/bootstrap/app.php /source/bootstrap/providers.php bootstrap/
+        cp /source/.env.example /source/artisan /source/phpunit.xml .
+        composer dump-autoload --no-interaction --optimize --quiet
+        php artisan migrate --force
+        exec "$$@"
+      - --
+    command: [php, artisan, test]
