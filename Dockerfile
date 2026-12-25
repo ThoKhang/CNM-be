@@ -8,11 +8,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev \
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 WORKDIR /var/www/html
 
-FROM base AS build
+FROM base AS composer-base
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 RUN apt-get update && apt-get install -y --no-install-recommends unzip
 ENV COMPOSER_ALLOW_SUPERUSER=1
 COPY api/composer.json api/composer.lock ./
+
+FROM composer-base AS development
+RUN echo 'opcache.enable=0' > "$PHP_INI_DIR/conf.d/zz-development.ini" \
+    && mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
+    && chown -R www-data:www-data bootstrap/cache storage
+RUN --mount=type=cache,target=/root/.composer/cache \
+    composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
+
+FROM composer-base AS build
 RUN --mount=type=cache,target=/root/.composer/cache \
     composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
 COPY api/ ./

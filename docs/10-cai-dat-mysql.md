@@ -38,10 +38,10 @@ Nếu đã có `.env` từ bản chỉ chạy MySQL, giữ mật khẩu cũ và 
 
 ### Lần đầu · Dựng và chạy backend
 
-Cần Internet để tải image và các gói PHP. Sau khi có `.env`, chạy các lệnh sau.
+Cần Internet để tải image và các gói PHP. Sau khi có `.env`, chạy chế độ development để lập trình và chạy kiểm thử Laravel. [Hướng dẫn backend](../README.md) cũng mô tả cách chuyển sang bản đóng gói.
 
 ```powershell
-docker compose up -d --build
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build
 docker compose ps
 ```
 
@@ -52,9 +52,10 @@ docker compose ps
 | Khi nào | Lệnh trong thư mục `CNM-be` |
 | --- | --- |
 | Dừng khi làm xong, giữ dữ liệu | `docker compose stop` |
-| Mở lại sau khi đã dùng `stop` và mã chưa đổi | `docker compose start` |
-| Vừa sửa mã, kéo mã mới về hoặc đổi cấu hình | `docker compose up -d --build` |
-| Đã dùng `docker compose down` để gỡ container | `docker compose up -d` |
+| Mở lại sau khi đã dùng `stop` | `docker compose start` |
+| Đang phát triển và vừa sửa PHP | Lưu tệp rồi gọi lại API hoặc chạy lại test |
+| Đổi `.env` hoặc đã dùng `down` | `docker compose -f compose.yaml -f compose.dev.yaml up -d` |
+| Cập nhật Dockerfile hoặc `composer.lock` | `docker compose -f compose.yaml -f compose.dev.yaml up -d --build` |
 | Kiểm tra trạng thái | `docker compose ps -a` |
 
 Mỗi máy có DB riêng. Git không đồng bộ các bản ghi MySQL. Bạn chỉ cần tạo cấu hình một lần và giữ nguyên volume của dự án.
@@ -200,7 +201,11 @@ SOURCE /docker-entrypoint-initdb.d/01-shop.sql
 SOURCE /docker-entrypoint-initdb.d/02-rag.sql
 ```
 
-Tại `CNM-be/api`, tạo `.env.testing` riêng từ mẫu. Đặt `APP_ENV=testing`, `DB_CONNECTION=mysql`, `DB_DATABASE=shop_xe_dap_test`, `DB_USERNAME=shop_test`, mật khẩu thử và host, port phù hợp. Tạo khóa một lần với `php artisan key:generate --env=testing`. Kiểm tra `php artisan db:show --env=testing`, sau đó mới chạy `php artisan migrate --env=testing`. Ưu tiên giao dịch hoàn tác cho từng test khi phù hợp. Giữ 23 bảng nền cho các lần chạy sau.
+Tại `CNM-be/api`, sao chép [`.env.testing.example`](../api/.env.testing.example) thành `.env.testing` nếu chưa có. Giữ `APP_ENV=testing`, `DB_CONNECTION=mysql`, `DB_DATABASE=shop_xe_dap_test`, `DB_USERNAME=shop_test` và để trống `DB_URL`. Điền mật khẩu riêng của `shop_test` vào `DB_TEST_PASSWORD` vì Compose đã đặt `DB_PASSWORD` cho ứng dụng phát triển.
+
+Khi chạy PHP trực tiếp, chỉnh host và port theo bảng trên. Tạo khóa một lần với `php artisan key:generate --env=testing`. Kiểm tra `php artisan db:show --env=testing`, sau đó mới chạy `php artisan migrate --env=testing`. Ưu tiên giao dịch hoàn tác cho từng test khi phù hợp. Giữ 23 bảng nền cho các lần chạy sau.
+
+Trong Docker development, chạy `docker compose exec api php artisan test` từ gốc BE. PHPUnit cố định DB và tài khoản thử, còn Compose cung cấp `db:3306`. Lệnh Artisan khác dùng `--env=testing` có thể vẫn nhận biến phát triển từ Compose. Laravel sẽ dừng nếu cấu hình thực tế không đúng môi trường, DB hoặc tài khoản thử.
 
 ## 5. Khi DB đã có dữ liệu
 
