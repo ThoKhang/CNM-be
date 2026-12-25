@@ -7,13 +7,13 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Chưa có báo cáo thực hiện |
+| Trạng thái | Đang thực hiện · Mã BE-DQ-1 đến BE-DQ-6 và test mô phỏng đã xong, chưa kiểm với Stripe sandbox thật |
 | Người duyệt đề xuất | Trần Văn Thọ Khang (TK) |
 | Tên dùng trên nhánh | `duyquoc` |
 | Nhánh BE mẫu | `featurebe/duyquoc-thanhtoan` |
 | Commit và tiêu đề PR mẫu | `featurebe/duyquoc-thanhtoan: Đối chiếu khoản thu theo mã phiên Stripe` |
 | Giờ dự kiến | 28 giờ BE ở mức cơ sở, tổng hai repo 45–59 giờ |
-| Giờ có thể làm ở BE và điều đang chờ | Chưa cập nhật |
+| Giờ có thể làm ở BE và điều đang chờ | Chờ khóa `sk_test_` và Stripe CLI để thử Checkout VND thật (trước 22/12). Chờ CH bind `DonHangThanhToan`, MH đăng nhập thật để ghép FE, NC nghe event thông báo |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 ## Kết quả chịu trách nhiệm tại CNM-be
@@ -79,7 +79,9 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — | — |
+| 21/12/2026 02:17 (UTC+7) | BE-DQ-1 · H02-01, H03-07 | Thêm `stripe/stripe-php` v24, cổng `CongStripe`. Ánh xạ `thanh_toan`, `su_kien_webhook_stripe`. Migration `yeu_cau_hoan_tien` có UNIQUE trên cột sinh chống hoàn trùng, cột phiên và đối soát, `canh_bao_doi_soat`, `thong_bao_thanh_toan` | `ae00f9d` | — | Migration chạy trên MySQL 8.4 (DB dự án và `shop_xe_dap_test`). Kiểm khóa duy nhất theo phiên, lần mở và lần chốt bằng test | Chưa thử SDK với tài khoản thật, Checkout VND và `stripe listen`. Hạn 22/12 |
+| 21/12/2026 02:17 (UTC+7) | BE-DQ-2, BE-DQ-3 · K09-01, K09-05, K09-06, H02-02…H02-07 | `PhienThanhToanService` (chủ đơn, hạn, tiền BE, khóa chống lặp DB và Stripe, tái dùng phiên mở). Webhook xác minh chữ ký raw body, lưu trước 2xx. `XuLyKetQuaThanhToan` khớp đơn, tiền, VND, không lùi trạng thái, tiền muộn vào đối soát | `2856974` | — | Test T1, T2 đạt (mô phỏng). curl trên Apache: ký đúng 200, gửi lại 200 không xử lý lần hai, ký sai 400, route khác vẫn 419 khi thiếu CSRF | Ghép `xacNhanDaThu` với module của CH |
+| 21/12/2026 02:17 (UTC+7) | BE-DQ-4, BE-DQ-5, BE-DQ-6 · A11-01…A11-11, H02-08, K09-07, K09-08 | API quản trị danh sách, lọc, tìm mã Stripe, chi tiết, đối soát, hoàn toàn phần chống lặp, lịch sử và xử lý lại webhook (ghi người yêu cầu, số lần). Lệnh `thanh-toan:quet` chạy mỗi phút. Outbox thông báo đúng một lần. `GET /admin/payments/summary` cho NH | `2856974`, `462870f` | — | 73/73 test toàn repo đạt (550 assertion), Pint sạch. Chi tiết trong [tài liệu thanh toán](../12-thanh-toan-stripe.md) | Đối chiếu số lần thu và hoàn với Stripe sandbox. Gửi NC bản đầu phần báo cáo chung trước 31/12 |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -87,10 +89,10 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 | Mã test và ngày | Điều kiện và thao tác hoặc lệnh | Mong đợi | Thực tế | Đạt, lỗi hoặc chưa chạy | Link bằng chứng |
 | --- | --- | --- | --- | --- | --- |
-| BE-DQ-T1 | — | — | — | Chưa chạy | — |
-| BE-DQ-T2 | — | — | — | Chưa chạy | — |
-| BE-DQ-T3 | — | — | — | Chưa chạy | — |
-| BE-DQ-T4 | — | — | — | Chưa chạy | — |
+| BE-DQ-T1 · 21/12 | `WebhookStripeTest`, MySQL test, khách đã có lần thử mở. Gửi chữ ký sai, payload bị sửa, cùng event hai lần, `completed` và `async_payment_succeeded` cùng phiên | 400 không lưu. Một dòng sự kiện, một lần chốt, một thông báo | Như mong đợi. `so_lan_xu_ly = 1`, sự kiện thứ hai ghi `khong_doi` | Đạt (mô phỏng Stripe, chữ ký thật) | `php artisan test tests/Feature/ThanhToan` |
+| BE-DQ-T2 · 21/12 | `DoiSoatTest`. Đơn `da_huy` rồi nhận `completed`. Phiên trả 1.000 đ cho đơn 6.430.000 đ. Metadata trỏ đơn khác. Thu muộn sau khi lần khác đã chốt | Không mở lại đơn, không chốt, cảnh báo đúng loại | `da_thanh_toan`, `la_giao_dich_chot = 0`, `lech`, cảnh báo `tien_den_muon`, `lech_so_tien`, `lech_don_hang`, `thu_trung` | Đạt (mô phỏng) | Như trên |
+| BE-DQ-T3 · 21/12 | `PhienThanhToanTest`, `HoanTienTest`. Stripe tạo phiên nhưng mất phản hồi rồi gửi lại cùng khóa. Hai yêu cầu hoàn khác khóa. Chèn thẳng dòng hoàn thứ hai vào DB | Một phiên Stripe. Một yêu cầu hoàn hợp lệ, lần sau 409 | Một phiên, cùng `ma_thanh_toan`. Lần hai `409 DA_CO_YEU_CAU_HOAN`, DB báo vi phạm UNIQUE | Đạt (mô phỏng, tuần tự). Chưa chạy hai tiến trình song song thật | Như trên |
+| BE-DQ-T4 · 21/12 | `KichBanSuKienTest`. 24 hoán vị của 4 sự kiện cùng phiên và gửi lại sự kiện đầu. Lỗi DB giữa tiếp nhận và xử lý. Sự kiện đã lưu nhưng job chưa chạy | Mọi thứ tự cùng kết quả cuối, 1 thông báo, đối soát `khop`. Lệnh quét phục hồi đúng một lần | Cả 24 hoán vị: `da_thanh_toan`, chốt, `khop`, đơn `cho_xac_nhan`, 1 thông báo, 1 lịch sử đơn. Sự kiện lỗi `that_bai` rồi `da_xu_ly` sau lệnh quét | Đạt (mô phỏng) | Như trên |
 
 ### Chốt bàn giao
 

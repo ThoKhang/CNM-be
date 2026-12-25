@@ -5,13 +5,15 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     public const CREATED_AT = 'ngay_tao';
 
@@ -45,5 +47,18 @@ class User extends Authenticatable
     public function verificationTokens(): HasMany
     {
         return $this->hasMany(VerificationToken::class, 'ma_nguoi_dung', 'ma_nguoi_dung');
+    }
+
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class, 'ma_nguoi_dung');
+    }
+
+    /**
+     * @return HasMany<DiaChiNguoiDung, $this>
+     */
+    public function diaChis(): HasMany
+    {
+        return $this->hasMany(DiaChiNguoiDung::class, 'ma_nguoi_dung', 'ma_nguoi_dung');
     }
 }

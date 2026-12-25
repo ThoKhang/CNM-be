@@ -1,0 +1,64 @@
+<?php
+
+namespace Tests\Support;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+abstract class CartDatabaseTestCase extends TestCase
+{
+    protected const CART = '/api/v1/cart';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (getenv('CART_MYSQL_TESTS') !== '1') {
+            $this->markTestSkipped('Run the cart integration tests with compose.cart-test.yaml.');
+        }
+
+        $this->assertSame('testing', app()->environment());
+        $this->assertSame('mysql', DB::connection()->getDriverName());
+        $this->assertSame('shop_xe_dap_test', DB::connection()->getDatabaseName());
+        $this->assertSame('shop_xe_dap_test', DB::scalar('SELECT DATABASE()'));
+        $this->assertStringStartsWith('shop_test@', DB::scalar('SELECT CURRENT_USER()'));
+    }
+
+    /** @return array{ma_bien_the: string, ma_san_pham: int, ma_danh_muc: int, ma_thuong_hieu: int} */
+    protected function sku(int $stock = 10, int $price = 6_400_000): array
+    {
+        $suffix = strtolower(Str::random(12));
+        $brand = DB::table('thuong_hieu')->insertGetId([
+            'ten_thuong_hieu' => 'Velo '.$suffix,
+            'duong_dan_tinh' => 'velo-'.$suffix,
+        ]);
+        $category = DB::table('danh_muc')->insertGetId([
+            'ten_danh_muc' => 'Xe đạp',
+            'duong_dan_tinh' => 'xe-dap-'.$suffix,
+        ]);
+        $product = DB::table('san_pham')->insertGetId([
+            'ma_thuong_hieu' => $brand,
+            'ma_danh_muc' => $category,
+            'ten_san_pham' => 'Đi Học 01',
+            'duong_dan_tinh' => 'di-hoc-01-'.$suffix,
+            'gia_co_ban' => 5_000_000,
+        ]);
+        $variant = DB::table('bien_the_san_pham')->insertGetId([
+            'ma_san_pham' => $product,
+            'ma_sku' => 'DH01-DEN-M-275-'.$suffix,
+            'mau_sac' => 'Đen',
+            'kich_thuoc_khung' => 'M',
+            'kich_thuoc_banh' => '27.5',
+            'gia_ban' => $price,
+            'so_luong_ton' => $stock,
+        ]);
+
+        return [
+            'ma_bien_the' => (string) $variant,
+            'ma_san_pham' => $product,
+            'ma_danh_muc' => $category,
+            'ma_thuong_hieu' => $brand,
+        ];
+    }
+}

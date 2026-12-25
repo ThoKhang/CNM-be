@@ -24,6 +24,9 @@ Sau khi chạy migration, dùng `php artisan db:seed` trong môi trường `loca
 | Khách hàng | `khach02` | `khach02@shop.test` | `XeDapDev!2026` |
 
 Migration cấp tên `user_<ma_nguoi_dung>` cho tài khoản cũ. Tên đăng nhập dài từ 1 đến 50 ký tự, không chứa khoảng trắng hay `@` và phải duy nhất theo collation `utf8mb4_0900_ai_ci`.
+## Gọi API bằng Swagger UI
+
+Khi backend chạy với `APP_ENV=local`, mở [Swagger UI](http://localhost:8080/api/documentation). Mở `GET /health` rồi chọn **Try it out** và **Execute**. Với các API giỏ hàng, chọn **Authorize** và dán token Sanctum của khách hàng có quyền `cart`. Xem [cách tạo token cho tài khoản kiểm thử](../docs/cart/CART_API_DOCUMENTATION.md#chạy-backend-và-postman).
 
 ## Kiểm tra khi phát triển
 
