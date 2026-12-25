@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Responses\AdminProductError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,12 +16,14 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route('login'));
 
         if ($proxies = env('TRUSTED_PROXIES')) {
             $middleware->trustProxies(at: array_map('trim', explode(',', $proxies)));
         }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(AdminProductError::render(...));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

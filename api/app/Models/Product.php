@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[Fillable([
+    'ma_danh_muc', 'ma_thuong_hieu', 'ten_san_pham', 'duong_dan_tinh',
+    'mo_ta_chi_tiet', 'thong_so_ky_thuat', 'gia_co_ban', 'trang_thai_ban', 'noi_bat',
+])]
 class Product extends Model
 {
     public const CREATED_AT = 'ngay_tao';

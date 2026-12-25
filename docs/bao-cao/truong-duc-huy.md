@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | BE-DH-1 đã tự kiểm, chờ CH duyệt |
+| Trạng thái | BE-DH-1 và phần A06 của BE-DH-2 đã tự kiểm, chờ CH duyệt |
 | Người duyệt đề xuất | Trần Công Huy (CH) |
 | Tên dùng trên nhánh | `duchuy` |
 | Nhánh BE mẫu | `featurebe/duchuy-sanpham` |
@@ -82,6 +82,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 09:32 | BE-DH-1 · K06-01–11 và K06-13 | Model, migration, seed, API chi tiết và liên quan | b2c2a32 + thay đổi DH cục bộ | 81d3af7 + thay đổi DH cục bộ | Xem nhật ký dưới | Chờ ghép và duyệt, chưa tạo PR |
+| 25/12/2026 11:49 | BE-DH-2 · A06-01–A06-11 | API quản trị mẫu sản phẩm, commit 1/6 | Nền 1728444 + thay đổi A06 | Chưa ghép FE quản trị | 36/36 test BE, Pint đạt | Chờ CH duyệt, phần biến thể và kho làm sau |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -115,6 +116,30 @@ php artisan serve --env=testing --host=localhost --port=8080
 ```
 
 Dùng lại Brand và Category của NH tại `83a475c` cùng slug seed. NH cần đối chiếu khi ghép CatalogTaxonomySeeder. Giữ cover của CH tại `207356d`, đã kiểm trực tiếp quan hệ, chưa chạy toàn nhánh giỏ. CH cần hợp nhất ba model khi ghép. NC cung cấp đánh giá riêng. CRUD, upload, ghiBienDong, kho, đặt và hủy đơn chưa thực hiện trong đợt này.
+
+### BE-DH-2 · Quản trị mẫu sản phẩm · Commit 1/6
+
+Tự kiểm trên nhánh `featurebe/duchuy-sanpham` từ `1728444`. Chưa đánh dấu nghiệm thu chung. Xem [hợp đồng, JSON và lỗi](../08-hop-dong-api.md) và [7 test quản trị](../../api/tests/Feature/AdminProductTest.php).
+
+| Mã | Thao tác có phiên admin | Kết quả |
+| --- | --- | --- |
+| A06-01, 02, 11 | GET /api/v1/admin/products và GET /api/v1/admin/products/{id} | 200, tìm tên và slug, lọc kết hợp, sắp xếp ổn định và phân trang, đọc cả mẫu đã tắt bán |
+| A06-03, 04, 06–09 | POST /api/v1/admin/products và PATCH /api/v1/admin/products/{id} | 201/200, đổi hãng, danh mục, giá, mô tả và JSON. Phân biệt null với bỏ qua. Dữ liệu sai trả 422 |
+| A06-05 | DELETE /api/v1/admin/products/{id} | 204 khi chưa liên kết, sau đó GET trả 404. Mỗi loại tham chiếu SKU, ảnh, RAG đều trả 409. Hai kết nối tranh khóa trả 409 và giữ dòng |
+| A06-10 | PATCH mẫu 11 với trang_thai_ban=false rồi true | Chi tiết công khai từ 200 sang 404 rồi 200, mẫu ngừng bán biến mất khỏi gợi ý. Admin vẫn đọc được |
+
+- Cả năm route kiểm phiên Sanctum. Test dùng phiên web qua actingAs. Khách nhận 401, user thường và admin bị khóa nhận 403. Chưa thử đăng nhập từ trình duyệt. Khi ghép develop cần đối chiếu middleware của MH, route và model dùng chung với CH. Giữ quy tắc kiểm ID trước truy vấn. NH cung cấp ID hãng và danh mục. TK cần rà nguồn RAG khi nội dung thay đổi.
+- Tệp dưới `api` gồm `routes/api.php`, `bootstrap/app.php`, `app/Models/Product.php`, `app/Services/AdminProductService.php`, `tests/Feature/AdminProductTest.php`. Trong `app/Http` có `Controllers/Admin/ProductController.php`, `Requests/Admin/{ProductIndexRequest,SaveProductRequest}.php`, `Resources/AdminProductResource.php`, `Middleware/RequireProductAdmin.php` và `Responses/AdminProductError.php`. Không đổi schema. Chưa thực hiện CRUD biến thể, upload, kho hay ghiBienDong.
+- Máy thiếu Docker. Dùng PHP 8.4.29, MySQL 8.4.11 riêng, 30 bảng, migration noi_bat đã chạy. Từ `api` dùng `.env.testing` theo hướng dẫn BE-DH-1. Chỉ chạy test khi xác nhận đúng `shop_xe_dap_test` và `shop_test`. Test dùng transaction hoàn tác. Đã chạy toàn bộ 36 test với 436 assertions, gồm API công khai. Pint đạt.
+
+```sh
+php artisan db:show --env=testing
+php artisan migrate:status --env=testing
+php artisan route:list --path=admin/products -v
+php artisan test --filter=AdminProductTest
+php artisan test
+php vendor/bin/pint --test
+```
 
 ### Chốt bàn giao
 

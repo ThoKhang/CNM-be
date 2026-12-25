@@ -118,6 +118,48 @@ Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển
 }
 ```
 
+### Quản trị sản phẩm · BE-DH-2 · A06
+
+Năm API dưới đây cần phiên Sanctum của admin đang hoạt động. Dùng cookie và CSRF như mục 1 khi ghi. Admin đọc được cả mẫu đang ngừng bán hoặc chưa có SKU. Quy tắc hiển thị công khai vẫn áp dụng tại `/products/{slug}`.
+
+| Phương thức và đường dẫn sau /api/v1 | Kết quả |
+| --- | --- |
+| GET /admin/products | 200, mảng data và meta gồm page, per_page, total, last_page |
+| GET /admin/products/{id} | 200, data chi tiết theo ma_san_pham |
+| POST /admin/products | 201, data chi tiết sau khi tạo |
+| PATCH /admin/products/{id} | 200, data chi tiết sau khi sửa |
+| DELETE /admin/products/{id} | 204, không có body |
+
+**Danh sách.** `q` tìm chuỗi con trong tên hoặc slug, coi % và _ là ký tự thường. `danh_muc` và `thuong_hieu` là ID chính xác, `trang_thai_ban` và `noi_bat` nhận 0 hoặc 1. Các bộ lọc kết hợp bằng AND. `sort` nhận `moi_nhat` (mặc định), `gia_tang`, `gia_giam`, `ten_tang`. Khi trùng, sắp theo mã sản phẩm cùng chiều. Giá dùng gia_co_ban. `page` mặc định 1, `per_page` mặc định 12, tối đa 50. Ví dụ `GET /api/v1/admin/products?q=city&trang_thai_ban=1&sort=gia_tang&page=1&per_page=12`.
+
+**Ghi dữ liệu.** POST cần tên tối đa 255 ký tự, slug duy nhất tối đa 280 ký tự theo quy tắc chi tiết, hai ID đã tồn tại và giá nguyên từ 0 đến 99999999999999 VND. Mặc định đang bán, không nổi bật. Mô tả tối đa 65535 byte, thông số là object JSON. PATCH gửi ít nhất một trường, trường bỏ qua giữ nguyên. Chỉ mô tả và thông số nhận null để xóa. ID sản phẩm, thời gian, tồn và trường ngoài hợp đồng bị từ chối. Ví dụ POST với ID minh họa, thay bằng ID thực của DB đang dùng.
+
+```json
+{"ten_san_pham":"Xe phố A06","duong_dan_tinh":"xe-pho-a06","ma_danh_muc":"6","ma_thuong_hieu":"1","gia_co_ban":6500000,"thong_so_ky_thuat":{"Khung":"Nhôm"}}
+```
+
+Ví dụ phản hồi 201. Danh sách trả cùng cấu trúc mỗi dòng, lược bỏ mo_ta_chi_tiet và thong_so_ky_thuat. so_bien_the đếm cả SKU đã tắt bán.
+
+```json
+{
+  "data": {
+    "ma_san_pham":"17","ten_san_pham":"Xe phố A06","duong_dan_tinh":"xe-pho-a06",
+    "ma_danh_muc":"6","ma_thuong_hieu":"1","gia_co_ban":6500000,
+    "trang_thai_ban":true,"noi_bat":false,"so_bien_the":0,
+    "danh_muc":{"ma_danh_muc":"6","ten_danh_muc":"Đường phố","duong_dan_tinh":"do-thi"},
+    "thuong_hieu":{"ma_thuong_hieu":"1","ten_thuong_hieu":"VELO7","duong_dan_tinh":"velo7"},
+    "mo_ta_chi_tiet":null,"thong_so_ky_thuat":{"Khung":"Nhôm"},
+    "ngay_tao":"2026-12-25T04:00:00.000000Z","ngay_cap_nhat":"2026-12-25T04:00:00.000000Z"
+  }
+}
+```
+
+**Lỗi.** 401 chưa có phiên, 403 sai quyền hoặc bị khóa, 404 ID sai hoặc không có mẫu, 422 dữ liệu sai (kể cả slug đã có khi kiểm tra), 409 nếu trùng slug khi ghi đồng thời, phân loại vừa bị xóa, tranh chấp khóa hoặc còn tham chiếu. Khi có biến thể, ảnh hoặc nguồn RAG, giữ dữ liệu và dùng `PATCH /api/v1/admin/products/11` với `{"trang_thai_ban":false}` thay cho xóa. Ví dụ 409 khi xóa mẫu 11.
+
+```json
+{"message":"Sản phẩm có dữ liệu liên quan. Hãy chuyển sang ngừng bán.","code":"SAN_PHAM_DANG_SU_DUNG","errors":{},"request_id":"955f42cf-cb16-4fe8-baa1-c076347811ab"}
+```
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.
