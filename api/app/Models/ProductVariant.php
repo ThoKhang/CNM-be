@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ProductVariant extends Model
@@ -20,7 +21,7 @@ class ProductVariant extends Model
 
     protected function casts(): array
     {
-        return [
+        return ['ma_san_pham' => 'string',
             'gia_ban' => 'integer',
             'so_luong_ton' => 'integer',
             'trang_thai_ban' => 'boolean',
@@ -35,5 +36,10 @@ class ProductVariant extends Model
     public function cover(): HasOne
     {
         return $this->hasOne(ProductImage::class, 'ma_bien_the')->ofMany(ProductImage::COVER_ORDER);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class, 'ma_bien_the');
     }
 }

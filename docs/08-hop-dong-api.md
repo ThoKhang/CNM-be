@@ -33,8 +33,8 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | CH | Đặt và theo dõi | `POST /checkout/quote`, `POST /orders`, `GET /orders`, `GET /orders/{ma}`, `POST /orders/{ma}/cancel`, `POST /orders/{ma}/reorder`. Mã trên URL là mã hiển thị. Kiểm chủ đơn kể cả khi biết mã |
 | CH | Khôi phục sau mất kết nối | `POST /orders/lookup` nhận `khoa_yeu_cau_dat_hang` trong body. Chỉ tìm theo khóa và chủ phiên, trả đơn nếu đã tạo, trả 404 chung nếu chưa thấy. Không tìm thấy ngay sau mất mạng chưa chứng minh giao dịch cũ đã hủy. Gửi lại yêu cầu đặt với đúng khóa và nội dung nếu cần |
 | CH | Quản trị đơn | `GET /admin/orders`, `GET /admin/orders/{ma}`, `POST /admin/orders/{ma}/transition`. Lọc theo chủ đơn, ngày, mã, trạng thái đơn và tiền. Body chuyển bước gồm trạng thái đích và lý do khi hủy |
-| DQ | Thanh toán | `POST /orders/{ma}/checkout-session` trả URL hoặc trạng thái đang tạo. `GET /orders/{ma}/payments` trả từng lần thử và tình trạng hoàn. `POST /stripe/webhook` chỉ nhận sự kiện đã xác thực chữ ký |
-| DQ | Đối soát | `GET /admin/payments`, `GET /admin/payments/{id}`, `POST /admin/payments/{id}/reconcile`, `POST /admin/payments/{id}/refund`, `GET /admin/webhooks`, `POST /admin/webhooks/{id}/retry` |
+| DQ | Thanh toán | `POST /orders/{ma}/checkout-session` trả URL hoặc trạng thái đang tạo. `GET /orders/{ma}/payments` trả từng lần thử và tình trạng hoàn. `POST /stripe/webhook` chỉ nhận sự kiện đã xác thực chữ ký. [Ví dụ, mã lỗi và trạng thái](12-thanh-toan-stripe.md) |
+| DQ | Đối soát | `GET /admin/payments`, `GET /admin/payments/{id}`, `POST /admin/payments/{id}/reconcile`, `POST /admin/payments/{id}/refund`, `GET /admin/webhooks`, `POST /admin/webhooks/{id}/retry`. Bổ sung `GET /admin/webhooks/{id}` và `GET /admin/payments/summary` (thu trừ hoàn cho NH) |
 | NC | Đánh giá | `GET /products/{slug}/reviews` trả sao trung bình và phân trang, `POST /reviews` nhận ID dòng đơn, sao, nội dung, `GET /me/reviews`. `GET /admin/reviews` và `GET /admin/reviews/{id}` |
 | NC | Nhật ký mail | `GET /admin/mail-logs` và `GET /admin/mail-logs/{id}` với loại, trạng thái, mã đơn. Không trả token hay thông tin đăng nhập SMTP |
 | NH | Thống kê | `GET /admin/dashboard?tu_ngay=2026-12-19&den_ngay=2027-01-07`. Nhận tổng và chuỗi ngày, danh sách tồn yếu, top bán, danh sách chờ. Định nghĩa theo mục 7 bản mô tả |
@@ -43,7 +43,13 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 
 ## 3. Mẫu dữ liệu chung
 
-Ví dụ phản hồi chi tiết. `gia_co_ban` là giá tham khảo. FE hiển thị `gia_ban` của SKU đã chọn. Đường dẫn minh họa cần có dữ liệu seed tương ứng.
+### Chi tiết và sản phẩm liên quan · BE-DH-1
+
+Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển sang `xe-mau-di-hoc-01`, giữ tham số `khung`. Có thể chọn trực tiếp bằng `?ma_bien_the=102`. API không dùng tiền tố giao diện.
+
+- `GET /api/v1/products/xe-mau-di-hoc-01` trả 200 như dưới. ID tự tăng có thể khác giữa các DB. Mẫu và ít nhất một SKU đang bán, hãng cùng toàn bộ đường từ danh mục gốc phải hiển thị. Giữ SKU hết hàng. Mẫu không công khai hoặc không có trả 404, ví dụ `{"message":"Không tìm thấy sản phẩm."}`. Slug gồm chữ thường ASCII và số, phân cách bằng dấu gạch nối đơn. Sai định dạng trả 404 tại router.
+- `GET /api/v1/products/xe-mau-di-hoc-01/related` áp dụng cùng điều kiện cho mẫu gốc và kết quả. Trả `data` là mảng tối đa 4 mẫu cùng mã danh mục, loại mẫu hiện tại, ưu tiên nổi bật rồi mã sản phẩm tăng dần. Đây là nhóm gợi ý cố định, không phân trang. Mỗi phần tử có cấu trúc như chi tiết. Không có gợi ý trả `{"data":[]}`.
+- Ảnh chung nằm ở mẫu, ảnh riêng nằm trong từng SKU. Mỗi nhóm xếp ảnh chính trước, sau đó thứ tự và ID tăng dần. FE ghép ảnh riêng trước ảnh chung. Đường dẫn `/images/` của bộ seed trỏ tới public của FE. Giá hiển thị lấy từ SKU. Đánh giá chờ API riêng của NC.
 
 ```json
 {
@@ -51,12 +57,62 @@ Ví dụ phản hồi chi tiết. `gia_co_ban` là giá tham khảo. FE hiển t
     "ma_san_pham": "11",
     "ten_san_pham": "Xe mẫu Đi Học 01",
     "duong_dan_tinh": "xe-mau-di-hoc-01",
+    "mo_ta_chi_tiet": "Khung gọn và lốp có gai nhỏ cho những đoạn đường đi học thay đổi mặt nền.",
+    "thong_so_ky_thuat": {
+      "Chất liệu": "Nhôm"
+    },
     "gia_co_ban": 6500000,
-    "thong_so_ky_thuat": {"muc_dich": "di_hoc"},
-    "hinh_anh": [],
+    "noi_bat": true,
+    "thuong_hieu": {
+      "ma_thuong_hieu": "1",
+      "ten_thuong_hieu": "VELO7",
+      "duong_dan_tinh": "velo7"
+    },
+    "danh_muc": {
+      "ma_danh_muc": "6",
+      "ten_danh_muc": "Đường phố",
+      "duong_dan_tinh": "do-thi"
+    },
+    "hinh_anh": [
+      {
+        "ma_hinh_anh": "1",
+        "ma_bien_the": null,
+        "duong_dan_anh": "/images/urban.jpg",
+        "la_anh_chinh": true,
+        "thu_tu_hien_thi": 1
+      }
+    ],
     "bien_the": [
-      {"ma_bien_the":"101","ma_sku":"DH01-DEN-M-275","mau_sac":"Đen","kich_thuoc_khung":"M","kich_thuoc_banh":"27.5","gia_ban":6400000,"so_luong_ton":1,"trang_thai_ban":true},
-      {"ma_bien_the":"102","ma_sku":"DH01-DEN-L-275","mau_sac":"Đen","kich_thuoc_khung":"L","kich_thuoc_banh":"27.5","gia_ban":7200000,"so_luong_ton":0,"trang_thai_ban":true}
+      {
+        "ma_bien_the": "101",
+        "ma_sku": "DH01-DEN-M-275",
+        "mau_sac": "Đen",
+        "kich_thuoc_khung": "M",
+        "kich_thuoc_banh": "27.5",
+        "gia_ban": 6400000,
+        "so_luong_ton": 1,
+        "trang_thai_ban": true,
+        "hinh_anh": [
+          {
+            "ma_hinh_anh": "2",
+            "ma_bien_the": "101",
+            "duong_dan_anh": "/images/xe3.jpg",
+            "la_anh_chinh": true,
+            "thu_tu_hien_thi": 1
+          }
+        ]
+      },
+      {
+        "ma_bien_the": "102",
+        "ma_sku": "DH01-DEN-L-275",
+        "mau_sac": "Đen",
+        "kich_thuoc_khung": "L",
+        "kich_thuoc_banh": "27.5",
+        "gia_ban": 7200000,
+        "so_luong_ton": 0,
+        "trang_thai_ban": true,
+        "hinh_anh": []
+      }
     ]
   }
 }
