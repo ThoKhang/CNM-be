@@ -1,0 +1,226 @@
+<?php
+
+namespace App\Services\ThanhToan;
+
+use App\Models\DonHang;
+use App\Models\ThanhToan;
+use App\Services\ThanhToan\Stripe\CongStripe;
+use App\Services\ThanhToan\Stripe\LoiKetNoiStripe;
+use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * POST /orders/{ma}/checkout-session (BE-DQ-2).
+ *
+ * 1. Trong transaction: khóa đơn, kiểm chủ đơn, trạng thái, hạn; tìm lần thử theo khóa của FE;
+ *    tái sử dụng lần đang mở hoặc đặt chỗ một lần mới (chưa có mã phiên). Commit.
+ * 2. Ngoài transaction: gọi Stripe với khóa chống lặp ổn định theo ma_thanh_toan và tham số
+ *    đã lưu, nên gửi lại sau mất mạng nhận đúng phiên cũ thay vì tạo phiên thứ hai.
+ */
+class PhienThanhToanService
+{
+    public function __construct(
+        private readonly CongStripe $stripe,
+        private readonly XuLyKetQuaThanhToan $ketQua,
+    ) {}
+
+    /** @return array{0: int, 1: ThanhToan} mã HTTP và lần thanh toán */
+    public function taoHoacDungLai(int $maNguoiDung, string $maHienThi, string $khoa, bool $daDoiSoat = false): array
+    {
+        [$tt, $tinhHuong] = $this->datCho($maNguoiDung, $maHienThi, $khoa);
+
+        if ($tinhHuong === 'can_doi_soat' && ! $daDoiSoat) {
+            // Phiên cũ đã quá hạn theo đồng hồ của BE: hỏi Stripe trước khi mở lần mới.
+            try {
+                $this->ketQua->apDungPhien($this->stripe->layPhien($tt->ma_phien_stripe));
+            } catch (LoiKetNoiStripe) {
+                return [202, $tt->refresh()];
+            }
+
+            return $this->taoHoacDungLai($maNguoiDung, $maHienThi, $khoa, true);
+        }
+
+        if ($tinhHuong === 'can_doi_soat') {
+            return [202, $tt];
+        }
+
+        if ($tt->ma_phien_stripe === null && $tt->trang_thai_thanh_toan === ThanhToan::CHUA_THANH_TOAN) {
+            return $this->goiStripe($tt, $tinhHuong === 'moi' ? 201 : 200);
+        }
+
+        return [$tt->trang_thai_thanh_toan === ThanhToan::DANG_XU_LY ? 202 : 200, $tt];
+    }
+
+    /** @return array{0: ThanhToan, 1: string} */
+    private function datCho(int $maNguoiDung, string $maHienThi, string $khoa): array
+    {
+        try {
+            return DB::transaction(fn () => $this->datChoTrongGiaoDich($maNguoiDung, $maHienThi, $khoa));
+        } catch (UniqueConstraintViolationException) {
+            // Hai yêu cầu cùng lúc: yêu cầu kia đã đặt chỗ trước. Đọc lại theo đúng quy tắc.
+            return DB::transaction(fn () => $this->datChoTrongGiaoDich($maNguoiDung, $maHienThi, $khoa));
+        }
+    }
+
+    private function datChoTrongGiaoDich(int $maNguoiDung, string $maHienThi, string $khoa): array
+    {
+        $don = DonHang::query()
+            ->where('ma_hien_thi_don_hang', $maHienThi)
+            ->where('ma_nguoi_dung', $maNguoiDung)
+            ->lockForUpdate()
+            ->first();
+        if (! $don) {
+            throw new LoiThanhToan(404, 'KHONG_TIM_THAY', 'Không tìm thấy đơn hàng.');
+        }
+
+        $theoKhoa = ThanhToan::query()->where('khoa_yeu_cau', $khoa)->lockForUpdate()->first();
+        if ($theoKhoa) {
+            if ((int) $theoKhoa->ma_don_hang !== (int) $don->ma_don_hang) {
+                throw new LoiThanhToan(409, 'KHOA_TRUNG_NOI_DUNG_KHAC', 'Khóa yêu cầu đã dùng cho đơn khác.');
+            }
+
+            return [$theoKhoa, $this->tinhHuongCuaLanMo($theoKhoa) ?? 'theo_khoa'];
+        }
+
+        if ($don->trang_thai_don_hang !== DonHang::CHO_THANH_TOAN) {
+            throw new LoiThanhToan(409, 'SAI_TRANG_THAI', 'Đơn không còn chờ thanh toán.', [
+                'trang_thai_don_hang' => $don->trang_thai_don_hang,
+            ]);
+        }
+
+        $dangMo = ThanhToan::query()
+            ->where('ma_don_hang', $don->ma_don_hang)
+            ->whereIn('trang_thai_thanh_toan', ThanhToan::DANG_MO)
+            ->lockForUpdate()
+            ->first();
+        if ($dangMo) {
+            return [$dangMo, $this->tinhHuongCuaLanMo($dangMo)];
+        }
+
+        if ($don->han_thanh_toan->lte(now())) {
+            throw new LoiThanhToan(409, 'DON_HET_HAN', 'Đơn đã quá hạn thanh toán.');
+        }
+
+        $hetHanPhien = $this->hanPhien($don->han_thanh_toan);
+        if ($hetHanPhien === null) {
+            throw new LoiThanhToan(409, 'HAN_QUA_GAN', 'Thời gian giữ hàng còn quá ngắn để mở phiên Stripe mới. Hãy hủy đơn và đặt lại.');
+        }
+
+        $tt = ThanhToan::query()->create([
+            'ma_don_hang' => $don->ma_don_hang,
+            'so_tien' => $don->tong_tien,
+            'don_vi_tien_te' => 'VND',
+            'trang_thai_thanh_toan' => ThanhToan::CHUA_THANH_TOAN,
+            'khoa_yeu_cau' => $khoa,
+            'het_han_phien' => $hetHanPhien,
+        ]);
+
+        return [$tt->refresh(), 'moi'];
+    }
+
+    private function tinhHuongCuaLanMo(ThanhToan $tt): ?string
+    {
+        if (! $tt->dangMo()) {
+            return null;
+        }
+        if ($tt->trang_thai_thanh_toan === ThanhToan::DANG_XU_LY) {
+            return 'dang_xu_ly'; // Thanh toán bất đồng bộ đang chờ: không mở phiên thứ hai.
+        }
+        if ($tt->ma_phien_stripe === null) {
+            return 'tao_lai'; // Lần trước mất phản hồi: gửi lại cùng khóa chống lặp.
+        }
+        if ($tt->het_han_phien && $tt->het_han_phien->gt(now()->addMinute())) {
+            return 'dung_lai';
+        }
+
+        return 'can_doi_soat';
+    }
+
+    /** expires_at theo hạn đơn trừ lệch đồng hồ, nằm trong khoảng Stripe cho phép. */
+    private function hanPhien(Carbon $hanDon): ?Carbon
+    {
+        $cfg = config('services.stripe');
+        $bayGio = now()->startOfSecond();
+        $han = $hanDon->copy()->subSeconds($cfg['lech_dong_ho_giay']);
+        $toiDa = $bayGio->copy()->addMinutes($cfg['phien_toi_da_phut']);
+        if ($han->gt($toiDa)) {
+            $han = $toiDa;
+        }
+
+        $toiThieu = $bayGio->copy()->addMinutes($cfg['phien_toi_thieu_phut'])->addSeconds($cfg['lech_dong_ho_giay']);
+
+        return $han->lt($toiThieu) ? null : $han;
+    }
+
+    /** @return array{0: int, 1: ThanhToan} */
+    public function goiStripe(ThanhToan $tt, int $maThanhCong = 201): array
+    {
+        $don = DonHang::query()->findOrFail($tt->ma_don_hang);
+
+        try {
+            $phien = $this->stripe->taoPhien($this->thamSoPhien($tt, $don), 'phien-thanh-toan-'.$tt->ma_thanh_toan);
+        } catch (LoiKetNoiStripe $e) {
+            ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update(['thong_bao_loi' => 'Chưa nhận phản hồi Stripe, sẽ đối soát lại.']);
+
+            return [202, $tt->refresh()];
+        } catch (LoiYeuCauStripe $e) {
+            ThanhToan::query()->whereKey($tt->ma_thanh_toan)
+                ->where('trang_thai_thanh_toan', ThanhToan::CHUA_THANH_TOAN)
+                ->update(['trang_thai_thanh_toan' => ThanhToan::THAT_BAI, 'thong_bao_loi' => mb_substr('Stripe từ chối tạo phiên: '.$e->getMessage(), 0, 1000)]);
+
+            throw new LoiThanhToan(502, 'STRIPE_TU_CHOI', 'Stripe không tạo được phiên thanh toán. Vui lòng thử lại sau.');
+        }
+
+        DB::transaction(function () use ($tt, $phien) {
+            $dong = ThanhToan::query()->whereKey($tt->ma_thanh_toan)->lockForUpdate()->firstOrFail();
+            if ($dong->ma_phien_stripe === null) {
+                $dong->ma_phien_stripe = $phien['id'];
+            }
+            $dong->duong_dan_thanh_toan = $phien['url'] ?? $dong->duong_dan_thanh_toan;
+            if (is_int($phien['expires_at'] ?? null)) {
+                $dong->het_han_phien = Carbon::createFromTimestamp($phien['expires_at']);
+            }
+            $dong->thong_bao_loi = null;
+            $dong->save();
+        });
+
+        // Phiên trả về có thể đã đóng (ví dụ gửi lại sau khi khách đã trả): áp trạng thái ngay.
+        if (($phien['status'] ?? 'open') !== 'open') {
+            $this->ketQua->apDungPhien($phien);
+        }
+
+        return [$maThanhCong, $tt->refresh()];
+    }
+
+    private function thamSoPhien(ThanhToan $tt, DonHang $don): array
+    {
+        $frontend = rtrim((string) config('services.stripe.frontend_url'), '/');
+        $ma = rawurlencode($don->ma_hien_thi_don_hang);
+        $metadata = [
+            'ma_don_hang' => (string) $don->ma_don_hang,
+            'ma_thanh_toan' => (string) $tt->ma_thanh_toan,
+            'ma_hien_thi_don_hang' => $don->ma_hien_thi_don_hang,
+        ];
+
+        return [
+            'mode' => 'payment',
+            'client_reference_id' => (string) $don->ma_don_hang,
+            'line_items' => [[
+                'quantity' => 1,
+                'price_data' => [
+                    'currency' => 'vnd',
+                    // VND là tiền tệ không có phần lẻ: gửi đúng số đồng, không nhân 100.
+                    'unit_amount' => (int) $tt->so_tien,
+                    'product_data' => ['name' => 'Đơn hàng '.$don->ma_hien_thi_don_hang],
+                ],
+            ]],
+            'metadata' => $metadata,
+            'payment_intent_data' => ['metadata' => $metadata],
+            'expires_at' => $tt->het_han_phien->getTimestamp(),
+            'success_url' => $frontend.'/orders/'.$ma.'/payment-result?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => $frontend.'/orders/'.$ma.'/payment-result?cancelled=1',
+        ];
+    }
+}

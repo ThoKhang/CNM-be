@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Chưa có báo cáo thực hiện |
+| Trạng thái | BE-NH-1 đã triển khai và tự kiểm, chờ Đức Huy xác nhận bàn giao |
 | Người duyệt đề xuất | Trương Đức Huy (DH) |
 | Tên dùng trên nhánh | `nguyenhuynh` |
 | Nhánh BE mẫu | `featurebe/nguyenhuynh-timkiem` |
@@ -80,7 +80,41 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — | — |
+| 20/12/2026 20:03 (UTC+7) | BE-NH-1 · Dữ liệu nền A04 và A05 | Ánh xạ model, thêm ràng buộc tên danh mục gốc và seed cây hai cấp, hãng hiện/ẩn | `1ed5db5`, `dd5400a`, `300ea49` | — | Pint và 23/23 test đạt. Kiểm tra migration và seed trên MySQL 9.6 cục bộ. | Chờ Đức Huy xác nhận ID, slug và thứ tự phân trang trước mốc 21/12. |
+
+### Dữ liệu mẫu bàn giao cho Đức Huy
+
+Chạy các lệnh sau trong `CNM-be/api` khi Laravel đã kết nối tới MySQL dự án.
+
+```powershell
+php artisan migrate
+php artisan db:seed --class=CatalogTaxonomySeeder
+```
+
+Seeder chạy theo yêu cầu. Dùng `duong_dan_tinh` để tra khóa chính trong cơ sở dữ liệu đang dùng. ID tự tăng giữ nguyên khi chạy lại seed trên cùng cơ sở dữ liệu và có thể khác giữa các máy.
+
+| Cây danh mục | Slug | ID đã kiểm tra cục bộ |
+| --- | --- | ---: |
+| Xe đạp | `xe-dap` | 15 |
+| Xe đạp → Đường trường | `duong-truong` | 16 |
+| Xe đạp → Địa hình | `dia-hinh` | 17 |
+| Xe đạp → Đường phố | `do-thi` | 18 |
+| Xe đạp → Gravel | `gravel` | 19 |
+| Phụ kiện | `phu-kien` | 20 |
+| Phụ kiện → Mũ bảo hiểm | `mu-bao-hiem` | 21 |
+
+| Slug hãng | ID đã kiểm tra cục bộ | Hiển thị |
+| --- | ---: | --- |
+| `velo7` | 1 | Có |
+| `city` | 2 | Có |
+| `ridge` | 3 | Có |
+| `aero` | 4 | Có |
+| `terra` | 5 | Có |
+| `velo7-thu-nghiem` | 6 | Không |
+
+Đề xuất để Đức Huy xác nhận theo [hợp đồng API](../08-hop-dong-api.md). Slug viết thường, không dấu, phân cách bằng gạch nối và duy nhất trong từng bảng. Danh sách phân trang dùng `page` từ 1, `per_page` mặc định 12, tối đa 50. Sắp xếp mặc định theo tên tăng dần rồi theo ID tăng dần để giữ thứ tự khi tên trùng.
+
+Kết quả kiểm tra trên MySQL. Migration dừng trước khi sửa schema nếu có tên gốc trùng. Sau khi áp dụng, thêm tên gốc trùng hoặc chuyển danh mục con lên gốc với tên đã có đều bị từ chối. Danh mục con cùng tên được phép nếu khác cha. Đã rollback rồi áp dụng lại migration thành công. Seed hai lần giữ nguyên ID, quan hệ cha–con và trạng thái hiển thị đã chỉnh.
 
 ### Nhật ký kiểm thử trên BE
 
