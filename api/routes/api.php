@@ -3,6 +3,7 @@
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
 use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
@@ -12,6 +13,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->name('health');
 
+Route::controller(ProductController::class)
+    ->prefix('products/{slug}')
+    ->where(['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'])
+    ->group(function () {
+        Route::get('/', 'show');
+        Route::get('/related', 'related');
+    });
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/me/addresses', [DiaChiController::class, 'index'])->name('me.addresses.index');
     Route::post('/me/addresses', [DiaChiController::class, 'store'])->name('me.addresses.store');
