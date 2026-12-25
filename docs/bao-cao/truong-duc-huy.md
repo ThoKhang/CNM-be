@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Chưa có báo cáo thực hiện |
+| Trạng thái | BE-DH-1 đã tự kiểm, chờ CH duyệt |
 | Người duyệt đề xuất | Trần Công Huy (CH) |
 | Tên dùng trên nhánh | `duchuy` |
 | Nhánh BE mẫu | `featurebe/duchuy-sanpham` |
@@ -42,7 +42,7 @@ NH cung cấp hãng và danh mục, CH cung cấp FK đơn và transaction đặ
 
 Hạn tháng 12 thuộc năm 2026, tháng 01 thuộc năm 2027. Đánh dấu sau khi có minh chứng trong phần báo cáo bên dưới.
 
-- [ ] **BE-DH-1 · 21–23/12** — Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
+- [x] **BE-DH-1 · 21–23/12** — Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
 - [ ] **BE-DH-2 · 24–25/12** — CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
 - [ ] **BE-DH-3 · 26–28/12** — Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
 - [ ] **BE-DH-4 · 29/12** — API kho, lọc, nhập và điều chỉnh có lý do. Khóa dòng, ghi biến động không âm, kiểm dấu thay đổi và số sau. Cấm ghi tồn qua endpoint chỉnh SKU.
@@ -65,7 +65,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trương Đức Huy
 
 ## Tình huống phải tự kiểm
 
-- [ ] **BE-DH-T1** — Từ chối SKU trùng, ảnh sai sản phẩm và hai ảnh chính cùng phạm vi.
+- [x] **BE-DH-T1** — Từ chối SKU trùng, ảnh sai sản phẩm và hai ảnh chính cùng phạm vi.
 - [ ] **BE-DH-T2** — Hai khách cùng đặt SKU còn 1, đúng một bên thành công. Không có biến động nếu cả đơn rollback.
 - [ ] **BE-DH-T3** — Gửi lặp lệnh hủy không hoàn hai lần. Điều chỉnh âm vượt tồn bị chặn.
 
@@ -81,7 +81,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — | — |
+| 25/12/2026 09:32 | BE-DH-1 · K06-01–11 và K06-13 | Model, migration, seed, API chi tiết và liên quan | b2c2a32 + thay đổi DH cục bộ | 81d3af7 + thay đổi DH cục bộ | Xem nhật ký dưới | Chờ ghép và duyệt, chưa tạo PR |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -89,10 +89,32 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 | Mã test và ngày | Điều kiện và thao tác hoặc lệnh | Mong đợi | Thực tế | Đạt, lỗi hoặc chưa chạy | Link bằng chứng |
 | --- | --- | --- | --- | --- | --- |
-| BE-DH-T1 | — | — | — | Chưa chạy | — |
+| BE-DH-T1 · 25/12 | MySQL 8.4.11, test_schema_constraints | Chặn SKU trùng, ảnh sai mẫu và hai ảnh chính | MySQL trả lần lượt 1062, 1452, 1062 | Đạt tự kiểm | [ProductTest](../../api/tests/Feature/ProductTest.php) |
 | BE-DH-T2 | — | — | — | Chưa chạy | — |
 | BE-DH-T3 | — | — | — | Chưa chạy | — |
 | BE-DH-T4 | — | — | — | Chưa chạy | — |
+
+### BE-DH-1 · Kết quả tự kiểm
+
+Ghép `featurebe/duchuy-sanpham` với `featurefe/duchuy-sanpham` trên hai nền develop trong bảng. K06-01–02 có ảnh chung và riêng, K06-03–05 có mô tả, JSON và hãng, K06-06–11 có cấu hình, giá, tồn để FE giới hạn lượng mua, K06-13 có gợi ý cùng danh mục. Zoom và chọn số lượng thực hiện tại FE. Chưa đánh dấu bảng kiểm chung.
+
+- Trong `api`, thay đổi `routes/api.php`, `app/Models/{Product,ProductVariant,ProductImage,Brand,Category}.php`, `app/Services/ProductCatalog.php`, `app/Http/Controllers/ProductController.php`, `app/Http/Resources/ProductResource.php`, migration `2026_12_25_000001_add_noi_bat_to_san_pham.php`, `database/seeders/ProductDemoSeeder.php` và test ở trên. GET chỉ nhận slug nên kiểm định dạng tại route. [Hợp đồng và phản hồi](../08-hop-dong-api.md) ghi quy tắc chọn tối đa bốn mẫu.
+- Dùng PHP 8.4.29 và MySQL 8.4.11 riêng trên loopback cổng 33581 vì máy thiếu Docker. Khởi tạo DB trống `shop_xe_dap_test` với tài khoản riêng `shop_test`, nạp `database/mysql/01-shop.sql` rồi `02-rag.sql` một lần, xác nhận 23 bảng và 0 sản phẩm. Chạy migration rồi seed hai lần thành công. Rollback riêng migration DH rồi migrate lại, cả 6 mẫu nhận false. Đã khôi phục cờ true cho mẫu thử 11 và kiểm lại seed.
+- Pint đạt, Laravel 29/29 test, 123 assertions. Khách GET mẫu 11 trả 200, 101 còn 1 và 102 hết. Slug sai, mẫu ẩn, hãng ẩn, danh mục hoặc cha ẩn, không còn SKU bán trả 404. Ẩn 101 vẫn thấy 102. Gợi ý trả City S1, ẩn hãng City còn mảng rỗng. Thay tồn 101 thành 9 trong transaction test làm seed báo xung đột và giữ 9. Seeder kiểm ID, slug, cấu hình, mã và ảnh, dừng toàn giao dịch khi khác. Kiểm bản ghi được báo hoặc dùng DB thử mới, không ghi đè.
+- Chạy lại từ `api` sau khi cấu hình `.env.testing` riêng theo [hướng dẫn](../05-cong-nghe.md), gồm APP_KEY, kết nối và mật khẩu thử. Kiểm tra tên DB trước khi migrate. Để chạy trên DB phát triển đã nạp schema, bỏ `--env=testing` ở lệnh migrate và seed.
+
+```sh
+composer install
+php artisan config:clear
+php artisan db:show --env=testing
+php artisan migrate --env=testing
+php artisan db:seed --env=testing --class=ProductDemoSeeder
+php vendor/bin/pint --test
+php artisan test
+php artisan serve --env=testing --host=localhost --port=8080
+```
+
+Dùng lại Brand và Category của NH tại `83a475c` cùng slug seed. NH cần đối chiếu khi ghép CatalogTaxonomySeeder. Giữ cover của CH tại `207356d`, đã kiểm trực tiếp quan hệ, chưa chạy toàn nhánh giỏ. CH cần hợp nhất ba model khi ghép. NC cung cấp đánh giá riêng. CRUD, upload, ghiBienDong, kho, đặt và hủy đơn chưa thực hiện trong đợt này.
 
 ### Chốt bàn giao
 
