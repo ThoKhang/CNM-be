@@ -15,7 +15,8 @@ class CartConcurrencyTest extends CartDatabaseTestCase
     public function test_two_concurrent_add_requests_create_one_cart_line(int $stock, int $quantity, int $mergedStatus): void
     {
         $user = User::factory()->create();
-        $sku = $this->sku(stock: $stock);
+        $categoryId = $this->category();
+        $sku = $this->sku($categoryId, stock: $stock);
         $token = $user->createToken('cart-concurrency', ['cart'])->plainTextToken;
         $barrier = sys_get_temp_dir().DIRECTORY_SEPARATOR.'cnm-cart-'.Str::random(16);
         $workers = [];
@@ -82,7 +83,7 @@ class CartConcurrencyTest extends CartDatabaseTestCase
             $user->delete();
             DB::table('bien_the_san_pham')->where('ma_bien_the', $sku['ma_bien_the'])->delete();
             DB::table('san_pham')->where('ma_san_pham', $sku['ma_san_pham'])->delete();
-            DB::table('danh_muc')->where('ma_danh_muc', $sku['ma_danh_muc'])->delete();
+            DB::table('danh_muc')->where('ma_danh_muc', $categoryId)->delete();
             DB::table('thuong_hieu')->where('ma_thuong_hieu', $sku['ma_thuong_hieu'])->delete();
         }
     }
