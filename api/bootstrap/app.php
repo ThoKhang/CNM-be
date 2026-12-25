@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ChiQuanTri;
 use App\Services\Cart\CartException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->alias(['quan_tri' => ChiQuanTri::class]);
+        // Chỉ webhook Stripe bỏ CSRF: route này xác thực bằng chữ ký trên raw body, không dùng cookie.
+        $middleware->validateCsrfTokens(except: ['api/v1/stripe/webhook']);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route('login'));
 
         if ($proxies = env('TRUSTED_PROXIES')) {

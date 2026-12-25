@@ -28,6 +28,21 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // DQ · Stripe Checkout. Khóa chỉ đặt trong .env, không commit, không ghi log.
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        // Trang FE nhận khách quay về sau Checkout. URL quay về không tự đổi trạng thái đơn.
+        'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+        'webhook_tolerance' => (int) env('STRIPE_WEBHOOK_TOLERANCE', 300),
+        // Stripe yêu cầu expires_at từ 30 phút đến 24 giờ sau lúc tạo phiên.
+        'phien_toi_thieu_phut' => 30,
+        'phien_toi_da_phut' => 24 * 60 - 5,
+        // Dự phòng lệch đồng hồ giữa máy chủ và Stripe.
+        'lech_dong_ho_giay' => (int) env('STRIPE_CLOCK_SKEW_SECONDS', 120),
+        'so_lan_xu_ly_toi_da' => (int) env('STRIPE_MAX_EVENT_ATTEMPTS', 5),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
