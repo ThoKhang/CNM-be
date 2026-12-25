@@ -13,6 +13,10 @@ Laravel 13 dùng MySQL và Sanctum với phiên đăng nhập của SPA. Đặt 
 
 Đã có [EmbeddingService](app/Services/Rag/EmbeddingService.php) và lệnh [rag:embed](../docs/06-chatbot-rag.md#thu-embedding). Các API đăng ký, đăng nhập, bán hàng và chat còn trong kế hoạch. Model [User](app/Models/User.php) ánh xạ bảng `nguoi_dung` và ẩn `mat_khau`. Bảng nghiệp vụ và bảng RAG được tạo từ hai file trong [database/mysql](../database/mysql). Migration trong thư mục này quản lý các thay đổi tiếp theo.
 
+## Gọi API bằng Swagger UI
+
+Khi backend chạy với `APP_ENV=local`, mở [Swagger UI](http://localhost:8080/api/documentation). Mở `GET /health` rồi chọn **Try it out** và **Execute**. Với các API giỏ hàng, chọn **Authorize** và dán token Sanctum của khách hàng có quyền `cart`. Xem [cách tạo token cho tài khoản kiểm thử](../docs/cart/CART_API_DOCUMENTATION.md#chạy-backend-và-postman).
+
 ## Kiểm tra khi phát triển
 
 **Dùng Docker** theo [hướng dẫn development](../README.md). Chạy `docker compose exec api php artisan test` từ `CNM-be`. Container dùng cấu hình của `CNM-be/.env`.

@@ -4,7 +4,7 @@
 
 ## 1. Thỏa thuận trước khi viết mã
 
-Đã triển khai `GET /api/v1/health`, `GET /up` và `GET /sanctum/csrf-cookie`. Các API nghiệp vụ bên dưới là **đề xuất v1**. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
+Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
 
 - Đường dẫn dưới đây mặc định có tiền tố `/api/v1`. Ngoại lệ ghi rõ. API trả JSON UTF-8. Dùng `Accept: application/json`, `Content-Type: application/json` khi gửi JSON, `multipart/form-data` khi tải ảnh. Dùng cookie phiên và CSRF cho SPA.
 - Tên trường theo tiếng Việt không dấu như DB, URL dùng tiếng Anh. ID bigint trả dạng chuỗi để tránh mất độ chính xác trong JavaScript. Tiền là số nguyên VND trong phạm vi an toàn đã kiểm tra. Số lượng là số nguyên dương. Ngày giờ ISO 8601 có múi giờ. Các cờ là boolean. Thuộc tính không tồn tại ghi `null` theo hợp đồng.
@@ -29,7 +29,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | DH | Chi tiết | `GET /products/{slug}` trả mẫu, ảnh, thông số và SKU có thể hiển thị. `GET /products/{slug}/related`. Nhúng phần đánh giá do NC cung cấp |
 | DH | Quản trị hàng hóa | `CRUD /admin/products`, `CRUD /admin/products/{id}/variants`, `CRUD /admin/products/{id}/images`. Ảnh nhận SKU tùy chọn, thứ tự, ảnh chính. Không sửa tồn bằng form biến thể |
 | DH | Kho | `GET /admin/inventory`, `GET /admin/inventory/{id}/history`, `POST /admin/inventory/{id}/movements` nhận loại, mức thay đổi và lý do. Chỉ mở nhập và điều chỉnh cho admin |
-| CH | Giỏ | `GET /cart`, `POST /cart/items` nhận `ma_bien_the, so_luong`, `PATCH /cart/items/{id}` thay số lượng, `DELETE /cart/items/{id}` và `DELETE /cart/items` |
+| CH | Giỏ | [UC07 đã triển khai](cart/CART_API_DOCUMENTATION.md), gồm `GET /cart`, thêm, sửa và xóa dòng dưới `/cart/items`, chọn từng dòng và chọn tất cả, xóa giỏ, `GET /cart/summary` và `POST /cart/validate` |
 | CH | Đặt và theo dõi | `POST /checkout/quote`, `POST /orders`, `GET /orders`, `GET /orders/{ma}`, `POST /orders/{ma}/cancel`, `POST /orders/{ma}/reorder`. Mã trên URL là mã hiển thị. Kiểm chủ đơn kể cả khi biết mã |
 | CH | Khôi phục sau mất kết nối | `POST /orders/lookup` nhận `khoa_yeu_cau_dat_hang` trong body. Chỉ tìm theo khóa và chủ phiên, trả đơn nếu đã tạo, trả 404 chung nếu chưa thấy. Không tìm thấy ngay sau mất mạng chưa chứng minh giao dịch cũ đã hủy. Gửi lại yêu cầu đặt với đúng khóa và nội dung nếu cần |
 | CH | Quản trị đơn | `GET /admin/orders`, `GET /admin/orders/{ma}`, `POST /admin/orders/{ma}/transition`. Lọc theo chủ đơn, ngày, mã, trạng thái đơn và tiền. Body chuyển bước gồm trạng thái đích và lý do khi hủy |
