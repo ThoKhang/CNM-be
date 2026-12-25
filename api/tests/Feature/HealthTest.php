@@ -12,8 +12,12 @@ class HealthTest extends TestCase
     {
         DB::shouldReceive('select')->once()->andReturn([]);
 
-        $this->getJson('/api/v1/health')
+        $origin = config('cors.allowed_origins.0');
+        $this->getJson('/api/v1/health', ['Origin' => $origin])
             ->assertOk()
+            ->assertHeader('Access-Control-Allow-Origin', $origin)
+            ->assertHeader('Access-Control-Allow-Credentials', 'true')
+            ->assertCookie(config('session.cookie'))
             ->assertExactJson(['status' => 'ok']);
     }
 
