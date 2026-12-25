@@ -3,18 +3,38 @@
 **Bảng hàng hóa, dữ liệu SKU, ảnh và dịch vụ xuất nhập kho**  
 Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
 
-[Mục lục repo](../README.md) · [Phiếu FE của Trương Đức Huy](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/truong-duc-huy.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md)
+[Mục lục repo](../README.md) · [Phiếu FE của Trương Đức Huy](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-duc-huy.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md)
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | BE-DH-1 đã tự kiểm, chờ CH duyệt |
+| Trạng thái | Chi tiết và xe liên quan đã tích hợp. API quản trị mẫu sản phẩm A06 đã chạy trên nhánh riêng. Cần bàn giao hàm ghi sổ kho cho Công Huy. |
 | Người duyệt đề xuất | Trần Công Huy (CH) |
 | Tên dùng trên nhánh | `duchuy` |
 | Nhánh BE mẫu | `featurebe/duchuy-sanpham` |
 | Commit và tiêu đề PR mẫu | `featurebe/duchuy-sanpham: Trả danh sách biến thể của từng mẫu xe` |
 | Giờ dự kiến | 17 giờ BE ở mức cơ sở, tổng hai repo 35–46 giờ |
-| Giờ có thể làm ở BE và điều đang chờ | Chưa cập nhật |
+| Phối hợp trong buổi tới | Giao hàm ghi sổ kho cho Công Huy. Cùng Châu giữ riêng 20 câu kiểm định RAG. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+## Kết quả kiểm tra chung ngày 25/12/2026
+
+[FE `7954182`](https://github.com/ThoKhang/CNM/commit/7954182a56bd5edeb4b97c36b7d2a4c8838088a1) · [BE `7dcdc53`](https://github.com/ThoKhang/CNM-be/commit/7dcdc53fb4e7caf81be3614a5fa9990a85d3c072) · [Việc của tôi ở cả hai repo](../11-cong-viec-tung-thanh-vien.md#dh)
+
+### Phần đã làm và kết quả kiểm thử
+
+`1728444` đã có trong bản chung. [ProductTest](../../api/tests/Feature/ProductTest.php) đạt 6/6. Trên MySQL thử có 6 sản phẩm, 7 SKU. Hai API chi tiết và liên quan trả 200 sau khi nạp danh mục, hãng và sản phẩm. Trên [nhánh riêng tại f5429a9](https://github.com/ThoKhang/CNM-be/tree/f5429a9b357f4d8bb1152c779016c3ee649f14ce), Đức Huy đã thêm 5 route quản trị mẫu bằng `47c9f3a`. Chạy riêng 7 bài quản trị và 6 bài công khai đạt **13/13**.
+
+### Lỗi và giới hạn hiện tại
+
+Slug cũ `di-hoc-01` gọi trực tiếp trả 404. Dùng `xe-mau-di-hoc-01` sau khi nạp dữ liệu. Chưa phát hiện lỗi trong nhóm test sản phẩm. `/admin/products` chưa có trên bản chung. Kết quả 13 bài của nhánh riêng có 6 bài trùng với bản chung, không cộng vào 146 bài.
+
+### Việc còn lại theo thứ tự ưu tiên
+
+1. Ưu tiên `BE-DH-6` để Công Huy đặt đơn. Giao `ghiBienDong` dùng chung giao dịch và SKU 101 còn một xe. Cố ý làm ghi sổ thất bại, xác nhận cả đơn và tồn cùng hoàn tác. Gửi bảng cỡ có nguồn cho Khang.
+2. Đưa phần A06 cho Công Huy duyệt, đối chiếu quyền với Minh Huy. Khi đồng bộ, giữ cả nhật ký nhánh riêng lẫn kết quả tích hợp trong phiếu này. Bổ sung CRUD biến thể, kiểm mã và tổ hợp duy nhất.
+3. Hoàn thiện ảnh và API nhập, điều chỉnh kho (`BE-DH-3–5`). Chạy T2–T4 khi hai khách mua chiếc cuối, hủy lặp và điều chỉnh quá số còn. Đối chiếu từng dòng với số dư.
+
+Các đường dẫn API nghiệp vụ dùng tiền tố `/api/v1`. Xem [cách kiểm tra trên MySQL riêng](../04-phan-cong.md#kiem-tra-lai).
 
 ## Kết quả chịu trách nhiệm tại CNM-be
 
@@ -40,15 +60,15 @@ NH cung cấp hãng và danh mục, CH cung cấp FK đơn và transaction đặ
 
 ## Việc phải giao tại BE
 
-Hạn tháng 12 thuộc năm 2026, tháng 01 thuộc năm 2027. Đánh dấu sau khi có minh chứng trong phần báo cáo bên dưới.
+Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm ghi nhận đến 25/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
 
-- [x] **BE-DH-1 · 21–23/12** — Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
-- [ ] **BE-DH-2 · 24–25/12** — CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
-- [ ] **BE-DH-3 · 26–28/12** — Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
-- [ ] **BE-DH-4 · 29/12** — API kho, lọc, nhập và điều chỉnh có lý do. Khóa dòng, ghi biến động không âm, kiểm dấu thay đổi và số sau. Cấm ghi tồn qua endpoint chỉnh SKU.
-- [ ] **BE-DH-5 · 30/12** — Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
+- [x] **BE-DH-1 · 21–23/12** — **Đã tự kiểm.** Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
+- [ ] **BE-DH-2 · 24–25/12** — **A06 ở nhánh riêng.** CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
+- [ ] **BE-DH-3 · 26–28/12** — **Chưa có API ảnh.** Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
+- [ ] **BE-DH-4 · 29/12** — **Chưa có API kho.** API kho, lọc, nhập và điều chỉnh có lý do. Khóa dòng, ghi biến động không âm, kiểm dấu thay đổi và số sau. Cấm ghi tồn qua endpoint chỉnh SKU.
+- [ ] **BE-DH-5 · 30/12** — **Chưa kiểm đồng thời.** Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
 
-- [ ] **BE-DH-6 · 24–25/12** — Cung cấp hàm ghiBienDong dùng chung transaction với bên gọi, kiểm loại, dấu và số trước/sau. Với giữ/trả do CH thực hiện chỉ ghi sổ một lần. Riêng nhập và điều chỉnh do DH quản lý cả thay đổi số lượng lẫn lịch sử.
+- [ ] **BE-DH-6 · 24–25/12** — **Chưa bàn giao.** Cung cấp hàm ghiBienDong dùng chung transaction với bên gọi, kiểm loại, dấu và số trước/sau. Với giữ/trả do CH thực hiện chỉ ghi sổ một lần. Riêng nhập và điều chỉnh do DH quản lý cả thay đổi số lượng lẫn lịch sử.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -77,11 +97,14 @@ Các mã dưới đây là trách nhiệm tổng thể của Trương Đức Huy
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
+Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
+
 Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dòng Word tương ứng. Mỗi lần giao thêm một dòng mới, giữ lại lịch sử cũ. Nếu bị chặn, ghi việc đang chờ, người hỗ trợ và thời điểm kiểm tra lại. Không đưa khóa dịch vụ, dữ liệu riêng hay thông tin thẻ vào minh chứng.
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 09:32 | BE-DH-1 · K06-01–11 và K06-13 | Model, migration, seed, API chi tiết và liên quan | b2c2a32 + thay đổi DH cục bộ | 81d3af7 + thay đổi DH cục bộ | Xem nhật ký dưới | Chờ ghép và duyệt, chưa tạo PR |
+| 25/12/2026 · **Kiểm tra chung** | BE-DH-1, 2 · K06, A06 | Chi tiết `1728444`. Quản trị mẫu `47c9f3a` trên `f5429a9` | `7dcdc53` | `7954182` | 6/6 trên bản chung. 13/13 bài sản phẩm trên nhánh riêng | Duyệt A06, bàn giao sổ kho |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -93,6 +116,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-DH-T2 | — | — | — | Chưa chạy | — |
 | BE-DH-T3 | — | — | — | Chưa chạy | — |
 | BE-DH-T4 | — | — | — | Chưa chạy | — |
+| BE-DH-2 · A06 riêng · 25/12/2026 | Chạy `AdminProductTest` và `ProductTest` tại `f5429a9` trên MySQL thử | Phân quyền, CRUD, kiểm liên kết, danh sách công khai | 7 bài quản trị và 6 bài công khai đạt, 364 lần kiểm tra | Đạt trên nhánh riêng | [AdminProductTest](https://github.com/ThoKhang/CNM-be/blob/f5429a9b357f4d8bb1152c779016c3ee649f14ce/api/tests/Feature/AdminProductTest.php) |
 
 ### BE-DH-1 · Kết quả tự kiểm
 
