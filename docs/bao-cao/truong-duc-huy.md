@@ -100,7 +100,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 Ghép `featurebe/duchuy-sanpham` với `featurefe/duchuy-sanpham` trên hai nền develop trong bảng. K06-01–02 có ảnh chung và riêng, K06-03–05 có mô tả, JSON và hãng, K06-06–11 có cấu hình, giá, tồn để FE giới hạn lượng mua, K06-13 có gợi ý cùng danh mục. Zoom và chọn số lượng thực hiện tại FE. Chưa đánh dấu bảng kiểm chung.
 
 - Trong `api`, thay đổi `routes/api.php`, `app/Models/{Product,ProductVariant,ProductImage,Brand,Category}.php`, `app/Services/ProductCatalog.php`, `app/Http/Controllers/ProductController.php`, `app/Http/Resources/ProductResource.php`, migration `2026_12_25_000001_add_noi_bat_to_san_pham.php`, `database/seeders/ProductDemoSeeder.php` và test ở trên. GET chỉ nhận slug nên kiểm định dạng tại route. [Hợp đồng và phản hồi](../08-hop-dong-api.md) ghi quy tắc chọn tối đa bốn mẫu.
-- Dùng PHP 8.4.29 và MySQL 8.4.11 riêng trên loopback cổng 33581 vì máy thiếu Docker. Khởi tạo DB trống `shop_xe_dap_test` với tài khoản riêng `shop_test`, nạp `database/mysql/01-shop.sql` rồi `02-rag.sql` một lần, xác nhận 23 bảng và 0 sản phẩm. Chạy migration rồi seed hai lần thành công. Rollback riêng migration DH rồi migrate lại, cả 6 mẫu nhận false. Đã khôi phục cờ true cho mẫu thử 11 và kiểm lại seed.
+- Dùng PHP 8.4.29 và MySQL 8.4.11 riêng trên loopback cổng 33581 khi chưa phát hiện Docker Desktop. Khởi tạo DB trống `shop_xe_dap_test` với tài khoản riêng `shop_test`, nạp `database/mysql/01-shop.sql` rồi `02-rag.sql` một lần, xác nhận 23 bảng và 0 sản phẩm. Chạy migration rồi seed hai lần thành công. Rollback riêng migration DH rồi migrate lại, cả 6 mẫu nhận false. Đã khôi phục cờ true cho mẫu thử 11 và kiểm lại seed.
 - Pint đạt, Laravel 29/29 test, 123 assertions. Khách GET mẫu 11 trả 200, 101 còn 1 và 102 hết. Slug sai, mẫu ẩn, hãng ẩn, danh mục hoặc cha ẩn, không còn SKU bán trả 404. Ẩn 101 vẫn thấy 102. Gợi ý trả City S1, ẩn hãng City còn mảng rỗng. Thay tồn 101 thành 9 trong transaction test làm seed báo xung đột và giữ 9. Seeder kiểm ID, slug, cấu hình, mã và ảnh, dừng toàn giao dịch khi khác. Kiểm bản ghi được báo hoặc dùng DB thử mới, không ghi đè.
 - Chạy lại từ `api` sau khi cấu hình `.env.testing` riêng theo [hướng dẫn](../05-cong-nghe.md), gồm APP_KEY, kết nối và mật khẩu thử. Kiểm tra tên DB trước khi migrate. Để chạy trên DB phát triển đã nạp schema, bỏ `--env=testing` ở lệnh migrate và seed.
 
@@ -128,9 +128,9 @@ Tự kiểm trên nhánh `featurebe/duchuy-sanpham` từ `1728444`. Chưa đánh
 | A06-05 | DELETE /api/v1/admin/products/{id} | 204 khi chưa liên kết, sau đó GET trả 404. Mỗi loại tham chiếu SKU, ảnh, RAG đều trả 409. Hai kết nối tranh khóa trả 409 và giữ dòng |
 | A06-10 | PATCH mẫu 11 với trang_thai_ban=false rồi true | Chi tiết công khai từ 200 sang 404 rồi 200, mẫu ngừng bán biến mất khỏi gợi ý. Admin vẫn đọc được |
 
-- Cả năm route kiểm phiên Sanctum. Test dùng phiên web qua actingAs. Khách nhận 401, user thường và admin bị khóa nhận 403. Chưa thử đăng nhập từ trình duyệt. Khi ghép develop cần đối chiếu middleware của MH, route và model dùng chung với CH. Giữ quy tắc kiểm ID trước truy vấn. NH cung cấp ID hãng và danh mục. TK cần rà nguồn RAG khi nội dung thay đổi.
+- Cả năm route kiểm phiên Sanctum. Test dùng phiên web qua actingAs. Khách nhận 401, user thường và admin bị khóa nhận 403. Chưa thử đăng nhập từ trình duyệt. Đã đối chiếu quyền admin đang hoạt động và giữ các route, model dùng chung với CH khi ghép develop. Giữ quy tắc kiểm ID trước truy vấn. NH cung cấp ID hãng và danh mục. TK cần rà nguồn RAG khi nội dung thay đổi.
 - Tệp dưới `api` gồm `routes/api.php`, `bootstrap/app.php`, `app/Models/Product.php`, `app/Services/AdminProductService.php`, `tests/Feature/AdminProductTest.php`. Trong `app/Http` có `Controllers/Admin/ProductController.php`, `Requests/Admin/{ProductIndexRequest,SaveProductRequest}.php`, `Resources/AdminProductResource.php`, `Middleware/RequireProductAdmin.php` và `Responses/AdminProductError.php`. Không đổi schema. Chưa thực hiện CRUD biến thể, upload, kho hay ghiBienDong.
-- Máy thiếu Docker. Dùng PHP 8.4.29, MySQL 8.4.11 riêng, 30 bảng, migration noi_bat đã chạy. Từ `api` dùng `.env.testing` theo hướng dẫn BE-DH-1. Chỉ chạy test khi xác nhận đúng `shop_xe_dap_test` và `shop_test`. Test dùng transaction hoàn tác. Đã chạy toàn bộ 36 test với 436 assertions, gồm API công khai. Pint đạt.
+- Đã kiểm tra lại commit `47c9f3a` trên Docker Desktop với Compose development. Dùng PHP 8.4.29, MySQL 8.4.11 riêng, 30 bảng, migration noi_bat đã chạy. Từ `api` dùng `.env.testing` theo hướng dẫn BE-DH-1. Chỉ chạy test khi xác nhận đúng `shop_xe_dap_test` và `shop_test`. Test dùng transaction hoàn tác. Đã chạy toàn bộ 36 test với 436 assertions, gồm API công khai. Pint đạt.
 
 ```sh
 php artisan db:show --env=testing
@@ -140,6 +140,13 @@ php artisan test --filter=AdminProductTest
 php artisan test
 php vendor/bin/pint --test
 ```
+
+### Kiểm tra tích hợp A06 với develop
+
+Đã ghép `47c9f3a` với `d3b8154` (gồm PR #9 và `52d0055`). Giữ cấu hình Sanctum, CSRF webhook Stripe, xử lý lỗi giỏ và kiểm tra DB thử của nhóm. Có 34 route API, trong đó 5 route quản trị sản phẩm.
+
+- Docker Compose dùng `compose.cart-test.yaml` trên DB riêng. Truyền DB_TEST_PASSWORD khớp tài khoản shop_test, APP_KEY tạm và chép `/source/.env.testing.example` vào thư mục ứng dụng trong container trước khi chạy PHPUnit. `php artisan test --filter=ProductTest` đạt 13/13, 364 assertions. Pint đạt trên 9 tệp PHP riêng của phần sản phẩm.
+- Toàn bộ test sau tích hợp đạt 95/153. Chạy đối chứng cùng cấu hình trên develop đạt 88/146. Cả hai có 4 lỗi trùng tên danh mục gốc trong test giỏ và 54 lỗi thiếu ten_dang_nhap trong dữ liệu test địa chỉ, thanh toán. Bản thử riêng bổ sung tên đăng nhập và tên danh mục duy nhất đạt 153/153. Các sửa đổi dữ liệu thử đó chưa nằm trong nhánh này, cần CH, NC và DQ phối hợp.
 
 ### Chốt bàn giao
 

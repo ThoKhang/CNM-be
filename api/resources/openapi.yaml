@@ -1,0 +1,375 @@
+openapi: 3.0.3
+info:
+  title: VELO7 API
+  version: 1.0.0
+  description: API kiểm tra kết nối và quản lý giỏ hàng của cửa hàng xe đạp VELO7.
+servers:
+  - url: /api/v1
+tags:
+  - name: Hệ thống
+  - name: Giỏ hàng
+security:
+  - sanctumToken: []
+paths:
+  /health:
+    get:
+      tags: [Hệ thống]
+      summary: Kiểm tra kết nối Laravel và MySQL
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Laravel kết nối được với cơ sở dữ liệu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example: {status: ok}
+        '503':
+          description: Cơ sở dữ liệu chưa sẵn sàng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example: {status: unavailable}
+  /cart:
+    get:
+      tags: [Giỏ hàng]
+      summary: Xem giỏ hàng hiện tại
+      operationId: showCart
+      responses:
+        '200': {$ref: '#/components/responses/Cart'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/CartError'}
+  /cart/items:
+    post:
+      tags: [Giỏ hàng]
+      summary: Thêm sản phẩm hoặc cộng dồn số lượng
+      operationId: addCartItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ma_bien_the, so_luong]
+              properties:
+                ma_bien_the: {$ref: '#/components/schemas/Id'}
+                so_luong: {$ref: '#/components/schemas/Quantity'}
+      responses:
+        '200': {$ref: '#/components/responses/Cart'}
+        '201':
+          description: Đã tạo dòng giỏ mới.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CartResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/VariantNotFound'}
+        '409': {$ref: '#/components/responses/CartConflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        default: {$ref: '#/components/responses/CartError'}
+    delete:
+      tags: [Giỏ hàng]
+      summary: Xóa toàn bộ sản phẩm trong giỏ
+      operationId: clearCart
+      responses:
+        '200': {$ref: '#/components/responses/Cart'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/CartError'}
+  /cart/items/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CartItemId'
+    patch:
+      tags: [Giỏ hàng]
+      summary: Đặt số lượng của một dòng giỏ
+      operationId: updateCartItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [so_luong]
+              properties:
+                so_luong: {$ref: '#/components/schemas/Quantity'}
+      responses:
+        '200': {$ref: '#/components/responses/Cart'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/CartItemNotFound'}
+        '409': {$ref: '#/components/responses/CartConflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        default: {$ref: '#/components/responses/CartError'}
+    delete:
+      tags: [Giỏ hàng]
+      summary: Xóa một dòng giỏ
+      operationId: removeCartItem
+      responses:
+        '200': {$ref: '#/components/responses/Cart'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/CartItemNotFound'}
+        default: {$ref: '#/components/responses/CartError'}
+  /cart/items/{id}/selection:
+    parameters:
+      - $ref: '#/components/parameters/CartItemId'
+    patch:
+      tags: [Giỏ hàng]
+      summary: Chọn hoặc bỏ chọn một dòng giỏ
+      operationId: selectCartItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Selection'
+                - type: object
+                  properties:
+                    gia_da_xem:
+                      type: integer
+                      minimum: 0
+                      maximum: 99999999999999
+                      description: Giá VND khách vừa xác nhận khi chọn dòng.
+            examples:
+              select:
+                summary: Chọn dòng
+                value: {da_chon: true}
+              confirmPrice:
+                summary: Chọn dòng và xác nhận giá
+                value: {da_chon: true, gia_da_xem: 6500000}
+      responses:
+        '200': {$ref: '#/components/responses/Cart'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/CartItemNotFound'}
+        '409': {$ref: '#/components/responses/CartConflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        default: {$ref: '#/components/responses/CartError'}
+  /cart/selection:
+    patch:
+      tags: [Giỏ hàng]
+      summary: Chọn các dòng đủ điều kiện hoặc bỏ chọn toàn bộ
+      operationId: selectCart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Selection'}
+      responses:
+        '200':
+          description: Giỏ hàng sau khi cập nhật lựa chọn và các vấn đề trên từng dòng.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CartWithIssues'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        default: {$ref: '#/components/responses/CartError'}
+  /cart/summary:
+    get:
+      tags: [Giỏ hàng]
+      summary: Xem tổng số lượng và tổng tiền trong giỏ
+      operationId: showCartSummary
+      responses:
+        '200':
+          description: Tổng hợp giỏ hàng.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/CartSummary'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/CartError'}
+  /cart/validate:
+    post:
+      tags: [Giỏ hàng]
+      summary: Kiểm tra các dòng đã chọn trước khi thanh toán
+      operationId: validateCart
+      responses:
+        '200':
+          description: Giỏ hàng đủ điều kiện thanh toán.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CartWithIssues'
+                  - type: object
+                    required: [co_the_thanh_toan]
+                    properties:
+                      co_the_thanh_toan: {type: boolean, enum: [true]}
+        '400':
+          description: Chưa chọn dòng nào. Mã lỗi CHUA_CHON_SAN_PHAM.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CartError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/CartConflict'}
+        default: {$ref: '#/components/responses/CartError'}
+components:
+  securitySchemes:
+    sanctumToken:
+      type: http
+      scheme: bearer
+      description: Token Sanctum có quyền `cart` của tài khoản khách hàng đang hoạt động.
+  parameters:
+    CartItemId:
+      name: id
+      in: path
+      required: true
+      description: Mã dòng giỏ hàng từ trường `ma_chi_tiet_gio_hang`.
+      schema: {$ref: '#/components/schemas/Id'}
+  responses:
+    Cart:
+      description: Giỏ hàng hiện tại.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartResponse'}
+    Unauthorized:
+      description: Cần token Sanctum hợp lệ. Mã lỗi CHUA_DANG_NHAP.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartError'}
+    Forbidden:
+      description: Tài khoản hoặc token thiếu quyền giỏ hàng. Mã lỗi KHONG_CO_QUYEN.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartError'}
+    VariantNotFound:
+      description: Không tìm thấy biến thể sản phẩm. Mã lỗi BIEN_THE_KHONG_TIM_THAY.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartError'}
+    CartItemNotFound:
+      description: Không tìm thấy dòng trong giỏ hiện tại.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartError'}
+    CartConflict:
+      description: Thao tác xung đột với giá, tồn kho hoặc điều kiện bán hiện tại.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartError'}
+    ValidationFailed:
+      description: Body JSON không hợp lệ. Xem các lỗi cụ thể theo trường trong errors.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartError'}
+    CartError:
+      description: Lỗi khi xử lý yêu cầu giỏ hàng.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartError'}
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [ok, unavailable]}
+    Id:
+      type: string
+      pattern: '^[1-9][0-9]{0,19}$'
+      example: '101'
+    Quantity:
+      type: integer
+      minimum: 1
+      maximum: 2147483647
+      example: 2
+    Selection:
+      type: object
+      required: [da_chon]
+      properties:
+        da_chon: {type: boolean, example: true}
+    Amount:
+      description: Số tiền VND được biểu diễn dưới dạng chuỗi nếu vượt giới hạn số nguyên an toàn của JavaScript.
+      oneOf:
+        - {type: integer, minimum: 0, maximum: 9007199254740991}
+        - {type: string, pattern: '^[0-9]+$'}
+      example: 12800000
+    CartSummary:
+      type: object
+      required: [so_dong, tong_so_luong, tong_tien, so_dong_da_chon, so_luong_da_chon, tong_tien_da_chon]
+      properties:
+        so_dong: {type: integer, minimum: 0}
+        tong_so_luong: {type: integer, minimum: 0}
+        tong_tien: {$ref: '#/components/schemas/Amount'}
+        so_dong_da_chon: {type: integer, minimum: 0}
+        so_luong_da_chon: {type: integer, minimum: 0}
+        tong_tien_da_chon: {$ref: '#/components/schemas/Amount'}
+    CartItem:
+      type: object
+      properties:
+        ma_chi_tiet_gio_hang: {$ref: '#/components/schemas/Id'}
+        ma_san_pham: {$ref: '#/components/schemas/Id'}
+        ma_bien_the: {$ref: '#/components/schemas/Id'}
+        ten_san_pham: {type: string}
+        duong_dan_anh: {type: string, nullable: true}
+        ma_sku: {type: string}
+        mau_sac: {type: string}
+        kich_thuoc_khung: {type: string}
+        kich_thuoc_banh: {type: string}
+        gia_ban: {type: integer, minimum: 0}
+        gia_luc_xac_nhan: {type: integer, nullable: true, minimum: 0}
+        so_luong: {$ref: '#/components/schemas/Quantity'}
+        thanh_tien: {$ref: '#/components/schemas/Amount'}
+        so_luong_ton: {type: integer, minimum: 0}
+        con_hang: {type: boolean}
+        du_ton_kho: {type: boolean}
+        trang_thai_ban_san_pham: {type: boolean}
+        trang_thai_ban_bien_the: {type: boolean}
+        da_chon: {type: boolean}
+    Cart:
+      type: object
+      required: [ma_gio_hang, dong, tong_hop]
+      properties:
+        ma_gio_hang: {type: string, pattern: '^[1-9][0-9]{0,19}$', nullable: true}
+        dong:
+          type: array
+          items: {$ref: '#/components/schemas/CartItem'}
+        tong_hop: {$ref: '#/components/schemas/CartSummary'}
+    CartResponse:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: '#/components/schemas/Cart'}
+    CartIssue:
+      type: object
+      properties:
+        ma_chi_tiet_gio_hang: {$ref: '#/components/schemas/Id'}
+        ma_bien_the: {$ref: '#/components/schemas/Id'}
+        da_chon: {type: boolean}
+        ma_loi:
+          type: array
+          items: {type: string}
+        gia_luc_xac_nhan: {type: integer, nullable: true, minimum: 0}
+        gia_ban: {type: integer, minimum: 0}
+        so_luong_ton: {type: integer, minimum: 0}
+    CartWithIssues:
+      allOf:
+        - $ref: '#/components/schemas/CartResponse'
+        - type: object
+          required: [van_de]
+          properties:
+            van_de:
+              type: array
+              items: {$ref: '#/components/schemas/CartIssue'}
+    CartError:
+      type: object
+      required: [message, code, errors, request_id]
+      properties:
+        message: {type: string}
+        code: {type: string}
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: {type: string}
+        request_id: {type: string, format: uuid}
+        data: {type: object, additionalProperties: true}
