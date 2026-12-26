@@ -41,6 +41,13 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | TK | Tiêu chí hội thoại | `GET /chat/sessions/{id}` trả bộ lọc đang dùng cho đúng chủ. Khi sửa chip trên FE, `POST /chat/sessions/{id}/messages` nhận thêm `phien_ban_bo_loc`, `thay_doi_bo_loc` theo danh sách trường cho phép. Bản cũ trả 409. Đọc lại trước khi gửi tiếp |
 | TK | Hỗ trợ | `GET/POST /chat/sessions`, `GET/POST /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/handoff`. `GET /admin/chat/sessions`, `GET/POST /admin/chat/sessions/{id}/messages`, `POST /admin/chat/sessions/{id}/claim` và `/close`. Xem [hợp đồng RAG](06-chatbot-rag.md) |
 
+### Danh sách công khai
+
+- `GET /api/v1/categories` và `GET /api/v1/brands` trả `data` là mảng để dùng làm bộ lọc. Danh mục là danh sách phẳng có ID cha. Ẩn danh mục cha sẽ loại cả nhánh. Hãng ẩn không xuất hiện. Thứ tự mặc định là tên, rồi ID tăng dần.
+- `GET /api/v1/products` trả cấu trúc sản phẩm như trang chi tiết. `bien_the` chỉ gồm các SKU khớp toàn bộ điều kiện và xếp theo giá tăng dần, rồi ID tăng dần. Danh sách sản phẩm sắp xếp giá theo SKU khớp rẻ nhất. Nếu giá hoặc thời điểm tạo bằng nhau, thứ tự theo ID sản phẩm tăng dần.
+- `danh_muc`, `thuong_hieu`, `mau`, `khung` và `banh` nhận một giá trị hoặc mảng dạng `khung[]=M&khung[]=L`. Danh mục và thương hiệu dùng slug. Chọn danh mục cha bao gồm các danh mục con hiển thị. `con_hang=1` giới hạn SKU có tồn. Kết quả trả `meta` có `page`, `per_page`, `total`, `last_page` và `bo_loc` chứa các giá trị màu, khung, bánh công khai.
+- Ví dụ lọc xe đạp khung L tối đa 7 triệu qua `/api/v1/products?danh_muc=xe-dap&khung=L&gia_den=7000000`. Dịch vụ RAG có thể dùng `ProductCatalog::candidateVariants($filters)` để lấy cùng tập SKU trước khi phân trang hay xếp hạng.
+
 ## 3. Mẫu dữ liệu chung
 
 ### Chi tiết và sản phẩm liên quan · BE-DH-1

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', HealthController::class)->name('health');
 Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
 Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
+Route::get('/products', [ProductController::class, 'index']);
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
