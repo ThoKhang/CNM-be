@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\DiaChiController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
@@ -37,6 +38,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::controller(AdminProductController::class)->prefix('products')->name('products.')
+            ->where(['product' => '[1-9][0-9]{0,19}'])->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{product}', 'show')->name('show');
+                Route::patch('/{product}', 'update')->name('update');
+                Route::delete('/{product}', 'destroy')->name('destroy');
+            });
+
         Route::get('/payments', [QuanTriThanhToanController::class, 'index'])->name('payments.index');
         Route::get('/payments/summary', [QuanTriThanhToanController::class, 'summary'])->name('payments.summary');
         Route::get('/payments/{id}', [QuanTriThanhToanController::class, 'show'])->whereNumber('id')->name('payments.show');
@@ -46,7 +56,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/webhooks/{id}', [QuanTriWebhookController::class, 'show'])->whereNumber('id')->name('webhooks.show');
         Route::post('/webhooks/{id}/retry', [QuanTriWebhookController::class, 'retry'])->whereNumber('id')->name('webhooks.retry');
     });
-});//thokhang 
+}); // thokhang
 Route::prefix('cart')->name('cart.')->middleware(['auth:sanctum', EnsureCartCustomer::class])->group(function () {
     Route::get('/', [CartController::class, 'show'])->name('show');
     Route::post('/items', [CartController::class, 'store'])->name('items.store');
