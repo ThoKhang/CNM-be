@@ -34,7 +34,7 @@ abstract class CartDatabaseTestCase extends TestCase
             'duong_dan_tinh' => 'velo-'.$suffix,
         ]);
         $category = DB::table('danh_muc')->insertGetId([
-            'ten_danh_muc' => 'Xe đạp',
+            'ten_danh_muc' => 'Xe đạp '.$suffix,
             'duong_dan_tinh' => 'xe-dap-'.$suffix,
         ]);
         $product = DB::table('san_pham')->insertGetId([

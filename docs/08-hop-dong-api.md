@@ -4,7 +4,7 @@
 
 ## 1. Thỏa thuận trước khi viết mã
 
-Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
+Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/me`, `POST /api/v1/auth/logout` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
 
 - Đường dẫn dưới đây mặc định có tiền tố `/api/v1`. Ngoại lệ ghi rõ. API trả JSON UTF-8. Dùng `Accept: application/json`, `Content-Type: application/json` khi gửi JSON, `multipart/form-data` khi tải ảnh. Dùng cookie phiên và CSRF cho SPA.
 - Tên trường theo tiếng Việt không dấu như DB, URL dùng tiếng Anh. ID bigint trả dạng chuỗi để tránh mất độ chính xác trong JavaScript. Tiền là số nguyên VND trong phạm vi an toàn đã kiểm tra. Số lượng là số nguyên dương. Ngày giờ ISO 8601 có múi giờ. Các cờ là boolean. Thuộc tính không tồn tại ghi `null` theo hợp đồng.
@@ -42,6 +42,101 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | TK | Hỗ trợ | `GET/POST /chat/sessions`, `GET/POST /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/handoff`. `GET /admin/chat/sessions`, `GET/POST /admin/chat/sessions/{id}/messages`, `POST /admin/chat/sessions/{id}/claim` và `/close`. Xem [hợp đồng RAG](06-chatbot-rag.md) |
 
 ## 3. Mẫu dữ liệu chung
+
+### Đăng ký tài khoản · BE-MH-2 · K01-01
+
+`POST /api/v1/auth/register` tạo tài khoản, chưa đăng nhập tự động. SPA lấy cookie CSRF trước khi gửi. Bốn trường bắt buộc có trong mẫu sau.
+
+```json
+{
+  "ho_ten": "Nguyễn Minh Huy",
+  "ten_dang_nhap": " Minh.HUY_01 ",
+  "email": " Huy@Example.Test ",
+  "mat_khau": "XeDap!123"
+}
+```
+
+- Họ tên tối đa 150 ký tự. Máy chủ bỏ khoảng trắng hai đầu và viết thường tên đăng nhập cùng email trước khi kiểm tra trùng. Tên đăng nhập dài 3–50 ký tự, chỉ dùng `a-z`, `0-9`, `.` và `_`. Email tối đa 255 ký tự.
+- Mật khẩu tối thiểu 8 ký tự. Nếu gửi `mat_khau_confirmation`, giá trị phải khớp mật khẩu. Trường `so_dien_thoai` có thể bỏ qua, để `null` hoặc gửi chuỗi 9–15 chữ số, có thể thêm `+` ở đầu.
+- Máy chủ bỏ qua vai trò và trạng thái do trình duyệt gửi. Khi thành công, API trả HTTP `201` cùng hồ sơ vừa tạo.
+
+```json
+{
+  "data": {
+    "ma_nguoi_dung": "42",
+    "ho_ten": "Nguyễn Minh Huy",
+    "ten_dang_nhap": "minh.huy_01",
+    "email": "huy@example.test",
+    "so_dien_thoai": null,
+    "anh_dai_dien": null,
+    "vai_tro": "user",
+    "trang_thai_hoat_dong": true,
+    "thoi_gian_xac_thuc_email": null,
+    "ngay_tao": "2026-12-26T08:00:00+00:00",
+    "ngay_cap_nhat": "2026-12-26T08:00:00+00:00"
+  }
+}
+```
+
+Nếu tên đăng nhập đã tồn tại nhưng email chưa được sử dụng, API trả HTTP `422`. FE hiển thị từng lỗi cạnh trường tương ứng.
+
+```json
+{
+  "message": "Dữ liệu gửi lên không hợp lệ.",
+  "code": "DU_LIEU_KHONG_HOP_LE",
+  "errors": {"ten_dang_nhap": ["Tên đăng nhập đã được sử dụng."]},
+  "request_id": "31803c20-03df-4f74-8128-3a3a1dc33dbb"
+}
+```
+
+### Phiên Sanctum SPA · BE-MH-2 · A01-01 đến A01-03
+
+Chạy [collection Postman](auth/AuthSession.postman_collection.json) theo thứ tự với Cookie Jar bật và phiên trống. Môi trường local dùng `http://localhost:8080`, header `Accept: application/json` và `Origin: http://localhost:5173`. SPA gửi kèm cookie trên mọi yêu cầu. Với POST, thêm `Content-Type: application/json` và `X-XSRF-TOKEN` lấy từ cookie `XSRF-TOKEN` mới nhất sau khi giải mã URL một lần.
+
+1. `GET /sanctum/csrf-cookie` trả `204` và đặt cookie. URL này nằm ngoài `/api/v1`.
+2. `POST /api/v1/auth/login` nhận hai chuỗi bắt buộc, ví dụ `{"dinh_danh":"  KHACH01@SHOP.TEST  ","mat_khau":"XeDapDev!2026"}`. Chỉ định danh được bỏ khoảng trắng hai đầu và chuyển sang chữ thường. Có `@` thì tra email, còn lại tra tên đăng nhập. Thành công trả `200`, đổi ID phiên và CSRF, trả `data` giống hồ sơ đăng ký với vai trò hiện tại.
+3. `GET /api/v1/me` trả `200` với cùng hồ sơ, thêm `data.nha_cung_cap_da_lien_ket` (ví dụ `["google"]`) và giữ `data.socialAccounts`. Khi chưa liên kết, cả hai mảng đều rỗng. Mỗi phần tử của `socialAccounts` chỉ gồm mã liên kết nội bộ, nhà cung cấp và ngày liên kết, ví dụ `{"ma_tai_khoan_mxh":"3","nha_cung_cap":"google","ngay_lien_ket":"2026-12-26T08:00:00+00:00"}`.
+4. `GET /api/v1/admin/payments` trả `401` cho khách, `403` cho user thường và `200` cho admin hoạt động. Mọi API riêng tư kiểm tra trạng thái sau Sanctum. Khi tài khoản bị khóa, lần gọi kế tiếp hủy phiên hoặc thu hồi token đang dùng và trả `403`.
+5. `POST /api/v1/auth/logout` nhận `{}`, hủy phiên và đổi CSRF. Kết quả `200` là `{"message":"Đăng xuất thành công."}`. Gọi lại `GET /api/v1/me` trả `401`.
+
+Đăng nhập thiếu trường trả `422`. Sai CSRF trả `419`, cần lấy lại cookie. Tài khoản bị khóa nhập đúng mật khẩu nhận `403`. Sai mật khẩu, sai định danh và tài khoản chưa có mật khẩu cùng nhận `401` như sau.
+
+```json
+{
+  "message": "Định danh hoặc mật khẩu không đúng.",
+  "code": "SAI_THONG_TIN_DANG_NHAP",
+  "errors": {},
+  "request_id": "5b9b40b7-b1e8-4e4d-9bf2-bddc705c6631"
+}
+```
+
+### Đăng nhập Google và Facebook · BE-MH-2
+
+Hai route dưới đây dùng session web, nằm ngoài `/api/v1`. Chỉ hỗ trợ `google` và `facebook`. Nhà cung cấp khác trả `404`.
+
+1. FE điều hướng trình duyệt đến `GET /oauth/{provider}/redirect`. Backend lưu nhà cung cấp cùng `state` trong session và chuyển hướng trình duyệt sang trang xác thực.
+2. Nhà cung cấp đưa trình duyệt về `GET /oauth/{provider}/callback`. Backend kiểm tra nhà cung cấp, Socialite đối chiếu `state` một lần trước khi đổi mã lấy hồ sơ. Giữ nguyên trình duyệt và cookie trong cả hai bước.
+3. Backend tra liên kết theo cặp nhà cung cấp và ID bên ngoài. Liên kết có sẵn dùng đúng chủ tài khoản. Với danh tính mới, backend chỉ tạo user và liên kết trong cùng giao dịch khi có email chưa dùng. Email trùng không cấp quyền truy cập hay tạo liên kết.
+4. Thành công, backend đổi ID phiên rồi trả `302` về `FRONTEND_URL?oauth_success=1`. FE gọi `GET /api/v1/me` kèm cookie để nhận hồ sơ. Không truyền token hoặc ID bên ngoài qua URL.
+
+Khi thất bại, backend trả `302` về `FRONTEND_URL?oauth_error=...`.
+
+| Giá trị `oauth_error` | Ý nghĩa |
+| --- | --- |
+| `chua_cau_hinh_oauth` | Máy chủ thiếu client ID hoặc secret |
+| `xac_thuc_mxh_that_bai` | Đã hủy, sai nhà cung cấp, state không hợp lệ hoặc xác thực thất bại |
+| `tai_khoan_bi_khoa` | Tài khoản liên kết đang bị khóa |
+| `email_da_ton_tai` | Email đã có chủ. Hướng dẫn người dùng đăng nhập bằng phương thức đã có |
+| `thieu_email_mxh` | Chưa có liên kết và nhà cung cấp không trả email |
+
+**Thử trên máy local.** Với Docker, sao chép sáu biến `GOOGLE_*` và `FACEBOOK_*` từ `.env.example` vào `.env` ở gốc BE, điền thông tin ứng dụng của nhà cung cấp muốn thử và chạy `docker compose -f compose.yaml -f compose.dev.yaml up -d --no-deps api`. Với PHP trực tiếp, dùng `api/.env` và chạy `php artisan config:clear` từ `api`. Chỉ đặt khóa thật trong tệp môi trường riêng.
+
+| Nhà cung cấp | URL mở trong trình duyệt | URI callback phải khớp cấu hình của nhà cung cấp |
+| --- | --- | --- |
+| Google | `http://localhost:8080/oauth/google/redirect` | `http://localhost:8080/oauth/google/callback` |
+| Facebook | `http://localhost:8080/oauth/facebook/redirect` | `http://localhost:8080/oauth/facebook/callback` |
+
+[SocialAuthTest](../api/tests/Feature/SocialAuthTest.php) dùng phản hồi HTTP giả lập cho hai nhà cung cấp. Đăng nhập với ứng dụng thật cần kiểm tra riêng sau khi cấu hình khóa.
 
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
