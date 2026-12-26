@@ -129,6 +129,20 @@ docker compose exec -T api php vendor/bin/phpunit --filter 'PasswordManagementTe
 
 BE-MH-T2 phần mã đặt lại đã được kiểm thử. Chưa đánh dấu hoàn tất BE-MH-3 tổng thể vì phần liên kết và gỡ provider còn ngoài phạm vi bước này. Phiên ở trình duyệt khác chưa được thu hồi. [Hợp đồng request và response](../08-hop-dong-api.md) đã cập nhật.
 
+### Bước 3.3 · 26/12/2026
+
+Đã triển khai K02-04, K02-05 với `POST /me/social/{provider}/link` và `DELETE /me/social/{provider}`. API mở ý định kiểm mật khẩu hiện tại nếu có mật khẩu cục bộ, dùng phiên trình duyệt cho tài khoản social-only, lưu ý định 10 phút. Callback Socialite giữ kiểm tra state, tiêu thụ ý định một lần, đối chiếu user/provider/hạn dùng và trạng thái hoạt động. Danh tính đã thuộc user khác bị từ chối, không chuyển phiên sang chủ khác. Liên kết thành công xoay ID phiên và CSRF.
+
+API gỡ khóa dòng user trong transaction, kiểm tra còn mật khẩu hoặc provider khác trước khi xóa và trả UserResource mới. Phương thức cuối nhận `409 KHONG_THE_GO_PHUONG_THUC_CUOI`. Hai SQL khởi tạo giữ nguyên.
+
+`SocialLinkManagementTest` gồm 19 ca trên `shop_xe_dap_test`. Google/Facebook dùng HTTP giả lập, vẫn chạy kiểm tra state thật của Socialite. Nhóm hồi quy cùng SocialAuthTest, PasswordManagementTest, AuthSessionTest và AccountModelsTest đạt 72/72 ca, 735 assertions. Route đã kiểm tra middleware auth, trạng thái hoạt động và session/CSRF của API mở liên kết. Chưa kiểm tra ứng dụng Google/Facebook thật.
+
+```powershell
+docker compose exec -T api php vendor/bin/phpunit --filter 'SocialLinkManagementTest|SocialAuthTest|PasswordManagementTest|AuthSessionTest|AccountModelsTest'
+```
+
+BE-MH-3 phần liên kết/gỡ và BE-MH-6 phần chứng minh quyền liên kết đã có triển khai cùng kiểm thử. BE-MH-6 về chống gửi lặp email và thử lại vẫn ngoài phạm vi bước này. [Hợp đồng và ví dụ Postman](../08-hop-dong-api.md) đã cập nhật, bao gồm yêu cầu giữ cùng cookie phiên từ lúc mở ý định đến callback.
+
 ### Chốt bàn giao
 
 - [ ] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.

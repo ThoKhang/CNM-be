@@ -36,7 +36,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['token', 'mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
         $exceptions->context(function (): array {
-            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password')) {
+            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password', 'me.social.*')) {
                 return [];
             }
 
@@ -59,7 +59,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => 500,
             };
-            if (! $request->routeIs('auth.*', 'me', 'me.password') && ! in_array($status, [401, 403, 419], true)) {
+            if (! $request->routeIs('auth.*', 'me', 'me.password', 'me.social.*') && ! in_array($status, [401, 403, 419], true)) {
                 return null;
             }
 
@@ -73,6 +73,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 422 => ['DU_LIEU_KHONG_HOP_LE', 'Dữ liệu gửi lên không hợp lệ.'],
                 419 => ['CSRF_KHONG_HOP_LE', 'Phiên xác thực đã hết hạn.'],
                 429 => ['QUA_NHIEU_YEU_CAU', 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau.'],
+                404 => ['KHONG_TIM_THAY', 'Không tìm thấy tài nguyên.'],
                 default => ['LOI_HE_THONG', 'Không thể xử lý yêu cầu lúc này.'],
             };
 

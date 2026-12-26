@@ -195,6 +195,44 @@ Khi thất bại, backend trả `302` về `FRONTEND_URL?oauth_error=...`.
 
 [SocialAuthTest](../api/tests/Feature/SocialAuthTest.php) dùng phản hồi HTTP giả lập cho hai nhà cung cấp. Đăng nhập với ứng dụng thật cần kiểm tra riêng sau khi cấu hình khóa.
 
+### Liên kết và gỡ tài khoản mạng xã hội · K02-04, K02-05
+
+Hai API đã triển khai với `auth:sanctum` và `EnsureUserIsActive`. Chỉ nhận `google` hoặc `facebook`, provider khác trả `404`. Tài khoản khóa trả `403`, khách trả `401`.
+
+`POST /api/v1/me/social/google/link` mở ý định liên kết trong phiên trình duyệt đang đăng nhập. Gửi `Accept: application/json`, `Content-Type: application/json`, cookie phiên và `X-XSRF-TOKEN`. API này chạy middleware web để luôn có session và CSRF. Bearer token đơn lẻ không đủ mở luồng liên kết trên trình duyệt, trường hợp đó trả `401`.
+
+```json
+{"mat_khau_hien_tai":"MatKhauCu!2026"}
+```
+
+Thiếu hoặc sai mật khẩu hiện tại trả `422` với lỗi trường `mat_khau_hien_tai`. Nếu tài khoản chưa có mật khẩu cục bộ, gửi `{}` và dùng phiên đăng nhập hiện tại. Provider đã liên kết trả `409 NHA_CUNG_CAP_DA_LIEN_KET`.
+
+Thành công trả `200` với URL do backend sinh.
+
+```json
+{"redirect_url":"http://localhost:8080/oauth/google/redirect"}
+```
+
+Ý định chứa `user_id`, `provider`, `expires_at`, có hạn 10 phút và dùng một lần. Mở ý định mới hủy state OAuth trước đó. FE điều hướng đến `redirect_url` bằng cùng trình duyệt và cookie. Callback vẫn kiểm tra state của Socialite, tiêu thụ ý định, đối chiếu user và trạng thái hoạt động trước khi tạo liên kết. Liên kết dựa trên ID provider đã xác thực, không phụ thuộc email trả về.
+
+Callback thành công đổi ID phiên và CSRF, chuyển hướng `FRONTEND_URL?oauth_linked=1`. FE gọi lại `GET /api/v1/me` để cập nhật hồ sơ. Callback lỗi chuyển hướng với `oauth_error`.
+
+| Giá trị | Ý nghĩa |
+| --- | --- |
+| `tai_khoan_mxh_da_lien_ket_khac` | Danh tính provider thuộc user khác, giữ nguyên chủ hiện tại |
+| `lien_ket_mxh_het_han` | Ý định hết hạn, sai provider, user đã đổi hoặc đã đăng xuất |
+| `nha_cung_cap_da_lien_ket` | Provider đã được liên kết trong thời gian chờ callback |
+| `tai_khoan_bi_khoa` | User bị khóa sau khi mở ý định |
+| `xac_thuc_mxh_that_bai` | Hủy cấp quyền, state sai hoặc lỗi trao đổi với provider |
+
+`DELETE /api/v1/me/social/google` gỡ liên kết, không cần body. Có thể gửi `{}` trong Postman. BE khóa dòng user trong transaction và kiểm tra các phương thức đăng nhập còn lại.
+
+- Chưa liên kết provider trả `404 KHONG_TIM_THAY`.
+- Không có mật khẩu và chỉ còn một provider trả `409 KHONG_THE_GO_PHUONG_THUC_CUOI`.
+- Còn mật khẩu hoặc provider thứ hai thì xóa liên kết, trả `200` với `UserResource` trong `data`, gồm `nha_cung_cap_da_lien_ket` và `socialAccounts` đã cập nhật. Không trả ID bên provider hay mật khẩu.
+
+Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, đăng nhập trước khi mở ý định. Toàn bộ luồng OAuth cần cùng cookie phiên, tránh mở URL sang trình duyệt chưa đăng nhập. Thay `google` bằng `facebook` để thử Facebook.
+
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
 Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển sang `xe-mau-di-hoc-01`, giữ tham số `khung`. Có thể chọn trực tiếp bằng `?ma_bien_the=102`. API không dùng tiền tố giao diện.

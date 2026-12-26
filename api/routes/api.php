@@ -8,6 +8,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\SocialLinkManagementController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
 use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
@@ -40,6 +41,12 @@ Route::controller(ProductController::class)
     });
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
+    Route::post('/me/social/{provider}/link', [SocialLinkManagementController::class, 'link'])
+        ->whereIn('provider', ['google', 'facebook'])
+        ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+        ->middleware('web')->name('me.social.link');
+    Route::delete('/me/social/{provider}', [SocialLinkManagementController::class, 'unlink'])
+        ->whereIn('provider', ['google', 'facebook'])->name('me.social.unlink');
     Route::patch('/me/password', [PasswordManagementController::class, 'change'])->name('me.password');
     Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
     Route::post('/auth/logout', [AuthSessionController::class, 'logout'])->name('auth.logout');
