@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
@@ -20,6 +21,8 @@ Route::get('/health', HealthController::class)->name('health');
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
 Route::post('/auth/verify', [EmailVerificationController::class, 'verify'])->name('auth.verify');
 Route::post('/auth/resend', [EmailVerificationController::class, 'resend'])->name('auth.resend');
+Route::post('/auth/forgot-password', [PasswordManagementController::class, 'forgot'])->name('auth.forgot-password');
+Route::post('/auth/reset-password', [PasswordManagementController::class, 'reset'])->name('auth.reset-password');
 // Login luôn cần session và CSRF. Chỉ chạy một lần qua nhóm web.
 Route::post('/auth/login', [AuthSessionController::class, 'login'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
@@ -37,6 +40,7 @@ Route::controller(ProductController::class)
     });
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
+    Route::patch('/me/password', [PasswordManagementController::class, 'change'])->name('me.password');
     Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
     Route::post('/auth/logout', [AuthSessionController::class, 'logout'])->name('auth.logout');
 

@@ -117,6 +117,18 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-MH-T4 | — | — | — | Chưa chạy | — |
 | BE-MH-T3 · một phần · 25/12/2026 | Dùng token đã cấp rồi khóa tài khoản thử | Không trả dữ liệu cá nhân | Giỏ 403, địa chỉ 200 | Lỗi quyền | [Các route](../../api/routes/api.php) |
 
+### Bước 3.2 · 26/12/2026
+
+Đã triển khai `POST /auth/forgot-password`, `POST /auth/reset-password` và `PATCH /me/password` cho K01-08, K01-09, K01-10, A01-05. Dùng chung VerificationTokenService, mã đặt lại có hạn 15 phút và cooldown 60 giây. Quên mật khẩu vẫn trả 200 chung trong cooldown. Đổi mật khẩu thu hồi personal access token, mã reset chưa dùng và xoay phiên hiện tại. Đặt lại mật khẩu hủy phiên gửi request nếu có session.
+
+`PasswordManagementTest` có 15 ca cho băm token, thay mã, cooldown, hết hạn, sai mục đích, dùng lại, tài khoản khóa, đăng nhập bằng mật khẩu mới, user/admin, OAuth, Bearer token và session. Mail được mô phỏng bằng `Mail::fake()`, chưa thử SMTP thật. Chạy cùng EmailVerificationTest, AuthSessionTest, RegisterTest, SocialAuthTest và AccountModelsTest trên `shop_xe_dap_test` đạt 84/84 ca, 789 assertions. Pint đạt trên 6 tệp PHP thay đổi. Hai SQL khởi tạo giữ nguyên.
+
+```powershell
+docker compose exec -T api php vendor/bin/phpunit --filter 'PasswordManagementTest|EmailVerificationTest|AuthSessionTest|RegisterTest|SocialAuthTest|AccountModelsTest'
+```
+
+BE-MH-T2 phần mã đặt lại đã được kiểm thử. Chưa đánh dấu hoàn tất BE-MH-3 tổng thể vì phần liên kết và gỡ provider còn ngoài phạm vi bước này. Phiên ở trình duyệt khác chưa được thu hồi. [Hợp đồng request và response](../08-hop-dong-api.md) đã cập nhật.
+
 ### Chốt bàn giao
 
 - [ ] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.

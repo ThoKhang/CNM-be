@@ -23,7 +23,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation']);
+        $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
         $middleware->alias(['quan_tri' => ChiQuanTri::class]);
         // Chỉ webhook Stripe bỏ CSRF: route này xác thực bằng chữ ký trên raw body, không dùng cookie.
         $middleware->validateCsrfTokens(except: ['api/v1/stripe/webhook']);
@@ -34,9 +34,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['mat_khau', 'mat_khau_confirmation']);
+        $exceptions->dontFlash(['token', 'mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
         $exceptions->context(function (): array {
-            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me')) {
+            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password')) {
                 return [];
             }
 
@@ -59,7 +59,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => 500,
             };
-            if (! $request->routeIs('auth.*', 'me') && ! in_array($status, [401, 403, 419], true)) {
+            if (! $request->routeIs('auth.*', 'me', 'me.password') && ! in_array($status, [401, 403, 419], true)) {
                 return null;
             }
 

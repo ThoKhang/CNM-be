@@ -108,6 +108,44 @@ Khi thử cục bộ với `MAIL_MAILER=log`, chạy từ thư mục `CNM-be` đ
 docker compose exec -T api grep '^Token: ' storage/logs/laravel.log | Select-Object -Last 1
 ```
 
+### Quản lý mật khẩu · BE-MH-3 · K01-08, K01-09, K01-10, A01-05
+
+Đã triển khai ba API sau với tiền tố `/api/v1`. Gửi `Accept: application/json` và `Content-Type: application/json`. Khi dùng phiên SPA, giữ Cookie Jar, gửi `Origin: http://localhost:5173` và `X-XSRF-TOKEN` như mục phiên bên dưới.
+
+**Quên mật khẩu** dùng `POST /api/v1/auth/forgot-password`.
+
+```json
+{"email":" Huy@Example.Test "}
+```
+
+Email được trim và viết thường. Với email đúng định dạng, mọi trường hợp đều trả `200` cùng phản hồi sau, kể cả email lạ, tài khoản khóa hoặc đang trong cooldown.
+
+```json
+{"message":"Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu."}
+```
+
+Chỉ tài khoản hoạt động được gửi thư. Hai lần cấp mã cho cùng tài khoản cách nhau ít nhất 60 giây. Trong thời gian chờ, BE giữ mã hiện tại và không gửi thêm thư. Mã mới có mục đích `dat_lai_mat_khau`, hạn 15 phút, chỉ lưu SHA-256 và xóa mã đặt lại cũ chưa dùng. Mã xác thực email được giữ nguyên. Thư dùng mailer mặc định và gửi sau khi commit, khi xử lý kết thúc request. Liên kết là `FRONTEND_URL/dat-lai-mat-khau#token=...`, FE đọc phần fragment rồi gửi token trong JSON.
+
+**Đặt lại mật khẩu** dùng `POST /api/v1/auth/reset-password`.
+
+```json
+{"token":"<mã từ thư đặt lại mật khẩu>","mat_khau":"MatKhauMoi!2026","mat_khau_confirmation":"MatKhauMoi!2026"}
+```
+
+Mật khẩu tối thiểu 8 ký tự. Có thể bỏ `mat_khau_confirmation`, nhưng nếu gửi phải khớp. Thành công trả `200 {"message":"Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại."}`. BE tiêu thụ mã một lần, cập nhật mật khẩu, thu hồi mọi Sanctum personal access token và hủy phiên hiện tại nếu request có session. Phạm vi hủy session là phiên gửi request. Các phiên ở trình duyệt khác chưa được thu hồi bởi API này.
+
+Mã sai, đã dùng hoặc sai mục đích trả `422 TOKEN_KHONG_HOP_LE_HOAC_DA_DUNG`. Mã hết hạn trả `422 TOKEN_DA_HET_HAN`. Tài khoản đã bị khóa trả `403`, giữ nguyên mật khẩu và mã chưa dùng.
+
+**Đổi mật khẩu** dùng `PATCH /api/v1/me/password`, yêu cầu đăng nhập và tài khoản hoạt động, dùng chung cho user và admin.
+
+```json
+{"mat_khau_hien_tai":"MatKhauCu!2026","mat_khau_moi":"MatKhauMoi!2026","mat_khau_moi_confirmation":"MatKhauMoi!2026"}
+```
+
+Mật khẩu mới tối thiểu 8 ký tự và phải khác mật khẩu hiện tại. Có thể bỏ trường confirmation. Tài khoản Google/Facebook chưa có mật khẩu cục bộ được bỏ `mat_khau_hien_tai`. Sai mật khẩu hiện tại hoặc mật khẩu mới trùng mật khẩu cũ trả `422` với lỗi theo trường. Chưa đăng nhập trả `401`, tài khoản khóa trả `403`.
+
+Thành công trả `200 {"message":"Đổi mật khẩu thành công."}`, thu hồi mọi personal access token và các mã đặt lại mật khẩu chưa dùng. Phiên hiện tại được đổi ID và CSRF, vẫn đăng nhập. FE/Postman đọc lại cookie XSRF mới cho yêu cầu tiếp theo. Nếu dùng Bearer token, token đó cũng bị thu hồi và cần xác thực lại. Khoảng trắng trong mật khẩu được giữ nguyên. Các API không trả mật khẩu hoặc token trong JSON.
+
 ### Phiên Sanctum SPA · BE-MH-2 · A01-01 đến A01-03
 
 Chạy [collection Postman](auth/AuthSession.postman_collection.json) theo thứ tự với Cookie Jar bật và phiên trống. Môi trường local dùng `http://localhost:8080`, header `Accept: application/json` và `Origin: http://localhost:5173`. SPA gửi kèm cookie trên mọi yêu cầu. Với POST, thêm `Content-Type: application/json` và `X-XSRF-TOKEN` lấy từ cookie `XSRF-TOKEN` mới nhất sau khi giải mã URL một lần.
