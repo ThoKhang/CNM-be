@@ -48,6 +48,16 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 - `danh_muc`, `thuong_hieu`, `mau`, `khung` và `banh` nhận một giá trị hoặc mảng dạng `khung[]=M&khung[]=L`. Danh mục và thương hiệu dùng slug. Chọn danh mục cha bao gồm các danh mục con hiển thị. `con_hang=1` giới hạn SKU có tồn. Kết quả trả `meta` có `page`, `per_page`, `total`, `last_page` và `bo_loc` chứa các giá trị màu, khung, bánh công khai.
 - Ví dụ lọc xe đạp khung L tối đa 7 triệu qua `/api/v1/products?danh_muc=xe-dap&khung=L&gia_den=7000000`. Dịch vụ RAG có thể dùng `ProductCatalog::candidateVariants($filters)` để lấy cùng tập SKU trước khi phân trang hay xếp hạng.
 
+### Quản trị danh mục và thương hiệu
+
+- `GET /api/v1/admin/categories` và `/admin/brands` nhận `q`, `page`, `per_page`. Trả số sản phẩm liên kết theo từng dòng. Danh mục có thêm số danh mục con và `meta.danh_muc_cha` để chọn cha trong biểu mẫu.
+- `GET`, `PATCH`, `DELETE /api/v1/admin/{categories|brands}/{id}` dùng ID dạng chuỗi. `POST` vào danh sách trả 201. Tên và slug là bắt buộc khi tạo. Danh mục gốc dùng `ma_danh_muc_cha: null`. Ẩn cha loại cả nhánh ở danh sách công khai. Lỗi slug, tên trùng hoặc vòng lặp trả 422. Xóa bản ghi có liên kết trả 409. Các thao tác quản trị yêu cầu tài khoản admin đang hoạt động.
+- `POST /api/v1/admin/brands/{id}/logo` nhận trường multipart `logo`, định dạng JPG, PNG hoặc WebP tối đa 2 MiB. Phản hồi trả `data.logo_url` dạng đường dẫn API phục vụ ảnh.
+
+### Trang chủ
+
+`GET /api/v1/home` trả `data` gồm `banner`, `danh_muc`, `thuong_hieu`, `moi`, `noi_bat`, `ban_chay` và `theo_danh_muc`. Mỗi nhóm sản phẩm chứa tối đa 4 mẫu, dùng cùng cấu trúc chi tiết sản phẩm và quy tắc hiển thị công khai. Nhóm nổi bật dựa vào cờ `noi_bat`. Nhóm bán chạy cộng số lượng của SKU đang bán trong các đơn `da_giao`. Khi chưa có đơn đã giao, nhóm bán chạy trả mảng rỗng.
+
 ## 3. Mẫu dữ liệu chung
 
 ### Chi tiết và sản phẩm liên quan · BE-DH-1

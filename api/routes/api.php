@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\CatalogTaxonomyController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
 use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
@@ -17,6 +18,7 @@ Route::get('/health', HealthController::class)->name('health');
 Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
 Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
 Route::get('/products', [ProductController::class, 'index']);
+Route::get('/home', HomeController::class);
 Route::get('/catalog-logos/{name}', [AdminTaxonomyController::class, 'logo'])
     ->where('name', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)')->name('catalog-logos.show');
 
