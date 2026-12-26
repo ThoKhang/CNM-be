@@ -17,6 +17,13 @@ class Category extends Model
 
     protected $primaryKey = 'ma_danh_muc';
 
+    protected $keyType = 'string';
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'ma_danh_muc');
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'ma_danh_muc_cha');
@@ -44,6 +51,7 @@ class Category extends Model
     protected function casts(): array
     {
         return [
+            'ma_danh_muc_cha' => 'string',
             'trang_thai_hien_thi' => 'boolean',
         ];
     }

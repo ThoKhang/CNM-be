@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminTaxonomyController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\CatalogTaxonomyController;
 use App\Http\Controllers\DiaChiController;
@@ -16,6 +17,8 @@ Route::get('/health', HealthController::class)->name('health');
 Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
 Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
 Route::get('/products', [ProductController::class, 'index']);
+Route::get('/catalog-logos/{name}', [AdminTaxonomyController::class, 'logo'])
+    ->where('name', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)')->name('catalog-logos.show');
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
@@ -41,6 +44,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])
+            ->where('id', '[1-9][0-9]{0,19}');
+        Route::controller(AdminTaxonomyController::class)
+            ->where(['kind' => 'categories|brands', 'id' => '[1-9][0-9]{0,19}'])->group(function () {
+                Route::get('/{kind}', 'index');
+                Route::post('/{kind}', 'store');
+                Route::get('/{kind}/{id}', 'show');
+                Route::patch('/{kind}/{id}', 'update');
+                Route::delete('/{kind}/{id}', 'destroy');
+            });
+
         Route::get('/payments', [QuanTriThanhToanController::class, 'index'])->name('payments.index');
         Route::get('/payments/summary', [QuanTriThanhToanController::class, 'summary'])->name('payments.summary');
         Route::get('/payments/{id}', [QuanTriThanhToanController::class, 'show'])->whereNumber('id')->name('payments.show');
