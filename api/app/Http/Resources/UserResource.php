@@ -24,6 +24,7 @@ class UserResource extends JsonResource
             'thoi_gian_xac_thuc_email' => $this->thoi_gian_xac_thuc_email?->toIso8601String(),
             'ngay_tao' => $this->ngay_tao?->toIso8601String(),
             'ngay_cap_nhat' => $this->ngay_cap_nhat?->toIso8601String(),
+            'nha_cung_cap_da_lien_ket' => $this->whenLoaded('socialAccounts', fn () => $this->socialAccounts->pluck('nha_cung_cap')),
             'socialAccounts' => $this->whenLoaded('socialAccounts', fn () => $this->socialAccounts->map(
                 fn (SocialAccount $account) => [
                     'ma_tai_khoan_mxh' => (string) $account->getKey(),

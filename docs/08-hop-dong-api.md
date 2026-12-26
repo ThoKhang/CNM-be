@@ -95,7 +95,7 @@ Chạy [collection Postman](auth/AuthSession.postman_collection.json) theo thứ
 
 1. `GET /sanctum/csrf-cookie` trả `204` và đặt cookie. URL này nằm ngoài `/api/v1`.
 2. `POST /api/v1/auth/login` nhận hai chuỗi bắt buộc, ví dụ `{"dinh_danh":"  KHACH01@SHOP.TEST  ","mat_khau":"XeDapDev!2026"}`. Chỉ định danh được bỏ khoảng trắng hai đầu và chuyển sang chữ thường. Có `@` thì tra email, còn lại tra tên đăng nhập. Thành công trả `200`, đổi ID phiên và CSRF, trả `data` giống hồ sơ đăng ký với vai trò hiện tại.
-3. `GET /api/v1/me` trả `200` với cùng hồ sơ, thêm `data.socialAccounts`. Khi chưa liên kết, mảng rỗng. Mỗi phần tử chỉ gồm mã liên kết nội bộ, nhà cung cấp và ngày liên kết, ví dụ `{"ma_tai_khoan_mxh":"3","nha_cung_cap":"google","ngay_lien_ket":"2026-12-26T08:00:00+00:00"}`.
+3. `GET /api/v1/me` trả `200` với cùng hồ sơ, thêm `data.nha_cung_cap_da_lien_ket` (ví dụ `["google"]`) và giữ `data.socialAccounts`. Khi chưa liên kết, cả hai mảng đều rỗng. Mỗi phần tử của `socialAccounts` chỉ gồm mã liên kết nội bộ, nhà cung cấp và ngày liên kết, ví dụ `{"ma_tai_khoan_mxh":"3","nha_cung_cap":"google","ngay_lien_ket":"2026-12-26T08:00:00+00:00"}`.
 4. `GET /api/v1/admin/payments` trả `401` cho khách, `403` cho user thường và `200` cho admin hoạt động. Mọi API riêng tư kiểm tra trạng thái sau Sanctum. Khi tài khoản bị khóa, lần gọi kế tiếp hủy phiên hoặc thu hồi token đang dùng và trả `403`.
 5. `POST /api/v1/auth/logout` nhận `{}`, hủy phiên và đổi CSRF. Kết quả `200` là `{"message":"Đăng xuất thành công."}`. Gọi lại `GET /api/v1/me` trả `401`.
 
@@ -109,6 +109,34 @@ Chạy [collection Postman](auth/AuthSession.postman_collection.json) theo thứ
   "request_id": "5b9b40b7-b1e8-4e4d-9bf2-bddc705c6631"
 }
 ```
+
+### Đăng nhập Google và Facebook · BE-MH-2
+
+Hai route dưới đây dùng session web, nằm ngoài `/api/v1`. Chỉ hỗ trợ `google` và `facebook`. Nhà cung cấp khác trả `404`.
+
+1. FE điều hướng trình duyệt đến `GET /oauth/{provider}/redirect`. Backend lưu nhà cung cấp cùng `state` trong session và chuyển hướng trình duyệt sang trang xác thực.
+2. Nhà cung cấp đưa trình duyệt về `GET /oauth/{provider}/callback`. Backend kiểm tra nhà cung cấp, Socialite đối chiếu `state` một lần trước khi đổi mã lấy hồ sơ. Giữ nguyên trình duyệt và cookie trong cả hai bước.
+3. Backend tra liên kết theo cặp nhà cung cấp và ID bên ngoài. Liên kết có sẵn dùng đúng chủ tài khoản. Với danh tính mới, backend chỉ tạo user và liên kết trong cùng giao dịch khi có email chưa dùng. Email trùng không cấp quyền truy cập hay tạo liên kết.
+4. Thành công, backend đổi ID phiên rồi trả `302` về `FRONTEND_URL?oauth_success=1`. FE gọi `GET /api/v1/me` kèm cookie để nhận hồ sơ. Không truyền token hoặc ID bên ngoài qua URL.
+
+Khi thất bại, backend trả `302` về `FRONTEND_URL?oauth_error=...`.
+
+| Giá trị `oauth_error` | Ý nghĩa |
+| --- | --- |
+| `chua_cau_hinh_oauth` | Máy chủ thiếu client ID hoặc secret |
+| `xac_thuc_mxh_that_bai` | Đã hủy, sai nhà cung cấp, state không hợp lệ hoặc xác thực thất bại |
+| `tai_khoan_bi_khoa` | Tài khoản liên kết đang bị khóa |
+| `email_da_ton_tai` | Email đã có chủ. Hướng dẫn người dùng đăng nhập bằng phương thức đã có |
+| `thieu_email_mxh` | Chưa có liên kết và nhà cung cấp không trả email |
+
+**Thử trên máy local.** Với Docker, sao chép sáu biến `GOOGLE_*` và `FACEBOOK_*` từ `.env.example` vào `.env` ở gốc BE, điền thông tin ứng dụng của nhà cung cấp muốn thử và chạy `docker compose -f compose.yaml -f compose.dev.yaml up -d --no-deps api`. Với PHP trực tiếp, dùng `api/.env` và chạy `php artisan config:clear` từ `api`. Chỉ đặt khóa thật trong tệp môi trường riêng.
+
+| Nhà cung cấp | URL mở trong trình duyệt | URI callback phải khớp cấu hình của nhà cung cấp |
+| --- | --- | --- |
+| Google | `http://localhost:8080/oauth/google/redirect` | `http://localhost:8080/oauth/google/callback` |
+| Facebook | `http://localhost:8080/oauth/facebook/redirect` | `http://localhost:8080/oauth/facebook/callback` |
+
+[SocialAuthTest](../api/tests/Feature/SocialAuthTest.php) dùng phản hồi HTTP giả lập cho hai nhà cung cấp. Đăng nhập với ứng dụng thật cần kiểm tra riêng sau khi cấu hình khóa.
 
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
