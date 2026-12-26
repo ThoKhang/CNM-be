@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\CatalogTaxonomyController;
+use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
@@ -12,6 +13,8 @@ use App\Http\Middleware\EnsureCartCustomer;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->name('health');
+Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
+Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
