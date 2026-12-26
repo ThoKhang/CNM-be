@@ -3,18 +3,40 @@
 **Giỏ, báo giá, giao dịch đặt, chuyển bước và xử lý hết hạn**  
 Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến ngày 19/12/2026
 
-[Mục lục repo](../README.md) · [Phiếu FE của Trần Công Huy](https://github.com/ThoKhang/CNM/blob/main/docs/bao-cao/tran-cong-huy.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md)
+[Mục lục repo](../README.md) · [Phiếu FE của Trần Công Huy](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-cong-huy.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md)
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Chưa có báo cáo thực hiện |
+| Trạng thái | Đã tích hợp 9 API giỏ. Sửa 4 lỗi dữ liệu kiểm thử trước khi triển khai báo giá, tạo đơn và giữ tồn. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
 | Nhánh BE mẫu | `featurebe/conghuy-dathang` |
 | Commit và tiêu đề PR mẫu | `featurebe/conghuy-dathang: Giữ tồn kho khi tạo đơn` |
 | Giờ dự kiến | 29 giờ BE ở mức cơ sở, tổng hai repo 47–61 giờ |
-| Giờ có thể làm ở BE và điều đang chờ | Chưa cập nhật |
+| Phối hợp trong buổi tới | Thống nhất dữ liệu thử với Nguyễn Huỳnh, giao dịch kho với Đức Huy và cách xác nhận thu với Quốc. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+## Kết quả kiểm tra chung ngày 25/12/2026
+
+[FE `7954182`](https://github.com/ThoKhang/CNM/commit/7954182a56bd5edeb4b97c36b7d2a4c8838088a1) · [BE `7dcdc53`](https://github.com/ThoKhang/CNM-be/commit/7dcdc53fb4e7caf81be3614a5fa9990a85d3c072) · [Việc của tôi ở cả hai repo](../11-cong-viec-tung-thanh-vien.md#ch)
+
+### Phần đã làm và kết quả kiểm thử
+
+Từ `d0b21d9` đến `207356d` đã có [dịch vụ giỏ](../../api/app/Services/Cart/CartService.php), chọn dòng, tổng tiền, xác nhận giỏ, kiểm thử đồng thời, [Postman và tài liệu](../cart/). Trên MySQL thử, thêm SKU 101 trả 201, SKU 102 hết hàng trả 409, giỏ của khách khác vẫn trống. `CartTotalsTest` đạt 2/2, `CartAccessTest` 10/10, `CartConcurrencyTest` 2/2 và `CartTest` 17/21.
+
+### Lỗi và giới hạn hiện tại
+
+**4 lỗi MySQL 1062** trong `CartTest`. Mỗi lần gọi `sku()` ở [CartDatabaseTestCase.php](../../api/tests/Support/CartDatabaseTestCase.php#L36) lại tạo danh mục gốc “Xe đạp”. Khi một bài tạo nhiều SKU, MySQL từ chối lần chèn tiếp theo vì tên danh mục gốc phải duy nhất. Một lỗi cấu hình riêng khiến [Compose kiểm thử](../../compose.cart-test.yaml) dừng trước PHPUnit vì truyền `DB_PASSWORD` thay cho `DB_TEST_PASSWORD`.
+
+Khi thử đặt hàng, `POST /checkout/quote`, `POST /orders` và `GET /orders` trả 404. [Danh sách route hiện tại](../../api/routes/api.php) mới có phần giỏ và các thao tác thanh toán cho đơn đã tồn tại.
+
+### Việc còn lại theo thứ tự ưu tiên
+
+1. Tái sử dụng danh mục hoặc thêm `$suffix` vào tên như đã làm với slug. Giữ khóa duy nhất của Huỳnh. Phối hợp Minh Huy và Khang truyền đúng biến mật khẩu thử, chép `.env.testing.example`. Chạy lại nhóm giỏ, mục tiêu 35/35 trên bản hiện tại.
+2. Ưu tiên `BE-CH-1, 2, 6`. Bổ sung phần đơn, báo giá và `POST /orders` cùng `/orders/lookup`. Khóa SKU theo thứ tự, ghi sổ với Đức Huy, lưu giá và địa chỉ tại lúc đặt. Cùng khóa và nội dung phải trả lại đơn cũ, nội dung khác trả 409.
+3. Giao `DonHangThanhToan` cho Quốc và sự kiện cho Châu. Hoàn thiện lịch sử, hủy, trả tồn, mua lại và xử lý hết hạn. Chạy T1–T4, đặc biệt hai khách mua chiếc cuối, webhook trùng lúc hết hạn và lỗi giữa giao dịch.
+
+Các đường dẫn API nghiệp vụ dùng tiền tố `/api/v1`. Xem [cách kiểm tra trên MySQL riêng](../04-phan-cong.md#kiem-tra-lai).
 
 ## Kết quả chịu trách nhiệm tại CNM-be
 
@@ -40,15 +62,15 @@ MH giao chủ phiên, DH giao hàm ghi sổ, NC giao địa chỉ. DQ và CH ch�
 
 ## Việc phải giao tại BE
 
-Hạn tháng 12 thuộc năm 2026, tháng 01 thuộc năm 2027. Đánh dấu sau khi có minh chứng trong phần báo cáo bên dưới.
+Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm ghi nhận đến 25/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
 
-- [ ] **BE-CH-1 · 21–24/12** — Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
-- [ ] **BE-CH-2 · 25–26/12** — Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
-- [ ] **BE-CH-3 · 27–28/12** — Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
-- [ ] **BE-CH-4 · 29–30/12** — Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
-- [ ] **BE-CH-5 · 30/12** — Kiểm tra đồng thời hết hạn với webhook và đơn nhiều dòng. Trả lỗi 409 có mã thống nhất, không âm kho hoặc mở lại đơn hủy.
+- [ ] **BE-CH-1 · 21–24/12** — **Đã có giỏ, thiếu phần đơn.** Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
+- [ ] **BE-CH-2 · 25–26/12** — **Chưa có API.** Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
+- [ ] **BE-CH-3 · 27–28/12** — **Chưa bàn giao.** Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
+- [ ] **BE-CH-4 · 29–30/12** — **Chưa có luồng đơn.** Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
+- [ ] **BE-CH-5 · 30/12** — **Chưa thử đồng thời với Stripe.** Kiểm tra đồng thời hết hạn với webhook và đơn nhiều dòng. Trả lỗi 409 có mã thống nhất, không âm kho hoặc mở lại đơn hủy.
 
-- [ ] **BE-CH-6 · 24–30/12** — Viết giuHang và traHang, khóa các SKU theo ID tăng dần, kiểm lại giá và lượng, ghi sổ qua DH cùng transaction. Khóa đơn trước khi chuyển trạng thái. Khi đối soát ngoài DB, đọc lại trạng thái dưới khóa trước khi hủy. Cung cấp API tra đơn theo khóa ý định. Không giữ khóa khi gọi Stripe.
+- [ ] **BE-CH-6 · 24–30/12** — **Chưa có cơ chế giữ và trả kho.** Viết giuHang và traHang, khóa các SKU theo ID tăng dần, kiểm lại giá và lượng, ghi sổ qua DH cùng transaction. Khóa đơn trước khi chuyển trạng thái. Khi đối soát ngoài DB, đọc lại trạng thái dưới khóa trước khi hủy. Cung cấp API tra đơn theo khóa ý định. Không giữ khóa khi gọi Stripe.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -77,11 +99,13 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Công Huy qu
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
+Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
+
 Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dòng Word tương ứng. Mỗi lần giao thêm một dòng mới, giữ lại lịch sử cũ. Nếu bị chặn, ghi việc đang chờ, người hỗ trợ và thời điểm kiểm tra lại. Không đưa khóa dịch vụ, dữ liệu riêng hay thông tin thẻ vào minh chứng.
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — | — |
+| 25/12/2026 · **Kiểm tra chung** | BE-CH-1 · K07 | Giỏ `d0b21d9` đến `207356d`. Kiểm tra trên MySQL 8.4 | `7dcdc53` | `7954182` | 31/35 bài giỏ đạt. 4 lỗi 1062 | Sửa dữ liệu giỏ và cấu hình Compose thử |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -93,6 +117,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-CH-T2 | — | — | — | Chưa chạy | — |
 | BE-CH-T3 | — | — | — | Chưa chạy | — |
 | BE-CH-T4 | — | — | — | Chưa chạy | — |
+| BE-CH-1 · K07 · 25/12/2026 | Bật `CART_MYSQL_TESTS=1`, lọc nhóm `Cart` trong kết quả PHPUnit | Nhiều SKU không gây trùng tên gốc | Lỗi ở xóa và sửa theo chủ, chọn một dòng, chọn hàng loạt, số truy vấn | 4 lỗi dữ liệu thử | [CartTest](../../api/tests/Feature/CartTest.php) |
 
 ### Chốt bàn giao
 
