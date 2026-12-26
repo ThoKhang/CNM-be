@@ -4,7 +4,7 @@
 
 ## 1. Thỏa thuận trước khi viết mã
 
-Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie`, `POST /api/v1/auth/register` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
+Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/me`, `POST /api/v1/auth/logout` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
 
 - Đường dẫn dưới đây mặc định có tiền tố `/api/v1`. Ngoại lệ ghi rõ. API trả JSON UTF-8. Dùng `Accept: application/json`, `Content-Type: application/json` khi gửi JSON, `multipart/form-data` khi tải ảnh. Dùng cookie phiên và CSRF cho SPA.
 - Tên trường theo tiếng Việt không dấu như DB, URL dùng tiếng Anh. ID bigint trả dạng chuỗi để tránh mất độ chính xác trong JavaScript. Tiền là số nguyên VND trong phạm vi an toàn đã kiểm tra. Số lượng là số nguyên dương. Ngày giờ ISO 8601 có múi giờ. Các cờ là boolean. Thuộc tính không tồn tại ghi `null` theo hợp đồng.
@@ -86,6 +86,27 @@ Nếu tên đăng nhập đã tồn tại nhưng email chưa được sử dụn
   "code": "DU_LIEU_KHONG_HOP_LE",
   "errors": {"ten_dang_nhap": ["Tên đăng nhập đã được sử dụng."]},
   "request_id": "31803c20-03df-4f74-8128-3a3a1dc33dbb"
+}
+```
+
+### Phiên Sanctum SPA · BE-MH-2 · A01-01 đến A01-03
+
+Chạy [collection Postman](auth/AuthSession.postman_collection.json) theo thứ tự với Cookie Jar bật và phiên trống. Môi trường local dùng `http://localhost:8080`, header `Accept: application/json` và `Origin: http://localhost:5173`. SPA gửi kèm cookie trên mọi yêu cầu. Với POST, thêm `Content-Type: application/json` và `X-XSRF-TOKEN` lấy từ cookie `XSRF-TOKEN` mới nhất sau khi giải mã URL một lần.
+
+1. `GET /sanctum/csrf-cookie` trả `204` và đặt cookie. URL này nằm ngoài `/api/v1`.
+2. `POST /api/v1/auth/login` nhận hai chuỗi bắt buộc, ví dụ `{"dinh_danh":"  KHACH01@SHOP.TEST  ","mat_khau":"XeDapDev!2026"}`. Chỉ định danh được bỏ khoảng trắng hai đầu và chuyển sang chữ thường. Có `@` thì tra email, còn lại tra tên đăng nhập. Thành công trả `200`, đổi ID phiên và CSRF, trả `data` giống hồ sơ đăng ký với vai trò hiện tại.
+3. `GET /api/v1/me` trả `200` với cùng hồ sơ, thêm `data.socialAccounts`. Khi chưa liên kết, mảng rỗng. Mỗi phần tử chỉ gồm mã liên kết nội bộ, nhà cung cấp và ngày liên kết, ví dụ `{"ma_tai_khoan_mxh":"3","nha_cung_cap":"google","ngay_lien_ket":"2026-12-26T08:00:00+00:00"}`.
+4. `GET /api/v1/admin/payments` trả `401` cho khách, `403` cho user thường và `200` cho admin hoạt động. Mọi API riêng tư kiểm tra trạng thái sau Sanctum. Khi tài khoản bị khóa, lần gọi kế tiếp hủy phiên hoặc thu hồi token đang dùng và trả `403`.
+5. `POST /api/v1/auth/logout` nhận `{}`, hủy phiên và đổi CSRF. Kết quả `200` là `{"message":"Đăng xuất thành công."}`. Gọi lại `GET /api/v1/me` trả `401`.
+
+Đăng nhập thiếu trường trả `422`. Sai CSRF trả `419`, cần lấy lại cookie. Tài khoản bị khóa nhập đúng mật khẩu nhận `403`. Sai mật khẩu, sai định danh và tài khoản chưa có mật khẩu cùng nhận `401` như sau.
+
+```json
+{
+  "message": "Định danh hoặc mật khẩu không đúng.",
+  "code": "SAI_THONG_TIN_DANG_NHAP",
+  "errors": {},
+  "request_id": "5b9b40b7-b1e8-4e4d-9bf2-bddc705c6631"
 }
 ```
 

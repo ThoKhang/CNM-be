@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProductController;
@@ -10,10 +11,19 @@ use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
 use App\Http\Controllers\ThanhToan\ThanhToanController;
 use App\Http\Middleware\EnsureCartCustomer;
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::get('/health', HealthController::class)->name('health');
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
+// Login luôn cần session và CSRF. Chỉ chạy một lần qua nhóm web.
+Route::post('/auth/login', [AuthSessionController::class, 'login'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware('web')->name('auth.login');
+
+// Stripe xác thực bằng chữ ký trên raw body.
+Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
@@ -22,18 +32,18 @@ Route::controller(ProductController::class)
         Route::get('/', 'show');
         Route::get('/related', 'related');
     });
-Route::middleware('auth:sanctum')->group(function (): void {
+
+Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
+    Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
+    Route::post('/auth/logout', [AuthSessionController::class, 'logout'])->name('auth.logout');
+
     Route::get('/me/addresses', [DiaChiController::class, 'index'])->name('me.addresses.index');
     Route::post('/me/addresses', [DiaChiController::class, 'store'])->name('me.addresses.store');
     Route::get('/me/addresses/{id}', [DiaChiController::class, 'show'])->name('me.addresses.show');
     Route::patch('/me/addresses/{id}', [DiaChiController::class, 'update'])->name('me.addresses.update');
     Route::delete('/me/addresses/{id}', [DiaChiController::class, 'destroy'])->name('me.addresses.destroy');
     Route::patch('/me/addresses/{id}/default', [DiaChiController::class, 'setDefault'])->name('me.addresses.default');
-});
-// DQ · Thanh toán Stripe. Webhook chỉ dựa vào chữ ký Stripe, không cookie, không CSRF.
-Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 
-Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders/{ma}/checkout-session', [ThanhToanController::class, 'taoPhien'])
         ->middleware('throttle:10,1')->name('orders.checkout-session');
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
@@ -48,15 +58,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/webhooks/{id}', [QuanTriWebhookController::class, 'show'])->whereNumber('id')->name('webhooks.show');
         Route::post('/webhooks/{id}/retry', [QuanTriWebhookController::class, 'retry'])->whereNumber('id')->name('webhooks.retry');
     });
-}); // thokhang
-Route::prefix('cart')->name('cart.')->middleware(['auth:sanctum', EnsureCartCustomer::class])->group(function () {
-    Route::get('/', [CartController::class, 'show'])->name('show');
-    Route::post('/items', [CartController::class, 'store'])->name('items.store');
-    Route::patch('/items/{id}', [CartController::class, 'update'])->where('id', '[1-9][0-9]{0,19}')->name('items.update');
-    Route::delete('/items/{id}', [CartController::class, 'destroy'])->where('id', '[1-9][0-9]{0,19}')->name('items.destroy');
-    Route::patch('/items/{id}/selection', [CartController::class, 'updateItemSelection'])->where('id', '[1-9][0-9]{0,19}')->name('items.selection');
-    Route::patch('/selection', [CartController::class, 'updateSelection'])->name('selection');
-    Route::delete('/items', [CartController::class, 'clear'])->name('clear');
-    Route::get('/summary', [CartController::class, 'summary'])->name('summary');
-    Route::post('/validate', [CartController::class, 'validateCheckout'])->name('validate');
+
+    Route::prefix('cart')->name('cart.')->middleware(EnsureCartCustomer::class)->group(function () {
+        Route::get('/', [CartController::class, 'show'])->name('show');
+        Route::post('/items', [CartController::class, 'store'])->name('items.store');
+        Route::patch('/items/{id}', [CartController::class, 'update'])->where('id', '[1-9][0-9]{0,19}')->name('items.update');
+        Route::delete('/items/{id}', [CartController::class, 'destroy'])->where('id', '[1-9][0-9]{0,19}')->name('items.destroy');
+        Route::patch('/items/{id}/selection', [CartController::class, 'updateItemSelection'])->where('id', '[1-9][0-9]{0,19}')->name('items.selection');
+        Route::patch('/selection', [CartController::class, 'updateSelection'])->name('selection');
+        Route::delete('/items', [CartController::class, 'clear'])->name('clear');
+        Route::get('/summary', [CartController::class, 'summary'])->name('summary');
+        Route::post('/validate', [CartController::class, 'validateCheckout'])->name('validate');
+    });
 });

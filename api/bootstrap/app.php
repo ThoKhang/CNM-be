@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ChiQuanTri;
 use App\Services\Cart\CartException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -35,7 +36,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['mat_khau', 'mat_khau_confirmation']);
         $exceptions->context(function (): array {
-            if (! app()->bound('request') || ! request()->routeIs('auth.register')) {
+            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me')) {
                 return [];
             }
 
@@ -44,20 +45,34 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
             return ['request_id' => $id];
         });
+        $exceptions->dontReport(CartException::class);
+        $exceptions->render(CartException::renderForRequest(...));
+        $exceptions->context(CartException::logContext(...));
         $exceptions->render(function (Throwable $exception, Request $request) {
-            if (! $request->routeIs('auth.register')) {
+            if (! $request->is('api/v1/*')) {
                 return null;
             }
 
             $status = match (true) {
+                $exception instanceof AuthenticationException => 401,
                 $exception instanceof ValidationException => 422,
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => 500,
             };
+            if (! $request->routeIs('auth.*', 'me') && ! in_array($status, [401, 403, 419], true)) {
+                return null;
+            }
+
             [$code, $message] = match ($status) {
+                401 => $request->routeIs('auth.login')
+                    ? ['SAI_THONG_TIN_DANG_NHAP', 'Định danh hoặc mật khẩu không đúng.']
+                    : ['CHUA_DANG_NHAP', 'Bạn cần đăng nhập.'],
+                403 => $request->routeIs('auth.login')
+                    ? ['TAI_KHOAN_BI_KHOA', 'Tài khoản đã bị khóa.']
+                    : ['KHONG_CO_QUYEN', 'Bạn không có quyền thực hiện thao tác này.'],
                 422 => ['DU_LIEU_KHONG_HOP_LE', 'Dữ liệu gửi lên không hợp lệ.'],
                 419 => ['CSRF_KHONG_HOP_LE', 'Phiên xác thực đã hết hạn.'],
-                default => ['LOI_HE_THONG', 'Không thể đăng ký tài khoản lúc này.'],
+                default => ['LOI_HE_THONG', 'Không thể xử lý yêu cầu lúc này.'],
             };
 
             return response()->json([
@@ -67,9 +82,6 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 'request_id' => $request->attributes->get('request_id') ?? (string) Str::uuid(),
             ], $status, $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : []);
         });
-        $exceptions->dontReport(CartException::class);
-        $exceptions->render(CartException::renderForRequest(...));
-        $exceptions->context(CartException::logContext(...));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
