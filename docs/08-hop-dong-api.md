@@ -4,7 +4,7 @@
 
 ## 1. Thỏa thuận trước khi viết mã
 
-Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
+Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie`, `POST /api/v1/auth/register` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
 
 - Đường dẫn dưới đây mặc định có tiền tố `/api/v1`. Ngoại lệ ghi rõ. API trả JSON UTF-8. Dùng `Accept: application/json`, `Content-Type: application/json` khi gửi JSON, `multipart/form-data` khi tải ảnh. Dùng cookie phiên và CSRF cho SPA.
 - Tên trường theo tiếng Việt không dấu như DB, URL dùng tiếng Anh. ID bigint trả dạng chuỗi để tránh mất độ chính xác trong JavaScript. Tiền là số nguyên VND trong phạm vi an toàn đã kiểm tra. Số lượng là số nguyên dương. Ngày giờ ISO 8601 có múi giờ. Các cờ là boolean. Thuộc tính không tồn tại ghi `null` theo hợp đồng.
@@ -42,6 +42,52 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | TK | Hỗ trợ | `GET/POST /chat/sessions`, `GET/POST /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/handoff`. `GET /admin/chat/sessions`, `GET/POST /admin/chat/sessions/{id}/messages`, `POST /admin/chat/sessions/{id}/claim` và `/close`. Xem [hợp đồng RAG](06-chatbot-rag.md) |
 
 ## 3. Mẫu dữ liệu chung
+
+### Đăng ký tài khoản · BE-MH-2 · K01-01
+
+`POST /api/v1/auth/register` tạo tài khoản, chưa đăng nhập tự động. SPA lấy cookie CSRF trước khi gửi. Bốn trường bắt buộc có trong mẫu sau.
+
+```json
+{
+  "ho_ten": "Nguyễn Minh Huy",
+  "ten_dang_nhap": " Minh.HUY_01 ",
+  "email": " Huy@Example.Test ",
+  "mat_khau": "XeDap!123"
+}
+```
+
+- Họ tên tối đa 150 ký tự. Máy chủ bỏ khoảng trắng hai đầu và viết thường tên đăng nhập cùng email trước khi kiểm tra trùng. Tên đăng nhập dài 3–50 ký tự, chỉ dùng `a-z`, `0-9`, `.` và `_`. Email tối đa 255 ký tự.
+- Mật khẩu tối thiểu 8 ký tự. Nếu gửi `mat_khau_confirmation`, giá trị phải khớp mật khẩu. Trường `so_dien_thoai` có thể bỏ qua, để `null` hoặc gửi chuỗi 9–15 chữ số, có thể thêm `+` ở đầu.
+- Máy chủ bỏ qua vai trò và trạng thái do trình duyệt gửi. Khi thành công, API trả HTTP `201` cùng hồ sơ vừa tạo.
+
+```json
+{
+  "data": {
+    "ma_nguoi_dung": "42",
+    "ho_ten": "Nguyễn Minh Huy",
+    "ten_dang_nhap": "minh.huy_01",
+    "email": "huy@example.test",
+    "so_dien_thoai": null,
+    "anh_dai_dien": null,
+    "vai_tro": "user",
+    "trang_thai_hoat_dong": true,
+    "thoi_gian_xac_thuc_email": null,
+    "ngay_tao": "2026-12-26T08:00:00+00:00",
+    "ngay_cap_nhat": "2026-12-26T08:00:00+00:00"
+  }
+}
+```
+
+Nếu tên đăng nhập đã tồn tại nhưng email chưa được sử dụng, API trả HTTP `422`. FE hiển thị từng lỗi cạnh trường tương ứng.
+
+```json
+{
+  "message": "Dữ liệu gửi lên không hợp lệ.",
+  "code": "DU_LIEU_KHONG_HOP_LE",
+  "errors": {"ten_dang_nhap": ["Tên đăng nhập đã được sử dụng."]},
+  "request_id": "31803c20-03df-4f74-8128-3a3a1dc33dbb"
+}
+```
 
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 

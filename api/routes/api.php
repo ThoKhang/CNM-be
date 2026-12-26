@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
 use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
@@ -12,6 +13,7 @@ use App\Http\Middleware\EnsureCartCustomer;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->name('health');
+Route::post('/auth/register', RegisterController::class)->name('auth.register');
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
@@ -46,7 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/webhooks/{id}', [QuanTriWebhookController::class, 'show'])->whereNumber('id')->name('webhooks.show');
         Route::post('/webhooks/{id}/retry', [QuanTriWebhookController::class, 'retry'])->whereNumber('id')->name('webhooks.retry');
     });
-});//thokhang 
+}); // thokhang
 Route::prefix('cart')->name('cart.')->middleware(['auth:sanctum', EnsureCartCustomer::class])->group(function () {
     Route::get('/', [CartController::class, 'show'])->name('show');
     Route::post('/items', [CartController::class, 'store'])->name('items.store');
