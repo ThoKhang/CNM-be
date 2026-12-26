@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\DiaChiController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
@@ -17,6 +18,8 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::get('/health', HealthController::class)->name('health');
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
+Route::post('/auth/verify', [EmailVerificationController::class, 'verify'])->name('auth.verify');
+Route::post('/auth/resend', [EmailVerificationController::class, 'resend'])->name('auth.resend');
 // Login luôn cần session và CSRF. Chỉ chạy một lần qua nhóm web.
 Route::post('/auth/login', [AuthSessionController::class, 'login'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)

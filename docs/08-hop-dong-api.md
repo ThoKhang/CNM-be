@@ -4,7 +4,7 @@
 
 ## 1. Thỏa thuận trước khi viết mã
 
-Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/me`, `POST /api/v1/auth/logout` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
+Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie`, `POST /api/v1/auth/register`, `POST /api/v1/auth/verify`, `POST /api/v1/auth/resend`, `POST /api/v1/auth/login`, `GET /api/v1/me`, `POST /api/v1/auth/logout` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
 
 - Đường dẫn dưới đây mặc định có tiền tố `/api/v1`. Ngoại lệ ghi rõ. API trả JSON UTF-8. Dùng `Accept: application/json`, `Content-Type: application/json` khi gửi JSON, `multipart/form-data` khi tải ảnh. Dùng cookie phiên và CSRF cho SPA.
 - Tên trường theo tiếng Việt không dấu như DB, URL dùng tiếng Anh. ID bigint trả dạng chuỗi để tránh mất độ chính xác trong JavaScript. Tiền là số nguyên VND trong phạm vi an toàn đã kiểm tra. Số lượng là số nguyên dương. Ngày giờ ISO 8601 có múi giờ. Các cờ là boolean. Thuộc tính không tồn tại ghi `null` theo hợp đồng.
@@ -49,7 +49,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 
 ```json
 {
-  "ho_ten": "Nguyễn Minh Huy",
+  "ho_ten": "Phạm Minh Huy",
   "ten_dang_nhap": " Minh.HUY_01 ",
   "email": " Huy@Example.Test ",
   "mat_khau": "XeDap!123"
@@ -64,7 +64,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 {
   "data": {
     "ma_nguoi_dung": "42",
-    "ho_ten": "Nguyễn Minh Huy",
+    "ho_ten": "Phạm Minh Huy",
     "ten_dang_nhap": "minh.huy_01",
     "email": "huy@example.test",
     "so_dien_thoai": null,
@@ -87,6 +87,25 @@ Nếu tên đăng nhập đã tồn tại nhưng email chưa được sử dụn
   "errors": {"ten_dang_nhap": ["Tên đăng nhập đã được sử dụng."]},
   "request_id": "31803c20-03df-4f74-8128-3a3a1dc33dbb"
 }
+```
+
+### Xác thực email · BE-MH-3 · K01-06, K01-07
+
+Sau khi lưu tài khoản và bản băm SHA-256, BE gửi thư bằng mailer mặc định. Mã dùng một lần, có hạn 60 phút. FE đọc mã từ phần `#token=...` của liên kết `FRONTEND_URL/xac-thuc#token=...` và gửi mã trong JSON. Cả hai API đều cho phép khách. SPA vẫn dùng cookie và CSRF như mục bên dưới.
+
+- `POST /api/v1/auth/verify` nhận `{"token":"<mã trong email>"}`. Thành công trả `200` với `data` như đăng ký và `thoi_gian_xac_thuc_email` theo ISO 8601. Mã sai, sai mục đích, bị thay thế hoặc đã dùng trả `422 TOKEN_KHONG_HOP_LE_HOAC_DA_DUNG`. Mã hết hạn trả `422 TOKEN_DA_HET_HAN`.
+- `POST /api/v1/auth/resend` nhận `{"email":"huy@example.test"}` hoặc `{}` nếu đã có phiên. Chỉ tài khoản chưa xác thực được cấp mã mới và thu hồi mã email cũ. Phản hồi `200` giống nhau cho cả địa chỉ lạ và tài khoản đã xác thực.
+
+```json
+{"message":"Nếu tài khoản cần xác thực, bạn sẽ nhận được email hướng dẫn."}
+```
+
+Chờ ít nhất 60 giây kể từ lúc đăng ký hoặc gửi lại. Giới hạn yêu cầu gửi lại áp dụng cho cả địa chỉ lạ và đã xác thực. Khi nhận `429 QUA_NHIEU_YEU_CAU`, chờ số giây trong header `Retry-After`. Dữ liệu đầu vào thiếu hoặc sai định dạng trả `422 DU_LIEU_KHONG_HOP_LE`.
+
+Khi thử cục bộ với `MAIL_MAILER=log`, chạy từ thư mục `CNM-be` để đọc mã mới nhất trong volume Docker. Giữ bí mật mã này.
+
+```powershell
+docker compose exec -T api grep '^Token: ' storage/logs/laravel.log | Select-Object -Last 1
 ```
 
 ### Phiên Sanctum SPA · BE-MH-2 · A01-01 đến A01-03

@@ -61,7 +61,7 @@ class SocialAuthTest extends TestCase
         $profile = [
             ($provider === 'google' ? 'sub' : 'id') => self::PROVIDER_ID,
             'email' => $email,
-            'name' => 'Nguyễn Minh Huy',
+            'name' => 'Phạm Minh Huy',
         ];
         $handler = new MockHandler([
             new Response(200, [], '{"access_token":"private-token"}'),
@@ -102,7 +102,7 @@ class SocialAuthTest extends TestCase
         $this->assertSame($links + 1, SocialAccount::count());
         $user = User::where('email', 'huy.oauth@example.test')->sole();
         $this->assertSame('huy.oauth@example.test', $user->email);
-        $this->assertSame('Nguyễn Minh Huy', $user->ho_ten);
+        $this->assertSame('Phạm Minh Huy', $user->ho_ten);
         $this->assertMatchesRegularExpression('/^[a-z0-9._]{3,50}$/', $user->ten_dang_nhap);
         $this->assertNull($user->mat_khau);
         $this->assertSame('user', $user->vai_tro);

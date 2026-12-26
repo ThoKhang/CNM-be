@@ -72,6 +72,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                     : ['KHONG_CO_QUYEN', 'Bạn không có quyền thực hiện thao tác này.'],
                 422 => ['DU_LIEU_KHONG_HOP_LE', 'Dữ liệu gửi lên không hợp lệ.'],
                 419 => ['CSRF_KHONG_HOP_LE', 'Phiên xác thực đã hết hạn.'],
+                429 => ['QUA_NHIEU_YEU_CAU', 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau.'],
                 default => ['LOI_HE_THONG', 'Không thể xử lý yêu cầu lúc này.'],
             };
 

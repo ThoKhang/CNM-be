@@ -17,7 +17,7 @@ class RegisterTest extends TestCase
     private const URL = '/api/v1/auth/register';
 
     private const PAYLOAD = [
-        'ho_ten' => 'Nguyễn Minh Huy',
+        'ho_ten' => 'Phạm Minh Huy',
         'ten_dang_nhap' => 'minh.huy_01',
         'email' => 'huy@example.test',
         'mat_khau' => 'XeDap!123',
