@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -33,6 +34,18 @@ abstract class CartDatabaseTestCase extends TestCase
             'ten_danh_muc' => $name.' '.$suffix,
             'duong_dan_tinh' => Str::slug($name).'-'.$suffix,
         ]);
+    }
+
+    protected function shippingAddress(User $user): string
+    {
+        return (string) DB::table('dia_chi_nguoi_dung')->insertGetId([
+            'ma_nguoi_dung' => $user->getKey(),
+            'ten_nguoi_nhan' => 'Khách thử',
+            'so_dien_thoai_nhan' => '0900000000',
+            'tinh_thanh' => 'Hồ Chí Minh',
+            'phuong_xa' => 'Phường thử',
+            'dia_chi_chi_tiet' => 'Địa chỉ thử',
+        ], 'ma_dia_chi');
     }
 
     /** @return array{ma_bien_the: string, ma_san_pham: int, ma_danh_muc: int, ma_thuong_hieu: int} */
