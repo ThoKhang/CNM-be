@@ -14,5 +14,5 @@ Người thực hiện theo phân công là Trần Văn Thọ Khang. Đề xuấ
 ## Giới hạn nghiệm thu
 
 - Đã có 5 API phía khách. Tài khoản quản trị sẽ dùng kênh riêng khi triển khai A13. Khách chưa đăng nhập cần giữ cookie để mở lại phiên.
-- Bản này không yêu cầu khóa AI. Chưa có quy trình nhập và thay phiên bản nguồn, tạo vector cho tài liệu, tìm kiếm kết hợp, trả lời bằng RAG, tư vấn SKU, tra đơn hay tiếp quản. Cần nối FE trước khi nghiệm thu toàn luồng K12.
+- [Giai đoạn 2](RAG_KNOWLEDGE_BASE.md) đã có nhập, duyệt, thay phiên bản, thu hồi và tìm kiếm cục bộ. Chưa cần khóa AI. Còn truy hồi ngữ nghĩa, sinh câu, tư vấn SKU, tra đơn và tiếp quản. Cần nối FE trước khi nghiệm thu toàn luồng K12.
 - [Kế hoạch triển khai](CHAT_IMPLEMENTATION_PLAN.md) trình bày ranh giới các phần. [Báo cáo thử](CHAT_TEST_REPORT.md) ghi kết quả quan sát được.

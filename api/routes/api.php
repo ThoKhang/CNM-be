@@ -11,6 +11,7 @@ use App\Http\Controllers\ChatSessionController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
@@ -27,6 +28,9 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::get('/health', HealthController::class)->name('health');
+Route::get('/chat/knowledge/{code}/{version}', [KnowledgeController::class, 'show'])
+    ->where(['code' => '[a-z0-9-]{1,100}', 'version' => '[1-9][0-9]{0,9}'])
+    ->middleware('throttle:60,1,knowledge-read-')->name('chat.knowledge.show');
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
 Route::post('/auth/verify', [EmailVerificationController::class, 'verify'])->name('auth.verify');
 Route::post('/auth/resend', [EmailVerificationController::class, 'resend'])->name('auth.resend');
@@ -98,6 +102,13 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::controller(KnowledgeController::class)->prefix('knowledge')->name('knowledge.')
+            ->middleware('can:review-knowledge')->where(['id' => '[1-9][0-9]{0,19}'])->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{id}', 'preview')->name('preview');
+                Route::post('/{id}/{action}', 'decide')->whereIn('action', ['publish', 'revoke'])
+                    ->middleware('throttle:30,1,knowledge-review-')->name('decide');
+            });
         Route::middleware(EnsureOrderAccess::class.':admin')->group(function (): void {
             Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');

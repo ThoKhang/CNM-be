@@ -1,0 +1,86 @@
+[
+  {
+    "ma_nguon": "faq-gio-hang",
+    "tieu_de": "Vì sao không thể thanh toán các món trong giỏ?",
+    "tu_khoa": "giỏ hàng chọn sản phẩm số lượng vượt giới hạn checkout",
+    "noi_dung": "Bạn cần đăng nhập và chọn ít nhất một dòng trong giỏ. Với từng dòng đã chọn, hãy kiểm tra đúng màu, kích thước, số lượng có thể mua và mức giá đã xác nhận. Nếu một dòng không đủ điều kiện, hãy điều chỉnh hoặc bỏ chọn dòng đó trước khi tiếp tục."
+  },
+  {
+    "ma_nguon": "faq-gia-thay-doi",
+    "tieu_de": "Giá thay đổi sau khi thêm vào giỏ thì làm gì?",
+    "tu_khoa": "giá khác giá mới xác nhận lại biến thể màu sắc",
+    "noi_dung": "Giá được tính cho từng biến thể. Hãy xem lại giá hiện tại của đúng màu và kích thước đã chọn trong giỏ. Nếu đồng ý với mức mới, hãy xác nhận lại trước khi đặt hàng. Giá được kiểm tra thêm một lần khi tạo đơn."
+  },
+  {
+    "ma_nguon": "faq-huy-don",
+    "tieu_de": "Khi nào tôi có thể hủy đơn?",
+    "tu_khoa": "hủy đơn hàng huỷ đơn chờ xác nhận hủy mua xe",
+    "noi_dung": "Chủ đơn có thể yêu cầu hủy khi đơn đang chờ thanh toán hoặc chờ xác nhận. Vào chi tiết đơn để kiểm tra trạng thái và nhập lý do hủy. Nếu khoản thu chưa rõ, cửa hàng cần đối soát trước khi hủy. Với đơn đã xác nhận hoặc đang giao, hãy liên hệ nhân viên để kiểm tra."
+  },
+  {
+    "ma_nguon": "faq-theo-doi-don",
+    "tieu_de": "Xem tình trạng giao hàng ở đâu?",
+    "tu_khoa": "tra cứu theo dõi đơn hàng vận chuyển đang giao lịch sử đơn",
+    "noi_dung": "Đăng nhập bằng tài khoản đã đặt hàng, mở Đơn hàng và chọn đơn cần xem. Kiểm tra trạng thái mới nhất trong phần chi tiết. Các mốc xác nhận, đang giao và đã giao phản ánh tiến trình xử lý đơn. Để biết tình trạng của một đơn cụ thể, cần tra cứu trực tiếp trong tài khoản của chủ đơn."
+  },
+  {
+    "ma_nguon": "faq-thanh-toan",
+    "tieu_de": "Đóng trang Stripe giữa chừng thì làm gì?",
+    "tu_khoa": "thanh toán online đóng tab mất kết nối trả tiền hai lần trạng thái chờ",
+    "noi_dung": "Mở lại đơn trong tài khoản và kiểm tra kết quả thanh toán do cửa hàng ghi nhận. Việc quay về từ Stripe chưa đủ để kết luận giao dịch thành công. Nếu vẫn đang xử lý, hãy kiểm tra lại trạng thái trước khi thử thanh toán lại."
+  },
+  {
+    "ma_nguon": "faq-hoan-tien",
+    "tieu_de": "Hủy đơn đã thanh toán có đồng nghĩa với hoàn tiền thành công?",
+    "tu_khoa": "trả tiền xem kết quả yêu cầu hoàn tiền giao dịch",
+    "noi_dung": "Trạng thái hủy đơn và kết quả hoàn tiền được theo dõi riêng. Yêu cầu hoàn vừa tạo vẫn có thể đang xử lý. Hãy kiểm tra kết quả hoàn trên giao dịch của đơn. Nếu có chênh lệch, liên hệ nhân viên để đối soát."
+  },
+  {
+    "ma_nguon": "faq-dia-chi",
+    "tieu_de": "Làm sao đổi địa chỉ mặc định?",
+    "tu_khoa": "sổ địa chỉ nhận hàng chọn mặc định tài khoản",
+    "noi_dung": "Đăng nhập và mở mục Địa chỉ trong tài khoản. Thêm hoặc chọn địa chỉ cần dùng rồi đặt làm mặc định. Sổ địa chỉ chỉ có một địa chỉ mặc định tại mỗi thời điểm. Khi đặt hàng, hãy kiểm tra lại nơi nhận đã chọn."
+  },
+  {
+    "ma_nguon": "faq-danh-gia",
+    "tieu_de": "Ai có thể đánh giá sản phẩm đã mua?",
+    "tu_khoa": "viết nhận xét chấm sao điều kiện đánh giá",
+    "noi_dung": "Chủ đơn có thể đánh giá từng dòng sản phẩm khi đơn đã giao. Mỗi dòng mua được đánh giá một lần với mức từ 1 đến 5 sao."
+  },
+  {
+    "ma_nguon": "hd-do-thi",
+    "tieu_de": "Chọn xe đi học hoặc đi làm trong thành phố",
+    "tu_khoa": "đi học đi làm đô thị đường phố đi phố văn phòng hybrid tay lái thẳng",
+    "noi_dung": "Nếu tuyến đi học hay đi làm chủ yếu là đường nhựa và thường dừng đèn đỏ, hãy xem nhóm xe đường phố. So sánh tư thế lái và kiểu ghi đông giữa các mẫu. Với đường lát gạch xen đất nén, hãy xem thêm mô tả loại mặt đường của từng xe hybrid. Khi chọn mẫu, hãy cho biết quãng đường mỗi ngày và đoạn đường khó đi nhất."
+  },
+  {
+    "ma_nguon": "hd-dia-hinh",
+    "tieu_de": "Chọn xe địa hình cho đường mòn",
+    "tu_khoa": "mtb mountain bike leo dốc đường rừng đất đá giảm xóc phuộc đuôi cứng",
+    "noi_dung": "Với đường đất hoặc lối mòn nhẹ, có thể bắt đầu từ nhóm xe địa hình đuôi cứng. Nếu thường đi đường rừng gồ ghề, hãy so sánh mẫu có giảm xóc trước và sau với mẫu chỉ có phuộc trước. Mô tả địa hình và nhu cầu đổi hướng sẽ giúp thu hẹp lựa chọn."
+  },
+  {
+    "ma_nguon": "hd-duong-truong",
+    "tieu_de": "Xe đường trường cho tập tốc độ và đạp dài",
+    "tu_khoa": "road bike xe đua đường nhựa ghi đông cong leo đèo sức bền",
+    "noi_dung": "Trên đường nhựa, hãy so sánh các mẫu đường trường theo mục tiêu tập luyện. Người ưu tiên chuyến đi dài có thể xem nhóm xe sức bền. Nếu thích tăng tốc hay leo đèo, hãy xem tư thế lái và công dụng ghi trong mô tả từng mẫu. Hãy cho biết bạn đã quen ghi đông cong hay thường dùng tay lái thẳng."
+  },
+  {
+    "ma_nguon": "hd-gravel",
+    "tieu_de": "Chọn xe gravel cho đường hỗn hợp",
+    "tu_khoa": "sỏi đá đường nhựa đường đất đạp tour du lịch ngoại ô gravel",
+    "noi_dung": "Khi một chuyến đi thường xuyên chuyển từ đường nhựa sang đường sỏi hoặc đường đất, hãy xem nhóm gravel. Với tour mang hành lý gọn, so sánh các mẫu thiên về du lịch. Nếu tuyến có nhiều rãnh, xem mô tả giảm chấn ở từng mẫu. Hãy mô tả tỷ lệ đường nhựa và đường đất trên tuyến thường đi."
+  },
+  {
+    "ma_nguon": "hd-khung",
+    "tieu_de": "Cần gì để chọn đúng cỡ khung xe đạp?",
+    "tu_khoa": "kích thước khung chiều cao size chọn cỡ S M L bảng cỡ",
+    "noi_dung": "Hãy xác định đúng mẫu xe và phiên bản, sau đó đối chiếu chiều cao với bảng cỡ của chính mẫu đó. Kích thước bánh và cỡ khung là hai thông số khác nhau. Nếu chưa có bảng cỡ, nằm ngoài khoảng được công bố hoặc rơi vào hai khoảng, hãy nhờ nhân viên kiểm tra và thử xe trước khi chọn."
+  },
+  {
+    "ma_nguon": "hd-phu-kien",
+    "tieu_de": "Chọn phụ kiện theo chuyến đi",
+    "tu_khoa": "bơm tay bơm sàn đèn trước đèn sau bình nước mũ bảo hiểm phụ kiện",
+    "noi_dung": "Bơm tay nhỏ gọn có thể mang theo xe. Bơm sàn phù hợp dùng ở nhà. Khi xem đèn xe, phân biệt đèn trước và đèn báo phía sau theo vị trí lắp. Với bình nước, đối chiếu dung tích từng mẫu. Với mũ, kiểm tra vòng đầu và thử độ ôm của mũ."
+  }
+]

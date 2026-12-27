@@ -1,5 +1,10 @@
 # Lịch sử thay đổi API chat
 
+## 27/12/2026 · featurebe/thokhang-khotrithuc
+
+- Thêm [nhập nguồn, duyệt, thu hồi và đọc trích dẫn](RAG_KNOWLEDGE_BASE.md). Tái sử dụng hai bảng RAG có sẵn.
+- Tìm kiếm và đánh giá bằng Artisan trong môi trường chưa có dịch vụ AI. [Báo cáo kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) ghi kết quả và giới hạn. Giữ nguyên hợp đồng năm API phiên và tin nhắn.
+
 ## 27/12/2026 · featurebe/thokhang-phienchat
 
 - Thêm 5 API tạo, liệt kê, xem phiên, lưu và đọc tin nhắn cho tài khoản khách và khách vãng lai.

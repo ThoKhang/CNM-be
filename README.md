@@ -48,7 +48,7 @@ docker compose exec api php artisan test
 docker compose exec api php vendor/bin/pint --test
 ```
 
-Xem [cách thử EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) để chạy riêng các test RAG hoặc cấu hình một lần gọi OpenAI thật. Mặc định tính năng này tắt.
+Để thử [kho tri thức RAG](docs/chat/RAG_KNOWLEDGE_BASE.md), chạy `docker compose exec api php artisan rag:index` rồi `docker compose exec api php artisan rag:search "đi học trong thành phố" --preview`. Lệnh nhập chỉ tạo bản nháp. Quản trị viên duyệt riêng từng nguồn. Kho chạy cục bộ, không cần API key. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
 
 ## 3. Các lần tiếp theo
 
