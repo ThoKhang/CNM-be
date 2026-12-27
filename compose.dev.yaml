@@ -6,7 +6,7 @@ services:
       target: development
     environment:
       APP_ENV: local
-    volumes:
+    volumes: &development-volumes
       - ./api:/var/www/html
       - ./database/queries:/var/www/database/queries:ro
       - dev_vendor:/var/www/html/vendor
@@ -23,6 +23,13 @@ services:
         php artisan route:clear
         php artisan migrate --force
         exec apache2-foreground
+
+  scheduler:
+    build:
+      target: development
+    environment:
+      APP_ENV: local
+    volumes: *development-volumes
 
 volumes:
   dev_vendor:

@@ -8,9 +8,104 @@ servers:
 tags:
   - name: Hệ thống
   - name: Giỏ hàng
+  - name: Quản trị sản phẩm
 security:
   - sanctumToken: []
 paths:
+  /admin/products:
+    get:
+      tags: [Quản trị sản phẩm]
+      summary: Danh sách sản phẩm kể cả ngừng bán
+      operationId: listAdminProduct
+      security: [{adminToken: []}]
+      parameters:
+        - {in: query, name: q, schema: {type: string, maxLength: 280}}
+        - {in: query, name: ma_danh_muc, schema: {$ref: '#/components/schemas/Id'}}
+        - {in: query, name: ma_thuong_hieu, schema: {$ref: '#/components/schemas/Id'}}
+        - {in: query, name: trang_thai_ban, schema: {type: integer, enum: [0, 1]}}
+        - {in: query, name: noi_bat, schema: {type: integer, enum: [0, 1]}}
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 2147483647, default: 1}}
+        - {in: query, name: per_page, schema: {type: integer, minimum: 1, maximum: 50, default: 12}}
+        - {in: query, name: sort, schema: {type: string, enum: [moi_nhat, gia_tang, gia_giam, ten_tang], default: moi_nhat}}
+      responses:
+        '200':
+          description: Danh sách sản phẩm kể cả ngừng bán thành công
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProductPage'}
+        '401': {$ref: '#/components/responses/Product401'}
+        '403': {$ref: '#/components/responses/Product403'}
+        '422': {$ref: '#/components/responses/Product422'}
+    post:
+      tags: [Quản trị sản phẩm]
+      summary: Thêm sản phẩm
+      operationId: createAdminProduct
+      security: [{adminToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewProduct'
+      responses:
+        '201':
+          description: Thêm sản phẩm thành công
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminProductResponse'}
+        '401': {$ref: '#/components/responses/Product401'}
+        '403': {$ref: '#/components/responses/Product403'}
+        '422': {$ref: '#/components/responses/Product422'}
+  /admin/products/{id}:
+    parameters:
+      - {in: path, name: id, required: true, schema: {$ref: '#/components/schemas/Id'}}
+    get:
+      tags: [Quản trị sản phẩm]
+      summary: Chi tiết quản trị
+      operationId: showAdminProduct
+      security: [{adminToken: []}]
+      responses:
+        '200':
+          description: Chi tiết quản trị thành công
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminProductResponse'}
+        '401': {$ref: '#/components/responses/Product401'}
+        '403': {$ref: '#/components/responses/Product403'}
+        '404': {$ref: '#/components/responses/Product404'}
+    patch:
+      tags: [Quản trị sản phẩm]
+      summary: Sửa các trường được gửi
+      operationId: updateAdminProduct
+      security: [{adminToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductFields'
+      responses:
+        '200':
+          description: Sửa các trường được gửi thành công
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminProductResponse'}
+        '401': {$ref: '#/components/responses/Product401'}
+        '403': {$ref: '#/components/responses/Product403'}
+        '404': {$ref: '#/components/responses/Product404'}
+        '422': {$ref: '#/components/responses/Product422'}
+    delete:
+      tags: [Quản trị sản phẩm]
+      summary: Xóa sản phẩm chưa được tham chiếu
+      operationId: deleteAdminProduct
+      security: [{adminToken: []}]
+      responses:
+        '204':
+          description: Xóa sản phẩm chưa được tham chiếu thành công
+        '401': {$ref: '#/components/responses/Product401'}
+        '403': {$ref: '#/components/responses/Product403'}
+        '404': {$ref: '#/components/responses/Product404'}
+        '409': {$ref: '#/components/responses/Product409'}
   /health:
     get:
       tags: [Hệ thống]
@@ -215,6 +310,10 @@ paths:
         default: {$ref: '#/components/responses/CartError'}
 components:
   securitySchemes:
+    adminToken:
+      type: http
+      scheme: bearer
+      description: Token Sanctum của quản trị viên đang hoạt động.
     sanctumToken:
       type: http
       scheme: bearer
@@ -232,6 +331,31 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/CartResponse'}
+    Product401:
+      description: Cần đăng nhập
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ProductError'}
+    Product403:
+      description: Cần quản trị viên đang hoạt động
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ProductError'}
+    Product404:
+      description: Không tìm thấy sản phẩm
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ProductError'}
+    Product409:
+      description: Còn biến thể, ảnh hoặc nguồn tri thức. Hãy ngừng bán.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ProductError'}
+    Product422:
+      description: Dữ liệu không hợp lệ
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ProductError'}
     Unauthorized:
       description: Cần token Sanctum hợp lệ. Mã lỗi CHUA_DANG_NHAP.
       content:
@@ -268,6 +392,79 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/CartError'}
   schemas:
+    ProductFields:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        ten_san_pham: {type: string, minLength: 1, maxLength: 255}
+        duong_dan_tinh: {type: string, maxLength: 280, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'}
+        ma_danh_muc: {$ref: '#/components/schemas/Id'}
+        ma_thuong_hieu: {$ref: '#/components/schemas/Id'}
+        gia_co_ban: {type: integer, format: int64, minimum: 0, maximum: 99999999999999}
+        mo_ta_chi_tiet: {type: string, nullable: true, description: Tối đa 65535 byte UTF-8}
+        thong_so_ky_thuat: {type: object, nullable: true, additionalProperties: true}
+        trang_thai_ban: {type: boolean, description: Mặc định true khi tạo}
+        noi_bat: {type: boolean, description: Mặc định false khi tạo}
+    NewProduct:
+      allOf:
+        - $ref: '#/components/schemas/ProductFields'
+        - type: object
+          required: [ten_san_pham, duong_dan_tinh, ma_danh_muc, ma_thuong_hieu, gia_co_ban]
+    AdminProduct:
+      type: object
+      properties:
+        ma_san_pham: {$ref: '#/components/schemas/Id'}
+        ma_danh_muc: {$ref: '#/components/schemas/Id'}
+        ma_thuong_hieu: {$ref: '#/components/schemas/Id'}
+        ten_san_pham: {type: string}
+        duong_dan_tinh: {type: string}
+        gia_co_ban: {type: integer, format: int64}
+        trang_thai_ban: {type: boolean}
+        noi_bat: {type: boolean}
+        anh_dai_dien: {type: string, nullable: true}
+        so_bien_the: {type: integer}
+        danh_muc:
+          type: object
+          properties:
+            ma_danh_muc: {$ref: '#/components/schemas/Id'}
+            ten_danh_muc: {type: string}
+        thuong_hieu:
+          type: object
+          properties:
+            ma_thuong_hieu: {$ref: '#/components/schemas/Id'}
+            ten_thuong_hieu: {type: string}
+    AdminProductResponse:
+      type: object
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/AdminProduct'
+            - type: object
+              properties:
+                mo_ta_chi_tiet: {type: string, nullable: true}
+                thong_so_ky_thuat: {type: object, nullable: true, additionalProperties: true}
+                ngay_tao: {type: string, format: date-time}
+                ngay_cap_nhat: {type: string, format: date-time}
+    ProductPage:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/AdminProduct'}}
+        meta:
+          type: object
+          properties:
+            page: {type: integer}
+            per_page: {type: integer}
+            total: {type: integer}
+            last_page: {type: integer}
+    ProductError:
+      type: object
+      required: [message, code, errors, request_id]
+      properties:
+        message: {type: string}
+        code: {type: string}
+        errors: {type: object, additionalProperties: {type: array, items: {type: string}}}
+        request_id: {type: string, format: uuid}
     Health:
       type: object
       required: [status]

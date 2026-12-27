@@ -30,6 +30,7 @@ class DiaChiTest extends TestCase
                 CREATE TABLE nguoi_dung (
                     ma_nguoi_dung INTEGER PRIMARY KEY AUTOINCREMENT,
                     ho_ten VARCHAR(150) NOT NULL,
+                    ten_dang_nhap VARCHAR(50) NOT NULL UNIQUE,
                     email VARCHAR(255) NOT NULL UNIQUE,
                     mat_khau VARCHAR(255) NULL,
                     so_dien_thoai VARCHAR(20) NULL,
@@ -73,6 +74,7 @@ class DiaChiTest extends TestCase
         $user = new User;
         $user->fill([
             'ho_ten' => 'Khách thử',
+            'ten_dang_nhap' => strstr($email, '@', true),
             'email' => $email,
             'mat_khau' => 'matkhau123',
         ]);

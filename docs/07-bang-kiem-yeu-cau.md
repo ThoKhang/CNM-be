@@ -453,7 +453,11 @@ TK chủ trì · Kiểm tra trước khi kết thúc ngày 02/01
 | A13-04 | Tìm kiếm cuộc trò chuyện. | TK | ☐ | — |
 | A13-05 | Trả lời trực tiếp khách hàng. | TK | ☐ | — |
 
+<a id="kiem-thu-a14"></a>
+
 ## A14 · Quản lý email
+
+> **Kiểm tra ngày 27/12/2026** · [Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) đối chiếu một lần lỗi tạm rồi thành công. Cần phân biệt kết quả từng lượt với trạng thái toàn sự kiện và che thông tin nhạy cảm. Trang mẫu chưa đủ để xác nhận A14.
 
 NC chủ trì · Kiểm tra trước khi kết thúc ngày 29/12
 
@@ -467,7 +471,11 @@ NC chủ trì · Kiểm tra trước khi kết thúc ngày 29/12
 | A14-04 | Lọc theo trạng thái gửi thành công, thất bại. | NC | ☐ | — |
 | A14-05 | Xem nguyên nhân gửi email thất bại. | NC | ☐ | — |
 
+<a id="kiem-thu-h01"></a>
+
 ## H01 · Gửi email qua Mailtrap
+
+> **Kiểm tra ngày 27/12/2026** · **Chưa nghiệm thu.** [Minh Huy](bao-cao/pham-minh-huy.md#sau-pr-18) đã đạt 7/7 bài điều phối. Cần thêm hai ca mất lượt, ghép bộ gửi và đối chiếu hộp thử. [Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) kiểm mã cấp thư tài khoản, [Quốc](bao-cao/le-duy-quoc.md#sau-pr-18) cấp thông báo tiền, [Công Huy](bao-cao/tran-cong-huy.md#sau-pr-18) cấp lịch sử đơn, [Khang](bao-cao/tran-van-tho-khang.md#sau-pr-18) kiểm worker. Ghi mã sự kiện, số lần gửi, kết quả cuối và bằng chứng đã che dữ liệu theo từng dòng.
 
 NC chủ trì · Kiểm tra trước khi kết thúc ngày 02/01
 
@@ -522,7 +530,11 @@ CH chủ trì · Kiểm tra trước khi kết thúc ngày 30/12
 | H03-09 | Ghi lịch sử trạng thái đơn hàng. | CH | ☐ | — |
 | H03-10 | Ghi lịch sử biến động tồn kho. | DH | ☐ | — |
 
+<a id="kiem-thu-h04"></a>
+
 ## H04 · Bảo mật hệ thống
+
+> **Kiểm tra ngày 27/12/2026** · [Công Huy và Minh Huy](bao-cao/tran-cong-huy.md#sau-pr-18) kiểm `/api/v1/orders` và `/api/v1/admin/orders`. Cả hai cần trả 403 khi tài khoản bị khóa, sau đó 401 khi dùng phiên cũ sau mở khóa. Hai ca bổ sung đều chưa đạt trên `170ac29`.
 
 MH chủ trì · Kiểm tra trước khi kết thúc ngày 02/01
 

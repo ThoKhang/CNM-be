@@ -7,14 +7,92 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Chi tiết và xe liên quan đã tích hợp. API quản trị mẫu sản phẩm A06 đã chạy trên nhánh riêng. Cần bàn giao hàm ghi sổ kho cho Công Huy. |
+| Trạng thái | Đã có API mẫu sản phẩm và dịch vụ ghi biến động kho. Cần thống nhất chỗ ghi sổ với Công Huy và kiểm tra tồn khi xử lý lặp. |
 | Người duyệt đề xuất | Trần Công Huy (CH) |
 | Tên dùng trên nhánh | `duchuy` |
-| Nhánh BE mẫu | `featurebe/duchuy-sanpham` |
-| Commit và tiêu đề PR mẫu | `featurebe/duchuy-sanpham: Trả danh sách biến thể của từng mẫu xe` |
+| Nhánh BE mẫu | `featurebe/duchuy-sokho` |
+| Commit và tiêu đề PR mẫu | `featurebe/duchuy-sokho: Đối chiếu sổ kho khi giữ và trả hàng lặp` |
 | Giờ dự kiến | 17 giờ BE ở mức cơ sở, tổng hai repo 35–46 giờ |
-| Phối hợp trong buổi tới | Giao hàm ghi sổ kho cho Công Huy. Cùng Châu giữ riêng 20 câu kiểm định RAG. |
+| Phối hợp trong buổi tới | Giao Công Huy SKU thử, cùng đối chiếu đơn và sổ kho. Xác nhận với Châu việc thử lại thư không tạo thay đổi tồn. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="sau-pr-18"></a>
+
+## Việc tiếp theo ngày 27/12/2026 · BE `170ac29`
+
+### BE-DH-5, 6 · Đối chiếu tồn khi phát lại thông báo
+
+1. Đọc [OrderInventory](../../api/app/Services/Orders/OrderInventory.php#L38) và [InventoryMovementService](../../api/app/Services/Inventory/InventoryMovementService.php#L36). Hiện phần đơn tự ghi lịch sử. Chốt với Công Huy một điểm ghi sổ cho từng biến động. Nếu chuyển sang `ghiBienDong`, bên đặt đơn vẫn khóa và cập nhật SKU trong cùng giao dịch. Thay chỗ ghi cũ để mỗi lần giữ hoặc trả chỉ có một dòng.
+2. Tạo SKU thử có tồn 1. Cho hai khách cùng mua theo [CheckoutConcurrencyTest](../../api/tests/Feature/CheckoutConcurrencyTest.php). Đối chiếu một đơn giữ hàng, tồn về 0 và một dòng `giu_hang`. Trường hợp này đã có bài thử, cần chạy lại sau thay đổi dịch vụ.
+3. Cho phát lại cùng thông báo của đơn và mô phỏng thử gửi lại thư. Ghi nhận tồn vẫn 0. Với đơn đủ điều kiện hủy, hủy hai lần và chạy lại xử lý quá hạn. Tồn về 1, chỉ có một dòng `tra_hang`. Nếu ghi sổ lỗi, kiểm tra giao dịch quay lui và không phát thư cho thay đổi bị hủy.
+4. Chạy nhóm `InventoryMovementServiceTest|CheckoutOrderTest|CheckoutConcurrencyTest|AdminProductTest`. Lưu SKU, mã đơn thử, số trước và sau, số dòng giữ và trả. Bàn giao cho Công Huy, kèm phần chưa kiểm chứng trên giao diện kho.
+
+[Phân công sau PR #18](../04-phan-cong.md#kiem-tra-lai) · [Lệnh kiểm tra và cách ghi bằng chứng](../04-phan-cong.md#chay-lai). Ghi kết quả mới vào nhật ký BE cuối phiếu. Các mốc cũ dùng để đối chiếu.
+
+<a id="kiem-tra-2712"></a>
+## Lịch sử kiểm tra ngày 27/12/2026 trước PR #18
+
+> Các nhận xét dưới đây ứng với SHA cũ. Đọc [việc hiện tại](#sau-pr-18) trước khi nhận việc.
+
+**Bản kiểm tra** · [FE `41d2179`](https://github.com/ThoKhang/CNM/commit/41d217984ede3adeb88d3c124bf98012543bb015) · [BE `14af319`](https://github.com/ThoKhang/CNM-be/commit/14af3197607dfa4ca42cd5ce4d33a0259df11320) · Báo cáo chung ở thư mục DoAnCMN, tệp `KIEM-TRA-DEVELOP-27-12-2026.md`.
+
+[PR #14](https://github.com/ThoKhang/CNM-be/pull/14) đã ghép tại `944b7d7`, [PR #13](https://github.com/ThoKhang/CNM-be/pull/13) tại `19faca8`. Đã kiểm tra lại sau khi ghép [PR #12 của Minh Huy](https://github.com/ThoKhang/CNM-be/pull/12).
+
+| Phần đã chạy | Bằng chứng trên develop | Phần chưa chốt |
+| --- | --- | --- |
+| [AdminProductTest](../../api/tests/Feature/AdminProductTest.php) | 50/50. Admin đọc danh sách 6 mẫu, tạo 201, xem 200, sửa 200, xóa 204 và xem lại 404 | Cần kiểm lại ca tài khoản khóa sau khi đổi middleware. FE quản trị chưa gọi API |
+| [InventoryMovementServiceTest](../../api/tests/Feature/InventoryMovementServiceTest.php) | 39/39, gồm rollback, ghi lặp và hai kết nối ghi đồng thời | Chưa có luồng đặt và hủy đơn thật gọi dịch vụ |
+| Toàn bộ Laravel | 284/286, hai bài đang lỗi thuộc `AuthSessionTest` | Phối hợp kiểm tra phiên sau khóa với Minh Huy |
+
+### Làm trước · BE-DH-2 · Đồng bộ kiểm tra quyền với Minh Huy
+
+**Lỗi khi ghép.** `ChiQuanTri` chạy trước `EnsureUserIsActive` nên có thể trả 403 trước lúc hủy phiên. Đã thấy phiên admin bị khóa gọi quản trị thanh toán nhận 403, sau mở khóa cùng phiên đọc `/me` vẫn được 200. [Minh Huy](pham-minh-huy.md#kiem-tra-2712) nhận phần sửa `bootstrap/app.php`, `ChiQuanTri.php` và phản hồi lỗi chung. Đức Huy nhận phần dưới đây để tránh sửa trùng.
+
+1. Lấy SHA đã sửa quyền từ Minh Huy. Kiểm thứ tự `Authenticate → EnsureUserIsActive → ChiQuanTri → SubstituteBindings` bằng `php artisan route:list -vv --path=api/v1/admin/products`. Giữ kiểm quyền trước khi Laravel tra cứu ID.
+2. Chạy [test_access](../../api/tests/Feature/AdminProductTest.php#L54) với bộ dữ liệu `locked`. Bài hiện tạo một phiên cho sáu yêu cầu. Khi cơ chế hủy phiên hoạt động, yêu cầu đầu trả 403 và yêu cầu tiếp theo cùng phiên trả 401. Bản thử ở bước này đạt 285/286. Trên develop ban đầu, bài sản phẩm vẫn đạt.
+3. Tách từng động từ và đường dẫn thành ca riêng, hoặc gọi lại helper `login($role, $active)` cho tài khoản khóa **trước mỗi lượt** trong vòng lặp thay vì tạo một phiên chung. Giữ kiểm tra 403 và đủ `message`, `code`, `errors`, `request_id` cho mọi lượt có phiên khóa mới. Giữ 401 cho khách, 403 cho khách hàng đang hoạt động, cả với ID không tồn tại. Không sửa kỳ vọng thành chấp nhận tùy ý 401 hoặc 403.
+4. Viết ca riêng dùng lại **cùng một phiên**, không gọi helper lần nữa. Sau lần đầu 403, kiểm yêu cầu tiếp theo trả 401. Kể cả khi mở khóa, người dùng phải đăng nhập lại. Kiểm tra không có dữ liệu bị tạo, sửa hoặc xóa khi từ chối quyền.
+
+**Ví dụ cho vòng lặp trong `test_access`.** Thay khối đăng nhập cũ và vòng lặp bằng đoạn sau. Ca kiểm tra cùng phiên ở bước 4 cần viết riêng vì mục đích của nó là xác nhận phiên đã bị hủy.
+
+```php
+if ($role !== null && $active) {
+    $this->login($role, true);
+}
+
+foreach (['GET', 'POST', 'GET/11', 'PATCH/11', 'DELETE/11', 'GET/99999999'] as $route) {
+    if ($role !== null && ! $active) {
+        $this->login($role, false);
+    }
+
+    [$verb, $suffix] = array_pad(explode('/', $route), 2, null);
+    $this->json($verb, self::URL.($suffix ? '/'.$suffix : ''))
+        ->assertStatus($status)
+        ->assertJsonStructure(['message', 'code', 'errors', 'request_id']);
+}
+```
+
+**Chạy lại.** Dùng [hướng dẫn MySQL thử của Minh Huy](pham-minh-huy.md#thu-mysql-2712), đổi tên dự án Compose thành `dh-kiemtra-2712`. Sau khi có `$c` và `DB_TEST_PASSWORD`, chạy nhóm sản phẩm bên dưới từ `CNM-be`, rồi chạy `AuthSessionTest` và toàn bộ suite theo hướng dẫn. Lưu kết quả trước khi dừng DB thử.
+
+```powershell
+docker compose @c run --rm -T --no-deps -e DB_TEST_PASSWORD api sh -ec 'cp /source/.env.testing.example .env.testing; php artisan test --filter=AdminProductTest'
+```
+
+Bản thử có cả hai thay đổi đạt 286/286. Đây là mốc đối chiếu trên bản sao. Khi bổ sung ca mới, tổng số bài có thể tăng. Yêu cầu là các ca cũ và mới đều đạt.
+
+### Tiếp theo · BE-DH-4, BE-DH-6 · Nối biến động kho vào nghiệp vụ
+
+[ghiBienDong](../../api/app/Services/Inventory/InventoryMovementService.php#L36) đã có trong `develop` nhưng chưa tìm thấy nơi gọi trong luồng nghiệp vụ. Hàm kiểm tra tồn sau và ghi lịch sử trong giao dịch đang mở. Bên gọi chịu trách nhiệm thay đổi số tồn.
+
+1. **Đức Huy phụ trách nhập và điều chỉnh.** Theo [hợp đồng dự kiến](../08-hop-dong-api.md), bổ sung `GET /api/v1/admin/inventory`, `GET /api/v1/admin/inventory/{id}/history` và `POST /api/v1/admin/inventory/{id}/movements`. Chốt với FE rằng ID tra cứu là mã biến thể. Chỉ cho admin đang hoạt động nhập hoặc điều chỉnh, lấy mã người thực hiện từ phiên, kiểm lý do và số lượng nguyên. Không sửa tồn qua form giá.
+2. Mở `DB::transaction`, khóa dòng biến thể bằng `lockForUpdate()`, đọc tồn trước, tính tồn sau và chặn âm. Ghi tồn mới rồi gọi `ghiBienDong` với mã biến thể, loại, số trước, thay đổi, số sau, mã đơn, người thực hiện và ghi chú. Nhập hàng phải dương, điều chỉnh khác 0 và có lý do. Để ngoại lệ thoát khỏi giao dịch để hoàn tác cả tồn lẫn lịch sử.
+3. **Công Huy phụ trách giữ và trả theo đơn.** Bàn giao hai loại `giu_hang` và `tra_hang` cùng mã đơn. Khóa và kiểm tra trạng thái đơn trước khi đổi tồn. Chặn xử lý lại cùng sự kiện trước khi cộng hoặc trừ. Với đơn nhiều SKU, thống nhất thứ tự khóa. Ràng buộc chống trùng lịch sử không thay thế kiểm tra chống cập nhật tồn hai lần.
+4. Bàn giao cho FE ví dụ mẫu, quyền, mã lỗi và trạng thái API thực tế. Giữ riêng công việc CRUD SKU, ảnh và cờ ngừng bán. Năm API mẫu sản phẩm chưa bao gồm API biến thể, ảnh hay kho.
+
+**Nghiệm thu BE-DH-T2 đến T4.** Với SKU 101 còn 1 chiếc trong DB thử, cho hai khách cùng đặt. Chỉ một đơn được giữ xe, số dư 1 → 0. Hủy cùng đơn hai lần chỉ có một lần trả 0 → 1. Kiểm tra điều chỉnh vượt tồn bị từ chối. Mô phỏng ghi lịch sử thất bại và xác nhận đơn, tồn, lịch sử cùng hoàn tác. Ghi vào hai bảng bên dưới mã đơn thử, SKU, số trước và sau, số dòng lịch sử, SHA đã ghép với Công Huy và các ca còn chờ.
+
+<details>
+<summary>Lịch sử ngày 25/12/2026 · Xem tình trạng và kế hoạch trước khi ghép</summary>
 
 ## Kết quả kiểm tra chung ngày 25/12/2026
 
@@ -24,17 +102,19 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 `1728444` đã có trong bản chung. [ProductTest](../../api/tests/Feature/ProductTest.php) đạt 6/6. Trên MySQL thử có 6 sản phẩm, 7 SKU. Hai API chi tiết và liên quan trả 200 sau khi nạp danh mục, hãng và sản phẩm. Trên [nhánh riêng tại f5429a9](https://github.com/ThoKhang/CNM-be/tree/f5429a9b357f4d8bb1152c779016c3ee649f14ce), Đức Huy đã thêm 5 route quản trị mẫu bằng `47c9f3a`. Chạy riêng 7 bài quản trị và 6 bài công khai đạt **13/13**.
 
-### Lỗi và giới hạn hiện tại
+### Lỗi và giới hạn ghi nhận ngày 25/12
 
 Slug cũ `di-hoc-01` gọi trực tiếp trả 404. Dùng `xe-mau-di-hoc-01` sau khi nạp dữ liệu. Chưa phát hiện lỗi trong nhóm test sản phẩm. `/admin/products` chưa có trên bản chung. Kết quả 13 bài của nhánh riêng có 6 bài trùng với bản chung, không cộng vào 146 bài.
 
-### Việc còn lại theo thứ tự ưu tiên
+### Kế hoạch tại ngày 25/12
 
 1. Ưu tiên `BE-DH-6` để Công Huy đặt đơn. Giao `ghiBienDong` dùng chung giao dịch và SKU 101 còn một xe. Cố ý làm ghi sổ thất bại, xác nhận cả đơn và tồn cùng hoàn tác. Gửi bảng cỡ có nguồn cho Khang.
 2. Đưa phần A06 cho Công Huy duyệt, đối chiếu quyền với Minh Huy. Khi đồng bộ, giữ cả nhật ký nhánh riêng lẫn kết quả tích hợp trong phiếu này. Bổ sung CRUD biến thể, kiểm mã và tổ hợp duy nhất.
 3. Hoàn thiện ảnh và API nhập, điều chỉnh kho (`BE-DH-3–5`). Chạy T2–T4 khi hai khách mua chiếc cuối, hủy lặp và điều chỉnh quá số còn. Đối chiếu từng dòng với số dư.
 
 Các đường dẫn API nghiệp vụ dùng tiền tố `/api/v1`. Xem [cách kiểm tra trên MySQL riêng](../04-phan-cong.md#kiem-tra-lai).
+
+</details>
 
 ## Kết quả chịu trách nhiệm tại CNM-be
 
@@ -51,7 +131,7 @@ Mỗi commit bắt đầu bằng đúng tên nhánh, theo sau là `: ` và nội
 Xem trước mẫu tại gốc repo bằng lệnh sau.
 
 ```powershell
-node tools/nhom-git.mjs mau duchuy sanpham "Trả danh sách biến thể của từng mẫu xe"
+node tools/nhom-git.mjs mau duchuy sokho "Đối chiếu sổ kho khi giữ và trả hàng lặp"
 ```
 
 ## Đầu vào và người cần phối hợp
@@ -60,15 +140,15 @@ NH cung cấp hãng và danh mục, CH cung cấp FK đơn và transaction đặ
 
 ## Việc phải giao tại BE
 
-Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm ghi nhận đến 25/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
+Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm cập nhật đến 27/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
 
 - [x] **BE-DH-1 · 21–23/12** — **Đã tự kiểm.** Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
-- [ ] **BE-DH-2 · 24–25/12** — **A06 ở nhánh riêng.** CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
+- [ ] **BE-DH-2 · 24–25/12** — **Đã ghép CRUD cấp mẫu, còn biến thể.** CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
 - [ ] **BE-DH-3 · 26–28/12** — **Chưa có API ảnh.** Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
 - [ ] **BE-DH-4 · 29/12** — **Chưa có API kho.** API kho, lọc, nhập và điều chỉnh có lý do. Khóa dòng, ghi biến động không âm, kiểm dấu thay đổi và số sau. Cấm ghi tồn qua endpoint chỉnh SKU.
-- [ ] **BE-DH-5 · 30/12** — **Chưa kiểm đồng thời.** Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
+- [ ] **BE-DH-5 · 30/12** — **Đã có bài tranh chiếc cuối. Cần thử lại cùng luồng thư.** Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
 
-- [ ] **BE-DH-6 · 24–25/12** — **Chưa bàn giao.** Cung cấp hàm ghiBienDong dùng chung transaction với bên gọi, kiểm loại, dấu và số trước/sau. Với giữ/trả do CH thực hiện chỉ ghi sổ một lần. Riêng nhập và điều chỉnh do DH quản lý cả thay đổi số lượng lẫn lịch sử.
+- [ ] **BE-DH-6 · 24–25/12** — **Đã ghép dịch vụ, chờ kiểm chứng bên gọi với Công Huy.** Cung cấp hàm ghiBienDong dùng chung transaction với bên gọi, kiểm loại, dấu và số trước/sau. Với giữ/trả do CH thực hiện chỉ ghi sổ một lần. Riêng nhập và điều chỉnh do DH quản lý cả thay đổi số lượng lẫn lịch sử.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -105,6 +185,17 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | --- | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 09:32 | BE-DH-1 · K06-01–11 và K06-13 | Model, migration, seed, API chi tiết và liên quan | b2c2a32 + thay đổi DH cục bộ | 81d3af7 + thay đổi DH cục bộ | Xem nhật ký dưới | Chờ ghép và duyệt, chưa tạo PR |
 | 25/12/2026 · **Kiểm tra chung** | BE-DH-1, 2 · K06, A06 | Chi tiết `1728444`. Quản trị mẫu `47c9f3a` trên `f5429a9` | `7dcdc53` | `7954182` | 6/6 trên bản chung. 13/13 bài sản phẩm trên nhánh riêng | Duyệt A06, bàn giao sổ kho |
+| 26/12/2026 23:37 UTC+7 | BE-DH-2 · A06-01 đến A06-11 | Triển khai lại 5 API quản trị mẫu từ develop `e1605db2de7b3ac21c73275c9789364c2b9a532e` trên `featurebe/duchuy-quanlysanpham` | Thay đổi cục bộ trên featurebe/duchuy-quanlysanpham, chờ cập nhật SHA sau khi commit. | Chưa ghép FE | A06 50/50, công khai 6/6. Xem bằng chứng bên dưới. | Chờ CH duyệt, MH đối chiếu quyền, ghép FE. A07 còn riêng. |
+| 27/12/2026 · **Kiểm tra chung** | BE-DH-2, 6 · A06, H03-10 | Đối chiếu sau khi ghép ba PR backend | #14, #13 tại `14af319` | `41d2179` | Sản phẩm 50/50 và dịch vụ 39/39. Lỗi phiên ở AuthSessionTest | Đồng bộ ca locked với Minh Huy và ghép ghi kho với Công Huy |
+
+### Bằng chứng triển khai lại A06 · 26/12/2026
+
+- `php artisan route:list --path=admin/products` có 5 route dưới `/api/v1`. GET và POST tại `/admin/products`, GET, PATCH và DELETE tại `/admin/products/{id}`. Tìm tên/slug, lọc, phân trang ổn định, quản lý mô tả, JSON, danh mục, hãng, giá cơ bản, cờ bán và nổi bật. Kiểm FK khi xóa.
+- Thêm trong `api/app` các tệp `Http/Controllers/Admin/ProductController.php`, `Http/Requests/Admin/ProductIndexRequest.php`, `Http/Requests/Admin/ProductWriteRequest.php`, `Http/Resources/AdminProductResource.php`, `Http/Responses/AdminProductError.php`, `Services/AdminProductService.php` và thêm [AdminProductTest](../../api/tests/Feature/AdminProductTest.php).
+- Sửa `api/app/Models/Product.php`, `api/app/Http/Middleware/ChiQuanTri.php`, `api/bootstrap/app.php`, `api/routes/api.php`, [OpenAPI](../../api/resources/openapi.yaml), [hợp đồng A06](../08-hop-dong-api.md) và phiếu này. Dùng lại migration noi_bat, không đổi schema.
+- Docker Compose `compose.cart-test.yaml` project `dh-a06-261226-2329`, tmpfs MySQL 8.4.11 riêng, xác minh `testing`, `mysql`, `shop_xe_dap_test`, `shop_test`. Truyền `DB_TEST_PASSWORD` từ cấu hình thử và chép `.env.testing.example` sang `.env.testing` trong container. PHP 8.4.29, Laravel 13.48.0. Seed ProductDemoSeeder trong transaction từng test.
+- `php artisan test --filter=AdminProductTest` đạt 50/50, 696 assertions. Kiểm quyền trước khi tìm ID, token admin, phân biệt JSON rỗng, PATCH giữ SKU, 409 riêng từng FK ảnh/SKU/RAG và số truy vấn không tăng theo độ dài trang. `php artisan test --filter=ProductTest` khớp cả hai lớp, đạt 56/56, 747 assertions, gồm [6 ca công khai](../../api/tests/Feature/ProductTest.php) với 51 assertions. Pint đạt 11 tệp PHP.
+- `php artisan test` trước thay đổi đạt 88/146, 58 lỗi, 629 assertions. Sau thay đổi đạt 138/196, 58 lỗi, 0 bỏ qua, 1325 assertions. Còn 4 lỗi 1062 trùng tên danh mục gốc Xe đạp ở giỏ hàng và 54 lỗi 1364 thiếu ten_dang_nhap trong fixture địa chỉ và thanh toán. Chưa kiểm bằng FE hoặc phiên đăng nhập thật. Chưa nghiệm thu BE-DH-2.
 
 ### Nhật ký kiểm thử trên BE
 
@@ -117,6 +208,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-DH-T3 | — | — | — | Chưa chạy | — |
 | BE-DH-T4 | — | — | — | Chưa chạy | — |
 | BE-DH-2 · A06 riêng · 25/12/2026 | Chạy `AdminProductTest` và `ProductTest` tại `f5429a9` trên MySQL thử | Phân quyền, CRUD, kiểm liên kết, danh sách công khai | 7 bài quản trị và 6 bài công khai đạt, 364 lần kiểm tra | Đạt trên nhánh riêng | [AdminProductTest](https://github.com/ThoKhang/CNM-be/blob/f5429a9b357f4d8bb1152c779016c3ee649f14ce/api/tests/Feature/AdminProductTest.php) |
+| BE-DH-2 · 27/12/2026 | Admin thực hiện CRUD trên DB thử | Đúng mã HTTP, không còn mẫu sau xóa | 201, 200, 200, 204, 404. Bài tự động đạt 50/50 trên develop | Đạt ở API | [AdminProductTest](../../api/tests/Feature/AdminProductTest.php) |
+| BE-DH-6 · 27/12/2026 | Chạy InventoryMovementServiceTest trên MySQL riêng | Kiểm tra giao dịch và ghi lặp | Đạt 39/39 ở dịch vụ. Chưa kiểm đơn thật | Đạt ở dịch vụ | [Kiểm thử kho](../../api/tests/Feature/InventoryMovementServiceTest.php) |
 
 ### BE-DH-1 · Kết quả tự kiểm
 
@@ -139,6 +232,39 @@ php artisan serve --env=testing --host=localhost --port=8080
 ```
 
 Dùng lại Brand và Category của NH tại `83a475c` cùng slug seed. NH cần đối chiếu khi ghép CatalogTaxonomySeeder. Giữ cover của CH tại `207356d`, đã kiểm trực tiếp quan hệ, chưa chạy toàn nhánh giỏ. CH cần hợp nhất ba model khi ghép. NC cung cấp đánh giá riêng. CRUD, upload, ghiBienDong, kho, đặt và hủy đơn chưa thực hiện trong đợt này.
+
+### BE-DH-6 · H03-10 · Ghi lịch sử kho · 26/12/2026
+
+| Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26/12/2026 22:42 UTC+7 | BE-DH-6 · H03-10 | Thêm [model](../../api/app/Models/InventoryMovement.php), [service](../../api/app/Services/Inventory/InventoryMovementService.php), [test](../../api/tests/Feature/InventoryMovementServiceTest.php), [tiến trình thứ hai](../../api/tests/Support/inventory-replay.php). Cập nhật [hợp đồng CH → DH](../08-hop-dong-api.md) và báo cáo này. | Thay đổi cục bộ trên featurebe/duchuy-tonkho, chờ cập nhật SHA sau khi commit. | Chưa ghép FE | Tự kiểm service đạt 39/39, 296 assertions. Pint đạt 4 tệp PHP. | Chờ CH ghép BE-CH-2, BE-CH-6 và duyệt H03-10, mốc 30/12. |
+
+**Kết quả tự kiểm trên Docker**. PHP 8.4.29, Laravel 13.48.0, MySQL 8.4.11 InnoDB. Không sửa SQL, migration hay dữ liệu phát triển. Dùng lại ProductDemoSeeder. Sau kiểm thử mẫu 11 còn SKU 101 giá 6.400.000 tồn 1, 102 giá 7.200.000 tồn 0. DB thử còn 0 đơn và 0 dòng lịch sử.
+
+| Ca | Quan sát |
+| --- | --- |
+| 01–05, 23 | Nhập 10 + 5 = 15, điều chỉnh 10 − 3 = 7 và 10 + 3 = 13, giữ 1 − 1 = 0, trả 0 + 1 = 1, giữ 10 − 2 = 8. Service không sửa tồn. |
+| 06–18, 22, 27 và bổ sung | Chặn sai loại, dấu, công thức, lý do, quyền, ID, tràn số, ngoài transaction. Kiểm đúng hai SKU. MySQL chặn CHECK 3819 và FK 1452. |
+| 19–21, 26, 28 | Giữ/trả lặp cùng dữ liệu trả dòng cũ, khác dữ liệu báo xung đột. Hai lần nhập cùng thông số có hai ID. Hai tiến trình dùng dữ liệu đã commit, quan sát kết nối thứ hai chờ khóa SKU, cả hai nhận cùng ID, một dòng giữ và tồn 0. |
+| 24–25, 29 | Trong transaction cô lập dữ liệu thử, rollback giao dịch con của bên gọi khi thiếu mã đơn, INSERT vi phạm CHECK hoặc lỗi sau ghi. Đơn và lịch sử biến mất, tồn 0 về 1. Lần trừ lặp 1 xuống 0 bị hoàn tác cả khi gửi số cũ và số mới, giữ một dòng. |
+
+**Chạy lại** từ CNM-be với project Compose thử mới, DB tmpfs riêng. Truyền biến thử trong phiên PowerShell để khớp cấu hình testing, sao chép mẫu môi trường bên trong container. Kiểm đúng DB và tài khoản trước khi chạy API. Entrypoint API tự migrate.
+
+```powershell
+$c = @('-p', 'dh6-261226-2236', '-f', 'compose.cart-test.yaml')
+docker compose @c up -d --wait db
+docker compose @c exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE -e "SELECT DATABASE(),CURRENT_USER(),VERSION();"'
+# Chỉ tiếp tục khi là shop_xe_dap_test và shop_test@%
+$env:DB_TEST_PASSWORD = (docker compose @c config --format json | ConvertFrom-Json).services.db.environment.MYSQL_PASSWORD
+docker compose @c run --rm -T --no-deps -e DB_TEST_PASSWORD api sh -ec 'cp /source/.env.testing.example .env.testing; php artisan db:seed --class=CatalogTaxonomySeeder; php artisan db:seed --class=ProductDemoSeeder; php artisan test --filter=InventoryMovementServiceTest; php artisan test'
+Push-Location api
+php vendor/bin/pint --test app/Models/InventoryMovement.php app/Services/Inventory/InventoryMovementService.php tests/Feature/InventoryMovementServiceTest.php tests/Support/inventory-replay.php
+Pop-Location
+```
+
+Toàn bộ `php artisan test` trên DB thử đã seed có 72 đạt, 74 lỗi trước khi thêm code và 111 đạt, 74 lỗi sau đó (739 assertions). Có 20 lỗi 1062 trùng danh mục gốc Xe đạp ở giỏ hàng và 54 lỗi 1364 thiếu ten_dang_nhap trong dữ liệu thử địa chỉ, thanh toán. Không sửa các module này.
+
+**Bàn giao cho Công Huy**. Inject `App\Services\Inventory\InventoryMovementService`, gọi `ghiBienDong` sau khi khóa và cập nhật SKU trong cùng giao dịch. CH chặn lặp theo đơn trước khi cập nhật, để exception thoát ra để rollback. Chưa kiểm hai khách đặt chiếc cuối qua API, hủy lặp hay trả khi hết hạn trên luồng thật. Chưa xác nhận thay người duyệt.
 
 ### Chốt bàn giao
 

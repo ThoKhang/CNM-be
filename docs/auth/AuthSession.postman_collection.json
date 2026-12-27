@@ -1,0 +1,487 @@
+{
+  "info": {
+    "name": "VELO7 · Phiên Sanctum và quyền quản trị",
+    "description": "Chạy tuần tự với API local đã seed. Bật Cookie Jar, dùng phiên trống và chọn No Auth. Collection tự đọc XSRF-TOKEN mới nhất sau mỗi phản hồi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:5173"
+    },
+    {
+      "key": "dev_password",
+      "value": "XeDapDev!2026"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const xsrf = pm.response.headers.all().find(h => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('XSRF-TOKEN='));",
+          "if (xsrf) pm.collectionVariables.set('xsrf', decodeURIComponent(xsrf.value.split(';')[0].slice('XSRF-TOKEN='.length)));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Lấy cookie CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/sanctum/csrf-cookie",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Khách thử xem thanh toán",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/admin/payments",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Có mã truy vết', () => pm.expect(pm.response.json().request_id).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Sai mật khẩu",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dinh_danh\": \"khach01\",\n  \"mat_khau\": \"sai-mat-khau\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Có mã truy vết', () => pm.expect(pm.response.json().request_id).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Đăng nhập user",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dinh_danh\": \"  KHACH01@SHOP.TEST  \",\n  \"mat_khau\": \"{{dev_password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Đúng vai trò và ẩn mật khẩu', () => {",
+              "    const user = pm.response.json().data;",
+              "    pm.expect(user.vai_tro).to.eql('user');",
+              "    pm.expect(user).not.to.have.property('mat_khau');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Hồ sơ user",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/me",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Đúng vai trò và ẩn mật khẩu', () => {",
+              "    const user = pm.response.json().data;",
+              "    pm.expect(user.vai_tro).to.eql('user');",
+              "    pm.expect(user).not.to.have.property('mat_khau');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Quyền xem thanh toán của user",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/admin/payments",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Có mã truy vết', () => pm.expect(pm.response.json().request_id).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Đăng xuất user",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · Hồ sơ sau khi đăng xuất user",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/me",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Có mã truy vết', () => pm.expect(pm.response.json().request_id).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · Đăng nhập admin",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dinh_danh\": \"admin\",\n  \"mat_khau\": \"{{dev_password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Đúng vai trò và ẩn mật khẩu', () => {",
+              "    const user = pm.response.json().data;",
+              "    pm.expect(user.vai_tro).to.eql('admin');",
+              "    pm.expect(user).not.to.have.property('mat_khau');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · Hồ sơ admin",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/me",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Đúng vai trò và ẩn mật khẩu', () => {",
+              "    const user = pm.response.json().data;",
+              "    pm.expect(user.vai_tro).to.eql('admin');",
+              "    pm.expect(user).not.to.have.property('mat_khau');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 · Quyền xem thanh toán của admin",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/admin/payments",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 · Đăng xuất admin",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 · Hồ sơ sau khi đăng xuất admin",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/me",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Có mã truy vết', () => pm.expect(pm.response.json().request_id).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

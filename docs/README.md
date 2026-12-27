@@ -10,7 +10,7 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 
 **Chạy backend** theo [hướng dẫn cài MySQL và Laravel bằng Docker](10-cai-dat-mysql.md). Bản mặc định mở API trên `http://localhost:8080` và MySQL trên `127.0.0.1:3308`. React chỉ gọi API.
 
-1. Đọc mô tả và đánh giá. Đã có API chi tiết xe, địa chỉ, giỏ và thanh toán. Xem [kết quả kiểm thử và các lỗi cần sửa](04-phan-cong.md#kiem-tra-lai).
+1. Đã ghép phần điều phối email. Bắt đầu từ [việc cần sửa sau PR #18](04-phan-cong.md#kiem-tra-lai), sau đó xem [cách chạy lại trên DB thử](04-phan-cong.md#chay-lai).
 2. Mở lịch và hai phiếu mang tên mình. Chốt với người phối hợp trường dữ liệu, lỗi và ngày bàn giao. Tạo nhánh theo mẫu trong phiếu.
 3. Khi hoàn thành một đầu việc, cập nhật phiếu ở **đúng repo**, gắn PR và bằng chứng kiểm thử. Người duyệt đối chiếu bảng kiểm chung trước khi đánh dấu đạt.
 

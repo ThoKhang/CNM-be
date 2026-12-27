@@ -7,14 +7,27 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã triển khai API quản trị danh mục, hãng và API trang chủ. Chờ đối chiếu luồng đăng nhập quản trị, đơn thật và chatbot. |
+| Trạng thái | Đã triển khai API tìm kiếm, quản trị danh mục và hãng, trang chủ. Việc tiếp theo là kiểm tra chéo môi trường Khang bàn giao và số liệu A02. |
 | Người duyệt đề xuất | Trương Đức Huy (DH) |
 | Tên dùng trên nhánh | `nguyenhuynh` |
 | Nhánh BE mẫu | `featurebe/nguyenhuynh-timkiem` |
 | Commit và tiêu đề PR mẫu | `featurebe/nguyenhuynh-timkiem: Lọc màu và giá trên cùng một SKU` |
 | Giờ dự kiến | 22 giờ BE ở mức cơ sở, tổng hai repo 44–58 giờ |
-| Phối hợp trong buổi tới | Giao danh mục, hãng và API danh sách cho React. Chốt điều kiện lọc chung với Đức Huy và Khang. |
+| Phối hợp trong buổi tới | Nhận SHA Docker từ Khang, số tiền kỳ vọng từ Quốc và mã đơn thử từ Công Huy. Ghi nhận phần có thể kiểm ngay cả khi dashboard còn dùng mẫu. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="sau-pr-18"></a>
+
+## Việc tiếp theo ngày 27/12/2026 · BE `170ac29`
+
+### Kiểm tra chéo Docker và BE-NH-5 · A02
+
+1. Dùng bản sạch chứa PR của Khang. Từ `CNM-be` chạy [bộ lệnh thử](../04-phan-cong.md#chay-lai) với tên project riêng, ví dụ `cnm-nh-pr18`. Không sao chép thêm file vào container. Ghi rõ kết quả hai nhóm email, số bài bỏ qua và toàn bộ PHPUnit. Nếu thiếu view, gửi tên mẫu và SHA cho Khang. Nếu lỗi kết nối DB, ghi bước dừng thay vì cộng vào lỗi nghiệp vụ.
+2. Nhận một đơn đã thu và một kết quả hoàn từ Quốc, ghi kỳ thống kê, mã đơn, tổng thu, tổng hoàn. Chụp số liệu trước khi phát lại thông báo. Nhờ Quốc phát lại cùng mã và Châu mô phỏng một lần gửi thư lỗi rồi thành công.
+3. Đếm lại số đơn, số giao dịch, tiền thu, tiền hoàn và doanh thu ròng cùng kỳ. Các số này phải giữ nguyên qua các lần thử gửi. Nếu nối bảng để truy vấn, tổng hợp tiền theo giao dịch trước khi nối các dòng khác. Lịch sử thư có thể có nhiều dòng cho một sự kiện.
+4. Khi API dashboard chưa có, ghi kết quả đối chiếu DB và đánh dấu phần hiển thị còn chờ. Bàn giao bảng trước, sau cùng dữ liệu thử cho Khang và Quốc. Đây là phần kiểm tra chéo, Minh Huy vẫn phụ trách điều phối gửi.
+
+[Phân công sau PR #18](../04-phan-cong.md#kiem-tra-lai) · [Lệnh kiểm tra và cách ghi bằng chứng](../04-phan-cong.md#chay-lai). Ghi kết quả mới vào nhật ký BE cuối phiếu. Các mốc cũ dùng để đối chiếu.
 
 ## Kết quả kiểm tra chung ngày 25/12/2026
 
