@@ -22,7 +22,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | MH | Nền, đăng nhập | `GET /health`, `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`. Login nhận `dinh_danh, mat_khau`. Trả hồ sơ công khai trong phiên và vai trò |
 | MH | Tài khoản | `POST /auth/verify`, `/auth/resend`, `/auth/forgot-password`, `/auth/reset-password`, `PATCH /me/password`. Mã xác thực dùng một lần theo mục đích và thời hạn |
 | MH | Mạng xã hội | Ngoài tiền tố, dùng route có session `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`. `POST /me/social/{provider}/link` mở ý định liên kết, `DELETE /me/social/{provider}` gỡ. Chỉ Google, Facebook |
-| MH | Quản trị tài khoản | `CRUD /admin/users` với xóa logic theo quyết định B02. `PATCH /admin/users/{id}/status`. Lọc `q, vai_tro, trang_thai_hoat_dong`. Đọc lịch sử qua API admin/orders của CH |
+| MH | Quản trị tài khoản | `CRUD /admin/users` với DELETE vô hiệu hóa logic theo B02. Khóa/mở bằng `PATCH /admin/users/{id}/status`. Lịch sử đầy đủ qua `GET /admin/orders?ma_nguoi_dung={id}` của CH |
 | NC | Hồ sơ và địa chỉ | `PATCH /me`, `POST /me/avatar`, `CRUD /me/addresses`, `PATCH /me/addresses/{id}/default`. Trả ID mới cho checkout. Dùng cho cả hồ sơ admin |
 | NH | Trang chủ và phân loại | `GET /home`, `/categories`, `/brands`. `CRUD /admin/categories`, `CRUD /admin/brands`, `POST /admin/brands/{id}/logo`. Cây trả ID cha, tên, slug và cờ hiển thị |
 | NH | Tìm kiếm | `GET /products` với `q, danh_muc, thuong_hieu, gia_tu, gia_den, mau, khung, banh, con_hang, sort`. Cho phép `gia_tang, gia_giam, moi_nhat`. Giá từ biến thể thỏa lọc |
@@ -233,6 +233,46 @@ Callback thành công đổi ID phiên và CSRF, chuyển hướng `FRONTEND_URL
 - Còn mật khẩu hoặc provider thứ hai thì xóa liên kết, trả `200` với `UserResource` trong `data`, gồm `nha_cung_cap_da_lien_ket` và `socialAccounts` đã cập nhật. Không trả ID bên provider hay mật khẩu.
 
 Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, đăng nhập trước khi mở ý định. Toàn bộ luồng OAuth cần cùng cookie phiên, tránh mở URL sang trình duyệt chưa đăng nhập. Thay `google` bằng `facebook` để thử Facebook.
+
+### Quản trị tài khoản · BE-MH-4 · A03-01 đến A03-08 · B02
+
+Các API quản trị người dùng yêu cầu admin đang hoạt động. Khách chưa đăng nhập nhận `401`. Khách hàng và admin bị khóa nhận `403`. Hệ thống thu hồi phiên của tài khoản bị khóa.
+
+`GET /api/v1/admin/users?q=Minh&vai_tro=user&trang_thai_hoat_dong=1&page=1&per_page=12` kết hợp các bộ lọc bằng AND.
+
+- `q` tìm chuỗi con trong họ tên, tên đăng nhập hoặc email. Từ khóa tối đa 255 ký tự, được bỏ khoảng trắng thừa và coi `%`, `_`, `!` là ký tự thường.
+- `vai_tro` nhận `user` hoặc `admin`. `trang_thai_hoat_dong` nhận `1`, `true` cho tài khoản hoạt động và `0`, `false` cho tài khoản bị khóa.
+- `page` mặc định 1, từ 1 đến 2147483647. `per_page` mặc định 12, từ 1 đến 50. Giá trị không hợp lệ trả `422 DU_LIEU_KHONG_HOP_LE` với lỗi theo trường.
+- Kết quả sắp theo `ngay_tao` giảm dần rồi `ma_nguoi_dung` giảm dần. `data` là mảng hồ sơ như `GET /me`, gồm ID chuỗi, `co_mat_khau`, `nha_cung_cap_da_lien_ket` và thêm `so_don_hang` cho từng tài khoản. Ví dụ khi không tìm thấy kết quả, API trả `{"data":[],"meta":{"page":1,"per_page":12,"total":0,"last_page":1}}`.
+
+`GET /api/v1/admin/users/{id}` trả một hồ sơ trong `data`, thêm `so_dia_chi` và `don_hang_gan_day`. Mảng này gồm tối đa 5 đơn của tài khoản trong đường dẫn, mới nhất trước, cùng cấu trúc tóm tắt với `GET /admin/orders`. Khi chưa có đơn, mảng rỗng và `so_don_hang` bằng 0. ID sai hoặc không tồn tại trả `404 KHONG_TIM_THAY` với `message`, `code`, `errors` và `request_id`.
+
+Để xem lịch sử đầy đủ, dùng `GET /api/v1/admin/orders?ma_nguoi_dung={id}`. Khi dùng token Sanctum cho API đơn hàng, token cần quyền `orders:admin`.
+
+#### Tạo và cập nhật tài khoản
+
+`POST /api/v1/admin/users` trả `201` cùng hồ sơ trong `data`. Máy chủ băm mật khẩu và đánh dấu email đã xác thực khi tạo. Ví dụ tạo khách hàng đang hoạt động với dữ liệu thử.
+
+```json
+{
+  "ho_ten": "Nguyễn Minh An",
+  "ten_dang_nhap": "minh.an_01",
+  "email": "minh.an@example.test",
+  "vai_tro": "user",
+  "mat_khau": "ViDu!2026"
+}
+```
+
+- Các trường trong ví dụ là bắt buộc khi tạo. Họ tên tối đa 150 ký tự. Tên đăng nhập và email được bỏ khoảng trắng hai đầu, chuyển thành chữ thường và kiểm tra duy nhất theo từng trường. Tên đăng nhập dài 3–50 ký tự, chỉ gồm `a-z`, `0-9`, dấu chấm và gạch dưới. Email tối đa 255 ký tự. Vai trò nhận `user` hoặc `admin`.
+- Mật khẩu tối thiểu 8 ký tự, giữ khoảng trắng và phải khớp `mat_khau_confirmation` nếu gửi kèm. `so_dien_thoai` có thể bỏ qua hoặc gửi `null`. Cột dài 20 ký tự và ràng buộc MySQL yêu cầu 9–15 chữ số, có thể bắt đầu bằng `+`. `trang_thai_hoat_dong` là boolean, mặc định `true`.
+- `PATCH /api/v1/admin/users/{id}` nhận từng phần, ví dụ `{"ho_ten":"Nguyễn An","so_dien_thoai":null}`. Giá trị bỏ qua được giữ nguyên. Nếu bỏ qua mật khẩu hoặc gửi `null`, mật khẩu cũ vẫn còn. Tài khoản được giữ tên đăng nhập và email của chính mình. Thành công trả `200` cùng hồ sơ.
+
+#### Khóa, mở khóa và vô hiệu hóa
+
+- `PATCH /api/v1/admin/users/{id}/status` nhận `{"trang_thai_hoat_dong":false,"ly_do":"Yêu cầu của chủ tài khoản"}`. Gửi `true` để mở khóa. Trường trạng thái bắt buộc. Lý do tùy chọn, tối đa 255 ký tự, chỉ kiểm tra đầu vào và chưa lưu vào DB. Thành công trả `200` cùng hồ sơ.
+- `DELETE /api/v1/admin/users/{id}` đặt trạng thái hoạt động về `false`, giữ người dùng, đơn hàng, thanh toán và các liên kết. Thành công trả `200` với `{"message":"Đã vô hiệu hóa tài khoản và giữ nguyên lịch sử giao dịch."}`.
+- Admin không được tự đổi vai trò, tự khóa hay tự vô hiệu hóa. Phải giữ ít nhất một admin hoạt động. Vi phạm quy tắc hoặc trùng định danh trả `422 DU_LIEU_KHONG_HOP_LE` kèm lỗi theo trường. Tài khoản không tồn tại trả `404 KHONG_TIM_THAY`.
+- Đổi mật khẩu, hạ quyền hoặc khóa sẽ thu hồi phiên lưu trong bảng `sessions` và token Sanctum của tài khoản đó. Mở khóa cần đăng nhập mới. Đổi email hủy mã xác thực và mã đặt lại chưa dùng của địa chỉ cũ. Đổi mật khẩu hủy mã đặt lại chưa dùng.
 
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
