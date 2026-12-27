@@ -1,8 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\AuthSessionController;
-use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProductController;
@@ -57,6 +58,16 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                 Route::get('/{product}', 'show')->name('show');
                 Route::patch('/{product}', 'update')->name('update');
                 Route::delete('/{product}', 'destroy')->name('destroy');
+
+                Route::controller(ProductVariantController::class)->scopeBindings()
+                    ->prefix('{product}/variants')->name('variants.')
+                    ->where(['variant' => '[1-9][0-9]{0,19}'])->group(function () {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store');
+                        Route::get('/{variant}', 'show')->name('show');
+                        Route::patch('/{variant}', 'update')->name('update');
+                        Route::delete('/{variant}', 'destroy')->name('destroy');
+                    });
             });
 
         Route::get('/payments', [QuanTriThanhToanController::class, 'index'])->name('payments.index');
