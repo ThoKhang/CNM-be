@@ -196,6 +196,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 27/12/2026 | BE-NH-5 · A02 · Kiểm tra chéo | Đối chiếu DB và API tổng hợp thanh toán trước/sau lỗi gửi tạm thời và phát lại cùng mã thông báo | `c81288b` | — | 15/15 bài, 168 lần xác nhận trên MySQL 9.6 thử riêng. [Kịch bản A02](#đối-chiếu-a02-khi-phát-lại-thông-báo) | Chờ ca dữ liệu chung, dashboard FE và kiểm tra Docker. |
 | 27/12/2026 | BE-NH-6 · K05 | Chuẩn bị sáu ca lọc SKU để đối chiếu với chatbot | Nhánh PR BE #27 | `33590e1` | Cả sáu ca cho cùng tập SKU ở API danh sách và truy vấn ứng viên trên dữ liệu mẫu. | Chờ chạy cùng chatbot của Khang. |
 | 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-NH-5, 6 · A02, K05 | Bổ sung mốc API dashboard và bàn giao truy vấn ứng viên sau các ca đối chiếu trước đó. | [#27](https://github.com/ThoKhang/CNM-be/pull/27) · `02a6692` | FE `cdebafb` + sửa cục bộ | Dashboard trả 200. [DashboardMailReplayTest](../../api/tests/Feature/ThanhToan/DashboardMailReplayTest.php) 2/2 ca đạt. | Đối chiếu khác kỳ và ghép bộ lọc với Khang trước 02/01. |
+| 27/12/2026 | BE-NH-5 · A02 | Thêm ca đơn hai dòng, ba lần thử trả tiền | Nhánh NH | `33590e1` | Dashboard tính đúng một lần thu dù hai phiên trước hết hạn và thất bại. | Còn đối chiếu với dữ liệu Quốc bàn giao. |
 
 ### Đối chiếu A02 khi phát lại thông báo
 
@@ -213,6 +214,8 @@ Ca tự kiểm trên MySQL `shop_xe_dap_test` tách biệt. Dùng hai đơn th�
 Cả hai thông báo thu và hoàn đều giữ cùng mã nghiệp vụ khi phát lại. Mỗi thông báo ghi đúng hai dòng lịch sử, một lỗi tạm và một lần thành công. Phát lại job cũ giữ nguyên số lượt gửi. Test dùng listener và bộ gửi giả để ghép các dịch vụ hiện có. Kết quả áp dụng cho dữ liệu thử ở mức DB và API tổng hợp thanh toán. Dashboard A02, dữ liệu bàn giao của nhóm và Docker bản sạch vẫn chờ kiểm riêng.
 
 Chạy từ `CNM-be/api` với MySQL thử đã nạp schema nền và migration.
+
+Ca ngày 28/12 trên nhánh Dashboard dùng listener thanh toán `DangKyThuThanhToan` đã ghép vào develop. Hai phiên trước của đơn hai dòng lần lượt hết hạn và thất bại. Phiên thứ ba chốt đúng một khoản thu. Bộ gửi vẫn dùng dữ liệu mô phỏng để kiểm thử lỗi tạm, gửi lại và chống xếp trùng job. Cần chạy riêng với bộ gửi đã đăng ký và dữ liệu của Quốc để nghiệm thu cùng nhóm.
 
 ```powershell
 php vendor/bin/phpunit --filter 'DashboardMailReplayTest|QuanTriThanhToanTest|MailEventDispatcherTest'

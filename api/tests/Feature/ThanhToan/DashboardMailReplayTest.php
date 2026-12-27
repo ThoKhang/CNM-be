@@ -4,8 +4,8 @@ namespace Tests\Feature\ThanhToan;
 
 use App\Contracts\MailEventSender;
 use App\Contracts\MailSendResult;
-use App\Events\ThongBaoThanhToanDaGhi;
 use App\Jobs\SendMailEvent;
+use App\Listeners\DangKyThuThanhToan;
 use App\Models\DonHang;
 use App\Models\MailEvent;
 use App\Models\ThanhToan;
@@ -15,7 +15,6 @@ use App\Services\MailEventDispatcher;
 use Database\Seeders\ProductDemoSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 
@@ -26,17 +25,28 @@ class DashboardMailReplayTest extends ThanhToanTestCase
         Queue::fake();
         $buyer = $this->taoNguoiDung();
         $admin = $this->taoNguoiDung('admin');
-        $receipts = [];
-        foreach ([6400000, 2000000] as $amount) {
-            $order = $this->taoDon($buyer, $amount);
-            $payment = $this->thanhToanMoi($buyer, $order);
+        $paidOrder = $this->taoDon($buyer, 6400000);
+        $expired = $this->thanhToanMoi($buyer, $paidOrder);
+        $this->guiWebhook($this->suKien('checkout.session.expired', $this->stripe->hetHan($expired->ma_phien_stripe)))
+            ->assertOk();
+        $this->assertSame(ThanhToan::HET_HAN, $expired->refresh()->trang_thai_thanh_toan);
+
+        $failed = $this->thanhToanMoi($buyer, $paidOrder);
+        $unpaidSession = $this->stripe->hoanTatChuaThu($failed->ma_phien_stripe);
+        $this->guiWebhook($this->suKien('checkout.session.completed', $unpaidSession))->assertOk();
+        $this->guiWebhook($this->suKien('checkout.session.async_payment_failed', $unpaidSession))->assertOk();
+        $this->assertSame(ThanhToan::THAT_BAI, $failed->refresh()->trang_thai_thanh_toan);
+
+        $paid = $this->thanhToanMoi($buyer, $paidOrder);
+        $refunded = $this->thanhToanMoi($buyer, $this->taoDon($buyer, 2000000));
+        foreach ([$paid, $refunded] as $payment) {
             $this->guiWebhook($this->suKien('checkout.session.completed', $this->stripe->traTien($payment->ma_phien_stripe)))
                 ->assertOk();
             $payment->refresh();
             $this->assertSame(ThanhToan::DA_THANH_TOAN, $payment->trang_thai_thanh_toan);
-            $receipts[] = $payment;
         }
-        [$paid, $refunded] = $receipts;
+        $this->assertSame(3, $paidOrder->thanhToan()->count());
+        $this->assertSame(1, $paidOrder->thanhToan()->where('la_giao_dich_chot', true)->count());
         $this->addLineItems($paid);
 
         $refund = $this->actingAs($admin, 'sanctum')->postJson("/api/v1/admin/payments/{$refunded->ma_thanh_toan}/refund", [
@@ -75,16 +85,9 @@ class DashboardMailReplayTest extends ThanhToanTestCase
             ->assertJsonCount(1, 'data.don_can_xu_ly')->json('data');
 
         $dispatcher = app(MailEventDispatcher::class);
-        $keys = array_map(fn (ThongBaoThanhToan $notice) => 'a02:'.$notice->getKey(), $notices);
-
-        // Test-only bridge until the payment-to-mail listener and sender are integrated.
-        Event::forget(ThongBaoThanhToanDaGhi::class);
-        Event::listen(ThongBaoThanhToanDaGhi::class, function (ThongBaoThanhToanDaGhi $event) use ($dispatcher, $buyer): void {
-            $notice = $event->thongBao;
-            $dispatcher->register('a02:'.$notice->getKey(), $notice->loai_thong_bao, (int) $buyer->getKey(), [
-                'ma_thong_bao' => (int) $notice->getKey(), 'ma_don_hang' => (int) $notice->ma_don_hang,
-            ]);
-        });
+        $keys = array_map(fn (ThongBaoThanhToan $notice) => DangKyThuThanhToan::maSuKien(
+            $notice->loai_thong_bao, (int) $notice->getKey()
+        ), $notices);
         $sender = $this->mock(MailEventSender::class);
         $sender->shouldReceive('guiMotLan')->times(4)->andReturnUsing(function (MailEvent $mail) use ($buyer): MailSendResult {
             $success = $mail->so_lan_thu === 2;
@@ -99,6 +102,9 @@ class DashboardMailReplayTest extends ThanhToanTestCase
         });
 
         foreach ($notices as $index => $notice) {
+            $mail = MailEvent::findOrFail($keys[$index]);
+            $this->assertSame(MailEvent::CHO_XU_LY, $mail->trang_thai);
+            $this->assertSame($buyer->getKey(), $mail->ma_nguoi_nhan);
             ThongBaoThanhToan::phat($notice->loai_thong_bao, (int) $notice->ma_tham_chieu);
             $firstJob = new SendMailEvent($keys[$index], 1);
             $firstJob->handle($dispatcher, $sender);
@@ -119,6 +125,7 @@ class DashboardMailReplayTest extends ThanhToanTestCase
             $this->assertSame(['that_bai', 'thanh_cong'], DB::table('lich_su_gui_mail')
                 ->where('ma_su_kien', $mail->getKey())->orderBy('lan_thu')->pluck('trang_thai_gui')->all());
             $this->assertSame($notice->so_lan_phat + 2, $notice->fresh()->so_lan_phat);
+            $this->assertCount(1, Queue::pushed(SendMailEvent::class, fn (SendMailEvent $job) => $job->maSuKien === $keys[$index] && $job->lanThu === 1));
         }
 
         $this->assertSame(2, MailEvent::query()->whereKey($keys)->count());
