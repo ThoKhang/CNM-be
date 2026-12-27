@@ -237,6 +237,12 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 27/12/2026 · **Kiểm tra chung** | BE-DH-2, 6 · A06, H03-10 | Đối chiếu sau khi ghép ba PR backend | #14, #13 tại `14af319` | `41d2179` | Sản phẩm 50/50 và dịch vụ 39/39. Lỗi phiên ở AuthSessionTest | Đồng bộ ca locked với Minh Huy và ghép ghi kho với Công Huy |
 | 27/12/2026 10:28 UTC+7 | BE-DH-2 · A07-01 đến A07-10 | CRUD biến thể theo mẫu trên `featurebe/duchuy-bienthe`, nền develop `70239881c47c91b313e42446e41b6451eda4491b` sau pull fast-forward | Thay đổi cục bộ, chờ SHA sau khi commit | Chưa ghép FE | 60/60 ca A07 đạt, 718 assertions | Chờ CH duyệt, MH kiểm tra lỗi phiên, phối hợp FE-DH-2 |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-DH-1 đến BE-DH-6 · K06, A06, A07, A08, A09, H03-10 | [BE #14, #24 và nơi ghi lịch sử kho](#sau-6-pr) | `d6ff801` | `c274890` | 50 ca sản phẩm và 60 ca biến thể đạt. Luồng đơn còn ghi sổ riêng. | Chốt giao dịch với Công Huy, bổ sung ảnh và kho. |
+| 27/12/2026 22:41 UTC+7 | BE-DH-3 · A08 phần 1/5 | [Đọc danh sách và chi tiết ảnh theo sản phẩm](../../api/app/Http/Controllers/Admin/ProductImageController.php) | Cục bộ trên nền `c64a506` | Chưa ghép FE | [13/13 ca ảnh, 208 assertions](../../api/tests/Feature/AdminProductImageTest.php), K06 6/6, A06 50/50, A07 60/60. Pint đạt 6 tệp. | Chưa triển khai ghi ảnh A08-01 đến A08-06. |
+
+### Bằng chứng tự kiểm A08 phần 1 · 27/12/2026
+
+- Đã gọi HTTP bằng phiên admin trên Laravel và MySQL 8.4 độc lập. Mẫu 11 có ảnh chung 688 và ảnh SKU 101 mã 689. Chi tiết 689 trả 200. Lọc SKU 102 trả danh sách rỗng. `per_page=51` trả 422, ảnh không tồn tại trả 404. Xem [hợp đồng và JSON](../08-hop-dong-api.md#đọc-ảnh-quản-trị--be-dh-3--a08).
+- Hai truy vấn đều giới hạn theo quan hệ sản phẩm. Danh sách xếp ảnh chính trước rồi theo thứ tự hiển thị và ID tăng dần trên tất cả phạm vi đã lọc. Giữ nguyên cách K06 tách ảnh chung và ảnh SKU. Đã kiểm tra quyền, truy cập chéo mẫu và số truy vấn khi đổi kích thước trang.
 
 ### Bằng chứng tự kiểm A07 · 27/12/2026
 

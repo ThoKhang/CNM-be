@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ProductImageIndexRequest;
+use App\Http\Resources\AdminProductImageResource;
+use App\Models\Product;
+use App\Models\ProductImage;
+use Illuminate\Http\JsonResponse;
+
+class ProductImageController extends Controller
+{
+    public function index(ProductImageIndexRequest $request, Product $product): JsonResponse
+    {
+        $params = $request->validated();
+        // Product::images() của K06 chỉ có ảnh chung. Quản trị xem cả ảnh riêng của SKU.
+        $images = ProductImage::query()->whereBelongsTo($product);
+
+        if (isset($params['ma_bien_the'])) {
+            $images->where('ma_bien_the', $params['ma_bien_the']);
+        } elseif (($params['pham_vi'] ?? null) === 'chung') {
+            $images->whereNull('ma_bien_the');
+        } elseif (($params['pham_vi'] ?? null) === 'sku') {
+            $images->whereNotNull('ma_bien_the');
+        }
+
+        $page = $images->orderByDesc('la_anh_chinh')
+            ->orderBy('thu_tu_hien_thi')->orderBy('ma_hinh_anh')
+            ->paginate($params['per_page'] ?? 12, page: $params['page'] ?? 1);
+
+        return response()->json([
+            'data' => AdminProductImageResource::collection($page->getCollection()),
+            'meta' => [
+                'page' => $page->currentPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+                'last_page' => $page->lastPage(),
+            ],
+        ]);
+    }
+
+    public function show(Product $product, string $image): AdminProductImageResource
+    {
+        return new AdminProductImageResource(
+            ProductImage::query()->whereBelongsTo($product)->findOrFail($image)
+        );
+    }
+}

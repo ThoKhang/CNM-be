@@ -422,6 +422,27 @@ Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu
 {"message":"Sản phẩm đã có dữ liệu liên quan. Vui lòng chuyển sang ngừng bán.","code":"SAN_PHAM_DANG_SU_DUNG","errors":{},"request_id":"57d35917-0eb6-46d3-8d82-c6b9b7957688"}
 ```
 
+### Đọc ảnh quản trị · BE-DH-3 · A08
+
+Hai API yêu cầu phiên Sanctum của quản trị viên đang hoạt động, kể cả khi mẫu hoặc SKU ngừng bán.
+
+- `GET /api/v1/admin/products/{product}/images` trả tất cả ảnh của mẫu, gồm cả ảnh riêng của SKU. Dùng `pham_vi=chung` để lấy ảnh có `ma_bien_the=null`, `pham_vi=sku` để lấy tất cả ảnh riêng hoặc `ma_bien_the=101` để lấy ảnh riêng của một SKU thuộc mẫu. Không ghép ảnh chung vào kết quả lọc SKU.
+- Trên toàn bộ kết quả sau lọc, xếp `la_anh_chinh` giảm dần, rồi `thu_tu_hien_thi` và `ma_hinh_anh` tăng dần trước khi phân trang. Mỗi phạm vi có thể có một ảnh chính riêng. `page` từ 1 đến 2147483647, `per_page` từ 1 đến 50, mặc định lần lượt 1 và 12. Không có ảnh vẫn trả 200 với `data: []`.
+- `GET /api/v1/admin/products/{product}/images/{image}` trả một ảnh trong `data`, không có `meta`. Đường dẫn ảnh mẫu dùng `/images/...` của FE. Đường dẫn hệ thống không công khai được trả thành `null`.
+- Chưa đăng nhập trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Sản phẩm hoặc ảnh không tồn tại và ảnh thuộc mẫu khác trả 404. Danh sách trả 422 nếu SKU không thuộc mẫu, kết hợp mã SKU với `pham_vi=chung`, dùng tham số lạ hoặc giá trị không hợp lệ.
+
+Ví dụ `GET /api/v1/admin/products/11/images` trên MySQL thử với `ProductDemoSeeder`. ID ảnh thay đổi theo lần nạp.
+
+```json
+{
+  "data": [
+    {"ma_hinh_anh":"688","ma_san_pham":"11","ma_bien_the":null,"duong_dan_anh":"/images/urban.jpg","la_anh_chinh":true,"thu_tu_hien_thi":1},
+    {"ma_hinh_anh":"689","ma_san_pham":"11","ma_bien_the":"101","duong_dan_anh":"/images/xe3.jpg","la_anh_chinh":true,"thu_tu_hien_thi":1}
+  ],
+  "meta": {"page":1,"per_page":12,"total":2,"last_page":1}
+}
+```
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.
