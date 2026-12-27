@@ -12,6 +12,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
@@ -140,6 +141,7 @@ class MailEventDispatcherTest extends TestCase
             $job->handle($this->dispatcher, $sender);
             $this->assertSame($attempt, $this->eventRow()->so_lan_thu);
             $this->assertSame($attempt < 3 ? MailEvent::CHO_THU_LAI : MailEvent::THAT_BAI_VINH_VIEN, $this->eventRow()->trang_thai);
+            $this->travel(1)->minute();
         }
         $this->assertFalse($this->register());
         Queue::assertPushed(SendMailEvent::class, 3);
@@ -173,17 +175,180 @@ class MailEventDispatcherTest extends TestCase
         $this->assertSame(2, $history->where('ma_su_kien', $this->key)->count());
     }
 
+    private function simulateLostJob(array $attributes): void
+    {
+        $this->register();
+        MailEvent::whereKey($this->key)->update($attributes);
+        Queue::fake();
+    }
+
+    public function test_pending_first_attempt_is_requeued_only_after_commit_and_respects_the_dispatch_window(): void
+    {
+        $this->freezeSecond();
+        $this->simulateLostJob(['ngay_tao' => now()->subSeconds(59)]);
+        $this->assertNull($this->eventRow()->lan_gui_cuoi_luc);
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $this->travel(1)->second();
+
+        DB::beginTransaction();
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        Queue::assertNothingPushed();
+        DB::rollBack();
+        $this->assertNull($this->eventRow()->dispatch_lai_sau);
+        Queue::assertNothingPushed();
+
+        $this->artisan('mail:recover-stuck')->expectsOutput('Đã khôi phục 1 sự kiện gửi thư.')->assertSuccessful();
+        $job = Queue::pushed(SendMailEvent::class)->sole();
+        $this->assertSame($this->key, $job->maSuKien);
+        $this->assertSame(1, $job->lanThu);
+        $this->assertSame(0, $this->eventRow()->so_lan_thu);
+        $this->assertTrue($this->eventRow()->dispatch_lai_sau->equalTo(now()->addMinute()));
+        $this->travel(59)->seconds();
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        Queue::assertPushed(SendMailEvent::class, 1);
+        $this->travel(1)->second();
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        Queue::assertPushed(SendMailEvent::class, 2);
+        $this->assertNotNull($this->dispatcher->claim($this->key));
+        $this->assertNull($this->eventRow()->dispatch_lai_sau);
+        $this->assertNull($this->dispatcher->claim($this->key));
+    }
+
+    public static function interruptedAttempts(): array
+    {
+        return [[1, false], [2, true], [3, false]];
+    }
+
+    #[DataProvider('interruptedAttempts')]
+    public function test_interrupted_send_requires_review_even_on_last_attempt_and_ignores_late_finish(int $attempt, bool $missingTime): void
+    {
+        $this->freezeSecond();
+        $this->simulateLostJob([
+            'trang_thai' => MailEvent::DANG_GUI,
+            'so_lan_thu' => $attempt,
+            'lan_gui_cuoi_luc' => $missingTime ? null : now()->subSeconds(180),
+            'ngay_tao' => now()->subHour(),
+        ]);
+
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        $this->dispatcher->finish($this->key, $attempt, MailSendResult::Success);
+        $this->dispatcher->finish($this->key, $attempt, MailSendResult::TemporaryFailure);
+        $row = $this->eventRow();
+        $this->assertSame(MailEvent::CAN_KIEM_TRA, $row->trang_thai);
+        $this->assertSame('Tiến trình gửi dừng đột ngột khi đang xử lý, cần đối soát trước khi gửi lại.', $row->loi_cuoi);
+        $this->assertSame($attempt, $row->so_lan_thu);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_recent_claim_is_protected_even_if_the_event_was_created_long_ago(): void
+    {
+        $this->freezeSecond();
+        $this->simulateLostJob(['ngay_tao' => now()->subDay()]);
+        $this->dispatcher->claim($this->key);
+        $this->travel(179)->seconds();
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $this->assertSame(MailEvent::DANG_GUI, $this->eventRow()->trang_thai);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_retry_deadline_starts_at_finish_and_recovery_dispatches_only_the_next_attempt(): void
+    {
+        $this->freezeSecond();
+        $this->register();
+        $this->dispatcher->claim($this->key);
+        $this->travel(30)->seconds();
+        $this->dispatcher->finish($this->key, 1, MailSendResult::TemporaryFailure);
+        $this->assertTrue($this->eventRow()->thu_lai_luc->equalTo(now()->addMinute()));
+        $this->assertTrue(Queue::pushed(SendMailEvent::class)->last()->delay->equalTo(now()->addMinute()));
+        Queue::fake();
+        $this->travel(59)->seconds();
+        $this->assertNull($this->dispatcher->claim($this->key, 2));
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        Queue::assertNothingPushed();
+        $this->travel(1)->second();
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $job = Queue::pushed(SendMailEvent::class)->sole();
+        $this->assertSame($this->key, $job->maSuKien);
+        $this->assertSame(2, $job->lanThu);
+        $this->assertSame(1, $this->eventRow()->so_lan_thu);
+        $this->assertNotNull($this->dispatcher->claim($this->key, 2));
+        $this->assertNull($this->eventRow()->thu_lai_luc);
+        $this->assertNull($this->eventRow()->dispatch_lai_sau);
+    }
+
+    public function test_legacy_retry_without_deadline_waits_one_minute_from_last_attempt(): void
+    {
+        $this->freezeSecond();
+        $this->simulateLostJob([
+            'trang_thai' => MailEvent::CHO_THU_LAI,
+            'so_lan_thu' => 2,
+            'lan_gui_cuoi_luc' => now()->subSeconds(59),
+        ]);
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $this->travel(1)->second();
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        $this->assertSame(3, Queue::pushed(SendMailEvent::class)->sole()->lanThu);
+        $this->assertSame(2, $this->eventRow()->so_lan_thu);
+    }
+
+    public function test_exhausted_retry_becomes_permanent_failure_without_a_fourth_job(): void
+    {
+        $this->simulateLostJob([
+            'trang_thai' => MailEvent::CHO_THU_LAI,
+            'so_lan_thu' => 3,
+            'thu_lai_luc' => now()->subMinute(),
+        ]);
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        $row = $this->eventRow();
+        $this->assertSame(MailEvent::THAT_BAI_VINH_VIEN, $row->trang_thai);
+        $this->assertSame('Đã hết lượt gửi thư.', $row->loi_cuoi);
+        $this->assertNull($row->thu_lai_luc);
+        $this->assertSame(3, $row->so_lan_thu);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_recovery_never_changes_terminal_events(): void
+    {
+        $this->simulateLostJob(['ngay_tao' => now()->subDay(), 'lan_gui_cuoi_luc' => now()->subHour(), 'thu_lai_luc' => now()->subMinute()]);
+        foreach ([MailEvent::THANH_CONG, MailEvent::CAN_KIEM_TRA, MailEvent::THAT_BAI_VINH_VIEN] as $status) {
+            MailEvent::whereKey($this->key)->update(['trang_thai' => $status]);
+            $before = $this->eventRow()->getRawOriginal();
+            $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+            $this->assertSame($before, $this->eventRow()->getRawOriginal());
+        }
+        Queue::assertNothingPushed();
+    }
+
     public function test_two_mysql_workers_only_claim_one_attempt(): void
     {
         $this->register();
-        $worker = new Process([PHP_BINARY, base_path('tests/Support/mail-claim.php'), $this->key], env: [
+        DB::beginTransaction();
+        $this->assertNotNull($this->dispatcher->claim($this->key));
+        $this->assertStringEndsWith('skipped', $this->commitWhileWorkerWaits('claim'));
+        $this->assertSame(MailEvent::DANG_GUI, $this->eventRow()->trang_thai);
+        $this->assertSame(1, $this->eventRow()->so_lan_thu);
+    }
+
+    public function test_two_mysql_recovery_processes_dispatch_only_one_job(): void
+    {
+        $this->simulateLostJob(['ngay_tao' => now()->subHour()]);
+        DB::beginTransaction();
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        Queue::assertNothingPushed();
+        $this->assertStringEndsWith('recovered=0 jobs=0', $this->commitWhileWorkerWaits('recover'));
+        $this->assertSame(1, Queue::pushed(SendMailEvent::class)->sole()->lanThu);
+        $this->assertSame(0, $this->eventRow()->so_lan_thu);
+    }
+
+    private function commitWhileWorkerWaits(string $operation): string
+    {
+        $worker = new Process([PHP_BINARY, base_path('tests/Support/mail-claim.php'), $this->key, $operation], env: [
             'APP_ENV' => 'testing', 'DB_DATABASE' => 'shop_xe_dap_test', 'DB_USERNAME' => 'shop_test',
             'DB_CONNECTION' => 'mysql', 'DB_URL' => '',
         ], timeout: 20);
 
-        DB::beginTransaction();
         try {
-            $this->assertNotNull($this->dispatcher->claim($this->key));
             $worker->start();
             // Xác nhận worker thứ hai thực sự chờ khóa trước khi cho worker đầu commit.
             $deadline = microtime(true) + 10;
@@ -197,9 +362,8 @@ class MailEventDispatcherTest extends TestCase
             $this->assertTrue($waiting, $worker->getErrorOutput());
             DB::commit();
             $this->assertSame(0, $worker->wait(), $worker->getErrorOutput());
-            $this->assertStringEndsWith('skipped', $worker->getOutput());
-            $this->assertSame(MailEvent::DANG_GUI, $this->eventRow()->trang_thai);
-            $this->assertSame(1, $this->eventRow()->so_lan_thu);
+
+            return $worker->getOutput();
         } finally {
             $worker->stop(1);
         }
