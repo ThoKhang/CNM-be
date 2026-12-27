@@ -539,6 +539,25 @@ DB::transaction(function () use ($maDon, $maSku, $qty, $tra, $canXuLy, $hoanTat)
 | 429 | Chờ theo `Retry-After` và khóa gửi tạm thời |
 | 500 / 503 / mất kết nối | Hiện mã truy vết, kiểm tra trạng thái cũ trước khi thử lại. Không hiện stack trace hoặc bí mật |
 
+### Chạy và thử API đơn hàng
+
+Các route đặt hàng bên trên dùng phiên khách hàng Sanctum. Token kiểm thử của khách cần quyền `orders`. Các route `/admin/orders` cần tài khoản quản trị hoạt động và quyền `orders:admin` khi dùng token. Để thử cả giỏ và đơn trong Postman, dùng [cách cấp token trên môi trường thử](cart/CART_API_DOCUMENTATION.md#chạy-backend-và-postman) với quyền `['cart', 'orders']`.
+
+Checkout mặc định giữ báo giá 15 phút và giữ tồn trong 60 phút sau khi tạo đơn. Phí giao thử là 30.000 VND, lấy từ `api/config/orders.php`. Gửi `Idempotency-Key` khi tạo đơn. Lần tạo trả `201`, lần gửi lại cùng khóa và nội dung trả `200`, còn cùng khóa khác nội dung trả `409 KHOA_TRUNG_NOI_DUNG_KHAC`. Báo giá chỉ dùng được cho một đơn.
+
+- `POST /orders/{ma}/cancel` nhận `ly_do_huy`. Khách được hủy trước khi quản trị xác nhận. API trả `409 THANH_TOAN_CHUA_RO` khi vẫn cần đối soát.
+- `POST /admin/orders/{ma}/transition` nhận `trang_thai_don_hang`. Nếu đích là `da_huy`, gửi `ly_do_huy`. Hủy đơn đang giao còn yêu cầu `da_nhan_lai_hang: true`.
+- `POST /orders/{ma}/reorder` thêm vào giỏ theo giá và tồn hiện tại, trả giỏ đã cập nhật. Nếu một dòng không còn mua được, toàn bộ thao tác được hoàn tác.
+- `GET /orders` và `GET /admin/orders` nhận `q`, `trang_thai_don_hang`, `trang_thai_thanh_toan`, `tu_ngay`, `den_ngay`, `page` và `per_page`. Bản quản trị hỗ trợ thêm `ma_nguoi_dung`. Ranh giới ngày theo giờ Việt Nam.
+
+Compose khởi động dịch vụ `scheduler` sau khi API và migration sẵn sàng. Lịch chạy `don-hang:het-han` để đối soát và trả tồn, rồi xử lý yêu cầu hoàn đã lưu qua lịch thanh toán. Lịch sử trạng thái được ghi cùng giao dịch. Sự kiện `OrderStatusChanged` phát sau commit với ID lịch sử để bên gửi thư dùng làm khóa chống lặp.
+
+Chạy kiểm thử trên DB riêng từ `CNM-be`.
+
+```powershell
+docker compose -f compose.cart-test.yaml run --build --rm api php vendor/bin/phpunit
+```
+
 PR thay đổi API phải có ví dụ thành công và lỗi, test quyền, mô tả tương thích và liên kết PR tiêu thụ ở repo kia. Trước khi merge, kiểm đối chiếu danh sách route thực với bảng trên và sửa tài liệu nếu có thay đổi.
 
 ---

@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -25,21 +26,39 @@ abstract class CartDatabaseTestCase extends TestCase
         $this->assertStringStartsWith('shop_test@', DB::scalar('SELECT CURRENT_USER()'));
     }
 
+    protected function category(string $name = 'Xe đạp'): int
+    {
+        $suffix = strtolower(Str::random(12));
+
+        return DB::table('danh_muc')->insertGetId([
+            'ten_danh_muc' => $name.' '.$suffix,
+            'duong_dan_tinh' => Str::slug($name).'-'.$suffix,
+        ]);
+    }
+
+    protected function shippingAddress(User $user): string
+    {
+        return (string) DB::table('dia_chi_nguoi_dung')->insertGetId([
+            'ma_nguoi_dung' => $user->getKey(),
+            'ten_nguoi_nhan' => 'Khách thử',
+            'so_dien_thoai_nhan' => '0900000000',
+            'tinh_thanh' => 'Hồ Chí Minh',
+            'phuong_xa' => 'Phường thử',
+            'dia_chi_chi_tiet' => 'Địa chỉ thử',
+        ], 'ma_dia_chi');
+    }
+
     /** @return array{ma_bien_the: string, ma_san_pham: int, ma_danh_muc: int, ma_thuong_hieu: int} */
-    protected function sku(int $stock = 10, int $price = 6_400_000): array
+    protected function sku(int $categoryId, int $stock = 10, int $price = 6_400_000): array
     {
         $suffix = strtolower(Str::random(12));
         $brand = DB::table('thuong_hieu')->insertGetId([
             'ten_thuong_hieu' => 'Velo '.$suffix,
             'duong_dan_tinh' => 'velo-'.$suffix,
         ]);
-        $category = DB::table('danh_muc')->insertGetId([
-            'ten_danh_muc' => 'Xe đạp '.$suffix,
-            'duong_dan_tinh' => 'xe-dap-'.$suffix,
-        ]);
         $product = DB::table('san_pham')->insertGetId([
             'ma_thuong_hieu' => $brand,
-            'ma_danh_muc' => $category,
+            'ma_danh_muc' => $categoryId,
             'ten_san_pham' => 'Đi Học 01',
             'duong_dan_tinh' => 'di-hoc-01-'.$suffix,
             'gia_co_ban' => 5_000_000,
@@ -57,7 +76,7 @@ abstract class CartDatabaseTestCase extends TestCase
         return [
             'ma_bien_the' => (string) $variant,
             'ma_san_pham' => $product,
-            'ma_danh_muc' => $category,
+            'ma_danh_muc' => $categoryId,
             'ma_thuong_hieu' => $brand,
         ];
     }
