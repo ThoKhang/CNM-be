@@ -8,6 +8,7 @@ use App\Jobs\SendMailEvent;
 use App\Models\MailEvent;
 use App\Models\User;
 use App\Services\MailEventDispatcher;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -180,6 +181,108 @@ class MailEventDispatcherTest extends TestCase
         $this->register();
         MailEvent::whereKey($this->key)->update($attributes);
         Queue::fake();
+    }
+
+    private function useDatabaseQueue(): void
+    {
+        config(['queue.default' => 'database', 'queue.connections.database.queue' => $this->key]);
+        $this->setQueueTable('jobs');
+        $this->beforeApplicationDestroyed(function (): void {
+            DB::table('jobs')->where('queue', $this->key)->delete();
+            DB::table('failed_jobs')->where('queue', $this->key)->delete();
+        });
+    }
+
+    private function setQueueTable(string $table): void
+    {
+        config(['queue.connections.database.table' => $table]);
+        // Bỏ QueueFake của setUp và kết nối đã nhớ tên bảng trước khi đổi cấu hình.
+        Queue::clearResolvedInstance('queue');
+        $this->app->forgetInstance('queue');
+    }
+
+    private function assertQueueWriteFailsAfterCommit(callable $operation): void
+    {
+        $table = config('queue.connections.database.table');
+        $missing = 'missing_jobs_'.Str::lower(Str::random(16));
+        try {
+            $this->setQueueTable($missing);
+            $operation();
+            $this->fail('MySQL phải từ chối ghi job vào bảng không tồn tại.');
+        } catch (QueryException $exception) {
+            $this->assertSame(1146, $exception->errorInfo[1]);
+            $this->assertStringStartsWith("insert into `{$missing}`", $exception->getSql());
+            $this->assertSame(0, DB::transactionLevel());
+        } finally {
+            $this->setQueueTable($table);
+        }
+    }
+
+    private function recoverAndRunOnce(int $attempt): void
+    {
+        $jobs = DB::table('jobs')->where('queue', $this->key);
+        $this->assertFalse($jobs->exists());
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $this->assertSame(1, $jobs->count());
+        $this->assertSame($attempt - 1, $this->eventRow()->so_lan_thu);
+
+        $this->artisan('queue:work', [
+            'connection' => 'database', '--queue' => $this->key, '--once' => true, '--sleep' => 0,
+        ])->assertSuccessful();
+
+        $row = $this->eventRow();
+        $this->assertSame(MailEvent::THANH_CONG, $row->trang_thai);
+        $this->assertSame($attempt, $row->so_lan_thu);
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $this->assertFalse($jobs->exists());
+        $this->assertDatabaseMissing('failed_jobs', ['queue' => $this->key]);
+    }
+
+    public function test_database_queue_recovers_first_job_when_register_cannot_enqueue_after_commit(): void
+    {
+        $this->useDatabaseQueue();
+        $this->mock(MailEventSender::class)->shouldReceive('guiMotLan')->once()
+            ->withArgs(fn (MailEvent $event) => $event->ma_su_kien === $this->key && $event->so_lan_thu === 1)
+            ->andReturn(MailSendResult::Success);
+
+        $this->assertQueueWriteFailsAfterCommit(fn () => $this->register());
+        $row = $this->eventRow();
+        $this->assertSame(MailEvent::CHO_XU_LY, $row->trang_thai);
+        $this->assertSame(0, $row->so_lan_thu);
+        $this->assertNull($row->lan_gui_cuoi_luc);
+        $this->assertFalse($this->register());
+        $this->travelTo($row->ngay_tao->addSeconds(61));
+        $this->recoverAndRunOnce(1);
+    }
+
+    public function test_database_queue_recovers_retry_when_finish_cannot_enqueue_after_commit(): void
+    {
+        $this->useDatabaseQueue();
+        $this->freezeSecond();
+        $sender = $this->mock(MailEventSender::class);
+        $sender->shouldReceive('guiMotLan')->once()->ordered()
+            ->withArgs(fn (MailEvent $event) => $event->ma_su_kien === $this->key && $event->so_lan_thu === 1)
+            ->andReturn(MailSendResult::TemporaryFailure);
+        $sender->shouldReceive('guiMotLan')->once()->ordered()
+            ->withArgs(fn (MailEvent $event) => $event->ma_su_kien === $this->key && $event->so_lan_thu === 2)
+            ->andReturn(MailSendResult::Success);
+
+        $this->assertTrue($this->register());
+        // Lấy job thật để bắt trực tiếp lỗi đẩy lượt 2 từ finish().
+        $first = Queue::connection('database')->pop($this->key);
+        $this->assertNotNull($first);
+        $this->assertQueueWriteFailsAfterCommit(fn () => $first->fire());
+        $first->delete();
+
+        $row = $this->eventRow();
+        $this->assertSame(MailEvent::CHO_THU_LAI, $row->trang_thai);
+        $this->assertSame(1, $row->so_lan_thu);
+        $this->assertTrue($row->thu_lai_luc->equalTo(now()->addMinute()));
+        $this->travel(59)->seconds();
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $this->travelTo($row->thu_lai_luc->addSecond());
+        $this->recoverAndRunOnce(2);
     }
 
     public function test_pending_first_attempt_is_requeued_only_after_commit_and_respects_the_dispatch_window(): void
