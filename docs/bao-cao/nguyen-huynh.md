@@ -7,18 +7,57 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã có dữ liệu nền danh mục và hãng. Tiếp tục API tìm kiếm. Trong đợt này, kiểm tra chéo môi trường Khang bàn giao và số liệu A02. |
+| Trạng thái | Đã có mô hình danh mục, thương hiệu và dữ liệu nền. Thiếu API phân loại, tìm kiếm, trang chủ và thống kê. |
 | Người duyệt đề xuất | Trương Đức Huy (DH) |
 | Tên dùng trên nhánh | `nguyenhuynh` |
 | Nhánh BE mẫu | `featurebe/nguyenhuynh-timkiem` |
 | Commit và tiêu đề PR mẫu | `featurebe/nguyenhuynh-timkiem: Lọc màu và giá trên cùng một SKU` |
 | Giờ dự kiến | 22 giờ BE ở mức cơ sở, tổng hai repo 44–58 giờ |
-| Phối hợp trong buổi tới | Nhận SHA Docker từ Khang, số tiền kỳ vọng từ Quốc và mã đơn thử từ Công Huy. Ghi nhận phần có thể kiểm ngay cả khi dashboard còn dùng mẫu. |
+| Phối hợp trong buổi tới | Đức Huy cần ID danh mục, hãng và SKU. Khang cần bộ lọc dùng chung. Công Huy và Quốc bàn giao dữ liệu đơn, thu và hoàn cho A02. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="sau-6-pr"></a>
+
+## Tiến độ sau 6 PR · 27/12/2026
+
+Bản `develop` ghép FE `c274890` với BE `d6ff801`. Lần kiểm tra chung trên MySQL riêng đạt 482/482 ca BE. Pint còn lỗi thứ tự import ở [routes/api.php](../../api/routes/api.php#L4). Kết quả dưới đây chỉ tính phần đã ghép. [Phạm vi gốc](#pham-vi) · [Ca tự kiểm T1–T4](#tu-kiem) · [Nhật ký bàn giao](#bao-cao)
+
+### Kết quả từng nhiệm vụ
+
+**Đã làm** ghi nhận phần đã có trên `develop`. Ô tự kiểm và chữ ký duyệt ở cuối phiếu do thành viên và người duyệt xác nhận.
+
+| Mã việc | Trạng thái | Kết quả và giới hạn |
+| --- | --- | --- |
+| `BE-NH-1` · Mô hình dữ liệu | **Đã làm** | Có mô hình danh mục và thương hiệu, dữ liệu cây hai cấp, hãng mẫu và xử lý trùng tên danh mục gốc. |
+| `BE-NH-2` · Danh mục và hãng | **Còn thiếu** | Cần API công khai, API quản trị danh mục và hãng, tải logo và kiểm tra quan hệ cha con. |
+| `BE-NH-3` · Tìm kiếm | **Còn thiếu** | Chưa có `GET /products` để tìm, lọc, tính giá và phân trang trên các biến thể thật. |
+| `BE-NH-4` · Trang chủ | **Còn thiếu** | Cần `GET /home` trả xe mới, nổi bật, bán chạy, danh mục và hãng đủ điều kiện hiển thị. |
+| `BE-NH-5` · Thống kê | **Còn thiếu** | Chưa có `GET /admin/dashboard` cho 13 yêu cầu A02. Quốc đã có API tổng hợp thu và hoàn. |
+| `BE-NH-6` · Lọc theo SKU | **Còn thiếu** | Chưa có hàm lọc SKU dùng chung với chatbot và số đo truy vấn trước, sau tối ưu. |
+
+### Lỗi và phần còn vướng
+
+**Thiếu đường dẫn danh sách.** Đã có [Category](../../api/app/Models/Category.php), [Brand](../../api/app/Models/Brand.php) và [CatalogTaxonomySeeder](../../api/database/seeders/CatalogTaxonomySeeder.php). Trong [routes/api.php](../../api/routes/api.php) chưa có `GET /products`, `/categories`, `/brands`, `/home` và `/admin/dashboard`. FE chưa có nguồn để thay danh sách mẫu.
+
+**Phân biệt kết quả 404.** API chi tiết của Đức Huy đã trả 200 cho `giant-contend-3` và 404 với sáu slug cũ. Danh sách cần lấy slug đang bán từ MySQL. Chưa có kết quả kiểm thử truy vấn lọc hoặc thống kê mới.
+
+### Việc cần làm tiếp và cách kiểm tra
+
+1. `BE-NH-1`, `BE-NH-2` · Cung cấp danh mục hai cấp, hãng, logo và các thao tác quản trị theo [hợp đồng API](../08-hop-dong-api.md). Trả cả danh mục có thể chọn dù chưa có sản phẩm. Thử T1 với vòng cha con, trùng tên cùng cấp, ẩn nhánh và xóa hãng đã dùng.
+2. `BE-NH-3`, `BE-NH-6` · Viết `locBienThe` dùng chung cho tìm kiếm và RAG. Màu, giá, cỡ khung, bánh và tồn phải đúng trên cùng một SKU. Tính giá thấp nhất trong các SKU thỏa mãn. Chạy T2 và T4, so tập ID trước phân trang với Khang trên ít nhất 6 bộ lọc và lưu số đo truy vấn.
+3. `BE-NH-4` · Trả nhóm xe mới, nổi bật và bán chạy theo số lượng đã giao. Loại hàng dừng bán. Đối chiếu từng slug ở trang chủ với API chi tiết và kiểm tra lại khi quản trị viên ẩn hãng hoặc sản phẩm.
+4. `BE-NH-5` · Làm đủ 13 dòng A02 theo giờ Việt Nam. Tổng hợp thu và hoàn riêng trước khi ghép dòng hàng. Đối chiếu [số liệu thanh toán](../../api/app/Services/ThanhToan/BaoCaoThanhToan.php) với Quốc, thử T3 với hai dòng hàng, ba lần thử trả tiền và ngày hoàn khác ngày thu.
+
+Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-cao) theo đúng mã việc và ca đã chạy. Đính kèm lệnh thử, phản hồi và dữ liệu trước, sau trên môi trường thử. Ghi rõ phần còn chờ và che thông tin riêng.
 
 <a id="sau-pr-18"></a>
 
-## Việc tiếp theo ngày 27/12/2026 · BE `170ac29`
+<details>
+<summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
+
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [tiến độ sau 6 PR](#sau-6-pr) để chọn việc tiếp theo.
+
+## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
 
 ### Kiểm tra chéo Docker và BE-NH-5 · A02
 
@@ -49,6 +88,8 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 Các đường dẫn API nghiệp vụ dùng tiền tố `/api/v1`. Xem [cách kiểm tra trên MySQL riêng](../04-phan-cong.md#kiem-tra-lai).
 
+</details>
+
 ## Kết quả chịu trách nhiệm tại CNM-be
 
 Xây bộ lọc SKU chung cho danh sách và chatbot, chuẩn hóa tiếng Việt, kiểm kế hoạch truy vấn và tổng hợp thu, hoàn theo ngày riêng trước khi nối.
@@ -71,17 +112,18 @@ node tools/nhom-git.mjs mau nguyenhuynh timkiem "Lọc màu và giá trên cùng
 
 DH cần ID hãng, danh mục ngày 21/12. Dùng chung điều kiện hiển thị với DH và TK. CH chốt ngày đặt, giao. DQ chốt thời điểm thu và hoàn. DH chốt mức tồn.
 
+<a id="pham-vi"></a>
+
 ## Việc phải giao tại BE
 
-Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm ghi nhận đến 25/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
+Ngày bên cạnh mã việc là mốc kế hoạch gốc. Phần in đậm cập nhật theo [bản ghép ngày 27/12/2026](#sau-6-pr). Giữ dấu tự kiểm của thành viên, chỉ đánh dấu thêm khi đủ minh chứng cho toàn bộ đầu việc.
 
-- [ ] **BE-NH-1 · 20–21/12** — **Đã tự kiểm, chờ bàn giao.** Ánh xạ thuong_hieu, danh_muc. Viết migration chặn trùng tên danh mục gốc sau khi kiểm tra dữ liệu. Seed cây hai cấp và hãng có trạng thái hiển thị. Chốt slug, phân trang, thứ tự ổn định với DH.
-- [ ] **BE-NH-2 · 22–24/12** — **Chưa có API.** API public và admin CRUD, quyền, logo, chống cha con vòng lặp, trùng tên cùng cha kể cả gốc, từ chối xóa khi có tham chiếu. Quy định ẩn cả nhánh.
-- [ ] **BE-NH-3 · 25–27/12** — **Chưa có API.** Gom điều kiện biến thể vào cùng truy vấn tồn tại, tính giá thấp nhất thỏa lọc, giới hạn sort và phân trang, xử lý tìm không dấu. Kiểm tra số truy vấn khi tải danh sách.
-- [ ] **BE-NH-4 · 28/12** — **Chưa có API.** /home trả cấu hình banner, nhóm mới, nổi bật theo cờ DH, bán chạy theo số lượng đã giao và theo danh mục. Không đưa SKU tắt vào kết quả.
-- [ ] **BE-NH-5 · 31/12–02/01** — **Chưa có API.** /admin/dashboard tổng hợp theo khoảng ngày Việt Nam. Tính thu và hoàn riêng trước khi nối dòng hàng. Trả đủ 13 chỉ số và danh sách A02, nhóm tồn kho chụp tại thời điểm xem.
-
-- [ ] **BE-NH-6 · 25–27/12 và 02/01** — **Chưa có dịch vụ chung.** Cung cấp một dịch vụ locBienThe cho API và RAG. Chuẩn hóa truy vấn có/không dấu, giữ phân biệt mã SKU. Dùng `EXPLAIN ANALYZE` (MySQL 8.0.18 trở lên) trên truy vấn SELECT với dữ liệu thử, so số truy vấn và thời gian trước/sau tối ưu. Kiểm case dashboard hoàn tiền khác ngày thu.
+- [ ] **BE-NH-1 · 20–21/12** — **Đã có model, ràng buộc tên gốc và dữ liệu thử.** Ánh xạ thuong_hieu, danh_muc. Viết migration chặn trùng tên danh mục gốc sau khi kiểm tra dữ liệu. Seed cây hai cấp và hãng có trạng thái hiển thị. Chốt slug, phân trang, thứ tự ổn định với DH.
+- [ ] **BE-NH-2 · 22–24/12** — **Thiếu API công khai và quản trị.** API public và admin CRUD, quyền, logo, chống cha con vòng lặp, trùng tên cùng cha kể cả gốc, từ chối xóa khi có tham chiếu. Quy định ẩn cả nhánh.
+- [ ] **BE-NH-3 · 25–27/12** — **Thiếu tìm kiếm trên cùng SKU.** Gom điều kiện biến thể vào cùng truy vấn tồn tại, tính giá thấp nhất thỏa lọc, giới hạn sort và phân trang, xử lý tìm không dấu. Kiểm tra số truy vấn khi tải danh sách.
+- [ ] **BE-NH-4 · 28/12** — **Chưa có API trang chủ.** /home trả cấu hình banner, nhóm mới, nổi bật theo cờ DH, bán chạy theo số lượng đã giao và theo danh mục. Không đưa SKU tắt vào kết quả.
+- [ ] **BE-NH-5 · 31/12–02/01** — **Chưa có API tổng hợp A02.** /admin/dashboard tổng hợp theo khoảng ngày Việt Nam. Tính thu và hoàn riêng trước khi nối dòng hàng. Trả đủ 13 chỉ số và danh sách A02, nhóm tồn kho chụp tại thời điểm xem.
+- [ ] **BE-NH-6 · 25–27/12 và 02/01** — **Còn bộ lọc dùng chung và đo truy vấn.** Cung cấp một dịch vụ locBienThe cho API và RAG. Chuẩn hóa truy vấn có/không dấu, giữ phân biệt mã SKU. Dùng `EXPLAIN ANALYZE` (MySQL 8.0.18 trở lên) trên truy vấn SELECT với dữ liệu thử, so số truy vấn và thời gian trước/sau tối ưu. Kiểm case dashboard hoàn tiền khác ngày thu.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -95,6 +137,8 @@ Các mã dưới đây là trách nhiệm tổng thể của Nguyễn Huỳnh qu
 | A04 · Quản lý danh mục | Toàn bộ 8 dòng | 24/12 |
 | A05 · Quản lý thương hiệu | Toàn bộ 8 dòng | 24/12 |
 
+<a id="tu-kiem"></a>
+
 ## Tình huống phải tự kiểm
 
 - [ ] **BE-NH-T1** — Không tạo vòng A → B → A hoặc hai nút gốc cùng tên. Hãng được tham chiếu không thể xóa.
@@ -107,6 +151,8 @@ Các mã dưới đây là trách nhiệm tổng thể của Nguyễn Huỳnh qu
 
 **Phần đưa vào báo cáo chung** — Minh họa người dùng lọc cùng lúc nhiều điều kiện và giải thích cách đối chiếu doanh thu với các lần hoàn. Gửi bản đầu cho NC trước 31/12, bổ sung kết quả thực trước 05/01. Phần viết chung giữa hai phiếu chỉ cần gửi một lần.
 
+<a id="bao-cao"></a>
+
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
@@ -117,6 +163,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | --- | --- | --- | --- | --- | --- | --- |
 | 20/12/2026 20:03 (UTC+7) | BE-NH-1 · Dữ liệu nền A04 và A05 | Ánh xạ model, thêm ràng buộc tên danh mục gốc và seed cây hai cấp, hãng hiện/ẩn | `1ed5db5`, `dd5400a`, `300ea49` | — | Pint và 23/23 test đạt. Kiểm tra migration và seed trên MySQL 9.6 cục bộ. | Chờ Đức Huy xác nhận ID, slug và thứ tự phân trang trước mốc 21/12. |
 | 25/12/2026 · **Kiểm tra chung** | BE-NH-1, 2, 3 · A04, A05, K05 | Đối chiếu model, khóa duy nhất và seeder `300ea49` | `7dcdc53` | `7954182` | 7 danh mục và 6 hãng. API danh sách trả 404 | Mở danh sách và thống nhất bộ lọc với TK |
+| 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-NH-1 đến BE-NH-6 · A04, A05, K04, K05, A02 | [Rà mô hình, dữ liệu phân loại và route](#sau-6-pr) | `d6ff801` | `c274890` | Đã có dữ liệu nền. Chưa có 5 đường đọc chính cho cửa hàng và thống kê. | Cấp API phân loại, tìm kiếm và lọc dùng chung trước. |
 
 ### Dữ liệu mẫu bàn giao cho Đức Huy
 
@@ -163,6 +210,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-NH-T3 | — | — | — | Chưa chạy | — |
 | BE-NH-T4 | — | — | — | Chưa chạy | — |
 | BE-NH-T1 · một phần · 25/12/2026 | Tạo lặp tên danh mục gốc trong bộ thử giỏ | MySQL từ chối tên trùng | 1062 khi tên gốc đã tồn tại | Đạt riêng điều kiện trùng tên | [Migration](../../api/database/migrations/2026_12_20_200000_enforce_unique_root_category_names.php) |
+| BE-NH-3 · sau 6 PR · 27/12/2026 | Đối chiếu route danh sách với route chi tiết sản phẩm | Có GET danh sách và chi tiết riêng | Có chi tiết, thiếu GET danh sách | Rà mã, chưa chạy lọc thật | [Định tuyến](../../api/routes/api.php) |
 
 ### Chốt bàn giao
 
