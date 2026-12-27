@@ -18,7 +18,8 @@ class ResetPasswordMail extends Mailable
     public function content(): Content
     {
         return new Content(text: 'mail.reset-password', with: [
-            'url' => rtrim(config('app.frontend_url'), '/').'/dat-lai-mat-khau#token='.$this->token,
+            'url' => rtrim(config('app.frontend_url', env('FRONTEND_URL', 'http://localhost:5173')), '/')
+                .'/dat-lai-mat-khau?token='.urlencode($this->token),
         ]);
     }
 }

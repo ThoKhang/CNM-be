@@ -67,6 +67,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
     "ho_ten": "Phạm Minh Huy",
     "ten_dang_nhap": "minh.huy_01",
     "email": "huy@example.test",
+    "co_mat_khau": true,
     "so_dien_thoai": null,
     "anh_dai_dien": null,
     "vai_tro": "user",
@@ -91,7 +92,7 @@ Nếu tên đăng nhập đã tồn tại nhưng email chưa được sử dụn
 
 ### Xác thực email · BE-MH-3 · K01-06, K01-07
 
-Sau khi lưu tài khoản và bản băm SHA-256, BE gửi thư bằng mailer mặc định. Mã dùng một lần, có hạn 60 phút. FE đọc mã từ phần `#token=...` của liên kết `FRONTEND_URL/xac-thuc#token=...` và gửi mã trong JSON. Cả hai API đều cho phép khách. SPA vẫn dùng cookie và CSRF như mục bên dưới.
+Sau khi lưu tài khoản và bản băm SHA-256, BE gửi thư bằng mailer mặc định. Mã dùng một lần, có hạn 60 phút. FE đọc tham số `token` từ liên kết `FRONTEND_URL/xac-minh-email?token=...` và gửi mã trong JSON. Cả hai API đều cho phép khách. SPA vẫn dùng cookie và CSRF như mục bên dưới.
 
 - `POST /api/v1/auth/verify` nhận `{"token":"<mã trong email>"}`. Thành công trả `200` với `data` như đăng ký và `thoi_gian_xac_thuc_email` theo ISO 8601. Mã sai, sai mục đích, bị thay thế hoặc đã dùng trả `422 TOKEN_KHONG_HOP_LE_HOAC_DA_DUNG`. Mã hết hạn trả `422 TOKEN_DA_HET_HAN`.
 - `POST /api/v1/auth/resend` nhận `{"email":"huy@example.test"}` hoặc `{}` nếu đã có phiên. Chỉ tài khoản chưa xác thực được cấp mã mới và thu hồi mã email cũ. Phản hồi `200` giống nhau cho cả địa chỉ lạ và tài khoản đã xác thực.
@@ -124,7 +125,7 @@ Email được trim và viết thường. Với email đúng định dạng, m�
 {"message":"Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu."}
 ```
 
-Chỉ tài khoản hoạt động được gửi thư. Hai lần cấp mã cho cùng tài khoản cách nhau ít nhất 60 giây. Trong thời gian chờ, BE giữ mã hiện tại và không gửi thêm thư. Mã mới có mục đích `dat_lai_mat_khau`, hạn 15 phút, chỉ lưu SHA-256 và xóa mã đặt lại cũ chưa dùng. Mã xác thực email được giữ nguyên. Thư dùng mailer mặc định và gửi sau khi commit, khi xử lý kết thúc request. Liên kết là `FRONTEND_URL/dat-lai-mat-khau#token=...`, FE đọc phần fragment rồi gửi token trong JSON.
+Chỉ tài khoản hoạt động được gửi thư. Hai lần cấp mã cho cùng tài khoản cách nhau ít nhất 60 giây. Trong thời gian chờ, BE giữ mã hiện tại và không gửi thêm thư. Mã mới có mục đích `dat_lai_mat_khau`, hạn 15 phút, chỉ lưu SHA-256 và xóa mã đặt lại cũ chưa dùng. Mã xác thực email được giữ nguyên. Thư dùng mailer mặc định và gửi sau khi commit, khi xử lý kết thúc request. FE đọc tham số `token` từ liên kết `FRONTEND_URL/dat-lai-mat-khau?token=...` rồi gửi mã trong JSON.
 
 **Đặt lại mật khẩu** dùng `POST /api/v1/auth/reset-password`.
 
@@ -205,7 +206,7 @@ Hai API đã triển khai với `auth:sanctum` và `EnsureUserIsActive`. Chỉ n
 {"mat_khau_hien_tai":"MatKhauCu!2026"}
 ```
 
-Thiếu hoặc sai mật khẩu hiện tại trả `422` với lỗi trường `mat_khau_hien_tai`. Nếu tài khoản chưa có mật khẩu cục bộ, gửi `{}` và dùng phiên đăng nhập hiện tại. Provider đã liên kết trả `409 NHA_CUNG_CAP_DA_LIEN_KET`.
+Hồ sơ `UserResource` trả về trường boolean `data.co_mat_khau`. Khi giá trị là `true`, FE yêu cầu người dùng nhập mật khẩu hiện tại. Thiếu hoặc sai mật khẩu trả `422` với lỗi trường `mat_khau_hien_tai`. Khi giá trị là `false`, tài khoản chưa có mật khẩu cục bộ, FE gửi `{}` và dùng phiên đăng nhập hiện tại. Provider đã liên kết trả `409 NHA_CUNG_CAP_DA_LIEN_KET`.
 
 Thành công trả `200` với URL do backend sinh.
 

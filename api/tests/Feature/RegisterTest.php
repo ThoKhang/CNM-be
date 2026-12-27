@@ -40,6 +40,7 @@ class RegisterTest extends TestCase
             'ho_ten' => self::PAYLOAD['ho_ten'],
             'ten_dang_nhap' => 'minh.huy_01',
             'email' => 'huy@example.test',
+            'co_mat_khau' => true,
             'so_dien_thoai' => '+84901234567',
             'anh_dai_dien' => null,
             'vai_tro' => 'user',

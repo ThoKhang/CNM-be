@@ -51,7 +51,7 @@ class EmailVerificationTest extends TestCase
         $user = $this->register();
         $mail = Mail::sent(VerifyEmail::class)->sole();
         $mail->assertSeeInText('Token: '.$mail->token);
-        $mail->assertSeeInText('/xac-thuc#token='.$mail->token);
+        $mail->assertSeeInText('/xac-minh-email?token='.$mail->token);
         $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{64}$/', $mail->token);
 
         $record = $user->verificationTokens()->sole();
@@ -61,6 +61,12 @@ class EmailVerificationTest extends TestCase
         $this->assertTrue($record->ngay_tao->addHour()->equalTo($record->thoi_gian_het_han));
         $this->assertNull($record->thoi_gian_su_dung);
         $this->assertNull($user->thoi_gian_xac_thuc_email);
+    }
+
+    public function test_verification_link_encodes_the_token_and_trims_the_frontend_url(): void
+    {
+        config(['app.frontend_url' => 'https://shop.example.test/']);
+        (new VerifyEmail('a+b/c= d'))->assertSeeInText('https://shop.example.test/xac-minh-email?token=a%2Bb%2Fc%3D+d');
     }
 
     public function test_verification_updates_both_timestamps_once_and_rejects_replay(): void

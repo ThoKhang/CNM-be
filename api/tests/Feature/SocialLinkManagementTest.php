@@ -120,6 +120,33 @@ class SocialLinkManagementTest extends TestCase
             ->assertOk()->assertSessionHas(self::INTENT);
     }
 
+    public function test_social_only_user_can_switch_providers_and_unlink_the_last_one_after_setting_a_password(): void
+    {
+        $user = $this->account(['mat_khau' => null]);
+        $this->attach($user, 'facebook');
+        $this->withSession([Auth::guard('web')->getName() => $user->getKey()]);
+        $this->useSession($this->postJson('/api/v1/me/social/google/link')->assertOk());
+        $this->useSession($this->providerCallback()->assertRedirect(self::FRONTEND.'?oauth_linked=1'));
+
+        $this->getJson('/api/v1/me')->assertOk()
+            ->assertJsonPath('data.co_mat_khau', false)
+            ->assertJsonCount(2, 'data.socialAccounts');
+        $this->deleteJson('/api/v1/me/social/facebook')->assertOk()
+            ->assertJsonPath('data.co_mat_khau', false)
+            ->assertJsonPath('data.nha_cung_cap_da_lien_ket', ['google']);
+        $this->deleteJson('/api/v1/me/social/google')->assertConflict()
+            ->assertJsonPath('code', 'KHONG_THE_GO_PHUONG_THUC_CUOI');
+
+        $this->useSession($this->patchJson('/api/v1/me/password', ['mat_khau_moi' => self::PASSWORD])->assertOk());
+        $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.co_mat_khau', true);
+        $this->deleteJson('/api/v1/me/social/google')->assertOk()
+            ->assertJsonPath('data.co_mat_khau', true)
+            ->assertJsonPath('data.nha_cung_cap_da_lien_ket', [])
+            ->assertJsonPath('data.socialAccounts', [])
+            ->assertJsonMissingPath('data.mat_khau');
+        $this->assertFalse($user->socialAccounts()->exists());
+    }
+
     public static function providers(): array
     {
         return [['google'], ['facebook']];

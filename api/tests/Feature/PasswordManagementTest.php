@@ -67,7 +67,7 @@ class PasswordManagementTest extends TestCase
         $mail = Mail::sent(ResetPasswordMail::class)->sole();
         $this->assertTrue($mail->hasTo($user->email));
         $mail->assertSeeInText('Token: '.$mail->token);
-        $mail->assertSeeInText('/dat-lai-mat-khau#token='.$mail->token);
+        $mail->assertSeeInText('/dat-lai-mat-khau?token='.$mail->token);
         $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{64}$/', $mail->token);
         $token = $user->verificationTokens()->sole();
         $this->assertSame('dat_lai_mat_khau', $token->loai_xac_thuc);
@@ -86,6 +86,12 @@ class PasswordManagementTest extends TestCase
         $this->assertNotSame($mail->token, $new);
         $this->assertModelMissing($token);
         $this->postJson(self::RESET, ['token' => $mail->token, 'mat_khau' => self::NEW])->assertUnprocessable();
+    }
+
+    public function test_reset_link_encodes_the_token_and_trims_the_frontend_url(): void
+    {
+        config(['app.frontend_url' => 'https://shop.example.test/']);
+        (new ResetPasswordMail('a+b/c= d'))->assertSeeInText('https://shop.example.test/dat-lai-mat-khau?token=a%2Bb%2Fc%3D+d');
     }
 
     public function test_reset_changes_login_revokes_tokens_consumes_once_and_ends_session(): void

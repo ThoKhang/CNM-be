@@ -18,7 +18,8 @@ class VerifyEmail extends Mailable
     public function content(): Content
     {
         return new Content(text: 'mail.verify-email', with: [
-            'url' => rtrim(config('app.frontend_url'), '/').'/xac-thuc#token='.$this->token,
+            'url' => rtrim(config('app.frontend_url', env('FRONTEND_URL', 'http://localhost:5173')), '/')
+                .'/xac-minh-email?token='.urlencode($this->token),
         ]);
     }
 }

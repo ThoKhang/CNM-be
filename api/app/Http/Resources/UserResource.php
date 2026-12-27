@@ -17,6 +17,7 @@ class UserResource extends JsonResource
             'ho_ten' => $this->ho_ten,
             'ten_dang_nhap' => $this->ten_dang_nhap,
             'email' => $this->email,
+            'co_mat_khau' => $this->mat_khau !== null,
             'so_dien_thoai' => $this->so_dien_thoai,
             'anh_dai_dien' => $this->anh_dai_dien,
             'vai_tro' => $this->vai_tro,
