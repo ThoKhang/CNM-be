@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ChiQuanTri;
+use App\Http\Responses\AdminProductError;
 use App\Services\Cart\CartException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -10,6 +11,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -24,6 +26,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation']);
+        // Kiểm quyền trước khi Laravel tra cứu sản phẩm theo ID.
+        $middleware->prependToPriorityList(SubstituteBindings::class, ChiQuanTri::class);
         $middleware->alias(['quan_tri' => ChiQuanTri::class]);
         // Chỉ webhook Stripe bỏ CSRF: route này xác thực bằng chữ ký trên raw body, không dùng cookie.
         $middleware->validateCsrfTokens(except: ['api/v1/stripe/webhook']);
@@ -45,6 +49,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
             return ['request_id' => $id];
         });
+        $exceptions->respond(AdminProductError::format(...));
         $exceptions->dontReport(CartException::class);
         $exceptions->render(CartException::renderForRequest(...));
         $exceptions->context(CartException::logContext(...));

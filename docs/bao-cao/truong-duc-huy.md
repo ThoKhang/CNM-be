@@ -105,6 +105,16 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | --- | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 09:32 | BE-DH-1 · K06-01–11 và K06-13 | Model, migration, seed, API chi tiết và liên quan | b2c2a32 + thay đổi DH cục bộ | 81d3af7 + thay đổi DH cục bộ | Xem nhật ký dưới | Chờ ghép và duyệt, chưa tạo PR |
 | 25/12/2026 · **Kiểm tra chung** | BE-DH-1, 2 · K06, A06 | Chi tiết `1728444`. Quản trị mẫu `47c9f3a` trên `f5429a9` | `7dcdc53` | `7954182` | 6/6 trên bản chung. 13/13 bài sản phẩm trên nhánh riêng | Duyệt A06, bàn giao sổ kho |
+| 26/12/2026 23:37 UTC+7 | BE-DH-2 · A06-01 đến A06-11 | Triển khai lại 5 API quản trị mẫu từ develop `e1605db2de7b3ac21c73275c9789364c2b9a532e` trên `featurebe/duchuy-quanlysanpham` | Thay đổi cục bộ trên featurebe/duchuy-quanlysanpham, chờ cập nhật SHA sau khi commit. | Chưa ghép FE | A06 50/50, công khai 6/6. Xem bằng chứng bên dưới. | Chờ CH duyệt, MH đối chiếu quyền, ghép FE. A07 còn riêng. |
+
+### Bằng chứng triển khai lại A06 · 26/12/2026
+
+- `php artisan route:list --path=admin/products` có 5 route dưới `/api/v1`. GET và POST tại `/admin/products`, GET, PATCH và DELETE tại `/admin/products/{id}`. Tìm tên/slug, lọc, phân trang ổn định, quản lý mô tả, JSON, danh mục, hãng, giá cơ bản, cờ bán và nổi bật. Kiểm FK khi xóa.
+- Thêm trong `api/app` các tệp `Http/Controllers/Admin/ProductController.php`, `Http/Requests/Admin/ProductIndexRequest.php`, `Http/Requests/Admin/ProductWriteRequest.php`, `Http/Resources/AdminProductResource.php`, `Http/Responses/AdminProductError.php`, `Services/AdminProductService.php` và thêm [AdminProductTest](../../api/tests/Feature/AdminProductTest.php).
+- Sửa `api/app/Models/Product.php`, `api/app/Http/Middleware/ChiQuanTri.php`, `api/bootstrap/app.php`, `api/routes/api.php`, [OpenAPI](../../api/resources/openapi.yaml), [hợp đồng A06](../08-hop-dong-api.md) và phiếu này. Dùng lại migration noi_bat, không đổi schema.
+- Docker Compose `compose.cart-test.yaml` project `dh-a06-261226-2329`, tmpfs MySQL 8.4.11 riêng, xác minh `testing`, `mysql`, `shop_xe_dap_test`, `shop_test`. Truyền `DB_TEST_PASSWORD` từ cấu hình thử và chép `.env.testing.example` sang `.env.testing` trong container. PHP 8.4.29, Laravel 13.48.0. Seed ProductDemoSeeder trong transaction từng test.
+- `php artisan test --filter=AdminProductTest` đạt 50/50, 696 assertions. Kiểm quyền trước khi tìm ID, token admin, phân biệt JSON rỗng, PATCH giữ SKU, 409 riêng từng FK ảnh/SKU/RAG và số truy vấn không tăng theo độ dài trang. `php artisan test --filter=ProductTest` khớp cả hai lớp, đạt 56/56, 747 assertions, gồm [6 ca công khai](../../api/tests/Feature/ProductTest.php) với 51 assertions. Pint đạt 11 tệp PHP.
+- `php artisan test` trước thay đổi đạt 88/146, 58 lỗi, 629 assertions. Sau thay đổi đạt 138/196, 58 lỗi, 0 bỏ qua, 1325 assertions. Còn 4 lỗi 1062 trùng tên danh mục gốc Xe đạp ở giỏ hàng và 54 lỗi 1364 thiếu ten_dang_nhap trong fixture địa chỉ và thanh toán. Chưa kiểm bằng FE hoặc phiên đăng nhập thật. Chưa nghiệm thu BE-DH-2.
 
 ### Nhật ký kiểm thử trên BE
 
@@ -139,6 +149,39 @@ php artisan serve --env=testing --host=localhost --port=8080
 ```
 
 Dùng lại Brand và Category của NH tại `83a475c` cùng slug seed. NH cần đối chiếu khi ghép CatalogTaxonomySeeder. Giữ cover của CH tại `207356d`, đã kiểm trực tiếp quan hệ, chưa chạy toàn nhánh giỏ. CH cần hợp nhất ba model khi ghép. NC cung cấp đánh giá riêng. CRUD, upload, ghiBienDong, kho, đặt và hủy đơn chưa thực hiện trong đợt này.
+
+### BE-DH-6 · H03-10 · Ghi lịch sử kho · 26/12/2026
+
+| Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26/12/2026 22:42 UTC+7 | BE-DH-6 · H03-10 | Thêm [model](../../api/app/Models/InventoryMovement.php), [service](../../api/app/Services/Inventory/InventoryMovementService.php), [test](../../api/tests/Feature/InventoryMovementServiceTest.php), [tiến trình thứ hai](../../api/tests/Support/inventory-replay.php). Cập nhật [hợp đồng CH → DH](../08-hop-dong-api.md) và báo cáo này. | Thay đổi cục bộ trên featurebe/duchuy-tonkho, chờ cập nhật SHA sau khi commit. | Chưa ghép FE | Tự kiểm service đạt 39/39, 296 assertions. Pint đạt 4 tệp PHP. | Chờ CH ghép BE-CH-2, BE-CH-6 và duyệt H03-10, mốc 30/12. |
+
+**Kết quả tự kiểm trên Docker**. PHP 8.4.29, Laravel 13.48.0, MySQL 8.4.11 InnoDB. Không sửa SQL, migration hay dữ liệu phát triển. Dùng lại ProductDemoSeeder. Sau kiểm thử mẫu 11 còn SKU 101 giá 6.400.000 tồn 1, 102 giá 7.200.000 tồn 0. DB thử còn 0 đơn và 0 dòng lịch sử.
+
+| Ca | Quan sát |
+| --- | --- |
+| 01–05, 23 | Nhập 10 + 5 = 15, điều chỉnh 10 − 3 = 7 và 10 + 3 = 13, giữ 1 − 1 = 0, trả 0 + 1 = 1, giữ 10 − 2 = 8. Service không sửa tồn. |
+| 06–18, 22, 27 và bổ sung | Chặn sai loại, dấu, công thức, lý do, quyền, ID, tràn số, ngoài transaction. Kiểm đúng hai SKU. MySQL chặn CHECK 3819 và FK 1452. |
+| 19–21, 26, 28 | Giữ/trả lặp cùng dữ liệu trả dòng cũ, khác dữ liệu báo xung đột. Hai lần nhập cùng thông số có hai ID. Hai tiến trình dùng dữ liệu đã commit, quan sát kết nối thứ hai chờ khóa SKU, cả hai nhận cùng ID, một dòng giữ và tồn 0. |
+| 24–25, 29 | Trong transaction cô lập dữ liệu thử, rollback giao dịch con của bên gọi khi thiếu mã đơn, INSERT vi phạm CHECK hoặc lỗi sau ghi. Đơn và lịch sử biến mất, tồn 0 về 1. Lần trừ lặp 1 xuống 0 bị hoàn tác cả khi gửi số cũ và số mới, giữ một dòng. |
+
+**Chạy lại** từ CNM-be với project Compose thử mới, DB tmpfs riêng. Truyền biến thử trong phiên PowerShell để khớp cấu hình testing, sao chép mẫu môi trường bên trong container. Kiểm đúng DB và tài khoản trước khi chạy API. Entrypoint API tự migrate.
+
+```powershell
+$c = @('-p', 'dh6-261226-2236', '-f', 'compose.cart-test.yaml')
+docker compose @c up -d --wait db
+docker compose @c exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE -e "SELECT DATABASE(),CURRENT_USER(),VERSION();"'
+# Chỉ tiếp tục khi là shop_xe_dap_test và shop_test@%
+$env:DB_TEST_PASSWORD = (docker compose @c config --format json | ConvertFrom-Json).services.db.environment.MYSQL_PASSWORD
+docker compose @c run --rm -T --no-deps -e DB_TEST_PASSWORD api sh -ec 'cp /source/.env.testing.example .env.testing; php artisan db:seed --class=CatalogTaxonomySeeder; php artisan db:seed --class=ProductDemoSeeder; php artisan test --filter=InventoryMovementServiceTest; php artisan test'
+Push-Location api
+php vendor/bin/pint --test app/Models/InventoryMovement.php app/Services/Inventory/InventoryMovementService.php tests/Feature/InventoryMovementServiceTest.php tests/Support/inventory-replay.php
+Pop-Location
+```
+
+Toàn bộ `php artisan test` trên DB thử đã seed có 72 đạt, 74 lỗi trước khi thêm code và 111 đạt, 74 lỗi sau đó (739 assertions). Có 20 lỗi 1062 trùng danh mục gốc Xe đạp ở giỏ hàng và 54 lỗi 1364 thiếu ten_dang_nhap trong dữ liệu thử địa chỉ, thanh toán. Không sửa các module này.
+
+**Bàn giao cho Công Huy**. Inject `App\Services\Inventory\InventoryMovementService`, gọi `ghiBienDong` sau khi khóa và cập nhật SKU trong cùng giao dịch. CH chặn lặp theo đơn trước khi cập nhật, để exception thoát ra để rollback. Chưa kiểm hai khách đặt chiếc cuối qua API, hủy lặp hay trả khi hết hạn trên luồng thật. Chưa xác nhận thay người duyệt.
 
 ### Chốt bàn giao
 

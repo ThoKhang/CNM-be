@@ -11,7 +11,12 @@ class ChiQuanTri
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->vai_tro === 'admin', 403);
+        $nguoiDung = $request->user();
+        if (! $nguoiDung || $nguoiDung->getAttribute('vai_tro') !== 'admin' || ! $nguoiDung->getAttribute('trang_thai_hoat_dong')) {
+            abort_if($request->routeIs('admin.products.*'), 403);
+
+            return response()->json(['message' => 'Bạn không có quyền thực hiện thao tác này.', 'code' => 'KHONG_CO_QUYEN'], 403);
+        }
 
         return $next($request);
     }
