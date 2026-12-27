@@ -21,8 +21,6 @@ class AuthSessionTest extends TestCase
 
     private const ME = '/api/v1/me';
 
-    private const ADMIN = '/api/v1/admin/payments';
-
     private const PASSWORD = '  MatKhau!123 ';
 
     protected function setUp(): void
@@ -57,6 +55,17 @@ class AuthSessionTest extends TestCase
         $this->withCookie($cookie, $id);
 
         return $id;
+    }
+
+    private function assertAccessDenied(TestResponse $response): void
+    {
+        $response->assertForbidden()
+            ->assertExactJsonStructure(['message', 'code', 'errors', 'request_id'])
+            ->assertJsonPath('code', 'KHONG_CO_QUYEN');
+        $this->assertNotEmpty($response->json('message'));
+        $this->assertIsObject($response->getData()->errors);
+        $this->assertTrue(Str::isUuid($response->json('request_id')));
+        $response->assertHeader('X-Request-Id', $response->json('request_id'));
     }
 
     public static function identifiers(): array
@@ -132,15 +141,27 @@ class AuthSessionTest extends TestCase
         $this->getJson(self::ME)->assertUnauthorized();
     }
 
-    public static function protectedRoutes(): array
+    public static function adminRoutes(): array
     {
         return [
+            'admin.payments' => ['/api/v1/admin/payments'],
+            'admin.products' => ['/api/v1/admin/products'],
+            'admin.orders' => ['/api/v1/admin/orders'],
+        ];
+    }
+
+    public static function protectedRoutes(): iterable
+    {
+        yield from [
             'profile' => [self::ME, 'user'],
             'addresses' => ['/api/v1/me/addresses', 'user'],
             'cart' => ['/api/v1/cart', 'user'],
+            'orders' => ['/api/v1/orders', 'user'],
             'payments' => ['/api/v1/orders/XD-TEST/payments', 'user'],
-            'admin' => [self::ADMIN, 'admin'],
         ];
+        foreach (self::adminRoutes() as $name => [$path]) {
+            yield $name => [$path, 'admin'];
+        }
     }
 
     #[DataProvider('protectedRoutes')]
@@ -149,13 +170,16 @@ class AuthSessionTest extends TestCase
         $user = $this->account(['vai_tro' => $role]);
         $oldId = $this->useSession($this->login($user->ten_dang_nhap)->assertOk());
         User::whereKey($user->getKey())->update(['trang_thai_hoat_dong' => false]);
-        $denied = $this->getJson($path)->assertForbidden()->assertJsonStructure(['request_id']);
+        $denied = $this->getJson($path);
+        $this->assertAccessDenied($denied);
+        $this->assertGuest('web');
         $this->assertNotSame($oldId, $this->useSession($denied));
         $this->getJson(self::ME)->assertUnauthorized();
 
         User::whereKey($user->getKey())->update(['trang_thai_hoat_dong' => true]);
         Auth::forgetGuards();
-        $this->withCookie(config('session.cookie'), $oldId)->getJson(self::ME)->assertUnauthorized();
+        $this->withCookie(config('session.cookie'), $oldId)->getJson(self::ME)
+            ->assertUnauthorized()->assertJsonPath('code', 'CHUA_DANG_NHAP');
     }
 
     public function test_logout_invalidates_the_cookie_and_rotates_csrf_token(): void
@@ -171,22 +195,26 @@ class AuthSessionTest extends TestCase
         $this->withCookie(config('session.cookie'), $oldId)->getJson(self::ME)->assertUnauthorized();
     }
 
-    public function test_guest_and_customer_cannot_access_admin_payments(): void
+    #[DataProvider('adminRoutes')]
+    public function test_guest_is_unauthorized_and_forbidden_customer_keeps_the_session(string $path): void
     {
-        $this->getJson(self::ADMIN)->assertUnauthorized()->assertJsonPath('code', 'CHUA_DANG_NHAP')
+        $this->getJson($path)->assertUnauthorized()->assertJsonPath('code', 'CHUA_DANG_NHAP')
             ->assertJsonStructure(['request_id']);
         $this->postJson(self::LOGOUT)->assertUnauthorized();
         $user = $this->account();
-        $this->useSession($this->login($user->email)->assertOk());
-        $this->getJson(self::ADMIN)->assertForbidden()->assertJsonPath('code', 'KHONG_CO_QUYEN')
-            ->assertJsonStructure(['request_id']);
+        $id = $this->useSession($this->login($user->email)->assertOk());
+        $denied = $this->getJson($path);
+        $this->assertAccessDenied($denied);
+        $this->assertSame($id, $this->useSession($denied));
+        $this->getJson(self::ME)->assertOk()->assertJsonPath('data.ma_nguoi_dung', (string) $user->getKey());
     }
 
-    public function test_active_admin_can_access_payments(): void
+    #[DataProvider('adminRoutes')]
+    public function test_active_admin_can_access_admin_routes(string $path): void
     {
         $admin = $this->account(['vai_tro' => 'admin']);
         $this->useSession($this->login($admin->email)->assertOk()->assertJsonPath('data.vai_tro', 'admin'));
-        $this->getJson(self::ADMIN)->assertOk();
+        $this->getJson($path)->assertOk();
     }
 
     public function test_lock_revokes_the_presented_sanctum_token_without_a_session(): void

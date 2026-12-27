@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 // DQ · Phục hồi sự kiện Stripe chờ và đối soát lần thanh toán/hoàn tiền chưa rõ. Cần `php artisan schedule:work` hoặc cron.
 Schedule::command('thanh-toan:quet')->everyMinute()->withoutOverlapping();
 Schedule::command('don-hang:het-han')->everyMinute()->withoutOverlapping();
+Schedule::command('mail:recover-stuck')->everyMinute()->withoutOverlapping();

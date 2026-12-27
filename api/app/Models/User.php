@@ -64,6 +64,11 @@ class User extends Authenticatable
         return $this->hasOne(Cart::class, 'ma_nguoi_dung');
     }
 
+    public function orders(): HasMany
+    {
+        return $this->hasMany(DonHang::class, 'ma_nguoi_dung');
+    }
+
     /**
      * @return HasMany<DiaChiNguoiDung, $this>
      */
