@@ -34,6 +34,7 @@ final class AdminProductError
             422 => ['DU_LIEU_KHONG_HOP_LE', match (true) {
                 $request->routeIs('admin.products.images.store') => 'Dữ liệu tải ảnh không hợp lệ.',
                 $request->routeIs('admin.products.images.update') => 'Dữ liệu cập nhật ảnh không hợp lệ.',
+                $request->routeIs('admin.products.images.destroy') => 'Yêu cầu xóa ảnh không hợp lệ.',
                 $image => 'Tham số lọc hình ảnh không hợp lệ.',
                 $variant => 'Dữ liệu biến thể không hợp lệ.',
                 default => 'Dữ liệu sản phẩm không hợp lệ.',

@@ -11,6 +11,9 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\AdminProductImageService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 
 class ProductImageController extends Controller
 {
@@ -57,6 +60,17 @@ class ProductImageController extends Controller
         AdminProductImageService $service
     ): AdminProductImageResource {
         return new AdminProductImageResource($service->update($product, $image, $request->validated()));
+    }
+
+    public function destroy(Request $request, Product $product, string $image, AdminProductImageService $service): Response
+    {
+        if ($request->all()) {
+            throw ValidationException::withMessages(['body' => 'Chỉ xác định ảnh cần xóa bằng URL.']);
+        }
+
+        $service->delete($product, $image);
+
+        return response()->noContent();
     }
 
     public function show(Product $product, string $image): AdminProductImageResource

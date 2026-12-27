@@ -240,6 +240,15 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 27/12/2026 22:41 UTC+7 | BE-DH-3 · A08 phần 1/5 | [Đọc danh sách và chi tiết ảnh theo sản phẩm](../../api/app/Http/Controllers/Admin/ProductImageController.php) | Cục bộ trên nền `c64a506` | Chưa ghép FE | [13/13 ca ảnh, 208 assertions](../../api/tests/Feature/AdminProductImageTest.php), K06 6/6, A06 50/50, A07 60/60. Pint đạt 6 tệp. | Chưa triển khai ghi ảnh A08-01 đến A08-06. |
 | 27/12/2026 22:55 UTC+7 | BE-DH-3 · A08 phần 2/5 | [Tải ảnh chung và ảnh SKU](../../api/app/Services/AdminProductImageService.php) | Cục bộ trên nền `eae548a` | Chưa ghép FE | [9/9 ca upload](../../api/tests/Feature/AdminProductImageUploadTest.php), tổng 138/138 ca liên quan | Chưa triển khai PATCH và DELETE. |
 | 27/12/2026 23:08 UTC+7 | BE-DH-3 · A08 phần 3/5 | [Cập nhật ảnh và phạm vi SKU](../../api/app/Services/AdminProductImageService.php) | Cục bộ trên nền `fda4663` | Chưa ghép FE | [10/10 ca PATCH](../../api/tests/Feature/AdminProductImageUpdateTest.php), tổng 148/148 ca liên quan | Chưa triển khai DELETE. |
+| 27/12/2026 23:15 UTC+7 | BE-DH-3 · A08 phần 4/5 | [Xóa ảnh theo sản phẩm](../../api/app/Services/AdminProductImageService.php) | Cục bộ trên nền `61cd6d8` | Chưa ghép FE | [12/12 ca DELETE](../../api/tests/Feature/AdminProductImageDeleteTest.php), tổng 160/160 ca liên quan | Dọn file lỗi cần đối soát theo log. |
+
+### Bằng chứng tự kiểm A08 phần 4 · 27/12/2026
+
+- [DELETE A08-03](../08-hop-dong-api.md#xóa-ảnh-quản-trị--be-dh-3--a08-03) trả 204 rỗng. Dùng cùng khóa sản phẩm với POST và PATCH, khóa ảnh thuộc sản phẩm rồi xóa bản ghi trong transaction. Tài liệu không bắt buộc luôn có ảnh chính nên giữ nguyên mọi cờ khác. K06 vẫn trả danh sách rỗng khi hết ảnh.
+- Chỉ xử lý đường dẫn gốc đúng dạng `/storage/products/{productId}/{uuid}.{jpg|png|webp}`. Sau commit, kiểm tra tên file trong toàn bảng trên kết nối ghi để giữ cả tham chiếu từ SKU, sản phẩm khác hoặc URL tuyệt đối. Bỏ qua đường dẫn lạ, seed, URL ngoài và không đi qua liên kết tượng trưng. Không xóa thư mục.
+- Nếu xử lý sau commit thất bại, ghi mã ảnh và file tương đối vào log Laravel, dự phòng bằng PHP error log. Khi đối soát cần kiểm tra lại tham chiếu trước khi dọn. Chưa có cơ chế thử lại tự động. Nếu tiến trình dừng ngay sau commit có thể còn file dư. Truy vấn theo tên file có thể quét bảng, ưu tiên giữ file khi gặp tên trùng.
+- 12 ca DELETE dùng Storage giả lập, gồm rollback sau SQL DELETE và rollback transaction bên ngoài. Cả bộ A08 phần 1–4, K06, A06 và A07 đạt 160/160 với 2256 assertions. Pint đạt 5 file PHP.
+- Kiểm tra thêm bằng hai phiên admin trên Apache, MySQL 8.4 và thư mục tạm có commit thật. Hai DELETE cùng ảnh trả 204 và 404. Khi chạy cùng thao tác đặt ảnh chính hoặc chuyển SKU, PATCH trả 200 nếu hoàn tất trước, 404 nếu ảnh đã xóa. GET bản ghi và file đã xóa trả 404, ảnh bên cạnh vẫn trả 200. Khi chặn xóa file, DELETE vẫn trả 204, bản ghi không còn, file còn và có cảnh báo. Đã thử cả trường hợp log Laravel mất quyền ghi.
 
 ### Bằng chứng tự kiểm A08 phần 3 · 27/12/2026
 

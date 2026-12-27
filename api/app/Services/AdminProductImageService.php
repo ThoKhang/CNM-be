@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -46,11 +47,60 @@ class AdminProductImageService
         });
     }
 
-    private function withLockedProduct(Product $product, ?string $sku, Closure $write): array|ProductImage
+    public function delete(Product $product, string $id): void
+    {
+        $this->withLockedProduct($product, null, function (Product $parent) use ($id) {
+            $image = ProductImage::query()->whereBelongsTo($parent)->lockForUpdate()->findOrFail($id);
+            $path = $image->getRawOriginal('duong_dan_anh');
+
+            // Không đổi cờ của ảnh khác, kể cả khi xóa ảnh chính cuối cùng.
+            if (! $image->delete()) {
+                throw new RuntimeException('Không thể xóa thông tin ảnh.');
+            }
+
+            // Chỉ nhận đúng định dạng do upload() sinh cho sản phẩm này.
+            $prefix = '/storage/products/'.$parent->getKey().'/';
+            if (str_starts_with($path, $prefix)
+                && preg_match('/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.(?:jpg|png|webp)$/D', substr($path, strlen($prefix)))) {
+                $file = substr($path, strlen('/storage/'));
+                DB::afterCommit(fn () => $this->removeUnreferencedFile($file, $id));
+            }
+        });
+    }
+
+    private function removeUnreferencedFile(string $file, string $id): void
+    {
+        try {
+            // Kiểm tra toàn bảng, kể cả URL tuyệt đối và ảnh dùng chung giữa các SKU.
+            if (ProductImage::query()->useWritePdo()->where('duong_dan_anh', 'like', '%'.basename($file).'%')->exists()) {
+                return;
+            }
+
+            $disk = Storage::disk('public');
+            if (is_link($disk->path('products')) || is_link($disk->path(dirname($file))) || is_link($disk->path($file))) {
+                throw new RuntimeException('Không dọn ảnh qua liên kết tượng trưng.');
+            }
+            if (! $disk->delete($file)) {
+                throw new RuntimeException('Storage không xóa được ảnh.');
+            }
+        } catch (Throwable $error) {
+            // Metadata đã commit. Ghi đủ thông tin để đối soát và dọn lại.
+            try {
+                Log::warning('Không thể dọn tệp ảnh sau khi xóa bản ghi.', [
+                    'ma_hinh_anh' => $id, 'disk' => 'public', 'file' => $file, 'exception' => $error,
+                ]);
+            } catch (Throwable) {
+                // Laravel có thể mất quyền ghi log cùng lúc với thư mục upload.
+                error_log("A08: cleanup failed for image $id on public disk: $file");
+            }
+        }
+    }
+
+    private function withLockedProduct(Product $product, ?string $sku, Closure $write): array|ProductImage|null
     {
         try {
             return DB::transaction(function () use ($product, $sku, $write) {
-                // POST và PATCH cùng khóa sản phẩm trước, kể cả khi chưa có ảnh chính.
+                // Các thao tác ghi cùng khóa sản phẩm trước, kể cả khi chưa có ảnh chính.
                 $parent = Product::query()->lockForUpdate()->findOrFail($product->getKey());
                 if ($sku !== null && ! $parent->variants()->lockForUpdate()->find($sku)) {
                     throw ValidationException::withMessages(['ma_bien_the' => 'Biến thể không thuộc sản phẩm.']);

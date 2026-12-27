@@ -501,6 +501,14 @@ Lỗi dùng `message`, `code`, `errors`, `request_id`. Chưa đăng nhập trả
 - Thứ tự nhận số nguyên JSON từ 0 đến 2147483647. Giữ nguyên khi bỏ qua. FE có thể gửi từng PATCH để sắp xếp. Cho phép trùng thứ tự. A08 và K06 xếp ảnh chính trước, tiếp theo thứ tự tăng dần rồi mã ảnh tăng dần trong tập ảnh đang đọc.
 - Trả 401 khi thiếu phiên, 403 khi thiếu quyền, 404 khi thiếu sản phẩm hoặc ảnh không thuộc sản phẩm. Trả 422 khi body sai hoặc SKU không thuộc mẫu. Trả 409 với `XUNG_DOT_ANH_CHINH` khi MySQL báo trùng khóa duy nhất của ảnh chính.
 
+### Xóa ảnh quản trị · BE-DH-3 · A08-03
+
+`DELETE /api/v1/admin/products/{product}/images/{image}` dùng phiên quản trị viên đang hoạt động và CSRF như PATCH. Gửi `Accept: application/json`. Không gửi body, file hay tham số truy vấn. Ví dụ `DELETE /api/v1/admin/products/11/images/648` trả **204** với body rỗng khi xóa thành công.
+
+- Xóa đúng bản ghi thuộc sản phẩm trên URL, kể cả ảnh riêng của SKU. Không tự đặt cờ chính cho ảnh khác. Nếu còn ảnh phụ, K06 vẫn xếp theo thứ tự hiển thị rồi mã ảnh. Hết ảnh trong phạm vi thì trả `hinh_anh: []`.
+- Chỉ sau khi commit mới dọn file do API upload quản lý và không còn tham chiếu. Ảnh seed, URL ngoài và đường dẫn ngoài phạm vi chỉ bị gỡ khỏi DB. File đã mất không cản trở xóa bản ghi. Nếu dọn file thất bại, server ghi cảnh báo để đối soát và vẫn trả 204 vì bản ghi đã xóa.
+- Thiếu phiên trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Thiếu sản phẩm, ảnh sai sản phẩm hoặc gọi lại sau khi đã xóa trả 404. Gửi thêm trường dữ liệu, kể cả đường dẫn, trả 422.
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.
