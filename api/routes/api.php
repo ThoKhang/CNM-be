@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\AuthSessionController;
@@ -81,6 +83,12 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
             Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
             Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');
         });
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+        Route::get('/users/{id}', [AdminUserController::class, 'show'])->name('users.show');
+        Route::patch('/users/{id}', [AdminUserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{id}/status', [AdminUserController::class, 'update'])->name('users.status');
+        Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 
         Route::controller(AdminProductController::class)->prefix('products')->name('products.')
             ->where(['product' => '[1-9][0-9]{0,19}'])->group(function () {
@@ -89,6 +97,16 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                 Route::get('/{product}', 'show')->name('show');
                 Route::patch('/{product}', 'update')->name('update');
                 Route::delete('/{product}', 'destroy')->name('destroy');
+
+                Route::controller(ProductVariantController::class)->scopeBindings()
+                    ->prefix('{product}/variants')->name('variants.')
+                    ->where(['variant' => '[1-9][0-9]{0,19}'])->group(function () {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store');
+                        Route::get('/{variant}', 'show')->name('show');
+                        Route::patch('/{variant}', 'update')->name('update');
+                        Route::delete('/{variant}', 'destroy')->name('destroy');
+                    });
             });
 
         Route::get('/payments', [QuanTriThanhToanController::class, 'index'])->name('payments.index');
