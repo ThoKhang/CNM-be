@@ -118,6 +118,79 @@ Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển
 }
 ```
 
+### Quản trị sản phẩm · BE-DH-2 · A06-01 đến A06-11
+
+Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu Sanctum và tài khoản admin đang hoạt động. Gửi `Accept: application/json`, khi ghi dùng `Content-Type: application/json`. Swagger local tại `/api/documentation`, nhóm **Quản trị sản phẩm**.
+
+| Method | Đường dẫn | Thành công |
+| --- | --- | --- |
+| GET | `/admin/products` | 200, danh sách gồm cả mẫu ngừng bán và chưa có SKU |
+| GET | `/admin/products/{id}` | 200, chi tiết theo ID sản phẩm |
+| POST | `/admin/products` | 201, chi tiết mới và giá trị mặc định đã đọc lại từ DB |
+| PATCH | `/admin/products/{id}` | 200, chi tiết sau cập nhật |
+| DELETE | `/admin/products/{id}` | 204, không có body |
+
+**Danh sách**. Ví dụ `GET /api/v1/admin/products?q=dh01&trang_thai_ban=1&noi_bat=0&sort=gia_tang&page=1&per_page=12`. Các điều kiện kết hợp bằng AND. Từ khóa `q` tối đa 280 ký tự tìm chuỗi con trong tên hoặc slug, coi % và _ là ký tự thường. `ma_danh_muc`, `ma_thuong_hieu` lọc theo ID chính xác. Hai cờ nhận 0 hoặc 1. `sort` nhận `moi_nhat` (mặc định), `gia_tang`, `gia_giam`, `ten_tang`. Khi bằng nhau, sắp theo ID cùng chiều. Giá lọc thứ tự là giá cơ bản. `page` từ 1 đến 2147483647, mặc định 1. `per_page` từ 1 đến 50, mặc định 12. Tham số lạ trả 422.
+
+```json
+{
+  "data": [{
+    "ma_san_pham": "31", "ten_san_pham": "Xe địa hình DH01", "duong_dan_tinh": "xe-dia-hinh-dh01",
+    "ma_danh_muc": "2", "ma_thuong_hieu": "1", "gia_co_ban": 7500000,
+    "danh_muc": {"ma_danh_muc": "2", "ten_danh_muc": "Đường phố"},
+    "thuong_hieu": {"ma_thuong_hieu": "1", "ten_thuong_hieu": "VELO7"},
+    "anh_dai_dien": null, "so_bien_the": 0, "trang_thai_ban": true, "noi_bat": false
+  }],
+  "meta": {"page": 1, "per_page": 12, "total": 1, "last_page": 1}
+}
+```
+
+**Tạo**. Năm trường đầu bắt buộc. Thay ID ví dụ bằng danh mục và hãng đang tồn tại. Tên tối đa 255 ký tự, không toàn khoảng trắng. Slug duy nhất, tối đa 280 ký tự, khớp `^[a-z0-9]+(-[a-z0-9]+)*$`. Giá nguyên VND từ 0 đến 99999999999999. Mô tả tối đa 65535 byte UTF-8, thông số là object, cả hai mặc định null. Cờ bán mặc định true, nổi bật mặc định false, chỉ nhận boolean JSON.
+
+```json
+{
+  "ten_san_pham": "Xe địa hình DH01",
+  "duong_dan_tinh": "xe-dia-hinh-dh01",
+  "ma_danh_muc": "2",
+  "ma_thuong_hieu": "1",
+  "gia_co_ban": 7500000,
+  "mo_ta_chi_tiet": "Xe dùng cho đường hỗn hợp.",
+  "thong_so_ky_thuat": {"phanh": "Đĩa"},
+  "trang_thai_ban": true,
+  "noi_bat": false
+}
+```
+
+**Chi tiết, tạo và sửa** trả một object trong `data`. ID và thời gian dưới đây minh họa một lần tạo.
+
+```json
+{
+  "data": {
+    "ma_san_pham": "31", "ten_san_pham": "Xe địa hình DH01", "duong_dan_tinh": "xe-dia-hinh-dh01",
+    "ma_danh_muc": "2", "ma_thuong_hieu": "1", "gia_co_ban": 7500000,
+    "danh_muc": {"ma_danh_muc": "2", "ten_danh_muc": "Đường phố"},
+    "thuong_hieu": {"ma_thuong_hieu": "1", "ten_thuong_hieu": "VELO7"},
+    "anh_dai_dien": null, "so_bien_the": 0, "trang_thai_ban": true, "noi_bat": false,
+    "mo_ta_chi_tiet": "Xe dùng cho đường hỗn hợp.", "thong_so_ky_thuat": {"phanh": "Đĩa"},
+    "ngay_tao": "2026-12-26T16:30:00.000000Z", "ngay_cap_nhat": "2026-12-26T16:30:00.000000Z"
+  }
+}
+```
+
+**PATCH** gửi ít nhất một trường trong mẫu tạo, ví dụ `{"gia_co_ban":0,"mo_ta_chi_tiet":null,"trang_thai_ban":false}`. Trường bỏ qua giữ nguyên. Gửi null để xóa mô tả hoặc thông số. Gửi object để thay toàn bộ thông số, kể cả `{}`. Không ghi ID sản phẩm, thời gian, giá SKU, tồn hoặc giá lịch sử đơn. Ngừng bán ẩn mẫu khỏi chi tiết và gợi ý công khai. Bật lại vẫn cần hãng, cây danh mục hiển thị và SKU đang bán theo BE-DH-1.
+
+**Lỗi**. Khách chưa đăng nhập nhận 401, user thường hoặc admin bị khóa nhận 403, ID không tồn tại nhận 404. Ví dụ 422 khi gửi giá âm.
+
+```json
+{"message":"Dữ liệu sản phẩm không hợp lệ.","code":"DU_LIEU_KHONG_HOP_LE","errors":{"gia_co_ban":["Giá phải từ 0 đến 99999999999999 VND."]},"request_id":"277cbd45-9994-49ba-84a4-80501d6b7f20"}
+```
+
+**DELETE** chỉ xóa mẫu chưa được tham chiếu. Khóa ngoại InnoDB chặn xóa khi còn SKU, ảnh hoặc nguồn tri thức, kể cả liên kết phát sinh đồng thời. Dữ liệu được giữ nguyên. Ví dụ 409.
+
+```json
+{"message":"Sản phẩm đã có dữ liệu liên quan. Vui lòng chuyển sang ngừng bán.","code":"SAN_PHAM_DANG_SU_DUNG","errors":{},"request_id":"57d35917-0eb6-46d3-8d82-c6b9b7957688"}
+```
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.

@@ -105,6 +105,16 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | --- | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 09:32 | BE-DH-1 · K06-01–11 và K06-13 | Model, migration, seed, API chi tiết và liên quan | b2c2a32 + thay đổi DH cục bộ | 81d3af7 + thay đổi DH cục bộ | Xem nhật ký dưới | Chờ ghép và duyệt, chưa tạo PR |
 | 25/12/2026 · **Kiểm tra chung** | BE-DH-1, 2 · K06, A06 | Chi tiết `1728444`. Quản trị mẫu `47c9f3a` trên `f5429a9` | `7dcdc53` | `7954182` | 6/6 trên bản chung. 13/13 bài sản phẩm trên nhánh riêng | Duyệt A06, bàn giao sổ kho |
+| 26/12/2026 23:37 UTC+7 | BE-DH-2 · A06-01 đến A06-11 | Triển khai lại 5 API quản trị mẫu từ develop `e1605db2de7b3ac21c73275c9789364c2b9a532e` trên `featurebe/duchuy-quanlysanpham` | Thay đổi cục bộ trên featurebe/duchuy-quanlysanpham, chờ cập nhật SHA sau khi commit. | Chưa ghép FE | A06 50/50, công khai 6/6. Xem bằng chứng bên dưới. | Chờ CH duyệt, MH đối chiếu quyền, ghép FE. A07 còn riêng. |
+
+### Bằng chứng triển khai lại A06 · 26/12/2026
+
+- `php artisan route:list --path=admin/products` có 5 route dưới `/api/v1`. GET và POST tại `/admin/products`, GET, PATCH và DELETE tại `/admin/products/{id}`. Tìm tên/slug, lọc, phân trang ổn định, quản lý mô tả, JSON, danh mục, hãng, giá cơ bản, cờ bán và nổi bật. Kiểm FK khi xóa.
+- Thêm trong `api/app` các tệp `Http/Controllers/Admin/ProductController.php`, `Http/Requests/Admin/ProductIndexRequest.php`, `Http/Requests/Admin/ProductWriteRequest.php`, `Http/Resources/AdminProductResource.php`, `Http/Responses/AdminProductError.php`, `Services/AdminProductService.php` và thêm [AdminProductTest](../../api/tests/Feature/AdminProductTest.php).
+- Sửa `api/app/Models/Product.php`, `api/app/Http/Middleware/ChiQuanTri.php`, `api/bootstrap/app.php`, `api/routes/api.php`, [OpenAPI](../../api/resources/openapi.yaml), [hợp đồng A06](../08-hop-dong-api.md) và phiếu này. Dùng lại migration noi_bat, không đổi schema.
+- Docker Compose `compose.cart-test.yaml` project `dh-a06-261226-2329`, tmpfs MySQL 8.4.11 riêng, xác minh `testing`, `mysql`, `shop_xe_dap_test`, `shop_test`. Truyền `DB_TEST_PASSWORD` từ cấu hình thử và chép `.env.testing.example` sang `.env.testing` trong container. PHP 8.4.29, Laravel 13.48.0. Seed ProductDemoSeeder trong transaction từng test.
+- `php artisan test --filter=AdminProductTest` đạt 50/50, 696 assertions. Kiểm quyền trước khi tìm ID, token admin, phân biệt JSON rỗng, PATCH giữ SKU, 409 riêng từng FK ảnh/SKU/RAG và số truy vấn không tăng theo độ dài trang. `php artisan test --filter=ProductTest` khớp cả hai lớp, đạt 56/56, 747 assertions, gồm [6 ca công khai](../../api/tests/Feature/ProductTest.php) với 51 assertions. Pint đạt 11 tệp PHP.
+- `php artisan test` trước thay đổi đạt 88/146, 58 lỗi, 629 assertions. Sau thay đổi đạt 138/196, 58 lỗi, 0 bỏ qua, 1325 assertions. Còn 4 lỗi 1062 trùng tên danh mục gốc Xe đạp ở giỏ hàng và 54 lỗi 1364 thiếu ten_dang_nhap trong fixture địa chỉ và thanh toán. Chưa kiểm bằng FE hoặc phiên đăng nhập thật. Chưa nghiệm thu BE-DH-2.
 
 ### Nhật ký kiểm thử trên BE
 
