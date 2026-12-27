@@ -501,6 +501,29 @@ Lỗi dùng `message`, `code`, `errors`, `request_id`. Chưa đăng nhập trả
 - Thứ tự nhận số nguyên JSON từ 0 đến 2147483647. Giữ nguyên khi bỏ qua. FE có thể gửi từng PATCH để sắp xếp. Cho phép trùng thứ tự. A08 và K06 xếp ảnh chính trước, tiếp theo thứ tự tăng dần rồi mã ảnh tăng dần trong tập ảnh đang đọc.
 - Trả 401 khi thiếu phiên, 403 khi thiếu quyền, 404 khi thiếu sản phẩm hoặc ảnh không thuộc sản phẩm. Trả 422 khi body sai hoặc SKU không thuộc mẫu. Trả 409 với `XUNG_DOT_ANH_CHINH` khi MySQL báo trùng khóa duy nhất của ảnh chính.
 
+#### Ví dụ chuyển ảnh riêng về ảnh chung và xử lý lỗi A08
+
+Trong Postman, dùng cùng một host cho cả phiên. Gửi `Origin` thuộc danh sách SPA của Sanctum và `Accept: application/json`. Gọi `GET /sanctum/csrf-cookie`, giữ cookie, rồi gửi `POST /api/v1/auth/login` với JSON gồm `dinh_danh` và `mat_khau` của admin thử. Trước mỗi lần ghi, kể cả đăng nhập, đặt `X-XSRF-TOKEN` bằng giá trị cookie `XSRF-TOKEN` hiện tại sau khi giải mã URL.
+
+Với ảnh 10 của sản phẩm 11 đang gắn SKU 101, gửi `PATCH /api/v1/admin/products/11/images/10` với `Content-Type: application/json` và `{"ma_bien_the":null}`. Đọc lại bằng GET cùng URL sau khi API khởi động lại được 200. ID, tên file và cổng dưới đây thuộc lần thử riêng.
+
+```json
+{
+  "data": {
+    "ma_hinh_anh": "10",
+    "ma_san_pham": "11",
+    "ma_bien_the": null,
+    "duong_dan_anh": "http://localhost:18138/storage/products/11/eaea76b7-181f-4930-8df5-f2e3fa679425.png",
+    "la_anh_chinh": false,
+    "thu_tu_hien_thi": 4
+  }
+}
+```
+
+Gửi tiếp `{"ma_bien_the":"103"}` khi SKU 103 thuộc mẫu 12 sẽ nhận 422 với `code=DU_LIEU_KHONG_HOP_LE` và `errors.ma_bien_the=["Biến thể không thuộc sản phẩm."]`. FE giữ lựa chọn cũ, hiển thị lỗi tại ô SKU. Với lỗi tệp, chỉ số trong `errors["hinh_anh.1"]` bắt đầu từ 0. Nếu có 409 khi đổi ảnh chính, đọc lại danh sách của phạm vi đích trước khi thử lại.
+
+Sau POST, PATCH hoặc DELETE thành công, tải lại các phạm vi bị tác động và chi tiết K06. Khi chuyển ảnh, cập nhật cả nhóm nguồn và đích. Dùng trực tiếp URL tuyệt đối API trả về cho ảnh mới. Với `/images/...`, dùng origin FE. Hiển thị ảnh dự phòng nếu đường dẫn là `null`.
+
 ### Xóa ảnh quản trị · BE-DH-3 · A08-03
 
 `DELETE /api/v1/admin/products/{product}/images/{image}` dùng phiên quản trị viên đang hoạt động và CSRF như PATCH. Gửi `Accept: application/json`. Không gửi body, file hay tham số truy vấn. Ví dụ `DELETE /api/v1/admin/products/11/images/648` trả **204** với body rỗng khi xóa thành công.

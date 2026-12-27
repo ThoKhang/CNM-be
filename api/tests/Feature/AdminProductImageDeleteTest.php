@@ -108,6 +108,35 @@ class AdminProductImageDeleteTest extends TestCase
         $this->assertDatabaseHas('hinh_anh_san_pham', ['ma_hinh_anh' => $this->common, 'la_anh_chinh' => true]);
     }
 
+    public function test_uploaded_image_moves_to_sku_and_leaves_catalog_and_storage_on_delete(): void
+    {
+        $this->login();
+        $image = $this->post(rtrim(self::URL, '/'), [
+            'hinh_anh' => [UploadedFile::fake()->image('bike.png')],
+        ], ['Accept' => 'application/json'])->assertCreated()->json('data.0');
+
+        $url = self::URL.$image['ma_hinh_anh'];
+        $file = Str::after($image['duong_dan_anh'], '/storage/');
+        $this->assertNull($image['ma_bien_the']);
+        $this->patchJson($url, ['ma_bien_the' => '102', 'la_anh_chinh' => true, 'thu_tu_hien_thi' => 3])
+            ->assertOk()->assertJsonPath('data.duong_dan_anh', $image['duong_dan_anh']);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.ma_bien_the', '102')
+            ->assertJsonPath('data.la_anh_chinh', true)->assertJsonPath('data.thu_tu_hien_thi', 3);
+
+        $this->getJson(self::K06)->assertOk()->assertJsonCount(1, 'data.hinh_anh')
+            ->assertJsonPath('data.hinh_anh.0.ma_hinh_anh', $this->common)
+            ->assertJsonPath('data.bien_the.1.ma_bien_the', '102')
+            ->assertJsonPath('data.bien_the.1.hinh_anh.0.duong_dan_anh', $image['duong_dan_anh']);
+        Storage::disk('public')->assertExists($file);
+
+        $this->deleteJson($url)->assertNoContent();
+        $this->getJson($url)->assertNotFound();
+        Storage::disk('public')->assertMissing($file);
+        $this->getJson(self::K06)->assertOk()->assertJsonPath('data.bien_the.1.hinh_anh', [])
+            ->assertJsonPath('data.bien_the.0.hinh_anh.0.ma_hinh_anh', $this->sku)
+            ->assertJsonPath('data.hinh_anh.0.ma_hinh_anh', $this->common);
+    }
+
     public function test_delete_seed_and_last_images_keeps_k06_available(): void
     {
         $this->login();
