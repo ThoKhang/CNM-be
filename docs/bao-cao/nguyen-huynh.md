@@ -223,3 +223,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | --- | --- | --- | --- |
 | Nguyễn Huỳnh | — | — | Chưa tự xác nhận |
 | Trương Đức Huy | — | — | Chưa duyệt |
+
+### Kết quả tự kiểm BE-NH-4 · K04 trên nhánh trang chủ
+
+- `HomeCatalogTest` đạt 20 lần xác nhận trên MySQL Docker, gồm nhóm bán chạy theo SKU đang bán trong đơn đã giao, nhóm nổi bật và loại nhánh danh mục bị ẩn.
+- Kiểm tra tích hợp Chrome với FE trên dữ liệu mẫu thấy đủ 7 nhóm từ `GET /api/v1/home`. Còn đối chiếu dữ liệu đơn bàn giao của nhóm.

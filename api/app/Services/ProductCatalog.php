@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DonHang;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,16 +14,7 @@ class ProductCatalog
         // Start at visible roots. Hidden ancestors and disconnected cycles cannot be reached.
         return Product::query()->where('trang_thai_ban', true)
             ->whereHas('brand', fn ($q) => $q->where('trang_thai_hien_thi', true))
-            ->whereRaw('ma_danh_muc IN (
-                WITH RECURSIVE visible_categories AS (
-                    SELECT ma_danh_muc FROM danh_muc
-                    WHERE ma_danh_muc_cha IS NULL AND trang_thai_hien_thi = 1
-                    UNION ALL
-                    SELECT c.ma_danh_muc FROM danh_muc c
-                    JOIN visible_categories p ON c.ma_danh_muc_cha = p.ma_danh_muc
-                    WHERE c.trang_thai_hien_thi = 1
-                ) SELECT ma_danh_muc FROM visible_categories
-            )')
+            ->whereHas('category', fn (Builder $query) => $query->inVisibleTree())
             ->whereHas('variants', fn ($q) => $q->where('trang_thai_ban', true));
     }
 
@@ -52,5 +44,39 @@ class ProductCatalog
             ->where('ma_danh_muc', $product->ma_danh_muc)
             ->whereKeyNot($product->getKey())
             ->orderByDesc('noi_bat')->orderBy('ma_san_pham')->limit(4)->get();
+    }
+
+    public function homeProducts(string $group, ?string $category = null): Collection
+    {
+        $query = $this->visible();
+        if ($category !== null) {
+            $query->where('ma_danh_muc', $category);
+        }
+        if ($group === 'featured') {
+            $query->where('noi_bat', true);
+        }
+        if ($group === 'best_sellers') {
+            $sold = DonHang::query()
+                ->join('chi_tiet_don_hang as item', 'don_hang.ma_don_hang', '=', 'item.ma_don_hang')
+                ->join('bien_the_san_pham as sku', 'sku.ma_bien_the', '=', 'item.ma_bien_the')
+                ->where('don_hang.trang_thai_don_hang', DonHang::DA_GIAO)
+                ->where('sku.trang_thai_ban', true)
+                ->groupBy('sku.ma_san_pham')
+                ->selectRaw('sku.ma_san_pham, SUM(item.so_luong) AS sold');
+            $query->joinSub($sold, 'sales', 'sales.ma_san_pham', '=', 'san_pham.ma_san_pham')
+                ->select('san_pham.*')->orderByDesc('sales.sold');
+        } else {
+            $query->orderByDesc('san_pham.ngay_tao');
+        }
+
+        return $this->details($query)->with([
+            'variants' => fn ($variants) => $variants->where('trang_thai_ban', true)
+                ->orderBy('gia_ban')->orderBy('ma_bien_the'),
+        ])->orderBy('san_pham.ma_san_pham')->limit(4)->get();
+    }
+
+    public function homeCategoryIds(): Builder
+    {
+        return $this->visible()->select('ma_danh_muc');
     }
 }

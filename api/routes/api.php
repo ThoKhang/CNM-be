@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
@@ -46,6 +47,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class, EnsureOrderAccess:
     Route::post('/orders/{ma}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{ma}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
 });
+
+Route::get('/home', HomeController::class);
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
