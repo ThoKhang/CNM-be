@@ -43,7 +43,7 @@ services:
       - sh
       - -ec
       - |
-        cp -r /source/app /source/config /source/database /source/public /source/routes /source/tests .
+        cp -r /source/app /source/config /source/database /source/public /source/resources /source/routes /source/tests .
         cp /source/bootstrap/app.php /source/bootstrap/providers.php bootstrap/
         cp /source/.env.example /source/.env.testing.example /source/artisan /source/phpunit.xml .
         composer dump-autoload --no-interaction --optimize --quiet

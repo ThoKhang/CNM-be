@@ -19,6 +19,10 @@ class ProductVariant extends Model
 
     protected $keyType = 'string';
 
+    protected $fillable = [
+        'ma_sku', 'mau_sac', 'kich_thuoc_khung', 'kich_thuoc_banh', 'gia_ban', 'trang_thai_ban',
+    ];
+
     protected function casts(): array
     {
         return ['ma_san_pham' => 'string',

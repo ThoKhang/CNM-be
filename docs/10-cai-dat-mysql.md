@@ -60,6 +60,15 @@ docker compose ps
 
 Mỗi máy có DB riêng. Git không đồng bộ các bản ghi MySQL. Bạn chỉ cần tạo cấu hình một lần và giữ nguyên volume của dự án.
 
+**Muốn có dữ liệu mẫu giống các thành viên khác**, chạy trong môi trường development sau khi API đã sẵn sàng.
+
+```powershell
+docker compose exec api php artisan migrate
+docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
+```
+
+Xem [danh mục 36 mẫu và cách kiểm tra](13-du-lieu-mau.md#nap). Để khôi phục DB lỗi, dùng [hướng dẫn nhập bản SQL vào schema mới](13-du-lieu-mau.md#khoi-phuc). Tệp khôi phục đã chứa cấu trúc cả hai SQL nền và các migration tại thời điểm xuất.
+
 ### Kiểm tra thêm nếu cần
 
 Các lệnh sau kiểm tra cấu hình, migration và bảng trong MySQL.

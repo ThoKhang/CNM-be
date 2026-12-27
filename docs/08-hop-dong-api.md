@@ -22,7 +22,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | MH | Nền, đăng nhập | `GET /health`, `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`. Login nhận `dinh_danh, mat_khau`. Trả hồ sơ công khai trong phiên và vai trò |
 | MH | Tài khoản | `POST /auth/verify`, `/auth/resend`, `/auth/forgot-password`, `/auth/reset-password`, `PATCH /me/password`. Mã xác thực dùng một lần theo mục đích và thời hạn |
 | MH | Mạng xã hội | Ngoài tiền tố, dùng route có session `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`. `POST /me/social/{provider}/link` mở ý định liên kết, `DELETE /me/social/{provider}` gỡ. Chỉ Google, Facebook |
-| MH | Quản trị tài khoản | `CRUD /admin/users` với xóa logic theo quyết định B02. `PATCH /admin/users/{id}/status`. Lọc `q, vai_tro, trang_thai_hoat_dong`. Đọc lịch sử qua API admin/orders của CH |
+| MH | Quản trị tài khoản | `CRUD /admin/users` với DELETE vô hiệu hóa logic theo B02. Khóa/mở bằng `PATCH /admin/users/{id}/status`. Lịch sử đầy đủ qua `GET /admin/orders?ma_nguoi_dung={id}` của CH |
 | NC | Hồ sơ và địa chỉ | `PATCH /me`, `POST /me/avatar`, `CRUD /me/addresses`, `PATCH /me/addresses/{id}/default`. Trả ID mới cho checkout. Dùng cho cả hồ sơ admin |
 | NH | Trang chủ và phân loại | `GET /home`, `/categories`, `/brands`. `CRUD /admin/categories`, `CRUD /admin/brands`, `POST /admin/brands/{id}/logo`. Cây trả ID cha, tên, slug và cờ hiển thị |
 | NH | Tìm kiếm | `GET /products` với `q, danh_muc, thuong_hieu, gia_tu, gia_den, mau, khung, banh, con_hang, sort`. Cho phép `gia_tang, gia_giam, moi_nhat`. Giá từ biến thể thỏa lọc |
@@ -251,6 +251,46 @@ Callback thành công đổi ID phiên và CSRF, chuyển hướng `FRONTEND_URL
 
 Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, đăng nhập trước khi mở ý định. Toàn bộ luồng OAuth cần cùng cookie phiên, tránh mở URL sang trình duyệt chưa đăng nhập. Thay `google` bằng `facebook` để thử Facebook.
 
+### Quản trị tài khoản · BE-MH-4 · A03-01 đến A03-08 · B02
+
+Các API quản trị người dùng yêu cầu admin đang hoạt động. Khách chưa đăng nhập nhận `401`. Khách hàng và admin bị khóa nhận `403`. Hệ thống thu hồi phiên của tài khoản bị khóa.
+
+`GET /api/v1/admin/users?q=Minh&vai_tro=user&trang_thai_hoat_dong=1&page=1&per_page=12` kết hợp các bộ lọc bằng AND.
+
+- `q` tìm chuỗi con trong họ tên, tên đăng nhập hoặc email. Từ khóa tối đa 255 ký tự, được bỏ khoảng trắng thừa và coi `%`, `_`, `!` là ký tự thường.
+- `vai_tro` nhận `user` hoặc `admin`. `trang_thai_hoat_dong` nhận `1`, `true` cho tài khoản hoạt động và `0`, `false` cho tài khoản bị khóa.
+- `page` mặc định 1, từ 1 đến 2147483647. `per_page` mặc định 12, từ 1 đến 50. Giá trị không hợp lệ trả `422 DU_LIEU_KHONG_HOP_LE` với lỗi theo trường.
+- Kết quả sắp theo `ngay_tao` giảm dần rồi `ma_nguoi_dung` giảm dần. `data` là mảng hồ sơ như `GET /me`, gồm ID chuỗi, `co_mat_khau`, `nha_cung_cap_da_lien_ket` và thêm `so_don_hang` cho từng tài khoản. Ví dụ khi không tìm thấy kết quả, API trả `{"data":[],"meta":{"page":1,"per_page":12,"total":0,"last_page":1}}`.
+
+`GET /api/v1/admin/users/{id}` trả một hồ sơ trong `data`, thêm `so_dia_chi` và `don_hang_gan_day`. Mảng này gồm tối đa 5 đơn của tài khoản trong đường dẫn, mới nhất trước, cùng cấu trúc tóm tắt với `GET /admin/orders`. Khi chưa có đơn, mảng rỗng và `so_don_hang` bằng 0. ID sai hoặc không tồn tại trả `404 KHONG_TIM_THAY` với `message`, `code`, `errors` và `request_id`.
+
+Để xem lịch sử đầy đủ, dùng `GET /api/v1/admin/orders?ma_nguoi_dung={id}`. Khi dùng token Sanctum cho API đơn hàng, token cần quyền `orders:admin`.
+
+#### Tạo và cập nhật tài khoản
+
+`POST /api/v1/admin/users` trả `201` cùng hồ sơ trong `data`. Máy chủ băm mật khẩu và đánh dấu email đã xác thực khi tạo. Ví dụ tạo khách hàng đang hoạt động với dữ liệu thử.
+
+```json
+{
+  "ho_ten": "Nguyễn Minh An",
+  "ten_dang_nhap": "minh.an_01",
+  "email": "minh.an@example.test",
+  "vai_tro": "user",
+  "mat_khau": "ViDu!2026"
+}
+```
+
+- Các trường trong ví dụ là bắt buộc khi tạo. Họ tên tối đa 150 ký tự. Tên đăng nhập và email được bỏ khoảng trắng hai đầu, chuyển thành chữ thường và kiểm tra duy nhất theo từng trường. Tên đăng nhập dài 3–50 ký tự, chỉ gồm `a-z`, `0-9`, dấu chấm và gạch dưới. Email tối đa 255 ký tự. Vai trò nhận `user` hoặc `admin`.
+- Mật khẩu tối thiểu 8 ký tự, giữ khoảng trắng và phải khớp `mat_khau_confirmation` nếu gửi kèm. `so_dien_thoai` có thể bỏ qua hoặc gửi `null`. Cột dài 20 ký tự và ràng buộc MySQL yêu cầu 9–15 chữ số, có thể bắt đầu bằng `+`. `trang_thai_hoat_dong` là boolean, mặc định `true`.
+- `PATCH /api/v1/admin/users/{id}` nhận từng phần, ví dụ `{"ho_ten":"Nguyễn An","so_dien_thoai":null}`. Giá trị bỏ qua được giữ nguyên. Nếu bỏ qua mật khẩu hoặc gửi `null`, mật khẩu cũ vẫn còn. Tài khoản được giữ tên đăng nhập và email của chính mình. Thành công trả `200` cùng hồ sơ.
+
+#### Khóa, mở khóa và vô hiệu hóa
+
+- `PATCH /api/v1/admin/users/{id}/status` nhận `{"trang_thai_hoat_dong":false,"ly_do":"Yêu cầu của chủ tài khoản"}`. Gửi `true` để mở khóa. Trường trạng thái bắt buộc. Lý do tùy chọn, tối đa 255 ký tự, chỉ kiểm tra đầu vào và chưa lưu vào DB. Thành công trả `200` cùng hồ sơ.
+- `DELETE /api/v1/admin/users/{id}` đặt trạng thái hoạt động về `false`, giữ người dùng, đơn hàng, thanh toán và các liên kết. Thành công trả `200` với `{"message":"Đã vô hiệu hóa tài khoản và giữ nguyên lịch sử giao dịch."}`.
+- Admin không được tự đổi vai trò, tự khóa hay tự vô hiệu hóa. Phải giữ ít nhất một admin hoạt động. Vi phạm quy tắc hoặc trùng định danh trả `422 DU_LIEU_KHONG_HOP_LE` kèm lỗi theo trường. Tài khoản không tồn tại trả `404 KHONG_TIM_THAY`.
+- Đổi mật khẩu, hạ quyền hoặc khóa sẽ thu hồi phiên lưu trong bảng `sessions` và token Sanctum của tài khoản đó. Mở khóa cần đăng nhập mới. Đổi email hủy mã xác thực và mã đặt lại chưa dùng của địa chỉ cũ. Đổi mật khẩu hủy mã đặt lại chưa dùng.
+
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
 Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển sang `xe-mau-di-hoc-01`, giữ tham số `khung`. Có thể chọn trực tiếp bằng `?ma_bien_the=102`. API không dùng tiền tố giao diện.
@@ -471,6 +511,21 @@ $dispatcher->register(
 Bước 1 kiểm thử bằng bộ gửi mô phỏng. Trước khi chạy worker gửi thật, NC cần đăng ký lớp triển khai `MailEventSender` trong Laravel. Các luồng gửi email hiện có vẫn hoạt động độc lập.
 
 **Điểm cần xử lý sau PR #18.** Nếu thao tác đẩy job sau commit thất bại, sự kiện vẫn tồn tại và đăng ký trùng sẽ trả `false`. Theo dõi cả lượt đầu và lượt thử lại ở [phiếu Minh Huy](bao-cao/pham-minh-huy.md#sau-pr-18). [Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) triển khai bộ gửi. [Công Huy](bao-cao/tran-cong-huy.md#sau-pr-18) đối chiếu mã lịch sử đơn. [Quốc](bao-cao/le-duy-quoc.md#sau-pr-18) xác định chủ đơn cho cả thông báo hoàn tiền. Ví dụ `da_thu` ở trên chỉ áp dụng khi dữ liệu có mã người dùng.
+
+##### Khôi phục sự kiện gửi thư bị kẹt
+
+Lệnh `mail:recover-stuck` gọi `MailEventDispatcher::recoverStuckEvents()` để quét bảng `su_kien_gui_mail` theo lô và khôi phục cả lượt đầu lẫn lượt thử lại bị mất sau commit.
+
+Sau khi chạy migration, bật Laravel Scheduler bằng `php artisan schedule:work` hoặc cron gọi `php artisan schedule:run` mỗi phút. [Lệnh khôi phục](../api/app/Console/Commands/RecoverStuckMailEvents.php) chạy mỗi phút với `withoutOverlapping()`. Có thể chạy thủ công bằng `php artisan mail:recover-stuck`. Số sự kiện in ra gồm cả các bản ghi chuyển sang đối soát hoặc hết lượt.
+
+| Trạng thái | Điều kiện theo UTC | Xử lý |
+| --- | --- | --- |
+| `cho_xu_ly` | Chưa nhận lượt nào, `lan_gui_cuoi_luc` là NULL và đã đủ 60 giây từ `ngay_tao` | Đẩy lại job lượt 1 |
+| `cho_thu_lai` | Đến `thu_lai_luc`, được đặt một phút sau khi `finish()` ghi nhận lỗi tạm. Dữ liệu cũ thiếu mốc này dùng `lan_gui_cuoi_luc` cộng 60 giây | Đẩy job lượt `so_lan_thu + 1`. Nếu đã đủ 3 lượt, chuyển sang `that_bai_vinh_vien` |
+| `dang_gui` | Đã đủ 180 giây từ `lan_gui_cuoi_luc`. Nếu mốc này là NULL, dùng `ngay_tao` | Chuyển sang `can_kiem_tra` ở mọi lượt. Đối soát với NC vì SMTP có thể đã nhận thư. Không tự động gửi lại |
+| `thanh_cong`, `can_kiem_tra`, `that_bai_vinh_vien` | Mọi thời điểm | Bỏ qua |
+
+Mỗi sự kiện được kiểm tra lại dưới khóa dòng trong transaction. Hai trạng thái chờ chỉ được đẩy lại khi `dispatch_lai_sau` là NULL hoặc đã đến hạn. Trước khi commit, MH đặt mốc này cách hiện tại 60 giây để lần quét tiếp theo tránh đẩy trùng. Job chỉ được đẩy sau commit. Nếu job cũ vẫn còn trong hàng đợi, chỉ một job nhận được quyền gửi cùng lượt qua `claim()`. Chỉ `claim()` tăng `so_lan_thu` và xóa hai mốc chờ. Kết quả `finish()` đến muộn không ghi đè trạng thái đã chuyển sang đối soát.
 
 #### CH → DH · BE-DH-6 / H03-10 · Ghi lịch sử kho
 
