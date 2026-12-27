@@ -38,6 +38,14 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | NC | Đánh giá | `GET /products/{slug}/reviews` trả sao trung bình và phân trang, `POST /reviews` nhận ID dòng đơn, sao, nội dung, `GET /me/reviews`. `GET /admin/reviews` và `GET /admin/reviews/{id}` |
 | NC | Nhật ký mail | `GET /admin/mail-logs` và `GET /admin/mail-logs/{id}` với loại, trạng thái, mã đơn. Không trả token hay thông tin đăng nhập SMTP |
 | NH | Thống kê | `GET /admin/dashboard?tu_ngay=2026-12-19&den_ngay=2027-01-07`. Nhận tổng và chuỗi ngày, danh sách tồn yếu, top bán, danh sách chờ. Định nghĩa theo mục 7 bản mô tả |
+
+### A02 · Thống kê quản trị
+
+`GET /api/v1/admin/dashboard` yêu cầu phiên quản trị đang hoạt động. Gửi cả `tu_ngay` và `den_ngay` theo dạng `YYYY-MM-DD`, tối đa 366 ngày tính cả hai đầu. Khi bỏ cả hai tham số, kỳ mặc định gồm hôm nay và 6 ngày liền trước theo giờ Việt Nam. Khoảng ngày không hợp lệ trả 422.
+
+- `data.tong` có `tong_thu`, `tong_hoan`, `thuc_thu` (số nguyên VND), `don_hang`, `don_can_xu_ly`, `khach_hang`, `san_pham`, `da_ban`, `sap_het` và `het_hang`. Ngày đầu được tính từ 00:00 đến trước 00:00 ngày sau ngày cuối, theo `mui_gio: Asia/Ho_Chi_Minh`.
+- `doanh_thu_theo_ngay` trả từng ngày, kể cả ngày trống. Thu chốt ghi theo ngày trả gốc, hoàn thành công ghi theo ngày hoàn. `don_theo_trang_thai` đếm trạng thái hiện tại của đơn đặt trong kỳ. `ban_chay` gom tối đa 8 sản phẩm theo số lượng từ lần ghi nhận giao thành công trong kỳ, dùng mã sản phẩm dạng chuỗi.
+- `khach_hang` (vai trò `user`), `san_pham` và tồn kho là số hiện tại. `canh_bao_ton` lấy tối đa 8 SKU đang bán của sản phẩm đang bán, ưu tiên tồn 0 rồi tồn 1–3. `don_can_xu_ly` lấy tối đa 8 đơn đặt sớm nhất trong kỳ đang chờ xác nhận hoặc đã xác nhận, có giao dịch chốt đã thu còn hiệu lực. Ngày đặt trong danh sách trả ISO 8601 UTC.
 | TK | Tiêu chí hội thoại | `GET /chat/sessions/{id}` trả bộ lọc đang dùng cho đúng chủ. Khi sửa chip trên FE, `POST /chat/sessions/{id}/messages` nhận thêm `phien_ban_bo_loc`, `thay_doi_bo_loc` theo danh sách trường cho phép. Bản cũ trả 409. Đọc lại trước khi gửi tiếp |
 | TK | Hỗ trợ | `GET/POST /chat/sessions`, `GET/POST /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/handoff`. `GET /admin/chat/sessions`, `GET/POST /admin/chat/sessions/{id}/messages`, `POST /admin/chat/sessions/{id}/claim` và `/close`. Xem [hợp đồng RAG](06-chatbot-rag.md) |
 

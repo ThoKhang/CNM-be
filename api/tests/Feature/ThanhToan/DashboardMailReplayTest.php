@@ -6,6 +6,7 @@ use App\Contracts\MailEventSender;
 use App\Contracts\MailSendResult;
 use App\Events\ThongBaoThanhToanDaGhi;
 use App\Jobs\SendMailEvent;
+use App\Models\DonHang;
 use App\Models\MailEvent;
 use App\Models\ThanhToan;
 use App\Models\ThongBaoThanhToan;
@@ -16,6 +17,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 
 class DashboardMailReplayTest extends ThanhToanTestCase
 {
@@ -61,6 +63,16 @@ class DashboardMailReplayTest extends ThanhToanTestCase
         ], $before);
         $this->actingAs($admin, 'sanctum');
         $this->assertPaymentSummary($placedOn, $paidOn, $before);
+        $startVn = Carbon::parse($firstOrder, 'UTC')->tz('Asia/Ho_Chi_Minh')->toDateString();
+        $endVn = now('Asia/Ho_Chi_Minh')->toDateString();
+        $dashboard = $this->dashboard($startVn, $endVn)->assertOk()
+            ->assertJsonPath('data.tong.don_hang', 2)
+            ->assertJsonPath('data.tong.don_can_xu_ly', 1)
+            ->assertJsonPath('data.tong.tong_thu', 8400000)
+            ->assertJsonPath('data.tong.tong_hoan', 2000000)
+            ->assertJsonPath('data.tong.thuc_thu', 6400000)
+            ->assertJsonPath('data.tong.da_ban', 0)
+            ->assertJsonCount(1, 'data.don_can_xu_ly')->json('data');
 
         $dispatcher = app(MailEventDispatcher::class);
         $keys = array_map(fn (ThongBaoThanhToan $notice) => 'a02:'.$notice->getKey(), $notices);
@@ -90,10 +102,13 @@ class DashboardMailReplayTest extends ThanhToanTestCase
             ThongBaoThanhToan::phat($notice->loai_thong_bao, (int) $notice->ma_tham_chieu);
             $firstJob = new SendMailEvent($keys[$index], 1);
             $firstJob->handle($dispatcher, $sender);
-            $this->assertSame(MailEvent::CHO_THU_LAI, MailEvent::findOrFail($keys[$index])->trang_thai);
+            $waiting = MailEvent::findOrFail($keys[$index]);
+            $this->assertSame(MailEvent::CHO_THU_LAI, $waiting->trang_thai);
             $this->assertSame($before, $this->snapshot($placedOn, $paidOn));
             $retryJob = new SendMailEvent($keys[$index], 2);
             $retryJob->handle($dispatcher, $sender);
+            $this->assertSame(1, $waiting->fresh()->so_lan_thu);
+            $this->travelTo($waiting->thu_lai_luc, fn () => $retryJob->handle($dispatcher, $sender));
             ThongBaoThanhToan::phat($notice->loai_thong_bao, (int) $notice->ma_tham_chieu);
             $firstJob->handle($dispatcher, $sender);
             $retryJob->handle($dispatcher, $sender);
@@ -109,6 +124,70 @@ class DashboardMailReplayTest extends ThanhToanTestCase
         $this->assertSame(2, MailEvent::query()->whereKey($keys)->count());
         $this->assertSame($before, $this->snapshot($placedOn, $paidOn));
         $this->assertPaymentSummary($placedOn, $paidOn, $before);
+        $this->assertSame($dashboard, $this->dashboard($startVn, $endVn)->assertOk()->json('data'));
+        $this->assertVietnameseDayBoundaries($paid, $refunded);
+    }
+
+    public function test_dashboard_requires_admin_and_a_valid_paired_period(): void
+    {
+        $this->getJson('/api/v1/admin/dashboard')->assertUnauthorized();
+        $this->actingAs($this->taoNguoiDung(), 'sanctum')
+            ->getJson('/api/v1/admin/dashboard')->assertForbidden();
+        $this->actingAs($this->taoNguoiDung('admin'), 'sanctum');
+        $this->getJson('/api/v1/admin/dashboard?tu_ngay=2026-12-26')->assertUnprocessable();
+        $this->dashboard('2026-12-27', '2026-12-26')->assertUnprocessable();
+        $this->dashboard('2026-12-27', '2026-12-32')->assertUnprocessable();
+        $this->dashboard('2026-12-27', '2028-12-26')->assertUnprocessable();
+        $this->getJson('/api/v1/admin/dashboard')->assertOk()
+            ->assertJsonCount(7, 'data.doanh_thu_theo_ngay')
+            ->assertJsonPath('data.tong.thuc_thu', 0)
+            ->assertJsonPath('data.tong.don_hang', 0);
+    }
+
+    private function assertVietnameseDayBoundaries(ThanhToan $paid, ThanhToan $refunded): void
+    {
+        $next = now('Asia/Ho_Chi_Minh')->addDays(2)->startOfDay();
+        $day = $next->copy()->subDay()->toDateString();
+        $midnight = $next->copy()->utc();
+        $beforeMidnight = $midnight->copy()->subSecond();
+
+        DB::table('thanh_toan')->whereIn('ma_thanh_toan', [$paid->getKey(), $refunded->getKey()])
+            ->update(['thoi_gian_thanh_toan' => $beforeMidnight, 'ngay_cap_nhat' => $beforeMidnight]);
+        DB::table('yeu_cau_hoan_tien')->where('ma_thanh_toan', $refunded->getKey())
+            ->update(['ngay_hoan_tat' => $midnight, 'ngay_cap_nhat' => $midnight]);
+        DB::table('don_hang')->where('ma_don_hang', $paid->ma_don_hang)->update([
+            'trang_thai_don_hang' => DonHang::DA_GIAO, 'ngay_xac_nhan' => $beforeMidnight,
+            'ngay_giao_hang' => $beforeMidnight, 'ngay_cap_nhat' => $midnight,
+        ]);
+        DB::table('lich_su_trang_thai_don_hang')->insert([
+            'ma_don_hang' => $paid->ma_don_hang, 'trang_thai_cu' => DonHang::DANG_GIAO,
+            'trang_thai_moi' => DonHang::DA_GIAO, 'ngay_tao' => $midnight,
+        ]);
+        DB::table('bien_the_san_pham')->whereNotIn('ma_bien_the', [101, 102])
+            ->where('so_luong_ton', '<=', 3)->update(['so_luong_ton' => 4]);
+        DB::table('bien_the_san_pham')->where('ma_bien_the', 101)->update(['so_luong_ton' => 0]);
+        DB::table('bien_the_san_pham')->where('ma_bien_the', 102)->update(['so_luong_ton' => 3]);
+
+        $this->dashboard($day, $day)->assertOk()
+            ->assertJsonPath('data.doanh_thu_theo_ngay.0.thuc_thu', 8400000)
+            ->assertJsonPath('data.tong.tong_hoan', 0)
+            ->assertJsonPath('data.tong.da_ban', 0)
+            ->assertJsonPath('data.tong.don_hang', 0)
+            ->assertJsonPath('data.tong.sap_het', 1)
+            ->assertJsonPath('data.tong.het_hang', 1);
+        $this->dashboard($next->toDateString(), $next->toDateString())->assertOk()
+            ->assertJsonPath('data.doanh_thu_theo_ngay.0.thuc_thu', -2000000)
+            ->assertJsonPath('data.tong.tong_thu', 0)
+            ->assertJsonPath('data.tong.don_hang', 0)
+            ->assertJsonPath('data.tong.da_ban', 2)
+            ->assertJsonPath('data.ban_chay.0.so_luong', 2)
+            ->assertJsonPath('data.tong.sap_het', 1)
+            ->assertJsonPath('data.tong.het_hang', 1);
+    }
+
+    private function dashboard(string $start, string $end): TestResponse
+    {
+        return $this->getJson('/api/v1/admin/dashboard?'.http_build_query(['tu_ngay' => $start, 'den_ngay' => $end]));
     }
 
     private function snapshot(Carbon $start, Carbon $lastDay): array

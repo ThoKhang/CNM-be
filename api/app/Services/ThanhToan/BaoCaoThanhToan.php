@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Dữ liệu giao NH (BE-DQ-5): thu trừ hoàn theo kỳ, theo ngày UTC.
+ * Thu trừ hoàn theo kỳ. DQ dùng ngày UTC, Dashboard A02 dùng ngày Việt Nam.
  * - Thu: lần thu đã chốt (la_giao_dich_chot = 1), tính theo thoi_gian_thanh_toan.
  *   Khoản thu muộn hoặc trùng (không chốt) đếm riêng để không lẫn vào doanh thu.
  * - Hoàn: yêu cầu thành công, tính theo ngay_hoan_tat, kể cả hoàn cho khoản không chốt.
@@ -16,25 +16,29 @@ use Illuminate\Support\Facades\DB;
  */
 class BaoCaoThanhToan
 {
-    public function theoKy(Carbon $tuNgay, Carbon $denNgay): array
+    public function theoKy(Carbon $tuNgay, Carbon $denNgay, bool $gioVietNam = false): array
     {
         $tu = $tuNgay->copy()->startOfDay();
-        $den = $denNgay->copy()->endOfDay();
+        $den = $denNgay->copy()->startOfDay();
+        $tuUtc = $tu->copy()->utc();
+        $denUtc = $den->copy()->addDay()->utc();
+        $ngayThu = $gioVietNam ? 'DATE(DATE_ADD(thoi_gian_thanh_toan, INTERVAL 7 HOUR))' : 'DATE(thoi_gian_thanh_toan)';
+        $ngayHoan = $gioVietNam ? 'DATE(DATE_ADD(ngay_hoan_tat, INTERVAL 7 HOUR))' : 'DATE(ngay_hoan_tat)';
 
         $thu = DB::table('thanh_toan')
-            ->selectRaw('DATE(thoi_gian_thanh_toan) AS ngay, SUM(CASE WHEN la_giao_dich_chot = 1 THEN so_tien ELSE 0 END) AS tong_thu')
+            ->selectRaw("$ngayThu AS ngay, SUM(CASE WHEN la_giao_dich_chot = 1 THEN so_tien ELSE 0 END) AS tong_thu")
             ->selectRaw('SUM(CASE WHEN la_giao_dich_chot = 0 THEN so_tien ELSE 0 END) AS thu_chua_chot')
             ->selectRaw('SUM(la_giao_dich_chot = 1) AS so_lan_thu')
             ->whereIn('trang_thai_thanh_toan', [ThanhToan::DA_THANH_TOAN, ThanhToan::HOAN_TIEN])
-            ->whereBetween('thoi_gian_thanh_toan', [$tu, $den])
-            ->groupByRaw('DATE(thoi_gian_thanh_toan)')
+            ->where('thoi_gian_thanh_toan', '>=', $tuUtc)->where('thoi_gian_thanh_toan', '<', $denUtc)
+            ->groupByRaw($ngayThu)
             ->get()->keyBy('ngay');
 
         $hoan = DB::table('yeu_cau_hoan_tien')
-            ->selectRaw('DATE(ngay_hoan_tat) AS ngay, SUM(so_tien) AS tong_hoan, COUNT(*) AS so_lan_hoan')
+            ->selectRaw("$ngayHoan AS ngay, SUM(so_tien) AS tong_hoan, COUNT(*) AS so_lan_hoan")
             ->where('trang_thai_hoan', YeuCauHoanTien::THANH_CONG)
-            ->whereBetween('ngay_hoan_tat', [$tu, $den])
-            ->groupByRaw('DATE(ngay_hoan_tat)')
+            ->where('ngay_hoan_tat', '>=', $tuUtc)->where('ngay_hoan_tat', '<', $denUtc)
+            ->groupByRaw($ngayHoan)
             ->get()->keyBy('ngay');
 
         $chuoi = [];

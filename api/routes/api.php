@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -88,6 +89,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])
             ->where('id', '[1-9][0-9]{0,19}');
         Route::controller(AdminTaxonomyController::class)
