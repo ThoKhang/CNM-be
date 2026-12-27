@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
@@ -9,9 +10,26 @@ use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
 use App\Http\Controllers\ThanhToan\ThanhToanController;
 use App\Http\Middleware\EnsureCartCustomer;
+use App\Http\Middleware\EnsureOrderAccess;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->name('health');
+
+Route::middleware(['auth:sanctum', EnsureOrderAccess::class])->group(function (): void {
+    Route::post('/checkout/quote', [OrderController::class, 'quote'])->name('orders.quote');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::post('/orders/lookup', [OrderController::class, 'lookup'])->name('orders.lookup');
+    Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{ma}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/orders/{ma}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', EnsureOrderAccess::class.':admin'])->group(function (): void {
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');
+});
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
@@ -46,7 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/webhooks/{id}', [QuanTriWebhookController::class, 'show'])->whereNumber('id')->name('webhooks.show');
         Route::post('/webhooks/{id}/retry', [QuanTriWebhookController::class, 'retry'])->whereNumber('id')->name('webhooks.retry');
     });
-});//thokhang 
+}); // thokhang
 Route::prefix('cart')->name('cart.')->middleware(['auth:sanctum', EnsureCartCustomer::class])->group(function () {
     Route::get('/', [CartController::class, 'show'])->name('show');
     Route::post('/items', [CartController::class, 'store'])->name('items.store');

@@ -24,7 +24,7 @@ class HoanTienService
     public function __construct(private readonly CongStripe $stripe) {}
 
     /** @return array{0: int, 1: YeuCauHoanTien} */
-    public function deNghiHoan(int $maThanhToan, string $khoa, string $lyDo, string $nguon = 'quan_tri', ?int $maNguoiYeuCau = null): array
+    public function deNghiHoan(int $maThanhToan, string $khoa, string $lyDo, string $nguon = 'quan_tri', ?int $maNguoiYeuCau = null, bool $guiNgay = true): array
     {
         try {
             [$yeuCau, $moi] = DB::transaction(function () use ($maThanhToan, $khoa, $lyDo, $nguon, $maNguoiYeuCau) {
@@ -80,7 +80,7 @@ class HoanTienService
             throw new LoiThanhToan(409, 'DA_CO_YEU_CAU_HOAN', 'Giao dịch đã có yêu cầu hoàn đang xử lý hoặc đã hoàn.');
         }
 
-        if ($yeuCau->trang_thai_hoan === YeuCauHoanTien::CHO_GUI) {
+        if ($guiNgay && $yeuCau->trang_thai_hoan === YeuCauHoanTien::CHO_GUI) {
             $yeuCau = $this->guiStripe($yeuCau);
         }
 

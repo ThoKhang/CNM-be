@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ChiQuanTri;
 use App\Services\Cart\CartException;
+use App\Services\Orders\OrderException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -11,10 +12,10 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__ . '/../routes/web.php',
-        api: __DIR__ . '/../routes/api.php',
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         apiPrefix: 'api/v1',
-        commands: __DIR__ . '/../routes/console.php',
+        commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -30,17 +31,20 @@ $app = Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReport(CartException::class);
+        $exceptions->dontReport(OrderException::class);
         $exceptions->render(CartException::renderForRequest(...));
+        $exceptions->render(OrderException::renderApi(...));
         $exceptions->context(CartException::logContext(...));
+        $exceptions->context(OrderException::logContext(...));
         $exceptions->shouldRenderJsonWhen(
-            fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();
 
 // Only PHPUnit may fall back to the tracked example. Artisan can write to the env file.
 $testingRequested = $app->runningInConsole() && (new ArgvInput)->getParameterOption('--env') === 'testing';
 if (env('APP_ENV') === 'testing' || $testingRequested) {
-    $useExample = defined('PHPUNIT_COMPOSER_INSTALL') && !is_file($app->basePath('.env.testing'));
+    $useExample = defined('PHPUNIT_COMPOSER_INSTALL') && ! is_file($app->basePath('.env.testing'));
     $app->loadEnvironmentFrom($useExample ? '.env.testing.example' : '.env.testing');
 
     // Check the effective settings before any service provider or migration runs.
@@ -48,11 +52,11 @@ if (env('APP_ENV') === 'testing' || $testingRequested) {
         $mysql = config('database.connections.mysql');
 
         if (
-            !$app->environment('testing')
+            ! $app->environment('testing')
             || config('database.default') !== 'mysql'
             || $mysql['database'] !== 'shop_xe_dap_test'
             || $mysql['username'] !== 'shop_test'
-            || !empty($mysql['url'])
+            || ! empty($mysql['url'])
         ) {
             throw new RuntimeException('Testing requires shop_test on shop_xe_dap_test with no DB_URL. Check the environment and config cache.');
         }
