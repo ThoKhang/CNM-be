@@ -168,6 +168,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 26/12/2026 | BE-NH-2, BE-NH-3, BE-NH-6 · A04, A05, K05 | Thêm API danh mục, hãng, sản phẩm và truy vấn `candidateVariants` | `db3a41a`, `d7acc7a` | `242bf89` | 8/8 bài sản phẩm trên MySQL thử riêng và 6/6 unit test. Sáu bộ đối chiếu SKU khớp. Khi trang có 1 hoặc 6 sản phẩm, mỗi yêu cầu dùng 8 truy vấn gồm bộ lọc. `EXPLAIN ANALYZE` ghi nhận dùng chỉ mục theo mã sản phẩm ở bảng biến thể. | Còn CRUD quản trị và kiểm tra cùng luồng RAG. |
 | 27/12/2026 | BE-NH-2, BE-NH-4 · A04, A05, K04 | CRUD quản trị, tải logo, API trang chủ và nhóm bán chạy | `8b9e4f4`, `10d61fa` | `3d7db6d`, `bac424f` | 12/12 bài taxonomy, trang chủ và sản phẩm trên MySQL thử riêng. 6/6 unit test. Kiểm 401/403, vòng lặp, trùng tên, xóa có liên kết và doanh số SKU đang bán từ đơn đã giao. | Đối chiếu đăng nhập và đơn thật khi tích hợp. |
 | 27/12/2026 | BE-NH-5 · A02 · Kiểm tra chéo | Đối chiếu DB và API tổng hợp thanh toán trước/sau lỗi gửi tạm thời và phát lại cùng mã thông báo | `c81288b` | — | 15/15 bài, 168 lần xác nhận trên MySQL 9.6 thử riêng. [Kịch bản A02](#đối-chiếu-a02-khi-phát-lại-thông-báo) | Chờ ca dữ liệu chung, dashboard FE và kiểm tra Docker. |
+| 27/12/2026 | BE-NH-6 · K05 | Chuẩn bị sáu ca lọc SKU để đối chiếu với chatbot | Nhánh PR BE #27 | `33590e1` | Cả sáu ca cho cùng tập SKU ở API danh sách và truy vấn ứng viên trên dữ liệu mẫu. | Chờ chạy cùng chatbot của Khang. |
 
 ### Đối chiếu A02 khi phát lại thông báo
 
@@ -189,6 +190,21 @@ Chạy từ `CNM-be/api` với MySQL thử đã nạp schema nền và migration
 ```powershell
 php vendor/bin/phpunit --filter 'DashboardMailReplayTest|QuanTriThanhToanTest|MailEventDispatcherTest'
 ```
+
+### Sáu ca đối chiếu bộ lọc với chatbot · K05
+
+Nạp `ShopCatalogSeeder` trên MySQL thử. Từ cùng bộ lọc đã chuẩn hóa, lấy ID SKU của `ProductCatalog::candidateVariants($filters)` trước phân trang. Đối chiếu với ID SKU của chatbot ở bước lọc ứng viên trước xếp hạng. So dưới dạng tập hợp và giữ mã SKU để đọc kết quả giữa các môi trường có ID khác nhau.
+
+| Ca | Bộ lọc | SKU dự kiến |
+| --- | --- | --- |
+| Tên, danh mục cha, hãng | `q=Giant Contend 3`, `danh_muc[]=xe-dap`, `thuong_hieu[]=giant` | `GCT3-A-S`, `GCT3-A-M`, `GCT3-A-L`, `GCT3-B-M` |
+| Mã SKU | `q=GCT3-A-L` | `GCT3-A-L` |
+| Đủ điều kiện cùng SKU | `q=Giant Contend 3`, màu Xanh dương, khung M, bánh 700C, còn hàng | `GCT3-B-M` |
+| Màu và giá ở hai SKU khác nhau | `q=Giant Contend 3`, màu Xanh dương, `gia_den=15000000` | Rỗng |
+| Loại SKU hết hàng | `q=SALS-A-49`, `con_hang=1` | Rỗng |
+| Phụ kiện trong danh mục con | `q=CPC21-B`, `danh_muc[]=phu-kien`, `thuong_hieu[]=camelbak`, `con_hang=1` | `CPC21-B` |
+
+Ca tự kiểm `ProductListingTest::test_rag_handoff_cases_match_product_listing_and_expected_shop_skus` dùng cùng sáu bộ lọc để so API danh sách và truy vấn ứng viên. Còn xác nhận cột kết quả của chatbot với Khang sau khi nối dịch vụ.
 
 ### Dữ liệu mẫu bàn giao cho Đức Huy
 

@@ -81,4 +81,51 @@ class ProductListingTest extends TestCase
             DB::flushQueryLog();
         }
     }
+
+    public function test_rag_handoff_cases_match_product_listing_and_expected_shop_skus(): void
+    {
+        $this->seed(ShopCatalogSeeder::class);
+        $cases = [
+            'Các biến thể cùng sản phẩm' => [
+                ['q' => 'Giant Contend 3', 'danh_muc' => ['xe-dap'], 'thuong_hieu' => ['giant']],
+                ['GCT3-A-S', 'GCT3-A-M', 'GCT3-A-L', 'GCT3-B-M'],
+            ],
+            'Đúng mã SKU' => [
+                ['q' => 'GCT3-A-L'],
+                ['GCT3-A-L'],
+            ],
+            'Khớp mọi điều kiện trên cùng SKU' => [
+                ['q' => 'Giant Contend 3', 'mau' => ['Xanh dương'], 'khung' => ['M'], 'banh' => ['700C'], 'con_hang' => true],
+                ['GCT3-B-M'],
+            ],
+            'Màu và giá khớp ở hai SKU khác nhau' => [
+                ['q' => 'Giant Contend 3', 'mau' => ['Xanh dương'], 'gia_den' => 15000000],
+                [],
+            ],
+            'Loại SKU hết hàng' => [
+                ['q' => 'SALS-A-49', 'con_hang' => true],
+                [],
+            ],
+            'Phụ kiện trong nhánh danh mục con' => [
+                ['q' => 'CPC21-B', 'danh_muc' => ['phu-kien'], 'thuong_hieu' => ['camelbak'], 'con_hang' => true],
+                ['CPC21-B'],
+            ],
+        ];
+
+        $catalog = app(ProductCatalog::class);
+        foreach ($cases as $name => [$filters, $expected]) {
+            $data = $this->getJson('/api/v1/products?'.http_build_query($filters + ['per_page' => 50]))
+                ->assertOk()->json('data');
+            $listed = collect($data)->flatMap(fn (array $product) => $product['bien_the']);
+            $candidates = $catalog->candidateVariants($filters)->get(['ma_bien_the', 'ma_sku']);
+
+            $this->assertEqualsCanonicalizing($expected, $listed->pluck('ma_sku')->all(), $name);
+            $this->assertEqualsCanonicalizing($expected, $candidates->pluck('ma_sku')->all(), $name);
+            $this->assertSame(
+                $listed->pluck('ma_bien_the')->sort()->values()->all(),
+                $candidates->pluck('ma_bien_the')->map(fn ($id) => (string) $id)->sort()->values()->all(),
+                $name,
+            );
+        }
+    }
 }
