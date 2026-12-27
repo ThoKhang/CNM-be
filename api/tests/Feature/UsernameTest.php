@@ -14,6 +14,17 @@ class UsernameTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function test_missing_or_null_username_gets_a_generated_username(): void
+    {
+        $first = User::create(['ho_ten' => 'Khách A', 'email' => 'missing@example.test']);
+        $second = User::create(['ho_ten' => 'Khách B', 'email' => 'null@example.test', 'ten_dang_nhap' => null]);
+
+        foreach ([$first, $second] as $user) {
+            $this->assertMatchesRegularExpression('/^user_[a-z0-9]+$/', $user->refresh()->ten_dang_nhap);
+        }
+        $this->assertNotSame($first->ten_dang_nhap, $second->ten_dang_nhap);
+    }
+
     public function test_username_is_unique_regardless_of_case(): void
     {
         $user = User::factory()->unverified()->create();

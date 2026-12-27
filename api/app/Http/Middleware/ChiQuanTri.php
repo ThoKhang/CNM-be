@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Chặn mọi vai trò khác admin. Đặt sau auth:sanctum. Có thể thay bằng middleware chung của MH khi merge. */
+/** Đặt sau auth:sanctum và EnsureUserIsActive. */
 class ChiQuanTri
 {
     public function handle(Request $request, Closure $next): Response
