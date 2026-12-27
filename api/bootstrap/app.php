@@ -10,11 +10,13 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Console\Input\ArgvInput;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 $app = Application::configure(basePath: dirname(__DIR__))
@@ -52,7 +54,19 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
             return ['request_id' => $id];
         });
-        $exceptions->respond(AdminProductError::format(...));
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
+            // Giữ nguyên mã truy vết của lỗi phân quyền, kể cả trên route sản phẩm.
+            if ($request->is('api/*') && $response->getStatusCode() === 403 && $response instanceof JsonResponse) {
+                $requestId = $response->getData()->request_id ?? null;
+                if (is_string($requestId)) {
+                    $response->headers->set('X-Request-Id', $requestId);
+
+                    return $response;
+                }
+            }
+
+            return AdminProductError::format($response, $exception, $request);
+        });
         $exceptions->dontReport(CartException::class);
         $exceptions->dontReport(OrderException::class);
         $exceptions->render(CartException::renderForRequest(...));

@@ -37,7 +37,7 @@ Route::post('/auth/login', [AuthSessionController::class, 'login'])
 // Stripe xác thực bằng chữ ký trên raw body.
 Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 
-Route::middleware(['auth:sanctum', EnsureOrderAccess::class])->group(function (): void {
+Route::middleware(['auth:sanctum', EnsureUserIsActive::class, EnsureOrderAccess::class])->group(function (): void {
     Route::post('/checkout/quote', [OrderController::class, 'quote'])->name('orders.quote');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
@@ -45,12 +45,6 @@ Route::middleware(['auth:sanctum', EnsureOrderAccess::class])->group(function ()
     Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{ma}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{ma}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
-});
-
-Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', EnsureOrderAccess::class.':admin'])->group(function (): void {
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');
 });
 
 Route::controller(ProductController::class)
@@ -84,6 +78,11 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::middleware(EnsureOrderAccess::class.':admin')->group(function (): void {
+            Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
+            Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');
+        });
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
         Route::get('/users/{id}', [AdminUserController::class, 'show'])->name('users.show');
