@@ -431,6 +431,8 @@ Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu
 | CH → TK | `traDonCuaToi` | Chủ từ phiên máy chủ và mã đơn. Chỉ trả trạng thái an toàn qua mẫu cố định |
 | CH, DQ, DH → NH | Đơn, thu, hoàn, tồn | Dùng thống nhất ngày và trạng thái để không đếm lặp khi nối nhiều dòng |
 
+<a id="loi-gui-mail"></a>
+
 #### MH, CH, DQ → NC · BE-MH-6 / H01-10 · Đăng ký và nhận lượt gửi
 
 Trong transaction nghiệp vụ, gọi [MailEventDispatcher](../api/app/Services/MailEventDispatcher.php) với khóa ổn định cho mỗi sự kiện và người nhận. Ví dụ khi xử lý thông báo đã thu tiền của DQ, dùng lại cùng `ma_thong_bao` nếu thông báo được phát lại.
@@ -451,7 +453,11 @@ $dispatcher->register(
 
 Bước 1 kiểm thử bằng bộ gửi mô phỏng. Trước khi chạy worker gửi thật, NC cần đăng ký lớp triển khai `MailEventSender` trong Laravel. Các luồng gửi email hiện có vẫn hoạt động độc lập.
 
+**Điểm cần xử lý sau PR #18.** Nếu thao tác đẩy job sau commit thất bại, sự kiện vẫn tồn tại và đăng ký trùng sẽ trả `false`. Theo dõi cả lượt đầu và lượt thử lại ở [phiếu Minh Huy](bao-cao/pham-minh-huy.md#sau-pr-18). [Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) triển khai bộ gửi. [Công Huy](bao-cao/tran-cong-huy.md#sau-pr-18) đối chiếu mã lịch sử đơn. [Quốc](bao-cao/le-duy-quoc.md#sau-pr-18) xác định chủ đơn cho cả thông báo hoàn tiền. Ví dụ `da_thu` ở trên chỉ áp dụng khi dữ liệu có mã người dùng.
+
 ##### Khôi phục sự kiện gửi thư bị kẹt
+
+Lệnh `mail:recover-stuck` gọi `MailEventDispatcher::recoverStuckEvents()` để quét bảng `su_kien_gui_mail` theo lô và khôi phục cả lượt đầu lẫn lượt thử lại bị mất sau commit.
 
 Sau khi chạy migration, bật Laravel Scheduler bằng `php artisan schedule:work` hoặc cron gọi `php artisan schedule:run` mỗi phút. [Lệnh khôi phục](../api/app/Console/Commands/RecoverStuckMailEvents.php) chạy mỗi phút với `withoutOverlapping()`. Có thể chạy thủ công bằng `php artisan mail:recover-stuck`. Số sự kiện in ra gồm cả các bản ghi chuyển sang đối soát hoặc hết lượt.
 

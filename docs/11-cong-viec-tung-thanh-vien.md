@@ -14,16 +14,15 @@
 | [Lê Duy Quốc](#dq) | Thanh toán Stripe, đối soát và hoàn tiền | 28 | 45–59 | Trần Văn Thọ Khang |
 | [Trần Văn Thọ Khang](#tk) | Chatbot RAG, tích hợp và đóng gói | 16 | 47–62 | Nguyễn Huỳnh |
 
-## Kết quả tích hợp ngày 25/12/2026
+## Tình trạng tích hợp ngày 27/12/2026 sau PR #18
 
-**Đã xem được chi tiết xe bằng dữ liệu Laravel. Luồng mua xe từ đăng nhập đến thanh toán vẫn cần ghép với MySQL.** Mở tên thành viên ở bảng trên, đọc phần cập nhật trước rồi chọn phiếu FE hoặc BE để xem tệp cần sửa và cách thử lại.
+**Việc cần ưu tiên** là phục hồi lượt gửi thư bị mất, đóng phiên đã bị khóa ở hai nhóm đơn và sửa môi trường Docker kiểm thử. Xem [phân công sửa lỗi, thứ tự ghép và cách chạy lại](04-phan-cong.md#kiem-tra-lai). Mở phiếu FE và BE theo tên để lấy từng bước, lệnh và tiêu chí bàn giao.
 
-| Bản kiểm tra | Đã xác nhận | Cần xử lý |
+| Bản kiểm tra | Đã xác nhận | Còn mở |
 | --- | --- | --- |
-| CNM `7954182` · [PR #12](https://github.com/ThoKhang/CNM/pull/12) | Lint và build đạt, 40/40 bài kiểm thử đạt. Đã kiểm tra hiển thị 82 đường dẫn ở 390 và 1440 px trên cùng mã ứng dụng. | Phiên, giỏ, đơn và chat còn dùng dữ liệu mẫu. Stripe mặc định chạy mô phỏng. |
-| CNM-be `7dcdc53` · [PR #10](https://github.com/ThoKhang/CNM-be/pull/10) | Laravel và MySQL chạy trên Docker. Với cấu hình thử riêng, 88/146 bài đạt, 58 lỗi khi tạo dữ liệu thử. | Sửa dữ liệu giỏ, địa chỉ, thanh toán và quyền tài khoản bị khóa. Bổ sung API đăng nhập, danh sách và tạo đơn. |
-
-Cả hai PR đã vào `main`. Kết quả trên lấy từ `develop` có cùng nội dung tại lúc kiểm tra. [Phân công xử lý lỗi và cách chạy lại](04-phan-cong.md#kiem-tra-lai) phân biệt lỗi môi trường, lỗi dữ liệu thử và lỗi nghiệp vụ.
+| CNM `0509d6d` | Lint, build và 73/73 bài đạt. Đã khôi phục giao diện và giỏ API | Checkout dừng ở kiểm tra giỏ. Đơn và nhật ký email còn dùng dữ liệu mẫu |
+| CNM-be `170ac29` | Điều phối thư 7/7 đạt. Bộ tích hợp đạt 342/346, đạt 346/346 sau khi bổ sung thư mục mẫu thư vào container thử | Chưa có bộ gửi một lượt và worker trong Compose. Hai ca mất lượt gửi và hai ca phiên được thử bổ sung ngoài bộ 346 |
+| Lịch sử ngày 25/12 | Các lỗi tạo dữ liệu giỏ, địa chỉ và thanh toán đã hết trên bản ghép | Giữ báo cáo 88/146 trong phiếu cũ để đối chiếu. Không giao lại 58 lỗi cũ |
 
 Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua hạn mà chưa có đủ bằng chứng vẫn cần làm tiếp. Kết quả tự kiểm được giữ trong phiếu riêng để người duyệt đối chiếu.
 
@@ -37,9 +36,9 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 [Phiếu FE MH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/pham-minh-huy.md) · [Phiếu BE MH](bao-cao/pham-minh-huy.md)
 
-- **FE** — Giao diện sáng tối đồng bộ giữa các tab, 5/5 bài kiểm thử đạt. Đăng nhập vẫn chuyển trang theo dữ liệu mẫu và người dùng có thể mở trực tiếp `/admin`.
-- **BE** — Đã có Sanctum, model, tên đăng nhập và tài khoản mẫu. `POST /auth/login` và `GET /me` trả 404. Token cấp trước khi khóa vẫn đọc được địa chỉ.
-- **Buổi tới** — Chặn tài khoản khóa cùng Châu, giao đăng nhập, đăng xuất và `/me` cho cả nhóm. Kiểm lại hai tab với hai tài khoản và bàn giao quy tắc thử lại thư cho Châu.
+- **FE** — Đã có đăng ký, xác minh, đổi mật khẩu và giữ đích đăng nhập. Cần thử thư nhận và đồng bộ phiên cũ.
+- **BE** — Hai lỗi quản trị cũ đã qua. Điều phối chống gửi trùng đã ghép. Còn mất lượt khi đẩy job lỗi và còn hai nhóm đơn cần áp dụng kiểm tra phiên.
+- **Buổi tới** — Viết hai ca phục hồi, chốt cơ chế lưu lượt với Châu và Khang. Kiểm tra bản sửa phiên của Công Huy. [Xem hướng dẫn sau PR #18](bao-cao/pham-minh-huy.md#sau-pr-18).
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -64,9 +63,9 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 [Phiếu FE NH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/nguyen-huynh.md) · [Phiếu BE NH](bao-cao/nguyen-huynh.md)
 
-- **FE** — Khung React dùng chung chạy được, đã có hướng dẫn thêm trang và kết nối health. Tìm kiếm, lọc và sắp xếp còn dùng dữ liệu mẫu.
-- **BE** — Đã nạp 7 danh mục và 6 hãng. Chưa có API danh sách sản phẩm, danh mục và hãng. Khóa duy nhất tên gốc đã chặn đúng dữ liệu trùng ở bộ thử giỏ.
-- **Buổi tới** — Giao ba API danh sách, nối React với dữ liệu thật và thống nhất `locBienThe` với Khang. Kiểm tra giá và kích cỡ phải cùng khớp trên một biến thể.
+- **FE** — Bộ lọc còn dùng dữ liệu mẫu. So kết quả dashboard với số liệu BE khi có nguồn thật.
+- **BE** — Đã có dữ liệu nền. Tiếp tục API danh sách, lọc đúng trên cùng SKU và tổng hợp số liệu.
+- **Buổi tới** — Kiểm tra độc lập bản Docker của Khang. Cùng Quốc chứng minh gửi lại thư không làm tăng số đơn, tiền thu hoặc tiền hoàn. [Xem hướng dẫn sau PR #18](bao-cao/nguyen-huynh.md#sau-pr-18).
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -91,9 +90,9 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 [Phiếu FE DH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-duc-huy.md) · [Phiếu BE DH](bao-cao/truong-duc-huy.md)
 
-- **FE** — Chi tiết, ảnh, giá và tồn đã nối Laravel. Đổi khung M sang L hiển thị hết hàng đúng. Nút mua còn dựa vào danh sách mẫu.
-- **BE** — 6/6 bài sản phẩm công khai đạt. Trên nhánh riêng `f5429a9`, 7/7 bài quản trị A06 đạt. Phần quản trị này chưa vào bản chung. Chưa có dịch vụ ghi sổ kho.
-- **Buổi tới** — Giao `ghiBienDong` cho Công Huy và bảng cỡ có nguồn cho Khang. Đề nghị duyệt A06, sau đó nối màn quản trị và hoàn tất biến thể, ảnh, kho.
+- **FE** — Chi tiết và giá tồn lấy từ Laravel. Giữ biến thể khi đăng nhập, còn ghép mua ngay và quản trị kho.
+- **BE** — Đã có CRUD cấp mẫu, dịch vụ ghi sổ và bài thử tranh chiếc cuối. Phần đơn vẫn ghi sổ trực tiếp.
+- **Buổi tới** — Cùng Công Huy thống nhất một nơi ghi biến động. Gửi SKU, tồn trước và sau, số lượt giữ và trả khi hủy lặp. [Xem hướng dẫn sau PR #18](bao-cao/truong-duc-huy.md#sau-pr-18).
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -118,9 +117,9 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 [Phiếu FE CH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-cong-huy.md) · [Phiếu BE CH](bao-cao/tran-cong-huy.md)
 
-- **FE** — Chọn hàng, đặt và hủy đang chạy theo mẫu. Mã `XD-DEMO-…` do React tạo. Chưa nối giỏ thật.
-- **BE** — 9 API giỏ đã có. 31/35 bài giỏ đạt, 4 lỗi do tạo trùng tên danh mục gốc. Chưa có báo giá, tạo đơn và tra lại đơn theo khóa.
-- **Buổi tới** — Sửa dữ liệu giỏ và hỗ trợ cấu hình Compose thử. Nối giỏ, ghép phiên và địa chỉ, giữ kho trong giao dịch và giao mã đơn thật cho Quốc.
+- **FE** — Giỏ dùng API. Thiếu tạo đơn từ web, mua ngay thật và lịch sử đơn lấy từ máy chủ.
+- **BE** — Đã có báo giá, tạo và tra đơn, hủy, giữ và trả kho. Hai nhóm route đơn chưa kết thúc phiên bị khóa.
+- **Buổi tới** — Sửa phiên trước, giao bốn trạng thái đơn cho Châu, ghép checkout và chuyển mã đơn thật cho Quốc. [Xem hướng dẫn sau PR #18](bao-cao/tran-cong-huy.md#sau-pr-18).
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -145,9 +144,9 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 [Phiếu FE NC](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-ngoc-chau.md) · [Phiếu BE NC](bao-cao/truong-ngoc-chau.md)
 
-- **FE** — Sổ địa chỉ đã ghép vào CNM, cả 4 bài địa chỉ đạt. Khi chưa có phiên, thao tác trong chế độ xem trước mất sau khi tải lại.
-- **BE** — 6 API địa chỉ đã có. 3/9 bài địa chỉ đạt, 6 lỗi do thiếu tên đăng nhập trong dữ liệu thử. Token cũ của tài khoản khóa vẫn đọc được sổ. Chưa xác nhận thư đến Mailtrap.
-- **Buổi tới** — Sửa `DiaChiTest`, thử lại quyền với Minh Huy. Tạo hai địa chỉ, thay mặc định và xác minh tại checkout sau khi tải lại. Sau đó nối hồ sơ, đánh giá và nhật ký thư.
+- **FE** — Sổ địa chỉ đã có. Trang quản trị email cần dữ liệu nhật ký thật và quyền truy cập.
+- **BE** — Bộ thử địa chỉ đã qua. Còn thiếu bộ gửi một lượt, ghi kết quả từng lượt và thử SMTP trong hộp thử.
+- **Buổi tới** — Đăng ký lớp gửi với Laravel. Cùng Minh Huy, Công Huy, Quốc đối chiếu tám loại thư và trường hợp chưa rõ kết quả. [Xem hướng dẫn sau PR #18](bao-cao/truong-ngoc-chau.md#sau-pr-18).
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -172,9 +171,9 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 [Phiếu FE DQ](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/le-duy-quoc.md) · [Phiếu BE DQ](bao-cao/le-duy-quoc.md)
 
-- **FE** — Mã thanh toán đã vào cả `develop` và `main`. 21/21 bài mô phỏng đạt. Chưa thu tiền thử từ một đơn do Laravel tạo.
-- **BE** — Đã có phiên Checkout, webhook, đối soát, hoàn tiền và quản trị. 2/50 bài đạt, 48 lỗi do hàm tạo người dùng thử thiếu tên đăng nhập.
-- **Buổi tới** — Sửa `taoNguoiDung`, ghép dịch vụ xác nhận thu của Công Huy, kiểm lịch quét với Khang. Thử một đơn VND trên Stripe sandbox, phát lại sự kiện và xác nhận chỉ thu một lần.
+- **FE** — Đã có màn thanh toán và mô phỏng. Cần liên kết mã đơn Laravel và thử Stripe Sandbox.
+- **BE** — Các lỗi tạo người dùng thử đã hết. Có nguồn thông báo thu và hoàn. Cần nối vào điều phối thư.
+- **Buổi tới** — Bàn giao cho Châu hai thông báo, xác nhận đúng người nhận và phát lại không đếm lặp. Giao Huỳnh số tiền kỳ vọng. [Xem hướng dẫn sau PR #18](bao-cao/le-duy-quoc.md#sau-pr-18).
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -199,9 +198,9 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 [Phiếu FE TK](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-van-tho-khang.md) · [Phiếu BE TK](bao-cao/tran-van-tho-khang.md)
 
-- **FE** — Đã ghép chi tiết xe, địa chỉ và Stripe. 82 đường dẫn hiển thị được ở hai kích thước. Chat đang dùng kịch bản cục bộ.
-- **BE** — Docker chạy được, 19/19 bài embedding mô phỏng đạt. SQL truy hồi đã thử độc lập, `/chat/sessions` trả 404. Bộ thử chung cần cấu hình MySQL riêng.
-- **Buổi tới** — Điều phối chạy lại PHPUnit, chốt B01 và bộ câu hỏi độc lập. Mở phiên chat, nạp một nguồn được duyệt và trả một câu có trích dẫn trước khi đo chất lượng và tốc độ.
+- **FE** — Đã khôi phục khung trang và huy hiệu giỏ. Cần chạy liên thông với đơn và nhật ký thật.
+- **BE** — Docker có API, DB và cấu hình scheduler. Thiếu mẫu thư ở môi trường thử và thiếu dịch vụ nhận job.
+- **Buổi tới** — Sửa Docker thử trước, ghép worker sau khi có bộ gửi, chạy lại các ca lỗi và tổng hợp SHA, bằng chứng cho Châu. [Xem hướng dẫn sau PR #18](bao-cao/tran-van-tho-khang.md#sau-pr-18).
 
 **Kế hoạch và tiêu chí bàn giao**
 
