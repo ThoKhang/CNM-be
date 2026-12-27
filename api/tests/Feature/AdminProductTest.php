@@ -53,13 +53,17 @@ class AdminProductTest extends TestCase
     #[DataProvider('denied')]
     public function test_access(?string $role, bool $active, int $status): void
     {
-        if ($role) {
-            $this->login($role, $active);
-        }
         foreach (['GET', 'POST', 'GET/11', 'PATCH/11', 'DELETE/11', 'GET/99999999'] as $route) {
+            // Mỗi yêu cầu cần phiên riêng vì EnsureUserIsActive hủy phiên bị khóa.
+            if ($role) {
+                $this->login($role, $active);
+            }
             [$verb, $suffix] = array_pad(explode('/', $route), 2, null);
             $this->json($verb, self::URL.($suffix ? '/'.$suffix : ''))->assertStatus($status)
                 ->assertJsonStructure(['message', 'code', 'errors', 'request_id']);
+            if (! $active) {
+                $this->assertGuest('sanctum');
+            }
         }
     }
 
