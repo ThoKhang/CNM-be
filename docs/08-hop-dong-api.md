@@ -431,6 +431,26 @@ Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu
 | CH → TK | `traDonCuaToi` | Chủ từ phiên máy chủ và mã đơn. Chỉ trả trạng thái an toàn qua mẫu cố định |
 | CH, DQ, DH → NH | Đơn, thu, hoàn, tồn | Dùng thống nhất ngày và trạng thái để không đếm lặp khi nối nhiều dòng |
 
+#### MH, CH, DQ → NC · BE-MH-6 / H01-10 · Đăng ký và nhận lượt gửi
+
+Trong transaction nghiệp vụ, gọi [MailEventDispatcher](../api/app/Services/MailEventDispatcher.php) với khóa ổn định cho mỗi sự kiện và người nhận. Ví dụ khi xử lý thông báo đã thu tiền của DQ, dùng lại cùng `ma_thong_bao` nếu thông báo được phát lại.
+
+```php
+$dispatcher->register(
+    maSuKien: 'da_thu:'.$thongBao->ma_thong_bao,
+    loaiSuKien: 'da_thu',
+    maNguoiNhan: (int) $thongBao->du_lieu['ma_nguoi_dung'],
+    duLieu: ['ma_don_hang' => (int) $thongBao->ma_don_hang] + $thongBao->du_lieu,
+);
+```
+
+- `register` trả `true` khi tạo sự kiện và chỉ đẩy [SendMailEvent](../api/app/Jobs/SendMailEvent.php) sau commit. Mã đã có trả `false`, giữ nguyên người nhận, dữ liệu và trạng thái. Job chỉ mang mã sự kiện và số lượt.
+- Dùng mã nghiệp vụ nội bộ cho khóa và loại sự kiện. Với thư xác thực hoặc đặt lại mật khẩu, tham chiếu ID lần cấp mã. Không truyền token, mật khẩu, URL chứa mã hoặc cấu hình SMTP. JSON chỉ nhận số nguyên không âm cho `ma_don_hang`, `ma_yeu_cau`, `ma_yeu_cau_hoan`, `ma_thanh_toan`, `ma_thong_bao`, `ma_ban_ghi`, `so_tien` và giá trị `VND` cho `don_vi_tien_te`.
+- MH khóa dòng `su_kien_gui_mail` và chỉ cấp đúng lượt kế tiếp. Sau khi nhả khóa, job gọi [MailEventSender::guiMotLan](../api/app/Contracts/MailEventSender.php). NC ghi một dòng `lich_su_gui_mail` cho mỗi cặp `ma_su_kien`, `lan_thu` tương ứng với `so_lan_thu` vừa cấp. Hai cột mới cho phép NULL để giữ lịch sử cũ.
+- NC trả [MailSendResult](../api/app/Contracts/MailSendResult.php). `Success` kết thúc thành công. `TemporaryFailure` cho thử lại sau một phút, tối đa ba lượt tính cả lượt đầu. `PermanentFailure` dừng ngay. `Unknown` hoặc ngoại lệ khi gửi chuyển sang `can_kiem_tra`. Khi worker dừng đột ngột ở `dang_gui`, cần đối soát trước khi xử lý tiếp.
+
+Bước 1 kiểm thử bằng bộ gửi mô phỏng. Trước khi chạy worker gửi thật, NC cần đăng ký lớp triển khai `MailEventSender` trong Laravel. Các luồng gửi email hiện có vẫn hoạt động độc lập.
+
 #### CH → DH · BE-DH-6 / H03-10 · Ghi lịch sử kho
 
 Laravel tự inject [InventoryMovementService](../api/app/Services/Inventory/InventoryMovementService.php) vào constructor của service đơn hàng. Không có endpoint ghi sổ.
