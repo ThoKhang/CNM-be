@@ -495,6 +495,21 @@ Bước 1 kiểm thử bằng bộ gửi mô phỏng. Trước khi chạy worker
 
 **Điểm cần xử lý sau PR #18.** Nếu thao tác đẩy job sau commit thất bại, sự kiện vẫn tồn tại và đăng ký trùng sẽ trả `false`. Theo dõi cả lượt đầu và lượt thử lại ở [phiếu Minh Huy](bao-cao/pham-minh-huy.md#sau-pr-18). [Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) triển khai bộ gửi. [Công Huy](bao-cao/tran-cong-huy.md#sau-pr-18) đối chiếu mã lịch sử đơn. [Quốc](bao-cao/le-duy-quoc.md#sau-pr-18) xác định chủ đơn cho cả thông báo hoàn tiền. Ví dụ `da_thu` ở trên chỉ áp dụng khi dữ liệu có mã người dùng.
 
+##### Khôi phục sự kiện gửi thư bị kẹt
+
+Lệnh `mail:recover-stuck` gọi `MailEventDispatcher::recoverStuckEvents()` để quét bảng `su_kien_gui_mail` theo lô và khôi phục cả lượt đầu lẫn lượt thử lại bị mất sau commit.
+
+Sau khi chạy migration, bật Laravel Scheduler bằng `php artisan schedule:work` hoặc cron gọi `php artisan schedule:run` mỗi phút. [Lệnh khôi phục](../api/app/Console/Commands/RecoverStuckMailEvents.php) chạy mỗi phút với `withoutOverlapping()`. Có thể chạy thủ công bằng `php artisan mail:recover-stuck`. Số sự kiện in ra gồm cả các bản ghi chuyển sang đối soát hoặc hết lượt.
+
+| Trạng thái | Điều kiện theo UTC | Xử lý |
+| --- | --- | --- |
+| `cho_xu_ly` | Chưa nhận lượt nào, `lan_gui_cuoi_luc` là NULL và đã đủ 60 giây từ `ngay_tao` | Đẩy lại job lượt 1 |
+| `cho_thu_lai` | Đến `thu_lai_luc`, được đặt một phút sau khi `finish()` ghi nhận lỗi tạm. Dữ liệu cũ thiếu mốc này dùng `lan_gui_cuoi_luc` cộng 60 giây | Đẩy job lượt `so_lan_thu + 1`. Nếu đã đủ 3 lượt, chuyển sang `that_bai_vinh_vien` |
+| `dang_gui` | Đã đủ 180 giây từ `lan_gui_cuoi_luc`. Nếu mốc này là NULL, dùng `ngay_tao` | Chuyển sang `can_kiem_tra` ở mọi lượt. Đối soát với NC vì SMTP có thể đã nhận thư. Không tự động gửi lại |
+| `thanh_cong`, `can_kiem_tra`, `that_bai_vinh_vien` | Mọi thời điểm | Bỏ qua |
+
+Mỗi sự kiện được kiểm tra lại dưới khóa dòng trong transaction. Hai trạng thái chờ chỉ được đẩy lại khi `dispatch_lai_sau` là NULL hoặc đã đến hạn. Trước khi commit, MH đặt mốc này cách hiện tại 60 giây để lần quét tiếp theo tránh đẩy trùng. Job chỉ được đẩy sau commit. Nếu job cũ vẫn còn trong hàng đợi, chỉ một job nhận được quyền gửi cùng lượt qua `claim()`. Chỉ `claim()` tăng `so_lan_thu` và xóa hai mốc chờ. Kết quả `finish()` đến muộn không ghi đè trạng thái đã chuyển sang đối soát.
+
 #### CH → DH · BE-DH-6 / H03-10 · Ghi lịch sử kho
 
 Laravel tự inject [InventoryMovementService](../api/app/Services/Inventory/InventoryMovementService.php) vào constructor của service đơn hàng. Không có endpoint ghi sổ.

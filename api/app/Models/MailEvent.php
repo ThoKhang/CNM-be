@@ -35,6 +35,8 @@ class MailEvent extends Model
         'du_lieu_an_toan' => 'array',
         'so_lan_thu' => 'integer',
         'lan_gui_cuoi_luc' => 'datetime',
+        'thu_lai_luc' => 'datetime',
+        'dispatch_lai_sau' => 'datetime',
         'ngay_tao' => 'datetime',
     ];
 }

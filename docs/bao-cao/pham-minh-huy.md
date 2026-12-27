@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đăng nhập, đổi mật khẩu và xác minh email đã nối API. [PR #18](https://github.com/ThoKhang/CNM-be/pull/18) đạt 7/7 ca điều phối. Hai trường hợp mất tác vụ chưa được xử lý. |
+| Trạng thái | Đăng nhập, đổi mật khẩu và xác minh email đã nối API. Sau 7/7 ca điều phối ở [PR #18](https://github.com/ThoKhang/CNM-be/pull/18), nhánh `featurebe/minhhuy-hangdoimail` đã đạt 19/19 ca, gồm 2 ca khôi phục sau lỗi ghi queue `database` thật trên MySQL ở lượt đầu và lượt thử lại. Bộ gửi được mô phỏng. |
 | Người duyệt đề xuất | Trương Ngọc Châu (NC) |
 | Tên dùng trên nhánh | `minhhuy` |
 | Nhánh BE mẫu | `featurebe/minhhuy-khoiphucmail` |
@@ -24,12 +24,12 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 [MailEventDispatcher](../../api/app/Services/MailEventDispatcher.php) dùng khóa sự kiện và khóa dòng khi cấp lượt. [SendMailEvent](../../api/app/Jobs/SendMailEvent.php) chỉ gọi bộ gửi một lần. [Bảy ca có sẵn](../../api/tests/Feature/MailEventDispatcherTest.php) đã đạt 71 lần xác nhận. Giữ các kiểm tra trùng, rollback, giới hạn lượt và tranh khóa khi sửa.
 
-**Tái hiện trên MySQL thử.** Viết thêm hai bài tích hợp dùng kết nối queue `database` và bộ gửi mô phỏng. Trong phạm vi mỗi bài, trỏ riêng kết nối queue thử sang tên bảng giả không tồn tại tại thời điểm cần mô phỏng lỗi. Khôi phục cấu hình trong `finally`. Giữ bảng `jobs` thật nguyên vẹn. `Queue::fake()` đơn thuần sẽ bỏ qua lỗi ghi DB.
+**Đã kiểm chứng trên MySQL thử.** Hai bài tích hợp dùng queue `database` trên `shop_xe_dap_test` và bộ gửi mô phỏng. Mỗi bài dùng tên hàng đợi riêng, tạm trỏ kết nối tới bảng không tồn tại và xác nhận MySQL trả lỗi 1146 khi ghi job sau commit. Khối `finally` khôi phục cấu hình bảng `jobs`. Sau khi dịch đồng hồ kiểm thử qua hạn, gọi `recoverStuckEvents()` hai lần liên tiếp rồi chạy `queue:work database --once` trên hàng đợi riêng. Mỗi ca chỉ tạo một job phục hồi.
 
-| Tình huống | Đã tái hiện | Sau khi sửa cần chứng minh |
+| Tình huống | Đã tái hiện | Kết quả sau khôi phục |
 | --- | --- | --- |
-| Lưu sự kiện, đẩy job đầu thất bại | `cho_xu_ly`, số lượt 0, đăng ký lại cùng mã trả `false`, không có job | Khi queue hoạt động lại, lượt 1 được nhận đúng một lần mà không cần khách thao tác lại |
-| Bộ gửi trả `TemporaryFailure`, đẩy lượt 2 thất bại | `cho_thu_lai`, số lượt 1, không có job | Trước hạn 60 giây chưa gửi. Sau hạn phục hồi lượt 2, giữ nguyên mã và số lần đã gửi |
+| `register()` lưu sự kiện, đẩy job đầu thất bại | `cho_xu_ly`, số lượt 0, đăng ký lại cùng mã trả `false`, không có job | Sau 61 giây, worker gọi bộ gửi đúng một lần cho cùng mã. Kết thúc ở `thanh_cong`, số lượt 1 |
+| Bộ gửi trả `TemporaryFailure`, `finish()` đẩy lượt 2 thất bại | `cho_thu_lai`, số lượt 1, không có job | Giây 59 chưa phục hồi. Sau `thu_lai_luc`, worker gọi bộ gửi đúng một lần cho lượt 2 cùng mã. Kết thúc ở `thanh_cong`, số lượt 2 |
 
 **Cách triển khai đề xuất**
 
@@ -174,7 +174,7 @@ Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm cập n
   - Tại mốc `origin/develop` (`54400cf`), API quản trị người dùng chưa có. Phạm vi B02 gồm CRUD, khóa/mở, ngăn tự nâng quyền và khóa admin cuối, lấy lịch sử qua dịch vụ CH và kiểm tra tài khoản đã có đơn.
 - [ ] **BE-MH-5 · 02/01** — **Hai ca bổ sung cho đơn hàng còn lỗi. Bộ phiên gốc đã qua.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
 
-- [ ] **BE-MH-6 · 24–26/12 và 02/01** — **Đã có điều phối, còn phục hồi khi đẩy tác vụ thất bại.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Tạo cơ chế H01-10 với khóa sự kiện, chỉ thử lại lỗi tạm thời tối đa 3 lần gửi tính cả lần đầu. Đưa lần gửi không rõ kết quả vào hàng kiểm tra. Giao hợp đồng job cho NC ngày 26/12, đối chiếu đủ thư ngày 02/01.
+- [ ] **BE-MH-6 · 24–26/12 và 02/01** — **Đã kiểm thử điều phối và khôi phục H01-10, gồm [hai ca lỗi ghi queue sau commit](#sau-pr-18) trên MySQL.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Hàng đợi khóa theo sự kiện, chỉ thử lại lỗi tạm thời, tối đa 3 lượt tính cả lần đầu. Mỗi phút, `mail:recover-stuck` gọi `recoverStuckEvents()` trên bảng `su_kien_gui_mail` để đẩy lại job chờ bị mất. Thư chưa rõ kết quả hoặc ở `dang_gui` đủ 180 giây chuyển sang `can_kiem_tra` để đối soát. Đã ghi [hợp đồng job cho NC](../08-hop-dong-api.md#loi-gui-mail) theo mốc bàn giao 26/12. Còn ghép bộ gửi của NC và đối chiếu đủ thư ngày 02/01.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -195,7 +195,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Phạm Minh Huy qua
 - [ ] **BE-MH-T2** — Link đã dùng hoặc quá hạn không thể dùng lần nữa. Không gộp tự động hai tài khoản cùng email từ callback.
 - [x] **BE-MH-T3** — Khách nhận 401, user nhận 403 khi gọi admin và vẫn đọc được hồ sơ. Tài khoản bị khóa mất phiên ngay khi gọi API, cookie cũ vẫn nhận 401 sau mở khóa.
 
-- [ ] **BE-MH-T4** — Chạy hai worker cùng sự kiện. Chỉ một worker nhận việc. Mô phỏng lỗi tạm, thành công và lỗi không rõ kết quả, lưu số lần và kết luận theo mã sự kiện.
+- [x] **BE-MH-T4** — Hai tiến trình MySQL tranh cùng một sự kiện, chỉ một tiến trình nhận lượt hoặc đẩy lại job trong cùng khoảng chờ. Đã kiểm tra kết quả thành công, lỗi tạm, lỗi chưa rõ, mất job, dừng giữa lượt và kết quả đến muộn bằng bộ gửi mô phỏng.
 
 **Bằng chứng cần có** — Danh sách route và middleware, kết quả test auth/RBAC, mẫu JSON đã ẩn dữ liệu và xác nhận OAuth thật từ hai provider.
 
@@ -222,6 +222,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-MH-T2 · phần email · 26/12/2026 | Khách đăng ký, xác thực và gửi lại trên `shop_xe_dap_test`, mô phỏng mail bằng `Mail::fake()`. Chạy `docker compose exec -T api php vendor/bin/phpunit --filter EmailVerificationTest` | Mã dùng một lần, đúng mục đích, hạn 60 phút, gửi lại cách nhau ít nhất 60 giây | Đạt 7/7 ca, 97 kiểm tra. Mã cũ, đã dùng, hết hạn hoặc sai mục đích trả 422. Gửi quá nhanh trả 429 kèm `Retry-After` | Đạt phần BE-MH-3 cho K01-06, K01-07. Chưa đánh giá ghép tài khoản OAuth trong nhóm test này | [EmailVerificationTest](../../api/tests/Feature/EmailVerificationTest.php) · [Hợp đồng API](../08-hop-dong-api.md) |
 | BE-MH-T3 · 25/12/2026 | Thử API quản trị và khóa tài khoản | Theo T3 ở trên | 401 và 403 đúng ở quản trị thanh toán, token cũ vẫn đọc được địa chỉ | Còn lỗi | Xem kết quả chung |
 | BE-MH-T4 · Mailtrap bước 1 · 27/12/2026 | Hai tiến trình PHP tranh một sự kiện trên MySQL `shop_xe_dap_test`. Mô phỏng `guiMotLan` | Chỉ một lượt được cấp, thư thành công không phát lại, dữ liệu nhạy cảm không vào job hoặc log | 7/7 ca, 71 kiểm tra. Chỉ thử lại lỗi tạm thời, tối đa 3 lượt. Mất phản hồi chuyển sang `can_kiem_tra` | Đạt phần điều phối. Chưa ghép bộ gửi của NC hoặc gửi SMTP thật | [MailEventDispatcherTest](../../api/tests/Feature/MailEventDispatcherTest.php) · [Hợp đồng nội bộ](../08-hop-dong-api.md) |
+| BE-MH-T4 · H01-10 · Khôi phục · 27/12/2026 | Chạy migration, rollback riêng migration khôi phục và áp dụng lại trên `shop_xe_dap_test`. Chạy `php artisan test --filter=MailEventDispatcherTest` và chạy toàn bộ kiểm thử với `compose.cart-test.yaml` | Quét trùng chỉ đẩy một job sau commit, tôn trọng mốc 60 giây và giới hạn 3 lượt. Thư đang gửi đủ 180 giây chuyển sang `can_kiem_tra` kể cả lượt 3, bỏ qua kết quả đến muộn | 17/17 ca mail, 165 kiểm tra. Toàn bộ 356/356 ca, 3.460 kiểm tra. Pint đạt | Đạt trên MySQL với hai tiến trình PHP, mô phỏng hàng đợi và bộ gửi. Chưa gửi SMTP thật | [Lệnh khôi phục](../../api/app/Console/Commands/RecoverStuckMailEvents.php) · [Điều phối](../../api/app/Services/MailEventDispatcher.php) · [Kiểm thử](../../api/tests/Feature/MailEventDispatcherTest.php) |
+| BE-MH-T4 · H01-10 · Queue MySQL · 27/12/2026 | `php artisan test --filter=MailEventDispatcherTest` và `php vendor/bin/pint --test` trên `shop_xe_dap_test` | Phục hồi lượt 1 sau lỗi ghi ở `register()` và lượt 2 sau lỗi ghi ở `finish()`. Giữ đúng số lượt, không để lại job thử | 19/19 ca, 210 kiểm tra, gồm 2 ca với queue `database` thật. Cả hai sự kiện đạt `thanh_cong`. Không còn job thử trong `jobs` hoặc `failed_jobs`. Pint đạt 183 tệp | Đạt với bộ gửi mô phỏng, chưa gửi SMTP thật | [MailEventDispatcherTest](../../api/tests/Feature/MailEventDispatcherTest.php) |
 | BE-MH-T3 · một phần · 25/12/2026 | Dùng token đã cấp rồi khóa tài khoản thử | Không trả dữ liệu cá nhân | Giỏ 403, địa chỉ 200 | Lỗi quyền | [Các route](../../api/routes/api.php) |
 | BE-MH-T3 · 27/12/2026 | Khóa admin, gọi quản trị thanh toán rồi mở khóa và đọc `/me` với phiên cũ | 403 có mã truy vết, sau đó 401 | 403 thiếu `request_id`, sau mở khóa trả 200 | Lỗi | [Ca quản trị](../../api/tests/Feature/AuthSessionTest.php#L152) |
 | BE-MH-T3 · 27/12/2026 | Khách hàng gọi quản trị thanh toán | 403 đủ cấu trúc | Thiếu `errors` và `request_id` | Lỗi | [Ca khách hàng](../../api/tests/Feature/AuthSessionTest.php#L182) |
