@@ -166,10 +166,10 @@ NH chốt origin FE, TK giao MySQL và hai tệp SQL khởi tạo, NC nhận s�
 Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm cập nhật đến 27/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
 
 - [ ] **BE-MH-1 · 20–21/12** — **Nền tảng và MySQL thử đã chạy, cần kiểm đủ cấu hình còn lại.** Dựng lại API từ bản sao mới, kiểm health, Sanctum, session, cache, queue và DB test theo [hướng dẫn](../10-cai-dat-mysql.md). Kiểm model nguoi_dung, ánh xạ tai_khoan_mang_xa_hoi và ma_xac_thuc. Viết migration bổ sung ten_dang_nhap. Ánh xạ tên khóa tiếng Việt, seed đủ vai trò. Điều phối thứ tự FK.
-- [ ] **BE-MH-2 · 22–24/12** — **Các ca phiên quản trị cũ đã qua, còn OAuth thật và hai nhóm đơn.** Đăng ký, đăng nhập bằng tên hoặc email chuẩn hóa, băm mật khẩu, tái tạo và hủy phiên. Kiểm hoạt động và quyền admin ở BE. Thử Socialite với từng provider, callback có session và state.
+- [ ] **BE-MH-2 · 22–24/12** — **Đã kiểm tra phiên quản trị và hai nhóm đơn trên nhánh phân quyền, còn OAuth thật.** Đăng ký, đăng nhập bằng tên hoặc email chuẩn hóa, băm mật khẩu, tái tạo và hủy phiên. Kiểm hoạt động và quyền admin ở BE. Thử Socialite với từng provider, callback có session và state.
 - [ ] **BE-MH-3 · 25–26/12** — **Đã có API đổi mật khẩu và gửi thư trực tiếp. Còn ghép hàng đợi.** Làm xác thực, gửi lại, quên, reset token có hạn dùng một lần và đổi mật khẩu. Gắn provider chỉ khi chứng minh quyền, chặn liên kết trùng và gỡ phương thức cuối. Không lưu token gốc.
 - [ ] **BE-MH-4 · 27–28/12** — **Chưa có API.** CRUD theo B02, khóa/mở, không tự nâng quyền, chặn khóa admin cuối. Lấy lịch sử qua dịch vụ CH. Kiểm quy tắc khi tài khoản có đơn.
-- [ ] **BE-MH-5 · 02/01** — **Hai ca bổ sung cho đơn hàng còn lỗi. Bộ phiên gốc đã qua.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
+- [ ] **BE-MH-5 · 02/01** — **Đã kiểm tra lỗi 403 và hủy phiên trên cả đơn khách hàng và đơn quản trị.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
 
 - [ ] **BE-MH-6 · 24–26/12 và 02/01** — **Đã có điều phối, còn phục hồi khi đẩy tác vụ thất bại.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Tạo cơ chế H01-10 với khóa sự kiện, chỉ thử lại lỗi tạm thời tối đa 3 lần gửi tính cả lần đầu. Đưa lần gửi không rõ kết quả vào hàng kiểm tra. Giao hợp đồng job cho NC ngày 26/12, đối chiếu đủ thư ngày 02/01.
 
@@ -190,7 +190,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Phạm Minh Huy qua
 
 - [ ] **BE-MH-T1** — Đăng ký hai username trùng sau chuẩn hóa bị từ chối. Mật khẩu không xuất hiện trong JSON.
 - [ ] **BE-MH-T2** — Link đã dùng hoặc quá hạn không thể dùng lần nữa. Không gộp tự động hai tài khoản cùng email từ callback.
-- [ ] **BE-MH-T3** — Khách nhận 401, user nhận 403 khi gọi admin. Tài khoản khóa bị chặn cả trên phiên cũ.
+- [x] **BE-MH-T3** — Khách nhận 401, user nhận 403 khi gọi admin và vẫn đọc được hồ sơ. Tài khoản bị khóa mất phiên ngay khi gọi API, cookie cũ vẫn nhận 401 sau mở khóa.
 
 - [ ] **BE-MH-T4** — Chạy hai worker cùng sự kiện. Chỉ một worker nhận việc. Mô phỏng lỗi tạm, thành công và lỗi không rõ kết quả, lưu số lần và kết luận theo mã sự kiện.
 
@@ -222,6 +222,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-MH-T3 · một phần · 25/12/2026 | Dùng token đã cấp rồi khóa tài khoản thử | Không trả dữ liệu cá nhân | Giỏ 403, địa chỉ 200 | Lỗi quyền | [Các route](../../api/routes/api.php) |
 | BE-MH-T3 · 27/12/2026 | Khóa admin, gọi quản trị thanh toán rồi mở khóa và đọc `/me` với phiên cũ | 403 có mã truy vết, sau đó 401 | 403 thiếu `request_id`, sau mở khóa trả 200 | Lỗi | [Ca quản trị](../../api/tests/Feature/AuthSessionTest.php#L152) |
 | BE-MH-T3 · 27/12/2026 | Khách hàng gọi quản trị thanh toán | 403 đủ cấu trúc | Thiếu `errors` và `request_id` | Lỗi | [Ca khách hàng](../../api/tests/Feature/AuthSessionTest.php#L182) |
+| BE-MH-T3 · BE-MH-2, BE-MH-5, BE-MH-6 · 27/12/2026 | Nhánh `featurebe/minhhuy-phanquyen`, MySQL `shop_xe_dap_test`. Đăng nhập, khóa admin, gọi từng API `/api/v1/admin/payments`, `/api/v1/admin/products`, `/api/v1/admin/orders` rồi mở khóa và dùng lại cookie cũ. Thử riêng với khách và khách hàng đang hoạt động | Khách nhận 401. Cả hai trường hợp 403 trả `KHONG_CO_QUYEN`, đủ `message`, `code`, `errors`, `request_id` khớp header `X-Request-Id` | Hệ thống hủy ngay phiên của tài khoản bị khóa. Cookie cũ gọi `/api/v1/me` nhận 401 sau mở khóa. Khách hàng thiếu quyền giữ nguyên cookie và đọc đúng hồ sơ với 200. Admin hoạt động nhận 200 | Đạt 21/21 ca AuthSessionTest, 371 kiểm tra, gồm cả đăng xuất | [Kiểm thử phiên](../../api/tests/Feature/AuthSessionTest.php) · [Xử lý lỗi](../../api/bootstrap/app.php) |
+| BE-MH-T3 · Hồi quy · 27/12/2026 | Kiểm tra `php artisan route:list -vv --path=api/v1/admin`. Chạy PHPUnit trong `compose.cart-test.yaml` với `CART_MYSQL_TESTS=1`, chép thêm `/source/resources` vào container thử | `Authenticate → EnsureUserIsActive → ChiQuanTri → SubstituteBindings` trên mọi route quản trị. Giữ kiểm tra quyền token đơn hàng | 16/16 route đúng thứ tự. Nhóm phiên, sản phẩm quản trị, địa chỉ, giỏ hàng và đặt hàng đạt 120/120 ca, 1.676 kiểm tra. Toàn bộ đạt 353/353 ca, 3.569 kiểm tra | Đạt. `php vendor/bin/pint --test bootstrap/app.php routes/api.php` đạt cả hai tệp | [Route API](../../api/routes/api.php) · [AdminProductTest](../../api/tests/Feature/AdminProductTest.php) |
 
 ### Bước 3.2 · 26/12/2026
 
