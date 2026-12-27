@@ -11,7 +11,10 @@ class ChiQuanTri
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->vai_tro === 'admin', 403);
+        $nguoiDung = $request->user();
+        if (! $nguoiDung || $nguoiDung->getAttribute('vai_tro') !== 'admin' || ! $nguoiDung->getAttribute('trang_thai_hoat_dong')) {
+            abort(403);
+        }
 
         return $next($request);
     }

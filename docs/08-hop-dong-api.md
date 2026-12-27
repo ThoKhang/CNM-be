@@ -309,6 +309,79 @@ Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển
 }
 ```
 
+### Quản trị sản phẩm · BE-DH-2 · A06-01 đến A06-11
+
+Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu Sanctum và tài khoản admin đang hoạt động. Gửi `Accept: application/json`, khi ghi dùng `Content-Type: application/json`. Swagger local tại `/api/documentation`, nhóm **Quản trị sản phẩm**.
+
+| Method | Đường dẫn | Thành công |
+| --- | --- | --- |
+| GET | `/admin/products` | 200, danh sách gồm cả mẫu ngừng bán và chưa có SKU |
+| GET | `/admin/products/{id}` | 200, chi tiết theo ID sản phẩm |
+| POST | `/admin/products` | 201, chi tiết mới và giá trị mặc định đã đọc lại từ DB |
+| PATCH | `/admin/products/{id}` | 200, chi tiết sau cập nhật |
+| DELETE | `/admin/products/{id}` | 204, không có body |
+
+**Danh sách**. Ví dụ `GET /api/v1/admin/products?q=dh01&trang_thai_ban=1&noi_bat=0&sort=gia_tang&page=1&per_page=12`. Các điều kiện kết hợp bằng AND. Từ khóa `q` tối đa 280 ký tự tìm chuỗi con trong tên hoặc slug, coi % và _ là ký tự thường. `ma_danh_muc`, `ma_thuong_hieu` lọc theo ID chính xác. Hai cờ nhận 0 hoặc 1. `sort` nhận `moi_nhat` (mặc định), `gia_tang`, `gia_giam`, `ten_tang`. Khi bằng nhau, sắp theo ID cùng chiều. Giá lọc thứ tự là giá cơ bản. `page` từ 1 đến 2147483647, mặc định 1. `per_page` từ 1 đến 50, mặc định 12. Tham số lạ trả 422.
+
+```json
+{
+  "data": [{
+    "ma_san_pham": "31", "ten_san_pham": "Xe địa hình DH01", "duong_dan_tinh": "xe-dia-hinh-dh01",
+    "ma_danh_muc": "2", "ma_thuong_hieu": "1", "gia_co_ban": 7500000,
+    "danh_muc": {"ma_danh_muc": "2", "ten_danh_muc": "Đường phố"},
+    "thuong_hieu": {"ma_thuong_hieu": "1", "ten_thuong_hieu": "VELO7"},
+    "anh_dai_dien": null, "so_bien_the": 0, "trang_thai_ban": true, "noi_bat": false
+  }],
+  "meta": {"page": 1, "per_page": 12, "total": 1, "last_page": 1}
+}
+```
+
+**Tạo**. Năm trường đầu bắt buộc. Thay ID ví dụ bằng danh mục và hãng đang tồn tại. Tên tối đa 255 ký tự, không toàn khoảng trắng. Slug duy nhất, tối đa 280 ký tự, khớp `^[a-z0-9]+(-[a-z0-9]+)*$`. Giá nguyên VND từ 0 đến 99999999999999. Mô tả tối đa 65535 byte UTF-8, thông số là object, cả hai mặc định null. Cờ bán mặc định true, nổi bật mặc định false, chỉ nhận boolean JSON.
+
+```json
+{
+  "ten_san_pham": "Xe địa hình DH01",
+  "duong_dan_tinh": "xe-dia-hinh-dh01",
+  "ma_danh_muc": "2",
+  "ma_thuong_hieu": "1",
+  "gia_co_ban": 7500000,
+  "mo_ta_chi_tiet": "Xe dùng cho đường hỗn hợp.",
+  "thong_so_ky_thuat": {"phanh": "Đĩa"},
+  "trang_thai_ban": true,
+  "noi_bat": false
+}
+```
+
+**Chi tiết, tạo và sửa** trả một object trong `data`. ID và thời gian dưới đây minh họa một lần tạo.
+
+```json
+{
+  "data": {
+    "ma_san_pham": "31", "ten_san_pham": "Xe địa hình DH01", "duong_dan_tinh": "xe-dia-hinh-dh01",
+    "ma_danh_muc": "2", "ma_thuong_hieu": "1", "gia_co_ban": 7500000,
+    "danh_muc": {"ma_danh_muc": "2", "ten_danh_muc": "Đường phố"},
+    "thuong_hieu": {"ma_thuong_hieu": "1", "ten_thuong_hieu": "VELO7"},
+    "anh_dai_dien": null, "so_bien_the": 0, "trang_thai_ban": true, "noi_bat": false,
+    "mo_ta_chi_tiet": "Xe dùng cho đường hỗn hợp.", "thong_so_ky_thuat": {"phanh": "Đĩa"},
+    "ngay_tao": "2026-12-26T16:30:00.000000Z", "ngay_cap_nhat": "2026-12-26T16:30:00.000000Z"
+  }
+}
+```
+
+**PATCH** gửi ít nhất một trường trong mẫu tạo, ví dụ `{"gia_co_ban":0,"mo_ta_chi_tiet":null,"trang_thai_ban":false}`. Trường bỏ qua giữ nguyên. Gửi null để xóa mô tả hoặc thông số. Gửi object để thay toàn bộ thông số, kể cả `{}`. Không ghi ID sản phẩm, thời gian, giá SKU, tồn hoặc giá lịch sử đơn. Ngừng bán ẩn mẫu khỏi chi tiết và gợi ý công khai. Bật lại vẫn cần hãng, cây danh mục hiển thị và SKU đang bán theo BE-DH-1.
+
+**Lỗi**. Khách chưa đăng nhập nhận 401, user thường hoặc admin bị khóa nhận 403, ID không tồn tại nhận 404. Ví dụ 422 khi gửi giá âm.
+
+```json
+{"message":"Dữ liệu sản phẩm không hợp lệ.","code":"DU_LIEU_KHONG_HOP_LE","errors":{"gia_co_ban":["Giá phải từ 0 đến 99999999999999 VND."]},"request_id":"277cbd45-9994-49ba-84a4-80501d6b7f20"}
+```
+
+**DELETE** chỉ xóa mẫu chưa được tham chiếu. Khóa ngoại InnoDB chặn xóa khi còn SKU, ảnh hoặc nguồn tri thức, kể cả liên kết phát sinh đồng thời. Dữ liệu được giữ nguyên. Ví dụ 409.
+
+```json
+{"message":"Sản phẩm đã có dữ liệu liên quan. Vui lòng chuyển sang ngừng bán.","code":"SAN_PHAM_DANG_SU_DUNG","errors":{},"request_id":"57d35917-0eb6-46d3-8d82-c6b9b7957688"}
+```
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.
@@ -357,6 +430,79 @@ Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển
 | NH → TK | `locBienThe` | Cùng quy tắc hiển thị, màu, size, giá và trạng thái kho. Trả danh sách ID hợp lệ trước xếp hạng. So tập ứng viên trên cùng bộ lọc trước khi giới hạn số thẻ |
 | CH → TK | `traDonCuaToi` | Chủ từ phiên máy chủ và mã đơn. Chỉ trả trạng thái an toàn qua mẫu cố định |
 | CH, DQ, DH → NH | Đơn, thu, hoàn, tồn | Dùng thống nhất ngày và trạng thái để không đếm lặp khi nối nhiều dòng |
+
+#### CH → DH · BE-DH-6 / H03-10 · Ghi lịch sử kho
+
+Laravel tự inject [InventoryMovementService](../api/app/Services/Inventory/InventoryMovementService.php) vào constructor của service đơn hàng. Không có endpoint ghi sổ.
+
+```php
+use App\Models\DonHang;
+use App\Models\InventoryMovement;
+use App\Models\ProductVariant;
+use App\Services\Inventory\InventoryMovementService;
+use Illuminate\Support\Facades\DB;
+
+// Trong lớp của CH
+public function __construct(private readonly InventoryMovementService $kho) {}
+```
+
+Chữ ký trả về [InventoryMovement](../api/app/Models/InventoryMovement.php) đã lưu trong giao dịch hiện tại, hoặc dòng cũ khi gọi lại hợp lệ.
+
+```php
+public function ghiBienDong(
+    mixed $maBienThe,
+    string $loaiBienDong,
+    mixed $soLuongTruoc,
+    mixed $soLuongThayDoi,
+    mixed $soLuongSau,
+    mixed $maDonHang = null,
+    mixed $maNguoiThucHien = null,
+    ?string $ghiChu = null,
+): InventoryMovement
+```
+
+Năm tham số đầu bắt buộc. Các vị trí `mixed` được kiểm kiểu trực tiếp để chặn PHP tự đổi số thực hoặc boolean. ID phải là `int` dương hoặc chuỗi chữ số thập phân dương không có số 0 đầu, trong BIGINT UNSIGNED, có bản ghi tương ứng. Ba số lượng phải là `int` trong INT có dấu, trước và sau không âm, thay đổi khác 0, sau = trước + thay đổi. Ghi chú UTF-8 tối đa 65.535 byte.
+
+| Loại | Thay đổi | Mã đơn | Người thực hiện và ghi chú |
+| --- | --- | --- | --- |
+| giu_hang | Âm | Bắt buộc | Có thể bỏ cả hai |
+| tra_hang | Dương | Bắt buộc | Có thể bỏ cả hai khi tự động trả |
+| nhap_hang | Dương | null | Admin đang hoạt động, ghi chú tùy chọn |
+| dieu_chinh | Tăng hoặc giảm | null | Admin đang hoạt động, lý do có ký tự ngoài khoảng trắng |
+
+**Trình tự bên CH**. Dùng cùng connection MySQL mặc định của Laravel. Trong `DB::transaction`, khi đặt kiểm khóa yêu cầu theo chủ và nội dung, trả đơn cũ nếu trùng hợp lệ, từ chối khi khác. Khi hủy hoặc hết hạn khóa đơn và kiểm lại trạng thái, chỉ trả phần đã giữ chưa hoàn. Khóa toàn bộ SKU theo ID số tăng dần bằng `orderBy('ma_bien_the')->lockForUpdate()`. Gộp các dòng cùng SKU trước khi cập nhật. Không gọi dịch vụ ngoài khi giữ khóa.
+
+Ví dụ cho một SKU của đơn vừa tạo hoặc đã khóa. Hai callback do CH cung cấp, chạy dưới khóa đơn. `$canXuLy` kiểm tra trạng thái và chống lặp trước khi sửa tồn, `$hoanTat` lưu trạng thái tương ứng. Khi tạo mới, đặt cả bước tạo đơn trong cùng giao dịch. Số lượng dương lấy từ nghiệp vụ đơn đã kiểm, khi trả lấy từ dòng đơn đã giữ.
+
+```php
+// $tra = false khi giữ, true khi hủy hoặc hết hạn
+DB::transaction(function () use ($maDon, $maSku, $qty, $tra, $canXuLy, $hoanTat) {
+    $don = DonHang::query()->lockForUpdate()->findOrFail($maDon);
+    if (! $canXuLy($don, $tra)) {
+        return;
+    }
+    $sku = ProductVariant::query()->lockForUpdate()->findOrFail($maSku);
+    $truoc = $sku->so_luong_ton;
+    if (! is_int($qty) || $qty <= 0 || (! $tra && $truoc < $qty)
+        || ($tra && $qty > 2147483647 - $truoc)) {
+        throw new \DomainException('Số lượng không hợp lệ hoặc không đủ tồn.');
+    }
+    if ($tra) {
+        $sku->increment('so_luong_ton', $qty);
+        $this->kho->ghiBienDong($maSku, 'tra_hang', $truoc, $qty, $truoc + $qty, $maDon);
+    } else {
+        $sku->decrement('so_luong_ton', $qty);
+        $this->kho->ghiBienDong($maSku, 'giu_hang', $truoc, -$qty, $truoc - $qty, $maDon);
+    }
+    $hoanTat($don, $tra);
+});
+```
+
+**Ghi lặp**. Service chỉ ghi sổ cho cả bốn loại. CH cập nhật tồn giữ/trả, DH sẽ cập nhật tồn nhập/điều chỉnh ở nghiệp vụ quản trị riêng. Service đọc lại tồn dưới khóa, yêu cầu bằng số sau kể cả khi gọi lặp. Chỉ xử lý MySQL 1062 của `uq_lich_su_ton_kho_cap_1` theo đơn, SKU và loại. Ba số lượng, người và ghi chú phải giống hệt. Với đơn NULL mỗi lần nhập/điều chỉnh ghi riêng. Nếu đã cập nhật lần hai, số sau cũ sẽ lệch tồn hoặc số liệu mới xung đột. Khi tồn đã thay đổi rồi trở lại cùng giá trị, riêng sổ không thể nhận diện mọi lần xử lý lặp. CH luôn phải chặn từ trạng thái đơn trước khi cập nhật.
+
+**Rollback**. Để exception thoát khỏi closure để Laravel rollback cả đơn, tồn và lịch sử. Chỉ xử lý phản hồi bên ngoài giao dịch. `LogicException` khi thiếu transaction, `InvalidArgumentException` khi sai đầu vào, quan hệ hoặc quyền, `DomainException` khi lệch tồn hoặc xung đột, `RuntimeException` khi lưu bị hủy. Các lỗi DB khác truyền nguyên lên bên gọi, không trả SQL hoặc thông báo DB thô cho khách. Service không commit hay rollback.
+
+**Dữ liệu thử**. Trên MySQL thử riêng đã migrate, chạy `php artisan db:seed --env=testing --class=ProductDemoSeeder`. Mẫu 11 có 101 (`DH01-DEN-M-275`, 6.400.000 VND, tồn 1) và 102 (`DH01-DEN-L-275`, 7.200.000 VND, tồn 0). Khi có API đặt hàng, cho hai khách dùng hai khóa khác nhau đặt cùng lúc mỗi người một chiếc 101. Kỳ vọng một đơn giữ thành công, tồn 0 và một dòng giữ. Test 28 hiện kiểm hai kết nối ghi cùng một biến động của một đơn.
 
 ## 4. Lỗi và cách FE phản hồi
 

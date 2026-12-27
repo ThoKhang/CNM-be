@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\AuthSessionController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
@@ -63,6 +64,15 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::controller(AdminProductController::class)->prefix('products')->name('products.')
+            ->where(['product' => '[1-9][0-9]{0,19}'])->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{product}', 'show')->name('show');
+                Route::patch('/{product}', 'update')->name('update');
+                Route::delete('/{product}', 'destroy')->name('destroy');
+            });
+
         Route::get('/payments', [QuanTriThanhToanController::class, 'index'])->name('payments.index');
         Route::get('/payments/summary', [QuanTriThanhToanController::class, 'summary'])->name('payments.summary');
         Route::get('/payments/{id}', [QuanTriThanhToanController::class, 'show'])->whereNumber('id')->name('payments.show');
