@@ -27,10 +27,13 @@ final class AdminProductError
                 $variant => 'Không tìm thấy sản phẩm hoặc biến thể.',
                 default => 'Không tìm thấy sản phẩm.',
             }],
-            409 => [$variant ? 'BIEN_THE_DANG_SU_DUNG' : 'SAN_PHAM_DANG_SU_DUNG', $exception->getMessage()],
+            409 => $image
+                ? ['XUNG_DOT_ANH_CHINH', 'Ảnh chính đã thay đổi. Vui lòng tải lại danh sách.']
+                : [$variant ? 'BIEN_THE_DANG_SU_DUNG' : 'SAN_PHAM_DANG_SU_DUNG', $exception->getMessage()],
             413 => ['YEU_CAU_QUA_LON', 'Dung lượng yêu cầu vượt giới hạn cho phép.'],
             422 => ['DU_LIEU_KHONG_HOP_LE', match (true) {
                 $request->routeIs('admin.products.images.store') => 'Dữ liệu tải ảnh không hợp lệ.',
+                $request->routeIs('admin.products.images.update') => 'Dữ liệu cập nhật ảnh không hợp lệ.',
                 $image => 'Tham số lọc hình ảnh không hợp lệ.',
                 $variant => 'Dữ liệu biến thể không hợp lệ.',
                 default => 'Dữ liệu sản phẩm không hợp lệ.',

@@ -483,6 +483,24 @@ Ví dụ Postman sau khi đăng nhập admin, chọn Body → form-data, thêm h
 
 Lỗi dùng `message`, `code`, `errors`, `request_id`. Chưa đăng nhập trả 401, thiếu quyền trả 403, thiếu sản phẩm trả 404, vượt giới hạn request trả 413. File hoặc trường sai trả 422, ví dụ `errors["hinh_anh.1"]` cho ảnh thứ hai. Lỗi ghi Storage hoặc MySQL trả 500 với mã `LOI_YEU_CAU`.
 
+### Cập nhật ảnh quản trị · BE-DH-3 · A08-02, A08-04, A08-05 và A08-06
+
+`PATCH /api/v1/admin/products/{product}/images/{image}` dùng phiên admin đang hoạt động và CSRF như khi tải ảnh. Gửi `Content-Type: application/json`, `Accept: application/json`. Thành công trả 200 với một ảnh trong `data` theo cấu trúc GET chi tiết.
+
+| Thao tác | Body JSON |
+| --- | --- |
+| Đổi thứ tự, giữ SKU và cờ chính | `{"thu_tu_hien_thi":0}` |
+| Đặt làm ảnh chính trong phạm vi hiện tại | `{"la_anh_chinh":true}` |
+| Bỏ cờ chính | `{"la_anh_chinh":false}` |
+| Gắn ảnh chung hoặc chuyển từ SKU khác sang SKU 101 | `{"ma_bien_the":"101"}` |
+| Chuyển thành ảnh chung | `{"ma_bien_the":null}` |
+| Chuyển sang SKU 102 và thay ảnh chính, đổi thứ tự | `{"ma_bien_the":"102","la_anh_chinh":true,"thu_tu_hien_thi":3}` |
+
+- Gửi ít nhất một trường. Chỉ nhận ba trường trên. Không thay file hoặc đường dẫn. Mã SKU nhận số nguyên dương hoặc chuỗi chữ số không có số 0 ở đầu, phải thuộc mẫu. Chỉ JSON `null` gỡ SKU, bỏ qua trường thì giữ SKU cũ.
+- Cờ chính nhận boolean JSON. `true` thay ảnh chính tại đích, `false` chỉ bỏ cờ của ảnh được sửa. Khi chuyển phạm vi mà bỏ qua cờ, ảnh phụ vẫn là ảnh phụ. Ảnh chính giữ cờ nếu đích chưa có ảnh chính, nếu đã có thì ảnh chuyển đến thành ảnh phụ. Không tự chọn ảnh thay thế ở nguồn.
+- Thứ tự nhận số nguyên JSON từ 0 đến 2147483647. Giữ nguyên khi bỏ qua. FE có thể gửi từng PATCH để sắp xếp. Cho phép trùng thứ tự. A08 và K06 xếp ảnh chính trước, tiếp theo thứ tự tăng dần rồi mã ảnh tăng dần trong tập ảnh đang đọc.
+- Trả 401 khi thiếu phiên, 403 khi thiếu quyền, 404 khi thiếu sản phẩm hoặc ảnh không thuộc sản phẩm. Trả 422 khi body sai hoặc SKU không thuộc mẫu. Trả 409 với `XUNG_DOT_ANH_CHINH` khi MySQL báo trùng khóa duy nhất của ảnh chính.
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.

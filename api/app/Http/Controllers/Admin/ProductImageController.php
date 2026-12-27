@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductImageIndexRequest;
 use App\Http\Requests\Admin\ProductImageStoreRequest;
+use App\Http\Requests\Admin\ProductImageUpdateRequest;
 use App\Http\Resources\AdminProductImageResource;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -47,6 +48,15 @@ class ProductImageController extends Controller
         $images = $service->upload($product, $request->validated());
 
         return AdminProductImageResource::collection($images)->response()->setStatusCode(201);
+    }
+
+    public function update(
+        ProductImageUpdateRequest $request,
+        Product $product,
+        string $image,
+        AdminProductImageService $service
+    ): AdminProductImageResource {
+        return new AdminProductImageResource($service->update($product, $image, $request->validated()));
     }
 
     public function show(Product $product, string $image): AdminProductImageResource

@@ -239,6 +239,14 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-DH-1 đến BE-DH-6 · K06, A06, A07, A08, A09, H03-10 | [BE #14, #24 và nơi ghi lịch sử kho](#sau-6-pr) | `d6ff801` | `c274890` | 50 ca sản phẩm và 60 ca biến thể đạt. Luồng đơn còn ghi sổ riêng. | Chốt giao dịch với Công Huy, bổ sung ảnh và kho. |
 | 27/12/2026 22:41 UTC+7 | BE-DH-3 · A08 phần 1/5 | [Đọc danh sách và chi tiết ảnh theo sản phẩm](../../api/app/Http/Controllers/Admin/ProductImageController.php) | Cục bộ trên nền `c64a506` | Chưa ghép FE | [13/13 ca ảnh, 208 assertions](../../api/tests/Feature/AdminProductImageTest.php), K06 6/6, A06 50/50, A07 60/60. Pint đạt 6 tệp. | Chưa triển khai ghi ảnh A08-01 đến A08-06. |
 | 27/12/2026 22:55 UTC+7 | BE-DH-3 · A08 phần 2/5 | [Tải ảnh chung và ảnh SKU](../../api/app/Services/AdminProductImageService.php) | Cục bộ trên nền `eae548a` | Chưa ghép FE | [9/9 ca upload](../../api/tests/Feature/AdminProductImageUploadTest.php), tổng 138/138 ca liên quan | Chưa triển khai PATCH và DELETE. |
+| 27/12/2026 23:08 UTC+7 | BE-DH-3 · A08 phần 3/5 | [Cập nhật ảnh và phạm vi SKU](../../api/app/Services/AdminProductImageService.php) | Cục bộ trên nền `fda4663` | Chưa ghép FE | [10/10 ca PATCH](../../api/tests/Feature/AdminProductImageUpdateTest.php), tổng 148/148 ca liên quan | Chưa triển khai DELETE. |
+
+### Bằng chứng tự kiểm A08 phần 3 · 27/12/2026
+
+- A08-02, A08-04, A08-05 và A08-06 dùng [PATCH và JSON minh họa](../08-hop-dong-api.md#cập-nhật-ảnh-quản-trị--be-dh-3--a08-02-a08-04-a08-05-và-a08-06). A08-02 chưa quy định thay file. Chỉ cập nhật quan hệ SKU, cờ chính và thứ tự từng ảnh. Khi chuyển ảnh chính và bỏ qua cờ, giữ ảnh chính sẵn có ở đích, chỉ mang cờ theo nếu đích chưa có ảnh chính. Nguồn có thể không còn ảnh chính.
+- POST và PATCH dùng chung transaction khóa sản phẩm trước, sau đó khóa SKU được gửi nếu có. PATCH khóa ảnh theo sản phẩm, xác định phạm vi đích, bỏ cờ chính cũ trước khi lưu ảnh đích. Giữ cột sinh, khóa duy nhất và khóa ngoại ghép. Chỉ lỗi 1062 của khóa ảnh chính trả 409. Đã ép lỗi MySQL sau khi bỏ cờ để kiểm tra rollback.
+- Apache và MySQL 8.4 thử nghiệm độc lập. Hai phiên admin chạy 10 cặp PATCH cạnh tranh trên SKU 102 từ trạng thái chưa có ảnh chính, sau đó chạy PATCH cùng POST. Sau mỗi lượt có đúng một ảnh chính ở từng phạm vi chung, 101 và 102. Không gặp deadlock trong các lượt này.
+- Chạy chung 148 ca với 2107 assertions đạt, gồm K06, A06, A07 và cả ba phần A08. Pint đạt 6 tệp. Một lần chạy riêng bộ upload có 1 ca lỗi, chưa xác định nguyên nhân. Chạy lại riêng 7 lần và chạy chung đều đạt.
 
 ### Bằng chứng tự kiểm A08 phần 2 · 27/12/2026
 

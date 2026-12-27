@@ -105,6 +105,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                         Route::get('/', 'index')->name('index');
                         Route::post('/', 'store')->name('store');
                         Route::get('/{image}', 'show')->name('show');
+                        Route::patch('/{image}', 'update')->name('update');
                     });
 
                 Route::controller(ProductVariantController::class)->scopeBindings()
