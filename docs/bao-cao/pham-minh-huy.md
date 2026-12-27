@@ -5,6 +5,8 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 [Mục lục repo](../README.md) · [Phiếu FE của Phạm Minh Huy](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/pham-minh-huy.md) · [Phân công](../04-phan-cong.md) · [Bảng kiểm](../07-bang-kiem-yeu-cau.md) · [API](../08-hop-dong-api.md)
 
+**Kiểm tra khi ghép ngày 27/12/2026** · Trên `featurebe/minhhuy-socialite` (`dc781d0`) ghép với `origin/develop` (`7023988`), API đổi mật khẩu và liên kết tài khoản đã có ở bước 3.2 và 3.3. Middleware hủy phiên bị khóa trước khi kiểm quyền quản trị. Phản hồi 403 có `errors` và `request_id`. `docker compose exec -T api php artisan test` đạt 307 ca, bỏ qua 23 ca giỏ hàng cần môi trường riêng, không có ca lỗi. Bảng trạng thái và kế hoạch bên dưới giữ kết quả kiểm tra trước đó trên `develop`.
+
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
 | Trạng thái | Đăng ký, đăng nhập, đọc hồ sơ và đăng xuất đã hoạt động. **Còn 2 bài lỗi về quyền và hủy phiên.** API đổi mật khẩu chưa có. |
@@ -180,12 +182,38 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | Mã test và ngày | Điều kiện và thao tác hoặc lệnh | Mong đợi | Thực tế | Đạt, lỗi hoặc chưa chạy | Link bằng chứng |
 | --- | --- | --- | --- | --- | --- |
 | BE-MH-T1 · 27/12/2026 | Kiểm tra đăng ký và chuẩn hóa định danh | Chặn tên trùng, không lộ mật khẩu | RegisterTest đạt 24/24 trên MySQL thử | Đạt trong bộ test chung | [RegisterTest](../../api/tests/Feature/RegisterTest.php) |
-| BE-MH-T2 | — | — | — | Chưa chạy | — |
+| BE-MH-T2 · phần email · 26/12/2026 | Khách đăng ký, xác thực và gửi lại trên `shop_xe_dap_test`, mô phỏng mail bằng `Mail::fake()`. Chạy `docker compose exec -T api php vendor/bin/phpunit --filter EmailVerificationTest` | Mã dùng một lần, đúng mục đích, hạn 60 phút, gửi lại cách nhau ít nhất 60 giây | Đạt 7/7 ca, 97 kiểm tra. Mã cũ, đã dùng, hết hạn hoặc sai mục đích trả 422. Gửi quá nhanh trả 429 kèm `Retry-After` | Đạt phần BE-MH-3 cho K01-06, K01-07. Chưa đánh giá ghép tài khoản OAuth trong nhóm test này | [EmailVerificationTest](../../api/tests/Feature/EmailVerificationTest.php) · [Hợp đồng API](../08-hop-dong-api.md) |
 | BE-MH-T3 · 25/12/2026 | Thử API quản trị và khóa tài khoản | Theo T3 ở trên | 401 và 403 đúng ở quản trị thanh toán, token cũ vẫn đọc được địa chỉ | Còn lỗi | Xem kết quả chung |
 | BE-MH-T4 | — | — | — | Chưa chạy | — |
 | BE-MH-T3 · một phần · 25/12/2026 | Dùng token đã cấp rồi khóa tài khoản thử | Không trả dữ liệu cá nhân | Giỏ 403, địa chỉ 200 | Lỗi quyền | [Các route](../../api/routes/api.php) |
 | BE-MH-T3 · 27/12/2026 | Khóa admin, gọi quản trị thanh toán rồi mở khóa và đọc `/me` với phiên cũ | 403 có mã truy vết, sau đó 401 | 403 thiếu `request_id`, sau mở khóa trả 200 | Lỗi | [Ca quản trị](../../api/tests/Feature/AuthSessionTest.php#L152) |
 | BE-MH-T3 · 27/12/2026 | Khách hàng gọi quản trị thanh toán | 403 đủ cấu trúc | Thiếu `errors` và `request_id` | Lỗi | [Ca khách hàng](../../api/tests/Feature/AuthSessionTest.php#L182) |
+
+### Bước 3.2 · 26/12/2026
+
+Đã triển khai `POST /auth/forgot-password`, `POST /auth/reset-password` và `PATCH /me/password` cho K01-08, K01-09, K01-10, A01-05. Dùng chung VerificationTokenService, mã đặt lại có hạn 15 phút và cooldown 60 giây. Quên mật khẩu vẫn trả 200 chung trong cooldown. Đổi mật khẩu thu hồi personal access token, mã reset chưa dùng và xoay phiên hiện tại. Đặt lại mật khẩu hủy phiên gửi request nếu có session.
+
+`PasswordManagementTest` có 15 ca cho băm token, thay mã, cooldown, hết hạn, sai mục đích, dùng lại, tài khoản khóa, đăng nhập bằng mật khẩu mới, user/admin, OAuth, Bearer token và session. Mail được mô phỏng bằng `Mail::fake()`, chưa thử SMTP thật. Chạy cùng EmailVerificationTest, AuthSessionTest, RegisterTest, SocialAuthTest và AccountModelsTest trên `shop_xe_dap_test` đạt 84/84 ca, 789 assertions. Pint đạt trên 6 tệp PHP thay đổi. Hai SQL khởi tạo giữ nguyên.
+
+```powershell
+docker compose exec -T api php vendor/bin/phpunit --filter 'PasswordManagementTest|EmailVerificationTest|AuthSessionTest|RegisterTest|SocialAuthTest|AccountModelsTest'
+```
+
+BE-MH-T2 phần mã đặt lại đã được kiểm thử. Chưa đánh dấu hoàn tất BE-MH-3 tổng thể vì phần liên kết và gỡ provider còn ngoài phạm vi bước này. Phiên ở trình duyệt khác chưa được thu hồi. [Hợp đồng request và response](../08-hop-dong-api.md) đã cập nhật.
+
+### Bước 3.3 · 26/12/2026
+
+Đã triển khai K02-04, K02-05 với `POST /me/social/{provider}/link` và `DELETE /me/social/{provider}`. API mở ý định kiểm mật khẩu hiện tại nếu có mật khẩu cục bộ, dùng phiên trình duyệt cho tài khoản social-only, lưu ý định 10 phút. Callback Socialite giữ kiểm tra state, tiêu thụ ý định một lần, đối chiếu user/provider/hạn dùng và trạng thái hoạt động. Danh tính đã thuộc user khác bị từ chối, không chuyển phiên sang chủ khác. Liên kết thành công xoay ID phiên và CSRF.
+
+API gỡ khóa dòng user trong transaction, kiểm tra còn mật khẩu hoặc provider khác trước khi xóa và trả UserResource mới. Phương thức cuối nhận `409 KHONG_THE_GO_PHUONG_THUC_CUOI`. Hai SQL khởi tạo giữ nguyên.
+
+`SocialLinkManagementTest` gồm 19 ca trên `shop_xe_dap_test`. Google/Facebook dùng HTTP giả lập, vẫn chạy kiểm tra state thật của Socialite. Nhóm hồi quy cùng SocialAuthTest, PasswordManagementTest, AuthSessionTest và AccountModelsTest đạt 72/72 ca, 735 assertions. Route đã kiểm tra middleware auth, trạng thái hoạt động và session/CSRF của API mở liên kết. Chưa kiểm tra ứng dụng Google/Facebook thật.
+
+```powershell
+docker compose exec -T api php vendor/bin/phpunit --filter 'SocialLinkManagementTest|SocialAuthTest|PasswordManagementTest|AuthSessionTest|AccountModelsTest'
+```
+
+BE-MH-3 phần liên kết/gỡ và BE-MH-6 phần chứng minh quyền liên kết đã có triển khai cùng kiểm thử. BE-MH-6 về chống gửi lặp email và thử lại vẫn ngoài phạm vi bước này. [Hợp đồng và ví dụ Postman](../08-hop-dong-api.md) đã cập nhật, bao gồm yêu cầu giữ cùng cookie phiên từ lúc mở ý định đến callback.
 
 ### Chốt bàn giao
 

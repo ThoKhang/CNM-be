@@ -5,14 +5,16 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\VerificationTokenService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class RegisterController extends Controller
 {
-    public function __invoke(RegisterRequest $request): JsonResponse
+    public function __invoke(RegisterRequest $request, VerificationTokenService $tokens): JsonResponse
     {
         $data = $request->validated();
         $data['mat_khau'] = Hash::make($data['mat_khau']);
@@ -21,7 +23,10 @@ class RegisterController extends Controller
         $user->trang_thai_hoat_dong = true;
 
         try {
-            $user->save();
+            DB::transaction(function () use ($user, $tokens): void {
+                $user->save();
+                $tokens->sendEmailVerification($user->email);
+            });
         } catch (UniqueConstraintViolationException $exception) {
             // Hai yêu cầu có thể cùng vượt qua kiểm tra unique trước khi ghi.
             $detail = $exception->errorInfo[2] ?? '';

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ChiQuanTri;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Responses\AdminProductError;
 use App\Services\Cart\CartException;
 use App\Services\Orders\OrderException;
@@ -26,9 +27,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation']);
-        // Kiểm quyền trước khi Laravel tra cứu sản phẩm theo ID.
+        $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
+        // Hủy phiên bị khóa trước khi kiểm quyền và tra cứu sản phẩm theo ID.
         $middleware->prependToPriorityList(SubstituteBindings::class, ChiQuanTri::class);
+        $middleware->prependToPriorityList(ChiQuanTri::class, EnsureUserIsActive::class);
         $middleware->alias(['quan_tri' => ChiQuanTri::class]);
         // Chỉ webhook Stripe bỏ CSRF: route này xác thực bằng chữ ký trên raw body, không dùng cookie.
         $middleware->validateCsrfTokens(except: ['api/v1/stripe/webhook']);
@@ -39,9 +41,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['mat_khau', 'mat_khau_confirmation']);
+        $exceptions->dontFlash(['token', 'mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
         $exceptions->context(function (): array {
-            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me')) {
+            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password', 'me.social.*')) {
                 return [];
             }
 
@@ -68,7 +70,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => 500,
             };
-            if (! $request->routeIs('auth.*', 'me') && ! in_array($status, [401, 403, 419], true)) {
+            if (! $request->routeIs('auth.*', 'me', 'me.password', 'me.social.*') && ! in_array($status, [401, 403, 419], true)) {
                 return null;
             }
 
@@ -81,6 +83,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
                     : ['KHONG_CO_QUYEN', 'Bạn không có quyền thực hiện thao tác này.'],
                 422 => ['DU_LIEU_KHONG_HOP_LE', 'Dữ liệu gửi lên không hợp lệ.'],
                 419 => ['CSRF_KHONG_HOP_LE', 'Phiên xác thực đã hết hạn.'],
+                429 => ['QUA_NHIEU_YEU_CAU', 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau.'],
+                404 => ['KHONG_TIM_THAY', 'Không tìm thấy tài nguyên.'],
                 default => ['LOI_HE_THONG', 'Không thể xử lý yêu cầu lúc này.'],
             };
 

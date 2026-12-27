@@ -48,6 +48,15 @@ services:
       SESSION_DOMAIN: ${SESSION_DOMAIN:-null}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       LOG_CHANNEL: stderr
+      MAIL_MAILER:
+      MAIL_LOG_CHANNEL:
+      MAIL_SCHEME:
+      MAIL_HOST:
+      MAIL_PORT:
+      MAIL_USERNAME:
+      MAIL_PASSWORD:
+      MAIL_FROM_ADDRESS:
+      MAIL_FROM_NAME:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       RAG_ENABLED: ${RAG_ENABLED:-false}
       RAG_EMBED_MODEL: ${RAG_EMBED_MODEL:-text-embedding-3-small}
