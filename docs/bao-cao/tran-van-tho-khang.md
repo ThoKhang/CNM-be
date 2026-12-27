@@ -8,14 +8,52 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Docker development và dịch vụ embedding đã chạy. Cần khôi phục môi trường kiểm thử chung và triển khai phiên chat, nạp nguồn RAG. |
+| Trạng thái | Docker chạy API và MySQL. Compose thử thiếu mẫu email, Compose ứng dụng chưa có worker nhận việc. Migration email còn Pending trên máy được kiểm tra. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
-| Nhánh BE mẫu | `featurebe/thokhang-chatbot` |
-| Commit và tiêu đề PR mẫu | `featurebe/thokhang-chatbot: Kiểm tra lại giá và tồn trước khi gợi ý xe` |
+| Nhánh BE mẫu | `featurebe/thokhang-hangdoimail` |
+| Commit và tiêu đề PR mẫu | `featurebe/thokhang-hangdoimail: Bổ sung mẫu email cho Docker thử và cấu hình worker` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
-| Phối hợp trong buổi tới | Kiểm tra Compose cùng Minh Huy và Công Huy. Cần nguồn đã duyệt từ Đức Huy và Châu. |
+| Phối hợp trong buổi tới | Nhận tên hàng đợi và lệnh phục hồi từ Minh Huy, xác nhận bộ gửi với Châu. Giao Huỳnh chạy lại từ bản sạch. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="sau-pr-18"></a>
+
+## Việc tiếp theo ngày 27/12/2026 · BE `170ac29`
+
+### BE-TK-1 · Sửa môi trường kiểm thử trước
+
+1. Tại [compose.cart-test.yaml](../../compose.cart-test.yaml#L46), thêm `/source/resources` vào lệnh sao chép mã cho service `api`. Giữ `DB_TEST_PASSWORD`, `.env.testing.example` và MySQL riêng. Dòng dự kiến sau khi sửa như sau.
+
+   ```sh
+   cp -r /source/app /source/config /source/database /source/public /source/resources /source/routes /source/tests .
+   ```
+
+2. Xác nhận hai file `resources/views/mail/verify-email.blade.php` và `resources/views/mail/reset-password.blade.php` nằm trong container mới. Chạy [hai lớp test email rồi toàn bộ PHPUnit](../04-phan-cong.md#chay-lai). Kết quả trước sửa 342/346. Chép tay đã đạt 346/346, 3.366 lần xác nhận. Chỉ chốt khi bản sạch tự đạt, không cần chép tay.
+3. Nhờ Huỳnh chạy độc lập. Phân biệt 4 lỗi thiếu view với 4 tệp Pint. Minh Huy kiểm `bootstrap/app.php`, Công Huy kiểm `routes/api.php` và `tests/Support/CartDatabaseTestCase.php`, Quốc kiểm `tests/Support/DungDuLieuThanhToan.php`. Chỉ định dạng tệp thuộc nhánh đang xử lý.
+
+### Tích hợp H01 · Chạy và giám sát công việc nền
+
+- **Trước khi bật.** Kiểm tra `migrate:status` trên đúng môi trường, gồm bảng `jobs`, `failed_jobs` và [migration sự kiện](../../api/database/migrations/2026_12_27_000001_create_su_kien_gui_mail_table.php). Trên máy được kiểm tra ngày 27/12, migration sự kiện còn chờ. Dùng DB thử cho kiểm chứng. Chỉ triển khai migration lên DB dùng chung theo kế hoạch của nhóm.
+- **Cấu hình đề xuất.** Thêm dịch vụ `worker` vào [compose.yaml](../../compose.yaml) dùng cùng phiên bản mã, biến môi trường API, kết nối MySQL và cấu hình mail. Chờ API khỏe sau migration, không mở cổng HTTP mới. Trong [compose.dev.yaml](../../compose.dev.yaml), dùng target development, volume mã nguồn và vendor giống API. Đồng bộ `QUEUE_CONNECTION=database`, tên queue và môi trường của bên tạo job và bên nhận. Trước khi chạy lâu dài, thử `php artisan queue:work database --once --tries=1` với đúng một job mẫu ở DB cô lập đã có bộ gửi. Đặt thời gian chờ SMTP ngắn hơn giới hạn worker và giới hạn worker nhỏ hơn `retry_after`. Đảm bảo image có hỗ trợ giới hạn thời gian nếu dựa vào tùy chọn này.
+- **Lịch và worker.** Giữ `schedule:work` cho [các lệnh định kỳ](../../api/routes/console.php). Thêm lịch phục hồi sau khi có lệnh của Minh Huy. Dùng `queue:work` riêng để xử lý job gửi. Chạy lại worker sau thay đổi code hoặc thông số kết nối. Kiểm tra hai tiến trình sử dụng cùng bản phát hành.
+
+Từ `CNM-be`, kiểm tra cấu hình trước. Các lệnh dùng service `worker` bên dưới chỉ áp dụng **sau khi thêm service**, với cấu hình phát triển và dữ liệu thử đã chuẩn bị. Lệnh khởi động API có thể chạy migration.
+
+```powershell
+$dev = @('-f', 'compose.yaml', '-f', 'compose.dev.yaml')
+docker compose @dev config --services
+docker compose @dev up -d --build
+docker compose @dev ps
+docker compose @dev exec -T api php artisan migrate:status
+docker compose @dev exec -T api php artisan schedule:list
+docker compose @dev exec -T api php artisan queue:failed
+docker compose @dev logs --tail 30 worker scheduler
+```
+
+**Nghiệm thu.** Đưa một thư thử vào hàng đợi khi worker dừng, khởi động lại và kiểm đúng một lượt. Mô phỏng mất quyền ghi queue theo [phiếu Minh Huy](pham-minh-huy.md#sau-pr-18) để kiểm riêng tình huống chưa tạo được job. Xem log qua ít nhất một chu kỳ. Kiểm hai lịch cũ và lịch phục hồi mới, số sự kiện còn chờ, `failed_jobs` và hộp thử. Chỉ chia sẻ log đã che thông tin. Nếu gửi trùng, dừng riêng worker thử, giữ lịch sử và đối chiếu từng mã trước khi chạy lại.
+
+[Phân công sau PR #18](../04-phan-cong.md#kiem-tra-lai) · [Lệnh kiểm tra và cách ghi bằng chứng](../04-phan-cong.md#chay-lai). Ghi kết quả mới vào nhật ký BE cuối phiếu. Các mốc cũ dùng để đối chiếu.
 
 ## Kết quả kiểm tra chung ngày 25/12/2026
 
@@ -52,7 +90,7 @@ Mỗi commit bắt đầu bằng đúng tên nhánh, theo sau là `: ` và nội
 Xem trước mẫu tại gốc repo bằng lệnh sau.
 
 ```powershell
-node tools/nhom-git.mjs mau thokhang chatbot "Kiểm tra lại giá và tồn trước khi gợi ý xe"
+node tools/nhom-git.mjs mau thokhang hangdoimail "Bổ sung mẫu email cho Docker thử và cấu hình worker"
 ```
 
 ## Đầu vào và người cần phối hợp
