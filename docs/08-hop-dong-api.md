@@ -62,10 +62,6 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 - `GET`, `PATCH`, `DELETE /api/v1/admin/{categories|brands}/{id}` dùng ID dạng chuỗi. `POST` vào danh sách trả 201. Tên và slug là bắt buộc khi tạo. Danh mục gốc dùng `ma_danh_muc_cha: null`. Ẩn cha loại cả nhánh ở danh sách công khai. Lỗi slug, tên trùng hoặc vòng lặp trả 422. Xóa bản ghi có liên kết trả 409. Các thao tác quản trị yêu cầu tài khoản admin đang hoạt động.
 - `POST /api/v1/admin/brands/{id}/logo` nhận trường multipart `logo`, định dạng JPG, PNG hoặc WebP tối đa 2 MiB. Phản hồi trả `data.logo_url` dạng đường dẫn API phục vụ ảnh.
 
-### Trang chủ
-
-`GET /api/v1/home` trả `data` gồm `banner`, `danh_muc`, `thuong_hieu`, `moi`, `noi_bat`, `ban_chay` và `theo_danh_muc`. Mỗi nhóm sản phẩm chứa tối đa 4 mẫu, dùng cùng cấu trúc chi tiết sản phẩm và quy tắc hiển thị công khai. Nhóm nổi bật dựa vào cờ `noi_bat`. Nhóm bán chạy cộng số lượng của SKU đang bán trong các đơn `da_giao`. Khi chưa có đơn đã giao, nhóm bán chạy trả mảng rỗng.
-
 ## 3. Mẫu dữ liệu chung
 
 ### Đăng ký tài khoản · BE-MH-2 · K01-01

@@ -12,7 +12,6 @@ use App\Http\Controllers\CatalogTaxonomyController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
@@ -31,7 +30,6 @@ Route::get('/health', HealthController::class)->name('health');
 Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
 Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
 Route::get('/products', [ProductController::class, 'index']);
-Route::get('/home', HomeController::class);
 Route::get('/catalog-logos/{name}', [AdminTaxonomyController::class, 'logo'])
     ->where('name', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)')->name('catalog-logos.show');
 

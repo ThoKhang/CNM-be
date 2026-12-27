@@ -8,7 +8,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 
 class ProductCatalog
 {
@@ -55,38 +54,6 @@ class ProductCatalog
         $this->locBienThe($query, $filters);
 
         return $query;
-    }
-
-    public function homeProducts(string $group, ?string $category = null): Collection
-    {
-        $query = $this->visible();
-        if ($category !== null) {
-            $query->where('ma_danh_muc', $category);
-        }
-        if ($group === 'featured') {
-            $query->where('noi_bat', true);
-        }
-        if ($group === 'best_sellers') {
-            $sold = DB::table('chi_tiet_don_hang as item')
-                ->join('don_hang as orders', 'orders.ma_don_hang', '=', 'item.ma_don_hang')
-                ->join('bien_the_san_pham as sku', 'sku.ma_bien_the', '=', 'item.ma_bien_the')
-                ->where('orders.trang_thai_don_hang', 'da_giao')
-                ->where('sku.trang_thai_ban', true)
-                ->groupBy('sku.ma_san_pham')
-                ->selectRaw('sku.ma_san_pham, SUM(item.so_luong) AS sold');
-            $query->joinSub($sold, 'sales', 'sales.ma_san_pham', '=', 'san_pham.ma_san_pham')
-                ->select('san_pham.*')->orderByDesc('sales.sold');
-        } else {
-            $query->orderByDesc('san_pham.ngay_tao');
-        }
-
-        return $this->details($query, fn ($variants) => $this->locBienThe($variants, []))
-            ->orderBy('san_pham.ma_san_pham')->limit(4)->get();
-    }
-
-    public function homeCategoryIds(): Builder
-    {
-        return $this->visible()->select('ma_danh_muc');
     }
 
     private function filterProducts(array $filters): Builder
