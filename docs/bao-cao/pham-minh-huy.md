@@ -134,7 +134,7 @@ Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm cập n
 - [ ] **BE-MH-1 · 20–21/12** — **Nền tảng và MySQL thử đã chạy, cần kiểm đủ cấu hình còn lại.** Dựng lại API từ bản sao mới, kiểm health, Sanctum, session, cache, queue và DB test theo [hướng dẫn](../10-cai-dat-mysql.md). Kiểm model nguoi_dung, ánh xạ tai_khoan_mang_xa_hoi và ma_xac_thuc. Viết migration bổ sung ten_dang_nhap. Ánh xạ tên khóa tiếng Việt, seed đủ vai trò. Điều phối thứ tự FK.
 - [ ] **BE-MH-2 · 22–24/12** — **Đã có API phiên, còn lỗi khóa admin và chưa thử OAuth thật.** Đăng ký, đăng nhập bằng tên hoặc email chuẩn hóa, băm mật khẩu, tái tạo và hủy phiên. Kiểm hoạt động và quyền admin ở BE. Thử Socialite với từng provider, callback có session và state.
 - [ ] **BE-MH-3 · 25–26/12** — **Đổi mật khẩu trả 404, các luồng email chưa nối đủ.** Làm xác thực, gửi lại, quên, reset token có hạn dùng một lần và đổi mật khẩu. Gắn provider chỉ khi chứng minh quyền, chặn liên kết trùng và gỡ phương thức cuối. Không lưu token gốc.
-- [ ] **BE-MH-4 · 27–28/12** — **Đã có API đọc danh sách và chi tiết, A03-01 đến A03-05.** CRUD theo B02, khóa/mở, không tự nâng quyền, chặn khóa admin cuối. Lấy lịch sử qua dịch vụ CH. Kiểm quy tắc khi tài khoản có đơn.
+- [x] **BE-MH-4 · 27–28/12** — **Đã triển khai và kiểm thử backend A03-01 đến A03-08, B02.** Quản trị tài khoản, bảo vệ admin cuối, thu hồi phiên và token, giữ lịch sử đơn hàng và thanh toán khi vô hiệu hóa. Xem bằng chứng ở bước 2.
 - [ ] **BE-MH-5 · 02/01** — **Còn 2 lỗi trong AuthSessionTest.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
 
 - [ ] **BE-MH-6 · 24–26/12 và 02/01** — **Chưa hoàn tất.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Tạo cơ chế H01-10 với khóa sự kiện, chỉ thử lại lỗi tạm thời tối đa 3 lần gửi tính cả lần đầu. Đưa lần gửi không rõ kết quả vào hàng kiểm tra. Giao hợp đồng job cho NC ngày 26/12, đối chiếu đủ thư ngày 02/01.
@@ -148,7 +148,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Phạm Minh Huy qua
 | K01 · Xác thực tài khoản (Authentication) | Toàn bộ 10 dòng | 26/12 |
 | K02 · Quản lý tài khoản cá nhân | K02-04, K02-05 | 26/12 |
 | A01 · Xác thực quản trị viên | A01-01, A01-02, A01-03, A01-05 | 24/12 |
-| A03 · Quản lý người dùng | Toàn bộ 8 dòng | 28/12 |
+| A03 · Quản lý người dùng | A03-01 đến A03-08, đối chiếu CRUD theo B02 | 28/12 |
 | H01 · Gửi email qua Mailtrap | H01-10 | 02/01 |
 | H04 · Bảo mật hệ thống | Toàn bộ 8 dòng | 02/01 |
 
@@ -220,6 +220,21 @@ BE-MH-3 phần liên kết/gỡ và BE-MH-6 phần chứng minh quyền liên k�
 Đã triển khai hai API GET quản trị người dùng cho A03-01 đến A03-05. Danh sách tìm theo tên, tên đăng nhập hoặc email, lọc vai trò và trạng thái, phân trang ổn định. Chi tiết dùng `OrderQueries` của CH để lấy tối đa 5 đơn gần nhất của đúng tài khoản. Tạo, sửa và khóa/mở tài khoản thuộc bước tiếp theo.
 
 [AdminUserReadTest](../../api/tests/Feature/AdminUserReadTest.php) đạt 23/23 ca với 244 kiểm tra. Trên MySQL riêng của `compose.cart-test.yaml`, `php artisan test` đạt 369/369 ca với 3.610 kiểm tra. `php vendor/bin/pint --test` đạt 184 tệp. Xem [hợp đồng API](../08-hop-dong-api.md).
+
+### BE-MH-4 · Bước 2 · 27/12/2026
+
+| Mã | Kết quả kiểm thử backend |
+| --- | --- |
+| A03-01, A03-02 | Admin hoạt động xem danh sách và hồ sơ. Khách nhận 401, khách hàng và admin bị khóa nhận 403. |
+| A03-03, A03-04, A03-05 | Tìm theo họ tên, tên đăng nhập, email. Kết hợp bộ lọc vai trò và trạng thái, giữ thứ tự khi phân trang. |
+| A03-06 | Khóa qua `PATCH /admin/users/{id}/status` hoặc cập nhật hồ sơ. Cookie phiên MySQL và token Sanctum cũ bị từ chối ngay ở yêu cầu tiếp theo. |
+| A03-07 | Mở khóa trả 200. Phiên cũ vẫn bị từ chối, đăng nhập mới thành công. |
+| A03-08 | Xem 5 đơn gần nhất qua `OrderQueries` và lịch sử qua `GET /admin/orders?ma_nguoi_dung={id}`. Sau khi vô hiệu hóa vẫn truy vấn được đơn và bản ghi thanh toán còn nguyên. |
+| B02 | Tạo user hoặc admin trả 201, đăng nhập bằng tên và mật khẩu. Sửa từng trường, đặt lại mật khẩu, hạ quyền và vô hiệu hóa logic. Trùng định danh, tự đổi quyền, tự khóa hoặc làm mất admin hoạt động cuối cùng trả 422. |
+
+[AdminUserService](../../api/app/Services/AdminUserService.php) khóa dòng người thao tác và tài khoản đích theo thứ tự khóa chính, kiểm lại quyền trong transaction và kiểm tra admin còn hoạt động trước khi hạ quyền hoặc khóa. Đổi mật khẩu, hạ quyền và vô hiệu hóa đều thu hồi phiên DB cùng token Sanctum. Lý do khóa chỉ được kiểm tra định dạng. Không thay đổi hai tệp SQL khởi tạo.
+
+Trên MySQL tách biệt của `compose.cart-test.yaml`, [AdminUserWriteTest](../../api/tests/Feature/AdminUserWriteTest.php) đạt 31/31 ca, 323 kiểm tra. [AdminUserReadTest](../../api/tests/Feature/AdminUserReadTest.php) và toàn bộ nhóm hồi quy đều đạt. `php artisan test` đạt 400/400 ca với 3.933 kiểm tra, không bỏ qua ca nào. `php vendor/bin/pint --test` đạt 187 tệp. Kiểm thử lịch sử thanh toán dùng Stripe mô phỏng. Xem [hợp đồng API](../08-hop-dong-api.md).
 
 ### Chốt bàn giao
 

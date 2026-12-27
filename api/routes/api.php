@@ -84,7 +84,11 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
         Route::get('/users/{id}', [AdminUserController::class, 'show'])->name('users.show');
+        Route::patch('/users/{id}', [AdminUserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{id}/status', [AdminUserController::class, 'update'])->name('users.status');
+        Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 
         Route::controller(AdminProductController::class)->prefix('products')->name('products.')
             ->where(['product' => '[1-9][0-9]{0,19}'])->group(function () {

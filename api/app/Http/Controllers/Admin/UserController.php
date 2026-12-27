@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserIndexRequest;
+use App\Http\Requests\Admin\UserWriteRequest;
 use App\Http\Resources\UserResource;
 use App\Models\DonHang;
 use App\Models\User;
+use App\Services\AdminUserService;
+use App\Services\EndSession;
 use App\Services\Orders\OrderQueries;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +18,8 @@ use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
+    public function __construct(private readonly AdminUserService $users) {}
+
     private function profiles(): Builder
     {
         return User::query()->withCount('orders')
@@ -65,5 +70,29 @@ class UserController extends Controller
             'so_dia_chi' => $user->so_dia_chi,
             'don_hang_gan_day' => $recent,
         ]]);
+    }
+
+    public function store(UserWriteRequest $request): JsonResponse
+    {
+        $user = $this->users->create($request->user(), $request->validated());
+
+        return (new UserResource($this->profiles()->findOrFail($user->getKey())))->response()->setStatusCode(201);
+    }
+
+    public function update(UserWriteRequest $request, string $id, EndSession $endSession): UserResource
+    {
+        $user = $this->users->update($request->user(), $id, $request->validated());
+        if ($user->is($request->user()) && $user->wasChanged('mat_khau')) {
+            $endSession($request);
+        }
+
+        return new UserResource($this->profiles()->findOrFail($id));
+    }
+
+    public function destroy(Request $request, string $id): JsonResponse
+    {
+        $this->users->update($request->user(), $id, ['trang_thai_hoat_dong' => false]);
+
+        return response()->json(['message' => 'Đã vô hiệu hóa tài khoản và giữ nguyên lịch sử giao dịch.']);
     }
 }
