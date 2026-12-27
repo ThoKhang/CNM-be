@@ -4,6 +4,7 @@ use App\Http\Middleware\ChiQuanTri;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Responses\AdminProductError;
 use App\Services\Cart\CartException;
+use App\Services\Orders\OrderException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
@@ -53,8 +54,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
         });
         $exceptions->respond(AdminProductError::format(...));
         $exceptions->dontReport(CartException::class);
+        $exceptions->dontReport(OrderException::class);
         $exceptions->render(CartException::renderForRequest(...));
+        $exceptions->render(OrderException::renderApi(...));
         $exceptions->context(CartException::logContext(...));
+        $exceptions->context(OrderException::logContext(...));
         $exceptions->render(function (Throwable $exception, Request $request) {
             if (! $request->is('api/v1/*')) {
                 return null;

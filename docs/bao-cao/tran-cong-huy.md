@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã tích hợp 9 API giỏ. Sửa 4 lỗi dữ liệu kiểm thử trước khi triển khai báo giá, tạo đơn và giữ tồn. |
+| Trạng thái | Nhánh `featurebe/conghuy-dathang` có giỏ, báo giá, đặt đơn, giữ và trả tồn, chuyển trạng thái và xử lý hết hạn. PHPUnit đạt 155/155. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
 | Nhánh BE mẫu | `featurebe/conghuy-dathang` |
@@ -15,6 +15,26 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 | Giờ dự kiến | 29 giờ BE ở mức cơ sở, tổng hai repo 47–61 giờ |
 | Phối hợp trong buổi tới | Thống nhất dữ liệu thử với Nguyễn Huỳnh, giao dịch kho với Đức Huy và cách xác nhận thu với Quốc. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+## Kết quả trên nhánh `featurebe/conghuy-dathang`
+
+- **BE-CH-1, 2, 6** — Sửa dữ liệu test giỏ bị trùng và cấu hình mật khẩu MySQL test. [CheckoutService](../../api/app/Services/Orders/CheckoutService.php) tạo báo giá cho giỏ và mua ngay, lưu bản chụp địa chỉ và giá, xử lý khóa chống lặp và khóa SKU trước khi giữ hàng. Cập nhật tồn, lịch sử kho và các dòng giỏ đã mua trong cùng giao dịch.
+- **BE-CH-3, 4, 5** — [API đơn hàng](../../api/routes/api.php) hỗ trợ xem, lọc, tra lại theo khóa đặt, mua lại, hủy và chuyển trạng thái quản trị. [OrderHistory](../../api/app/Services/Orders/OrderHistory.php) thực hiện hợp đồng xác nhận thu với DQ và phát sự kiện trạng thái sau commit. Scheduler đối soát đơn hết hạn. Khi hủy đơn đã thu, backend lưu yêu cầu hoàn để tác vụ thanh toán gửi sang Stripe sau commit.
+- [CheckoutOrderTest](../../api/tests/Feature/CheckoutOrderTest.php) kiểm gửi lặp, sai chủ, giá đổi, mua ngay và mua lại, hoàn tác khi ghi sổ lỗi, hoàn tiền khi hủy, webhook đến muộn và các bước quản trị. [CheckoutConcurrencyTest](../../api/tests/Feature/CheckoutConcurrencyTest.php) dùng hai kết nối MySQL để tranh chiếc cuối. Toàn bộ PHPUnit đạt **155 bài, 1.365 assertions**. Docker Compose phát hiện cả lịch hết hạn đơn lẫn lịch đối soát thanh toán.
+
+Luồng đặt hàng để đưa vào báo cáo chung.
+
+```mermaid
+flowchart LR
+    A[Báo giá] --> B[Kiểm lại giá và khóa SKU]
+    B --> C[Lưu đơn, giữ tồn và ghi sổ]
+    C --> D[Stripe xác nhận đã thu]
+    D --> E[Xác nhận, giao và hoàn tất]
+    C --> F[Đối soát khi hủy hoặc hết hạn]
+    F --> G[Trả tồn một lần và ghi yêu cầu hoàn nếu đã thu]
+```
+
+Lịch sử kho đang ghi trực tiếp theo lược đồ hiện tại. Các ca thanh toán dùng Stripe mô phỏng. Còn chờ tích hợp giao diện, thử Stripe Sandbox và người duyệt xác nhận các dòng nghiệm thu. [Ví dụ request và hướng dẫn kiểm thử](../08-hop-dong-api.md#chạy-và-thử-api-đơn-hàng)
 
 ## Kết quả kiểm tra chung ngày 25/12/2026
 

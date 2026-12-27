@@ -30,7 +30,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    environment:
+    environment: &api-environment
       APP_NAME: "Shop Xe Dap"
       APP_ENV: ${APP_ENV:-production}
       APP_KEY: ${APP_KEY:?Thieu APP_KEY}
@@ -86,6 +86,15 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment: *api-environment
+    command: [php, artisan, schedule:work]
 
 volumes:
   mysql_data:
