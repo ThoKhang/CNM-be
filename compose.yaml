@@ -30,18 +30,33 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    environment:
+    environment: &api-environment
       APP_NAME: "Shop Xe Dap"
       APP_ENV: ${APP_ENV:-production}
       APP_KEY: ${APP_KEY:?Thieu APP_KEY}
       APP_DEBUG: ${APP_DEBUG:-false}
       APP_URL: ${APP_URL:-http://localhost:8080}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/oauth/google/callback}
+      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
+      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      FACEBOOK_REDIRECT_URI: ${FACEBOOK_REDIRECT_URI:-http://localhost:8080/oauth/facebook/callback}
       SANCTUM_STATEFUL_DOMAINS: ${SANCTUM_STATEFUL_DOMAINS:-localhost:5173}
       SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
       SESSION_DOMAIN: ${SESSION_DOMAIN:-null}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       LOG_CHANNEL: stderr
+      MAIL_MAILER:
+      MAIL_LOG_CHANNEL:
+      MAIL_SCHEME:
+      MAIL_HOST:
+      MAIL_PORT:
+      MAIL_USERNAME:
+      MAIL_PASSWORD:
+      MAIL_FROM_ADDRESS:
+      MAIL_FROM_NAME:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       RAG_ENABLED: ${RAG_ENABLED:-false}
       RAG_EMBED_MODEL: ${RAG_EMBED_MODEL:-text-embedding-3-small}
@@ -71,6 +86,15 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment: *api-environment
+    command: [php, artisan, schedule:work]
 
 volumes:
   mysql_data:

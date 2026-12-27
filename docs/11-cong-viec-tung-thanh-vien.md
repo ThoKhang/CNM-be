@@ -14,7 +14,18 @@
 | [Lê Duy Quốc](#dq) | Thanh toán Stripe, đối soát và hoàn tiền | 28 | 45–59 | Trần Văn Thọ Khang |
 | [Trần Văn Thọ Khang](#tk) | Chatbot RAG, tích hợp và đóng gói | 16 | 47–62 | Nguyễn Huỳnh |
 
-**Điểm xuất phát ngày 19/12/2026.** Backend đã có Laravel, MySQL, Docker, Sanctum và `GET /api/v1/health`. Repo FE chưa có ứng dụng React. Chỉ viết migration cho phần bổ sung sau 23 bảng SQL nền và các bảng hạ tầng. Những chức năng bên dưới là kế hoạch, cần có bằng chứng trước khi đánh dấu hoàn thành.
+## Kết quả tích hợp ngày 25/12/2026
+
+**Đã xem được chi tiết xe bằng dữ liệu Laravel. Luồng mua xe từ đăng nhập đến thanh toán vẫn cần ghép với MySQL.** Mở tên thành viên ở bảng trên, đọc phần cập nhật trước rồi chọn phiếu FE hoặc BE để xem tệp cần sửa và cách thử lại.
+
+| Bản kiểm tra | Đã xác nhận | Cần xử lý |
+| --- | --- | --- |
+| CNM `7954182` · [PR #12](https://github.com/ThoKhang/CNM/pull/12) | Lint và build đạt, 40/40 bài kiểm thử đạt. Đã kiểm tra hiển thị 82 đường dẫn ở 390 và 1440 px trên cùng mã ứng dụng. | Phiên, giỏ, đơn và chat còn dùng dữ liệu mẫu. Stripe mặc định chạy mô phỏng. |
+| CNM-be `7dcdc53` · [PR #10](https://github.com/ThoKhang/CNM-be/pull/10) | Laravel và MySQL chạy trên Docker. Với cấu hình thử riêng, 88/146 bài đạt, 58 lỗi khi tạo dữ liệu thử. | Sửa dữ liệu giỏ, địa chỉ, thanh toán và quyền tài khoản bị khóa. Bổ sung API đăng nhập, danh sách và tạo đơn. |
+
+Cả hai PR đã vào `main`. Kết quả trên lấy từ `develop` có cùng nội dung tại lúc kiểm tra. [Phân công xử lý lỗi và cách chạy lại](04-phan-cong.md#kiem-tra-lai) phân biệt lỗi môi trường, lỗi dữ liệu thử và lỗi nghiệp vụ.
+
+Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua hạn mà chưa có đủ bằng chứng vẫn cần làm tiếp. Kết quả tự kiểm được giữ trong phiếu riêng để người duyệt đối chiếu.
 
 **Cách đọc.** FE là giao diện React trong `CNM`. BE là API Laravel và MySQL trong `CNM-be`. Ví dụ `FE-NH-1` là việc giao diện số 1 của Nguyễn Huỳnh, còn `FE-NH-T1` là tình huống kiểm thử số 1 trong phiếu FE của Huỳnh. Số thứ tự kiểm thử độc lập với số thứ tự công việc. K là khách hàng, A là quản trị, H là xử lý hệ thống và B là yêu cầu bổ sung. SKU là mã cho một biến thể cụ thể, chẳng hạn xe màu đen, khung M, bánh 27,5 inch.
 
@@ -26,7 +37,11 @@
 
 [Phiếu FE MH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/pham-minh-huy.md) · [Phiếu BE MH](bao-cao/pham-minh-huy.md)
 
-**Bắt đầu** — Cho cả nhóm dùng thử hai tài khoản khách hàng và một quản trị viên. Thống nhất dữ liệu phiên với Huỳnh.
+- **FE** — Giao diện sáng tối đồng bộ giữa các tab, 5/5 bài kiểm thử đạt. Đăng nhập vẫn chuyển trang theo dữ liệu mẫu và người dùng có thể mở trực tiếp `/admin`.
+- **BE** — Đã có Sanctum, model, tên đăng nhập và tài khoản mẫu. `POST /auth/login` và `GET /me` trả 404. Token cấp trước khi khóa vẫn đọc được địa chỉ.
+- **Buổi tới** — Chặn tài khoản khóa cùng Châu, giao đăng nhập, đăng xuất và `/me` cho cả nhóm. Kiểm lại hai tab với hai tài khoản và bàn giao quy tắc thử lại thư cho Châu.
+
+**Kế hoạch và tiêu chí bàn giao**
 
 | Giao diện · CNM | Máy chủ và dữ liệu · CNM-be |
 | --- | --- |
@@ -49,7 +64,11 @@
 
 [Phiếu FE NH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/nguyen-huynh.md) · [Phiếu BE NH](bao-cao/nguyen-huynh.md)
 
-**Bắt đầu** — Tạo ứng dụng React ở `CNM/web`, gọi được API kiểm tra và giao khung trang cho nhóm.
+- **FE** — Khung React dùng chung chạy được, đã có hướng dẫn thêm trang và kết nối health. Tìm kiếm, lọc và sắp xếp còn dùng dữ liệu mẫu.
+- **BE** — Đã nạp 7 danh mục và 6 hãng. Chưa có API danh sách sản phẩm, danh mục và hãng. Khóa duy nhất tên gốc đã chặn đúng dữ liệu trùng ở bộ thử giỏ.
+- **Buổi tới** — Giao ba API danh sách, nối React với dữ liệu thật và thống nhất `locBienThe` với Khang. Kiểm tra giá và kích cỡ phải cùng khớp trên một biến thể.
+
+**Kế hoạch và tiêu chí bàn giao**
 
 | Giao diện · CNM | Máy chủ và dữ liệu · CNM-be |
 | --- | --- |
@@ -72,11 +91,15 @@
 
 [Phiếu FE DH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-duc-huy.md) · [Phiếu BE DH](bao-cao/truong-duc-huy.md)
 
-**Bắt đầu** — Thống nhất cấu trúc một mẫu xe với Huỳnh và Công Huy. Chuẩn bị mẫu 11 với hai biến thể 101 và 102.
+- **FE** — Chi tiết, ảnh, giá và tồn đã nối Laravel. Đổi khung M sang L hiển thị hết hàng đúng. Nút mua còn dựa vào danh sách mẫu.
+- **BE** — 6/6 bài sản phẩm công khai đạt. Trên nhánh riêng `f5429a9`, 7/7 bài quản trị A06 đạt. Phần quản trị này chưa vào bản chung. Chưa có dịch vụ ghi sổ kho.
+- **Buổi tới** — Giao `ghiBienDong` cho Công Huy và bảng cỡ có nguồn cho Khang. Đề nghị duyệt A06, sau đó nối màn quản trị và hoàn tất biến thể, ảnh, kho.
+
+**Kế hoạch và tiêu chí bàn giao**
 
 | Giao diện · CNM | Máy chủ và dữ liệu · CNM-be |
 | --- | --- |
-| **21–23/12** · `FE-DH-1`<br>Dựng trang `/products/{slug}` với bộ ảnh phóng to, mô tả, thông số, hãng, xe liên quan và lựa chọn cấu hình. | **21–23/12** · `BE-DH-1`<br>Ánh xạ mẫu xe, SKU, ảnh và thông số JSON. Thêm cờ nổi bật. Cung cấp API chi tiết, liên quan và dữ liệu thử gồm cả phụ kiện. |
+| **21–23/12** · `FE-DH-1`<br>Dựng trang `/san-pham/:slug` với bộ ảnh phóng to, mô tả, thông số, hãng, xe liên quan và lựa chọn cấu hình. | **21–23/12** · `BE-DH-1`<br>Ánh xạ mẫu xe, SKU, ảnh và thông số JSON. Thêm cờ nổi bật. Cung cấp API chi tiết, liên quan và dữ liệu thử gồm cả phụ kiện. |
 | **24–25/12** · `FE-DH-2`<br>Làm màn hình quản trị mẫu xe và biến thể. Cho sửa giá, màu, khung, bánh, trạng thái bán. Tách chỉnh tồn sang màn hình kho. | **24–25/12** · `BE-DH-2`<br>Làm `/admin/products` và API biến thể. Kiểm mã SKU, tổ hợp duy nhất, giá, quan hệ và lịch sử bán trước khi xóa hoặc ngừng bán. |
 | **25–29/12** · `FE-DH-6`<br>Phân biệt nhập, điều chỉnh, giữ và trả theo đơn trong lịch sử. Quản trị viên chỉ thao tác nhập và điều chỉnh trực tiếp. | **24–25/12** · `BE-DH-6`<br>Giao `ghiBienDong` cho Công Huy. Kiểm loại thay đổi, số trước, số thay đổi và số sau. Ghi cùng giao dịch với đơn, tránh cộng hoặc trừ tồn lần thứ hai. |
 | **26–28/12** · `FE-DH-3`<br>Đổi màu hoặc cỡ phải đổi đúng ảnh, giá, tồn và lượng tối đa. Ghép nút mua của Công Huy và đánh giá của Châu. Cho tải nhiều ảnh, chọn ảnh chính, sắp xếp, xóa. | **26–28/12** · `BE-DH-3`<br>Kiểm loại, dung lượng và quan hệ ảnh với mẫu, SKU. Chỉ cho một ảnh chính trong mỗi phạm vi. Báo Khang khi đổi thông số cần cập nhật nguồn. |
@@ -95,7 +118,11 @@
 
 [Phiếu FE CH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-cong-huy.md) · [Phiếu BE CH](bao-cao/tran-cong-huy.md)
 
-**Bắt đầu** — Chốt cách tính tiền, mã đơn và trạng thái với Quốc. Thống nhất thao tác giữ và trả hàng với Đức Huy.
+- **FE** — Chọn hàng, đặt và hủy đang chạy theo mẫu. Mã `XD-DEMO-…` do React tạo. Chưa nối giỏ thật.
+- **BE** — 9 API giỏ đã có. 31/35 bài giỏ đạt, 4 lỗi do tạo trùng tên danh mục gốc. Chưa có báo giá, tạo đơn và tra lại đơn theo khóa.
+- **Buổi tới** — Sửa dữ liệu giỏ và hỗ trợ cấu hình Compose thử. Nối giỏ, ghép phiên và địa chỉ, giữ kho trong giao dịch và giao mã đơn thật cho Quốc.
+
+**Kế hoạch và tiêu chí bàn giao**
 
 | Giao diện · CNM | Máy chủ và dữ liệu · CNM-be |
 | --- | --- |
@@ -118,7 +145,11 @@
 
 [Phiếu FE NC](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-ngoc-chau.md) · [Phiếu BE NC](bao-cao/truong-ngoc-chau.md)
 
-**Bắt đầu** — Lập mục lục PDF. Thử Mailtrap, thống nhất mẫu địa chỉ với Công Huy và cách nhúng phần đăng nhập xã hội của Minh Huy.
+- **FE** — Sổ địa chỉ đã ghép vào CNM, cả 4 bài địa chỉ đạt. Khi chưa có phiên, thao tác trong chế độ xem trước mất sau khi tải lại.
+- **BE** — 6 API địa chỉ đã có. 3/9 bài địa chỉ đạt, 6 lỗi do thiếu tên đăng nhập trong dữ liệu thử. Token cũ của tài khoản khóa vẫn đọc được sổ. Chưa xác nhận thư đến Mailtrap.
+- **Buổi tới** — Sửa `DiaChiTest`, thử lại quyền với Minh Huy. Tạo hai địa chỉ, thay mặc định và xác minh tại checkout sau khi tải lại. Sau đó nối hồ sơ, đánh giá và nhật ký thư.
+
+**Kế hoạch và tiêu chí bàn giao**
 
 | Giao diện · CNM | Máy chủ và dữ liệu · CNM-be |
 | --- | --- |
@@ -141,7 +172,11 @@
 
 [Phiếu FE DQ](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/le-duy-quoc.md) · [Phiếu BE DQ](bao-cao/le-duy-quoc.md)
 
-**Bắt đầu** — Chuẩn bị tài khoản Stripe thử nghiệm, thanh toán VND và bộ nhận sự kiện. Thỏa thuận dữ liệu đơn với Công Huy.
+- **FE** — Mã thanh toán đã vào cả `develop` và `main`. 21/21 bài mô phỏng đạt. Chưa thu tiền thử từ một đơn do Laravel tạo.
+- **BE** — Đã có phiên Checkout, webhook, đối soát, hoàn tiền và quản trị. 2/50 bài đạt, 48 lỗi do hàm tạo người dùng thử thiếu tên đăng nhập.
+- **Buổi tới** — Sửa `taoNguoiDung`, ghép dịch vụ xác nhận thu của Công Huy, kiểm lịch quét với Khang. Thử một đơn VND trên Stripe sandbox, phát lại sự kiện và xác nhận chỉ thu một lần.
+
+**Kế hoạch và tiêu chí bàn giao**
 
 | Giao diện · CNM | Máy chủ và dữ liệu · CNM-be |
 | --- | --- |
@@ -164,7 +199,11 @@
 
 [Phiếu FE TK](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-van-tho-khang.md) · [Phiếu BE TK](bao-cao/tran-van-tho-khang.md)
 
-**Bắt đầu** — Xác nhận hạn, kênh nộp, danh sách và người đại diện. Cùng Minh Huy kiểm tra DB, chuẩn bị một lượt tư vấn mẫu.
+- **FE** — Đã ghép chi tiết xe, địa chỉ và Stripe. 82 đường dẫn hiển thị được ở hai kích thước. Chat đang dùng kịch bản cục bộ.
+- **BE** — Docker chạy được, 19/19 bài embedding mô phỏng đạt. SQL truy hồi đã thử độc lập, `/chat/sessions` trả 404. Bộ thử chung cần cấu hình MySQL riêng.
+- **Buổi tới** — Điều phối chạy lại PHPUnit, chốt B01 và bộ câu hỏi độc lập. Mở phiên chat, nạp một nguồn được duyệt và trả một câu có trích dẫn trước khi đo chất lượng và tốc độ.
+
+**Kế hoạch và tiêu chí bàn giao**
 
 | Giao diện · CNM | Máy chủ và dữ liệu · CNM-be |
 | --- | --- |

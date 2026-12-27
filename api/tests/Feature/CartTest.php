@@ -44,7 +44,7 @@ class CartTest extends CartDatabaseTestCase
     {
         $user = User::factory()->create();
         $other = User::factory()->create();
-        $sku = $this->sku(stock: 4);
+        $sku = $this->sku($this->category(), stock: 4);
         $this->image($sku, null, '/common.webp');
         $this->image($sku, $sku['ma_bien_the'], '/first.webp');
         $this->image($sku, $sku['ma_bien_the'], '/main.webp', true);
@@ -98,7 +98,7 @@ class CartTest extends CartDatabaseTestCase
     public function test_rejects_missing_or_unavailable_skus_without_writing_cart_data(): void
     {
         $user = User::factory()->create();
-        $sku = $this->sku(stock: 2);
+        $sku = $this->sku($this->category(), stock: 2);
         $this->actingAsCustomer($user)->postJson(self::CART.'/items', ['ma_bien_the' => '18446744073709551615', 'so_luong' => 1])
             ->assertNotFound()->assertJsonPath('code', 'BIEN_THE_KHONG_TIM_THAY');
 
@@ -118,7 +118,7 @@ class CartTest extends CartDatabaseTestCase
 
     public function test_updates_quantity_and_rejects_accumulation_beyond_stock(): void
     {
-        $sku = $this->sku(stock: 4);
+        $sku = $this->sku($this->category(), stock: 4);
         $this->actingAsCustomer(User::factory()->create());
         $item = $this->addItem($sku['ma_bien_the'], 3);
 
@@ -135,7 +135,7 @@ class CartTest extends CartDatabaseTestCase
     #[DataProvider('invalidQuantities')]
     public function test_requires_a_positive_json_integer_quantity(mixed $quantity): void
     {
-        $sku = $this->sku();
+        $sku = $this->sku($this->category());
         $this->actingAsCustomer(User::factory()->create());
         $item = $this->addItem($sku['ma_bien_the']);
 
@@ -161,10 +161,11 @@ class CartTest extends CartDatabaseTestCase
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
+        $categoryId = $this->category();
         $this->actingAsCustomer($owner);
-        $item = $this->addItem($this->sku()['ma_bien_the']);
+        $item = $this->addItem($this->sku($categoryId)['ma_bien_the']);
         $this->actingAsCustomer($other);
-        $ownItem = $this->addItem($this->sku()['ma_bien_the']);
+        $ownItem = $this->addItem($this->sku($categoryId)['ma_bien_the']);
 
         $this->getJson(self::CART)->assertJsonMissing(['ma_chi_tiet_gio_hang' => $item])->assertJsonCount(1, 'data.dong');
         $this->deleteJson(self::CART.'/items/'.$item)->assertNotFound()->assertJsonPath('code', 'DONG_GIO_KHONG_TIM_THAY');
@@ -178,9 +179,10 @@ class CartTest extends CartDatabaseTestCase
 
     public function test_selects_and_deselects_one_line_and_calculates_both_totals(): void
     {
+        $categoryId = $this->category();
         $this->actingAsCustomer(User::factory()->create());
-        $item = $this->addItem($this->sku(price: 100)['ma_bien_the'], 2);
-        $this->addItem($this->sku(price: 25)['ma_bien_the'], 3);
+        $item = $this->addItem($this->sku($categoryId, price: 100)['ma_bien_the'], 2);
+        $this->addItem($this->sku($categoryId, price: 25)['ma_bien_the'], 3);
 
         $this->patchJson(self::CART.'/items/'.$item.'/selection', ['da_chon' => 'true'])->assertUnprocessable();
         $this->patchJson(self::CART.'/items/'.$item.'/selection', ['da_chon' => true])
@@ -203,9 +205,10 @@ class CartTest extends CartDatabaseTestCase
 
     public function test_bulk_selection_reports_and_deselects_unavailable_items(): void
     {
+        $categoryId = $this->category();
         $this->actingAsCustomer(User::factory()->create());
-        $available = $this->addItem($this->sku(price: 75)['ma_bien_the'], 2);
-        $sku = $this->sku();
+        $available = $this->addItem($this->sku($categoryId, price: 75)['ma_bien_the'], 2);
+        $sku = $this->sku($categoryId);
         $unavailable = $this->addItem($sku['ma_bien_the']);
         $this->patchJson(self::CART.'/items/'.$unavailable.'/selection', ['da_chon' => true])->assertOk();
         DB::table('bien_the_san_pham')->where('ma_bien_the', $sku['ma_bien_the'])->update(['so_luong_ton' => 0]);
@@ -228,7 +231,7 @@ class CartTest extends CartDatabaseTestCase
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
-        $sku = $this->sku();
+        $sku = $this->sku($this->category());
         $this->actingAsCustomer($other);
         $otherItem = $this->addItem($sku['ma_bien_the']);
         $this->actingAsCustomer($owner);
@@ -247,7 +250,7 @@ class CartTest extends CartDatabaseTestCase
     public function test_checkout_checks_all_issues_and_requires_confirmation_of_current_price(): void
     {
         $this->actingAsCustomer(User::factory()->create());
-        $sku = $this->sku(price: 100);
+        $sku = $this->sku($this->category(), price: 100);
         $item = $this->addItem($sku['ma_bien_the'], 3);
         $selection = self::CART.'/items/'.$item.'/selection';
         $this->patchJson($selection, ['da_chon' => true])->assertOk();
@@ -281,7 +284,7 @@ class CartTest extends CartDatabaseTestCase
     public function test_handles_legacy_cart_lines_with_no_recorded_price(): void
     {
         $user = User::factory()->create();
-        $sku = $this->sku();
+        $sku = $this->sku($this->category());
         $cart = DB::table('gio_hang')->insertGetId(['ma_nguoi_dung' => $user->getKey()]);
         $item = DB::table('chi_tiet_gio_hang')->insertGetId(['ma_gio_hang' => $cart, 'ma_bien_the' => $sku['ma_bien_the']]);
         $this->actingAsCustomer($user)->getJson(self::CART)->assertOk()->assertJsonPath('data.dong.0.gia_luc_xac_nhan', null);
@@ -293,7 +296,7 @@ class CartTest extends CartDatabaseTestCase
     public function test_accepts_live_sanctum_tokens_with_cart_ability_only(): void
     {
         $user = User::factory()->create();
-        $sku = $this->sku();
+        $sku = $this->sku($this->category());
         $wrong = $user->createToken('profile', ['profile'])->plainTextToken;
         $expired = $user->createToken('expired', ['cart'], now()->subMinute())->plainTextToken;
         $valid = $user->createToken('cart', ['cart'])->plainTextToken;
@@ -335,15 +338,16 @@ class CartTest extends CartDatabaseTestCase
 
     public function test_catalog_queries_do_not_grow_with_cart_line_count(): void
     {
+        $categoryId = $this->category();
         $this->actingAsCustomer(User::factory()->create());
-        $this->addItem($this->sku()['ma_bien_the']);
+        $this->addItem($this->sku($categoryId)['ma_bien_the']);
         DB::enableQueryLog();
         $this->getJson(self::CART)->assertOk()->assertJsonCount(1, 'data.dong');
         $queries = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        $this->addItem($this->sku()['ma_bien_the']);
-        $this->addItem($this->sku()['ma_bien_the']);
+        $this->addItem($this->sku($categoryId)['ma_bien_the']);
+        $this->addItem($this->sku($categoryId)['ma_bien_the']);
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->getJson(self::CART)->assertOk()->assertJsonCount(3, 'data.dong');

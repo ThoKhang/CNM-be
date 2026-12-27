@@ -1,24 +1,36 @@
 <?php
 
 use App\Http\Middleware\ChiQuanTri;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Responses\AdminProductError;
 use App\Services\Cart\CartException;
+use App\Services\Orders\OrderException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\Console\Input\ArgvInput;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__ . '/../routes/web.php',
-        api: __DIR__ . '/../routes/api.php',
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         apiPrefix: 'api/v1',
-        commands: __DIR__ . '/../routes/console.php',
+        commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
+        // Hủy phiên bị khóa trước khi kiểm quyền và tra cứu sản phẩm theo ID.
+        $middleware->prependToPriorityList(SubstituteBindings::class, ChiQuanTri::class);
+        $middleware->prependToPriorityList(ChiQuanTri::class, EnsureUserIsActive::class);
         $middleware->alias(['quan_tri' => ChiQuanTri::class]);
         // Chỉ webhook Stripe bỏ CSRF: route này xác thực bằng chữ ký trên raw body, không dùng cookie.
         $middleware->validateCsrfTokens(except: ['api/v1/stripe/webhook']);
@@ -29,18 +41,69 @@ $app = Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['token', 'mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
+        $exceptions->context(function (): array {
+            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password', 'me.social.*')) {
+                return [];
+            }
+
+            $id = (string) Str::uuid();
+            request()->attributes->set('request_id', $id);
+
+            return ['request_id' => $id];
+        });
+        $exceptions->respond(AdminProductError::format(...));
         $exceptions->dontReport(CartException::class);
+        $exceptions->dontReport(OrderException::class);
         $exceptions->render(CartException::renderForRequest(...));
+        $exceptions->render(OrderException::renderApi(...));
         $exceptions->context(CartException::logContext(...));
+        $exceptions->context(OrderException::logContext(...));
+        $exceptions->render(function (Throwable $exception, Request $request) {
+            if (! $request->is('api/v1/*')) {
+                return null;
+            }
+
+            $status = match (true) {
+                $exception instanceof AuthenticationException => 401,
+                $exception instanceof ValidationException => 422,
+                $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
+                default => 500,
+            };
+            if (! $request->routeIs('auth.*', 'me', 'me.password', 'me.social.*') && ! in_array($status, [401, 403, 419], true)) {
+                return null;
+            }
+
+            [$code, $message] = match ($status) {
+                401 => $request->routeIs('auth.login')
+                    ? ['SAI_THONG_TIN_DANG_NHAP', 'Định danh hoặc mật khẩu không đúng.']
+                    : ['CHUA_DANG_NHAP', 'Bạn cần đăng nhập.'],
+                403 => $request->routeIs('auth.login')
+                    ? ['TAI_KHOAN_BI_KHOA', 'Tài khoản đã bị khóa.']
+                    : ['KHONG_CO_QUYEN', 'Bạn không có quyền thực hiện thao tác này.'],
+                422 => ['DU_LIEU_KHONG_HOP_LE', 'Dữ liệu gửi lên không hợp lệ.'],
+                419 => ['CSRF_KHONG_HOP_LE', 'Phiên xác thực đã hết hạn.'],
+                429 => ['QUA_NHIEU_YEU_CAU', 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau.'],
+                404 => ['KHONG_TIM_THAY', 'Không tìm thấy tài nguyên.'],
+                default => ['LOI_HE_THONG', 'Không thể xử lý yêu cầu lúc này.'],
+            };
+
+            return response()->json([
+                'message' => $message,
+                'code' => $code,
+                'errors' => (object) ($exception instanceof ValidationException ? $exception->errors() : []),
+                'request_id' => $request->attributes->get('request_id') ?? (string) Str::uuid(),
+            ], $status, $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : []);
+        });
         $exceptions->shouldRenderJsonWhen(
-            fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();
 
 // Only PHPUnit may fall back to the tracked example. Artisan can write to the env file.
 $testingRequested = $app->runningInConsole() && (new ArgvInput)->getParameterOption('--env') === 'testing';
 if (env('APP_ENV') === 'testing' || $testingRequested) {
-    $useExample = defined('PHPUNIT_COMPOSER_INSTALL') && !is_file($app->basePath('.env.testing'));
+    $useExample = defined('PHPUNIT_COMPOSER_INSTALL') && ! is_file($app->basePath('.env.testing'));
     $app->loadEnvironmentFrom($useExample ? '.env.testing.example' : '.env.testing');
 
     // Check the effective settings before any service provider or migration runs.
@@ -48,11 +111,11 @@ if (env('APP_ENV') === 'testing' || $testingRequested) {
         $mysql = config('database.connections.mysql');
 
         if (
-            !$app->environment('testing')
+            ! $app->environment('testing')
             || config('database.default') !== 'mysql'
             || $mysql['database'] !== 'shop_xe_dap_test'
             || $mysql['username'] !== 'shop_test'
-            || !empty($mysql['url'])
+            || ! empty($mysql['url'])
         ) {
             throw new RuntimeException('Testing requires shop_test on shop_xe_dap_test with no DB_URL. Check the environment and config cache.');
         }
