@@ -4,7 +4,7 @@
 
 ## 1. Thỏa thuận trước khi viết mã
 
-Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/me`, `POST /api/v1/auth/logout` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
+Đã triển khai `GET /api/v1/health`, `GET /up`, `GET /sanctum/csrf-cookie`, `POST /api/v1/auth/register`, `POST /api/v1/auth/verify`, `POST /api/v1/auth/resend`, `POST /api/v1/auth/login`, `GET /api/v1/me`, `POST /api/v1/auth/logout` và [chín API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md). Các API nghiệp vụ còn lại bên dưới là đề xuất v1. MH và NH thống nhất bộ mẫu JSON ngày 19–20/12. Mỗi chủ phần cập nhật hợp đồng và ví dụ trước khi đổi trường. Dùng file này để FE thử với mock và BE viết test đáp ứng cùng dữ liệu.
 
 - Đường dẫn dưới đây mặc định có tiền tố `/api/v1`. Ngoại lệ ghi rõ. API trả JSON UTF-8. Dùng `Accept: application/json`, `Content-Type: application/json` khi gửi JSON, `multipart/form-data` khi tải ảnh. Dùng cookie phiên và CSRF cho SPA.
 - Tên trường theo tiếng Việt không dấu như DB, URL dùng tiếng Anh. ID bigint trả dạng chuỗi để tránh mất độ chính xác trong JavaScript. Tiền là số nguyên VND trong phạm vi an toàn đã kiểm tra. Số lượng là số nguyên dương. Ngày giờ ISO 8601 có múi giờ. Các cờ là boolean. Thuộc tính không tồn tại ghi `null` theo hợp đồng.
@@ -49,7 +49,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 
 ```json
 {
-  "ho_ten": "Nguyễn Minh Huy",
+  "ho_ten": "Phạm Minh Huy",
   "ten_dang_nhap": " Minh.HUY_01 ",
   "email": " Huy@Example.Test ",
   "mat_khau": "XeDap!123"
@@ -64,9 +64,10 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 {
   "data": {
     "ma_nguoi_dung": "42",
-    "ho_ten": "Nguyễn Minh Huy",
+    "ho_ten": "Phạm Minh Huy",
     "ten_dang_nhap": "minh.huy_01",
     "email": "huy@example.test",
+    "co_mat_khau": true,
     "so_dien_thoai": null,
     "anh_dai_dien": null,
     "vai_tro": "user",
@@ -88,6 +89,63 @@ Nếu tên đăng nhập đã tồn tại nhưng email chưa được sử dụn
   "request_id": "31803c20-03df-4f74-8128-3a3a1dc33dbb"
 }
 ```
+
+### Xác thực email · BE-MH-3 · K01-06, K01-07
+
+Sau khi lưu tài khoản và bản băm SHA-256, BE gửi thư bằng mailer mặc định. Mã dùng một lần, có hạn 60 phút. FE đọc tham số `token` từ liên kết `FRONTEND_URL/xac-minh-email?token=...` và gửi mã trong JSON. Cả hai API đều cho phép khách. SPA vẫn dùng cookie và CSRF như mục bên dưới.
+
+- `POST /api/v1/auth/verify` nhận `{"token":"<mã trong email>"}`. Thành công trả `200` với `data` như đăng ký và `thoi_gian_xac_thuc_email` theo ISO 8601. Mã sai, sai mục đích, bị thay thế hoặc đã dùng trả `422 TOKEN_KHONG_HOP_LE_HOAC_DA_DUNG`. Mã hết hạn trả `422 TOKEN_DA_HET_HAN`.
+- `POST /api/v1/auth/resend` nhận `{"email":"huy@example.test"}` hoặc `{}` nếu đã có phiên. Chỉ tài khoản chưa xác thực được cấp mã mới và thu hồi mã email cũ. Phản hồi `200` giống nhau cho cả địa chỉ lạ và tài khoản đã xác thực.
+
+```json
+{"message":"Nếu tài khoản cần xác thực, bạn sẽ nhận được email hướng dẫn."}
+```
+
+Chờ ít nhất 60 giây kể từ lúc đăng ký hoặc gửi lại. Giới hạn yêu cầu gửi lại áp dụng cho cả địa chỉ lạ và đã xác thực. Khi nhận `429 QUA_NHIEU_YEU_CAU`, chờ số giây trong header `Retry-After`. Dữ liệu đầu vào thiếu hoặc sai định dạng trả `422 DU_LIEU_KHONG_HOP_LE`.
+
+Khi thử cục bộ với `MAIL_MAILER=log`, chạy từ thư mục `CNM-be` để đọc mã mới nhất trong volume Docker. Giữ bí mật mã này.
+
+```powershell
+docker compose exec -T api grep '^Token: ' storage/logs/laravel.log | Select-Object -Last 1
+```
+
+### Quản lý mật khẩu · BE-MH-3 · K01-08, K01-09, K01-10, A01-05
+
+Đã triển khai ba API sau với tiền tố `/api/v1`. Gửi `Accept: application/json` và `Content-Type: application/json`. Khi dùng phiên SPA, giữ Cookie Jar, gửi `Origin: http://localhost:5173` và `X-XSRF-TOKEN` như mục phiên bên dưới.
+
+**Quên mật khẩu** dùng `POST /api/v1/auth/forgot-password`.
+
+```json
+{"email":" Huy@Example.Test "}
+```
+
+Email được trim và viết thường. Với email đúng định dạng, mọi trường hợp đều trả `200` cùng phản hồi sau, kể cả email lạ, tài khoản khóa hoặc đang trong cooldown.
+
+```json
+{"message":"Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu."}
+```
+
+Chỉ tài khoản hoạt động được gửi thư. Hai lần cấp mã cho cùng tài khoản cách nhau ít nhất 60 giây. Trong thời gian chờ, BE giữ mã hiện tại và không gửi thêm thư. Mã mới có mục đích `dat_lai_mat_khau`, hạn 15 phút, chỉ lưu SHA-256 và xóa mã đặt lại cũ chưa dùng. Mã xác thực email được giữ nguyên. Thư dùng mailer mặc định và gửi sau khi commit, khi xử lý kết thúc request. FE đọc tham số `token` từ liên kết `FRONTEND_URL/dat-lai-mat-khau?token=...` rồi gửi mã trong JSON.
+
+**Đặt lại mật khẩu** dùng `POST /api/v1/auth/reset-password`.
+
+```json
+{"token":"<mã từ thư đặt lại mật khẩu>","mat_khau":"MatKhauMoi!2026","mat_khau_confirmation":"MatKhauMoi!2026"}
+```
+
+Mật khẩu tối thiểu 8 ký tự. Có thể bỏ `mat_khau_confirmation`, nhưng nếu gửi phải khớp. Thành công trả `200 {"message":"Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại."}`. BE tiêu thụ mã một lần, cập nhật mật khẩu, thu hồi mọi Sanctum personal access token và hủy phiên hiện tại nếu request có session. Phạm vi hủy session là phiên gửi request. Các phiên ở trình duyệt khác chưa được thu hồi bởi API này.
+
+Mã sai, đã dùng hoặc sai mục đích trả `422 TOKEN_KHONG_HOP_LE_HOAC_DA_DUNG`. Mã hết hạn trả `422 TOKEN_DA_HET_HAN`. Tài khoản đã bị khóa trả `403`, giữ nguyên mật khẩu và mã chưa dùng.
+
+**Đổi mật khẩu** dùng `PATCH /api/v1/me/password`, yêu cầu đăng nhập và tài khoản hoạt động, dùng chung cho user và admin.
+
+```json
+{"mat_khau_hien_tai":"MatKhauCu!2026","mat_khau_moi":"MatKhauMoi!2026","mat_khau_moi_confirmation":"MatKhauMoi!2026"}
+```
+
+Mật khẩu mới tối thiểu 8 ký tự và phải khác mật khẩu hiện tại. Có thể bỏ trường confirmation. Tài khoản Google/Facebook chưa có mật khẩu cục bộ được bỏ `mat_khau_hien_tai`. Sai mật khẩu hiện tại hoặc mật khẩu mới trùng mật khẩu cũ trả `422` với lỗi theo trường. Chưa đăng nhập trả `401`, tài khoản khóa trả `403`.
+
+Thành công trả `200 {"message":"Đổi mật khẩu thành công."}`, thu hồi mọi personal access token và các mã đặt lại mật khẩu chưa dùng. Phiên hiện tại được đổi ID và CSRF, vẫn đăng nhập. FE/Postman đọc lại cookie XSRF mới cho yêu cầu tiếp theo. Nếu dùng Bearer token, token đó cũng bị thu hồi và cần xác thực lại. Khoảng trắng trong mật khẩu được giữ nguyên. Các API không trả mật khẩu hoặc token trong JSON.
 
 ### Phiên Sanctum SPA · BE-MH-2 · A01-01 đến A01-03
 
@@ -137,6 +195,44 @@ Khi thất bại, backend trả `302` về `FRONTEND_URL?oauth_error=...`.
 | Facebook | `http://localhost:8080/oauth/facebook/redirect` | `http://localhost:8080/oauth/facebook/callback` |
 
 [SocialAuthTest](../api/tests/Feature/SocialAuthTest.php) dùng phản hồi HTTP giả lập cho hai nhà cung cấp. Đăng nhập với ứng dụng thật cần kiểm tra riêng sau khi cấu hình khóa.
+
+### Liên kết và gỡ tài khoản mạng xã hội · K02-04, K02-05
+
+Hai API đã triển khai với `auth:sanctum` và `EnsureUserIsActive`. Chỉ nhận `google` hoặc `facebook`, provider khác trả `404`. Tài khoản khóa trả `403`, khách trả `401`.
+
+`POST /api/v1/me/social/google/link` mở ý định liên kết trong phiên trình duyệt đang đăng nhập. Gửi `Accept: application/json`, `Content-Type: application/json`, cookie phiên và `X-XSRF-TOKEN`. API này chạy middleware web để luôn có session và CSRF. Bearer token đơn lẻ không đủ mở luồng liên kết trên trình duyệt, trường hợp đó trả `401`.
+
+```json
+{"mat_khau_hien_tai":"MatKhauCu!2026"}
+```
+
+Hồ sơ `UserResource` trả về trường boolean `data.co_mat_khau`. Khi giá trị là `true`, FE yêu cầu người dùng nhập mật khẩu hiện tại. Thiếu hoặc sai mật khẩu trả `422` với lỗi trường `mat_khau_hien_tai`. Khi giá trị là `false`, tài khoản chưa có mật khẩu cục bộ, FE gửi `{}` và dùng phiên đăng nhập hiện tại. Provider đã liên kết trả `409 NHA_CUNG_CAP_DA_LIEN_KET`.
+
+Thành công trả `200` với URL do backend sinh.
+
+```json
+{"redirect_url":"http://localhost:8080/oauth/google/redirect"}
+```
+
+Ý định chứa `user_id`, `provider`, `expires_at`, có hạn 10 phút và dùng một lần. Mở ý định mới hủy state OAuth trước đó. FE điều hướng đến `redirect_url` bằng cùng trình duyệt và cookie. Callback vẫn kiểm tra state của Socialite, tiêu thụ ý định, đối chiếu user và trạng thái hoạt động trước khi tạo liên kết. Liên kết dựa trên ID provider đã xác thực, không phụ thuộc email trả về.
+
+Callback thành công đổi ID phiên và CSRF, chuyển hướng `FRONTEND_URL?oauth_linked=1`. FE gọi lại `GET /api/v1/me` để cập nhật hồ sơ. Callback lỗi chuyển hướng với `oauth_error`.
+
+| Giá trị | Ý nghĩa |
+| --- | --- |
+| `tai_khoan_mxh_da_lien_ket_khac` | Danh tính provider thuộc user khác, giữ nguyên chủ hiện tại |
+| `lien_ket_mxh_het_han` | Ý định hết hạn, sai provider, user đã đổi hoặc đã đăng xuất |
+| `nha_cung_cap_da_lien_ket` | Provider đã được liên kết trong thời gian chờ callback |
+| `tai_khoan_bi_khoa` | User bị khóa sau khi mở ý định |
+| `xac_thuc_mxh_that_bai` | Hủy cấp quyền, state sai hoặc lỗi trao đổi với provider |
+
+`DELETE /api/v1/me/social/google` gỡ liên kết, không cần body. Có thể gửi `{}` trong Postman. BE khóa dòng user trong transaction và kiểm tra các phương thức đăng nhập còn lại.
+
+- Chưa liên kết provider trả `404 KHONG_TIM_THAY`.
+- Không có mật khẩu và chỉ còn một provider trả `409 KHONG_THE_GO_PHUONG_THUC_CUOI`.
+- Còn mật khẩu hoặc provider thứ hai thì xóa liên kết, trả `200` với `UserResource` trong `data`, gồm `nha_cung_cap_da_lien_ket` và `socialAccounts` đã cập nhật. Không trả ID bên provider hay mật khẩu.
+
+Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, đăng nhập trước khi mở ý định. Toàn bộ luồng OAuth cần cùng cookie phiên, tránh mở URL sang trình duyệt chưa đăng nhập. Thay `google` bằng `facebook` để thử Facebook.
 
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
@@ -335,6 +431,30 @@ Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu
 | CH → TK | `traDonCuaToi` | Chủ từ phiên máy chủ và mã đơn. Chỉ trả trạng thái an toàn qua mẫu cố định |
 | CH, DQ, DH → NH | Đơn, thu, hoàn, tồn | Dùng thống nhất ngày và trạng thái để không đếm lặp khi nối nhiều dòng |
 
+<a id="loi-gui-mail"></a>
+
+#### MH, CH, DQ → NC · BE-MH-6 / H01-10 · Đăng ký và nhận lượt gửi
+
+Trong transaction nghiệp vụ, gọi [MailEventDispatcher](../api/app/Services/MailEventDispatcher.php) với khóa ổn định cho mỗi sự kiện và người nhận. Ví dụ khi xử lý thông báo đã thu tiền của DQ, dùng lại cùng `ma_thong_bao` nếu thông báo được phát lại.
+
+```php
+$dispatcher->register(
+    maSuKien: 'da_thu:'.$thongBao->ma_thong_bao,
+    loaiSuKien: 'da_thu',
+    maNguoiNhan: (int) $thongBao->du_lieu['ma_nguoi_dung'],
+    duLieu: ['ma_don_hang' => (int) $thongBao->ma_don_hang] + $thongBao->du_lieu,
+);
+```
+
+- `register` trả `true` khi tạo sự kiện và chỉ đẩy [SendMailEvent](../api/app/Jobs/SendMailEvent.php) sau commit. Mã đã có trả `false`, giữ nguyên người nhận, dữ liệu và trạng thái. Job chỉ mang mã sự kiện và số lượt.
+- Dùng mã nghiệp vụ nội bộ cho khóa và loại sự kiện. Với thư xác thực hoặc đặt lại mật khẩu, tham chiếu ID lần cấp mã. Không truyền token, mật khẩu, URL chứa mã hoặc cấu hình SMTP. JSON chỉ nhận số nguyên không âm cho `ma_don_hang`, `ma_yeu_cau`, `ma_yeu_cau_hoan`, `ma_thanh_toan`, `ma_thong_bao`, `ma_ban_ghi`, `so_tien` và giá trị `VND` cho `don_vi_tien_te`.
+- MH khóa dòng `su_kien_gui_mail` và chỉ cấp đúng lượt kế tiếp. Sau khi nhả khóa, job gọi [MailEventSender::guiMotLan](../api/app/Contracts/MailEventSender.php). NC ghi một dòng `lich_su_gui_mail` cho mỗi cặp `ma_su_kien`, `lan_thu` tương ứng với `so_lan_thu` vừa cấp. Hai cột mới cho phép NULL để giữ lịch sử cũ.
+- NC trả [MailSendResult](../api/app/Contracts/MailSendResult.php). `Success` kết thúc thành công. `TemporaryFailure` cho thử lại sau một phút, tối đa ba lượt tính cả lượt đầu. `PermanentFailure` dừng ngay. `Unknown` hoặc ngoại lệ khi gửi chuyển sang `can_kiem_tra`. Khi worker dừng đột ngột ở `dang_gui`, cần đối soát trước khi xử lý tiếp.
+
+Bước 1 kiểm thử bằng bộ gửi mô phỏng. Trước khi chạy worker gửi thật, NC cần đăng ký lớp triển khai `MailEventSender` trong Laravel. Các luồng gửi email hiện có vẫn hoạt động độc lập.
+
+**Điểm cần xử lý sau PR #18.** Nếu thao tác đẩy job sau commit thất bại, sự kiện vẫn tồn tại và đăng ký trùng sẽ trả `false`. Theo dõi cả lượt đầu và lượt thử lại ở [phiếu Minh Huy](bao-cao/pham-minh-huy.md#sau-pr-18). [Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) triển khai bộ gửi. [Công Huy](bao-cao/tran-cong-huy.md#sau-pr-18) đối chiếu mã lịch sử đơn. [Quốc](bao-cao/le-duy-quoc.md#sau-pr-18) xác định chủ đơn cho cả thông báo hoàn tiền. Ví dụ `da_thu` ở trên chỉ áp dụng khi dữ liệu có mã người dùng.
+
 #### CH → DH · BE-DH-6 / H03-10 · Ghi lịch sử kho
 
 Laravel tự inject [InventoryMovementService](../api/app/Services/Inventory/InventoryMovementService.php) vào constructor của service đơn hàng. Không có endpoint ghi sổ.
@@ -422,6 +542,25 @@ DB::transaction(function () use ($maDon, $maSku, $qty, $tra, $canXuLy, $hoanTat)
 | 422 | Hiển thị lỗi theo trường, giữ dữ liệu không nhạy cảm còn hợp lệ |
 | 429 | Chờ theo `Retry-After` và khóa gửi tạm thời |
 | 500 / 503 / mất kết nối | Hiện mã truy vết, kiểm tra trạng thái cũ trước khi thử lại. Không hiện stack trace hoặc bí mật |
+
+### Chạy và thử API đơn hàng
+
+Các route đặt hàng bên trên dùng phiên khách hàng Sanctum. Token kiểm thử của khách cần quyền `orders`. Các route `/admin/orders` cần tài khoản quản trị hoạt động và quyền `orders:admin` khi dùng token. Để thử cả giỏ và đơn trong Postman, dùng [cách cấp token trên môi trường thử](cart/CART_API_DOCUMENTATION.md#chạy-backend-và-postman) với quyền `['cart', 'orders']`.
+
+Checkout mặc định giữ báo giá 15 phút và giữ tồn trong 60 phút sau khi tạo đơn. Phí giao thử là 30.000 VND, lấy từ `api/config/orders.php`. Gửi `Idempotency-Key` khi tạo đơn. Lần tạo trả `201`, lần gửi lại cùng khóa và nội dung trả `200`, còn cùng khóa khác nội dung trả `409 KHOA_TRUNG_NOI_DUNG_KHAC`. Báo giá chỉ dùng được cho một đơn.
+
+- `POST /orders/{ma}/cancel` nhận `ly_do_huy`. Khách được hủy trước khi quản trị xác nhận. API trả `409 THANH_TOAN_CHUA_RO` khi vẫn cần đối soát.
+- `POST /admin/orders/{ma}/transition` nhận `trang_thai_don_hang`. Nếu đích là `da_huy`, gửi `ly_do_huy`. Hủy đơn đang giao còn yêu cầu `da_nhan_lai_hang: true`.
+- `POST /orders/{ma}/reorder` thêm vào giỏ theo giá và tồn hiện tại, trả giỏ đã cập nhật. Nếu một dòng không còn mua được, toàn bộ thao tác được hoàn tác.
+- `GET /orders` và `GET /admin/orders` nhận `q`, `trang_thai_don_hang`, `trang_thai_thanh_toan`, `tu_ngay`, `den_ngay`, `page` và `per_page`. Bản quản trị hỗ trợ thêm `ma_nguoi_dung`. Ranh giới ngày theo giờ Việt Nam.
+
+Compose khởi động dịch vụ `scheduler` sau khi API và migration sẵn sàng. Lịch chạy `don-hang:het-han` để đối soát và trả tồn, rồi xử lý yêu cầu hoàn đã lưu qua lịch thanh toán. Lịch sử trạng thái được ghi cùng giao dịch. Sự kiện `OrderStatusChanged` phát sau commit với ID lịch sử để bên gửi thư dùng làm khóa chống lặp.
+
+Chạy kiểm thử trên DB riêng từ `CNM-be`.
+
+```powershell
+docker compose -f compose.cart-test.yaml run --build --rm api php vendor/bin/phpunit
+```
 
 PR thay đổi API phải có ví dụ thành công và lỗi, test quyền, mô tả tương thích và liên kết PR tiêu thụ ở repo kia. Trước khi merge, kiểm đối chiếu danh sách route thực với bảng trên và sửa tài liệu nếu có thay đổi.
 

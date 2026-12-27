@@ -24,12 +24,24 @@ class OAuthController extends Controller
 
         // Socialite dùng chung khóa state cho cả hai driver.
         $request->session()->put('oauth_provider', $provider);
+        $request->session()->put('oauth_linking', $request->session()->has(SocialLinkManagementController::INTENT));
 
         return Socialite::driver($provider)->redirect();
     }
 
     public function callback(Request $request, string $provider): RedirectResponse
     {
+        $intent = $request->session()->pull(SocialLinkManagementController::INTENT);
+        $linking = $request->session()->pull('oauth_linking', false);
+        if ($intent !== null || $linking) {
+            if (! is_array($intent) || ($intent['provider'] ?? null) !== $provider
+                || ($intent['expires_at'] ?? 0) <= now()->timestamp
+                || (string) ($intent['user_id'] ?? '') !== (string) Auth::guard('web')->id()) {
+                $request->session()->forget(['state', 'oauth_provider']);
+
+                return $this->failure('lien_ket_mxh_het_han');
+            }
+        }
         if ($request->session()->pull('oauth_provider') !== $provider
             || $request->has('error') || ! is_string($request->query('code'))) {
             $request->session()->forget('state');
@@ -49,6 +61,9 @@ class OAuthController extends Controller
         }
 
         $key = ['nha_cung_cap' => $provider, 'ma_nguoi_dung_nha_cung_cap' => $id];
+        if ($intent !== null) {
+            return $this->linkAccount($request, $key, $intent['user_id']);
+        }
         $account = SocialAccount::where($key)->first();
         if ($account) {
             $user = $account->user;
@@ -85,6 +100,39 @@ class OAuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->away(config('app.frontend_url').'?oauth_success=1');
+    }
+
+    private function linkAccount(Request $request, array $key, string $userId): RedirectResponse
+    {
+        try {
+            $error = DB::transaction(function () use ($key, $userId): ?string {
+                $user = User::lockForUpdate()->find($userId);
+                if (! $user || ! $user->trang_thai_hoat_dong) {
+                    return 'tai_khoan_bi_khoa';
+                }
+                $account = SocialAccount::where($key)->lockForUpdate()->first();
+                if ($account && (string) $account->ma_nguoi_dung !== $userId) {
+                    return 'tai_khoan_mxh_da_lien_ket_khac';
+                }
+                if ($user->socialAccounts()->where('nha_cung_cap', $key['nha_cung_cap'])->exists()) {
+                    return 'nha_cung_cap_da_lien_ket';
+                }
+                $user->socialAccounts()->create($key);
+
+                return null;
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Unique index bảo vệ cả khi hai tài khoản cùng liên kết một danh tính.
+            $account = SocialAccount::where($key)->first();
+            $error = $account && (string) $account->ma_nguoi_dung !== $userId
+                ? 'tai_khoan_mxh_da_lien_ket_khac' : 'nha_cung_cap_da_lien_ket';
+        }
+        if ($error !== null) {
+            return $this->failure($error);
+        }
+        $request->session()->regenerate(true);
+
+        return redirect()->away(config('app.frontend_url').'?oauth_linked=1');
     }
 
     private function createUser(array $key, string $email, string $name): User

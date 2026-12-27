@@ -7,14 +7,41 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã có 6 API địa chỉ. Cần sửa 6 lỗi tạo người dùng thử và kiểm tra lại tài khoản bị khóa cùng Minh Huy. |
+| Trạng thái | Các lỗi dữ liệu thử địa chỉ đã hết. Chưa có lớp triển khai MailEventSender. Cần ghép nhật ký, thử gửi một lượt và đối chiếu tám loại thư. |
 | Người duyệt đề xuất | Phạm Minh Huy (MH) |
 | Tên dùng trên nhánh | `ngocchau` |
-| Nhánh BE mẫu | `featurebe/ngocchau-diachi` |
-| Commit và tiêu đề PR mẫu | `featurebe/ngocchau-diachi: Kiểm tra quyền sửa địa chỉ giao hàng` |
+| Nhánh BE mẫu | `featurebe/ngocchau-guimail` |
+| Commit và tiêu đề PR mẫu | `featurebe/ngocchau-guimail: Ghép bộ gửi một lượt và ghi lịch sử email` |
 | Giờ dự kiến | 17 giờ BE ở mức cơ sở, tổng hai repo 35–46 giờ |
-| Phối hợp trong buổi tới | Thống nhất chặn tài khoản khóa với Minh Huy. Nhận sự kiện đơn và tiền từ Công Huy, Quốc. |
+| Phối hợp trong buổi tới | Nhận khóa sự kiện của Minh Huy, bốn trạng thái từ Công Huy và hai thông báo tiền từ Quốc. Chốt cấu hình Mailtrap Sandbox cùng Khang. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="sau-pr-18"></a>
+
+## Việc tiếp theo ngày 27/12/2026 · BE `170ac29`
+
+### BE-NC-6 · Gửi đúng một lần cho mỗi lượt đã được cấp
+
+**Đã tái hiện.** Chạy worker trên hàng đợi MySQL thử khi chưa có lớp triển khai làm một job vào `failed_jobs`. Sự kiện còn `cho_xu_ly`, số lượt 0. Laravel phải tạo được đối tượng người gửi trước khi vào [SendMailEvent::handle](../../api/app/Jobs/SendMailEvent.php#L21).
+
+1. Viết lớp thực thi [MailEventSender](../../api/app/Contracts/MailEventSender.php), ví dụ `LaravelMailEventSender`. Trong `register()` của [AppServiceProvider](../../api/app/Providers/AppServiceProvider.php), nhập đúng namespace rồi đăng ký `$this->app->bind(MailEventSender::class, LaravelMailEventSender::class);`. Đây là tên lớp đề xuất. Thêm bài test resolve qua Laravel và chạy job thật trên DB thử, không dùng mock để che lỗi đăng ký lớp.
+2. `guiMotLan` nhận sự kiện đã được Minh Huy cấp lượt. Kiểm tra đúng người nhận và dữ liệu theo loại, dùng mẫu thư cho phép, gọi mailer một lần ngoài giao dịch giữ khóa. Dùng `so_lan_thu` làm `lan_thu`. Job chỉ truyền mã sự kiện và số lượt. Không tự tạo job thử lại hoặc gọi `claim` lần nữa.
+3. Phân loại bằng [MailSendResult](../../api/app/Contracts/MailSendResult.php). Gửi thành công trả `Success`. Lỗi tạm thời có bằng chứng thư chưa được nhận trả `TemporaryFailure`. Lỗi vĩnh viễn trả `PermanentFailure`. Khi mất phản hồi sau khi chuyển thư, trả `Unknown` để đối soát. Không lưu nguyên văn lỗi SMTP.
+4. Kiểm tra [lược đồ lịch sử](../../database/mysql/01-shop.sql#L389) và [migration mới](../../api/database/migrations/2026_12_27_000001_create_su_kien_gui_mail_table.php). Cặp `ma_su_kien`, `lan_thu` phải duy nhất cho các lần gửi mới. `trang_thai_gui` hiện chỉ cho phép `thanh_cong` và `that_bai`. Với kết quả chưa rõ, thống nhất với Minh Huy cách biểu diễn trong lịch sử trước khi ghép. Đề xuất thêm trạng thái riêng bằng migration tương thích dữ liệu cũ. Trên sự kiện đã có `can_kiem_tra`. Tránh kết luận thư chưa đến khi mất phản hồi.
+5. Thử tình huống nhà cung cấp nhận thư nhưng ghi lịch sử lỗi. Chuyển sang kiểm tra thủ công và đối chiếu mã sự kiện. Không gửi thêm thư chỉ để tạo lại bản ghi.
+
+### BE-NC-4, 5 · Mailtrap và màn quản trị
+
+| Mã | Nguồn đối chiếu | Kiểm tra |
+| --- | --- | --- |
+| H01-01, 02 | Minh Huy, ID lần cấp mã xác minh và đặt lại | Thử từng liên kết một lần trong hộp thử, kiểm tra hết hạn và cấp lại. Hai thư hiện vẫn gửi trực tiếp |
+| H01-03, 08 | Quốc, thông báo thu thành công và hoàn thành công | Đúng chủ đơn, số tiền VND và loại thư. Phát lại cùng thông báo chỉ nhận một thư |
+| H01-04 đến 07 | Công Huy, lịch sử xác nhận, đang giao, đã giao và hủy | Một đơn đi đến đã giao và một đơn khác bị hủy. Mỗi thay đổi hợp lệ có một thư đúng trạng thái |
+| H01-09, A14 | Bảng lịch sử và trang quản trị email | Lọc theo loại và kết quả, không trùng lượt, khách không đọc được nhật ký, nội dung nhạy cảm được che |
+
+Chạy các ca mô phỏng trước. Khi ghép SMTP, kiểm tra `MAIL_MAILER=smtp` và máy chủ thực sự là hộp thử Mailtrap của nhóm trong cấu hình riêng. [Lệnh test SMTP](../../api/app/Console/Commands/TestMailtrap.php) chỉ kiểm kết nối. Mailer `log` hoặc lệnh trả thành công chưa chứng minh hộp thư đã nhận. Ghi ảnh đã che thông tin, loại thư, mã thử, giờ nhận và số thư quan sát cho từng dòng H01. Tách kết quả gửi trực tiếp khỏi kết quả qua worker.
+
+[Phân công sau PR #18](../04-phan-cong.md#kiem-tra-lai) · [Lệnh kiểm tra và cách ghi bằng chứng](../04-phan-cong.md#chay-lai). Ghi kết quả mới vào nhật ký BE cuối phiếu. Các mốc cũ dùng để đối chiếu.
 
 ## Kết quả kiểm tra chung ngày 25/12/2026
 
@@ -51,7 +78,7 @@ Mỗi commit bắt đầu bằng đúng tên nhánh, theo sau là `: ` và nội
 Xem trước mẫu tại gốc repo bằng lệnh sau.
 
 ```powershell
-node tools/nhom-git.mjs mau ngocchau diachi "Kiểm tra quyền sửa địa chỉ giao hàng"
+node tools/nhom-git.mjs mau ngocchau guimail "Ghép bộ gửi một lượt và ghi lịch sử email"
 ```
 
 ## Đầu vào và người cần phối hợp
@@ -62,13 +89,13 @@ MH giao giao diện xác thực và loại mã. CH giao đơn, dòng và sự ki
 
 Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm ghi nhận đến 25/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
 
-- [ ] **BE-NC-1 · 20–23/12** — **Đã có API, còn lỗi và thiếu SMTP.** Ánh xạ dia_chi_nguoi_dung, kiểm khóa duy nhất cho địa chỉ mặc định, policy theo chủ, đổi mặc định trong transaction. Thử SMTP Mailtrap trước 22/12. Địa chỉ trả ID dùng được ngay khi checkout.
-- [ ] **BE-NC-2 · 24–26/12** — **Chưa có API hồ sơ.** Cập nhật hồ sơ allowlist, cấm sửa vai trò. Xác thực ảnh, lưu an toàn. Mở rộng lich_su_gui_mail chống gửi lặp, tạo mẫu xác thực, reset với MH. Bảo vệ bí mật trong payload queue và log.
+- [ ] **BE-NC-1 · 20–23/12** — **Đã qua bộ thử địa chỉ, cần xác nhận SMTP.** Ánh xạ dia_chi_nguoi_dung, kiểm khóa duy nhất cho địa chỉ mặc định, policy theo chủ, đổi mặc định trong transaction. Thử SMTP Mailtrap trước 22/12. Địa chỉ trả ID dùng được ngay khi checkout.
+- [ ] **BE-NC-2 · 24–26/12** — **Hồ sơ còn thiếu. Đã có migration khóa lịch sử và hai mẫu tài khoản.** Cập nhật hồ sơ allowlist, cấm sửa vai trò. Xác thực ảnh, lưu an toàn. Mở rộng lich_su_gui_mail chống gửi lặp, tạo mẫu xác thực, reset với MH. Bảo vệ bí mật trong payload queue và log.
 - [ ] **BE-NC-3 · 27–29/12** — **Chưa có API đánh giá và nhật ký.** Ánh xạ danh_gia và kiểm FK đến chi_tiet_don_hang. Nối đúng chủ, sản phẩm và trạng thái da_giao. API trung bình, lọc và lịch sử. API nhật ký thư chỉ admin, ghi loại, kết quả và lỗi an toàn.
 - [ ] **BE-NC-4 · 30/12** — **Chưa ghép sự kiện.** Kiểm 1–5 sao và unique theo dòng, lọc admin. Chốt sự kiện thư với CH, DQ, dùng mã sự kiện của MH, ghi nhận lỗi tạm thời hoặc mất phản hồi SMTP để MH kiểm soát retry.
 - [ ] **BE-NC-5 · 31/12–02/01** — **Chưa đối chiếu 8 thư.** Kiểm đủ xác thực, reset, trả tiền, xác nhận đơn, đang giao, đã giao, hủy, hoàn. Đối chiếu nguồn phát, job, log và hộp thư. Kiểm chương DB trong PDF theo migration thật.
 
-- [ ] **BE-NC-6 · 25–29/12** — **Chưa có dịch vụ gửi theo lượt.** Viết guiMotLan nhận sự kiện đã được MH cấp lượt. Ghi một kết quả cho mỗi lần, trả mã loại lỗi để MH quyết định thử lại. Không tạo thêm vòng thử lại riêng. Đối chiếu log với Mailtrap và cung cấp FAQ đã kiểm cho TK.
+- [ ] **BE-NC-6 · 25–29/12** — **Đã có hợp đồng, cần triển khai và đăng ký lớp gửi.** Viết guiMotLan nhận sự kiện đã được MH cấp lượt. Ghi một kết quả cho mỗi lần, trả mã loại lỗi để MH quyết định thử lại. Không tạo thêm vòng thử lại riêng. Đối chiếu log với Mailtrap và cung cấp FAQ đã kiểm cho TK.
 
 ## Trách nhiệm đối chiếu với Word
 

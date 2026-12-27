@@ -7,17 +7,32 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **Đã ghép API mẫu sản phẩm và dịch vụ ghi sổ kho.** Cần đồng bộ test tài khoản bị khóa với Minh Huy và nối ghi sổ vào giao dịch thật. |
+| Trạng thái | Đã có API mẫu sản phẩm và dịch vụ ghi biến động kho. Cần thống nhất chỗ ghi sổ với Công Huy và kiểm tra tồn khi xử lý lặp. |
 | Người duyệt đề xuất | Trần Công Huy (CH) |
 | Tên dùng trên nhánh | `duchuy` |
-| Nhánh BE mẫu | `featurebe/duchuy-quyensanpham` |
-| Commit và tiêu đề PR mẫu | `featurebe/duchuy-quyensanpham: Kiểm tra riêng từng yêu cầu của quản trị viên bị khóa` |
+| Nhánh BE mẫu | `featurebe/duchuy-sokho` |
+| Commit và tiêu đề PR mẫu | `featurebe/duchuy-sokho: Đối chiếu sổ kho khi giữ và trả hàng lặp` |
 | Giờ dự kiến | 17 giờ BE ở mức cơ sở, tổng hai repo 35–46 giờ |
-| Phối hợp trong buổi tới | Minh Huy sửa middleware. Đức Huy giữ kiểm tra phân quyền sản phẩm, triển khai API kho và đối chiếu giao dịch giữ, trả với Trần Công Huy. |
+| Phối hợp trong buổi tới | Giao Công Huy SKU thử, cùng đối chiếu đơn và sổ kho. Xác nhận với Châu việc thử lại thư không tạo thay đổi tồn. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
+<a id="sau-pr-18"></a>
+
+## Việc tiếp theo ngày 27/12/2026 · BE `170ac29`
+
+### BE-DH-5, 6 · Đối chiếu tồn khi phát lại thông báo
+
+1. Đọc [OrderInventory](../../api/app/Services/Orders/OrderInventory.php#L38) và [InventoryMovementService](../../api/app/Services/Inventory/InventoryMovementService.php#L36). Hiện phần đơn tự ghi lịch sử. Chốt với Công Huy một điểm ghi sổ cho từng biến động. Nếu chuyển sang `ghiBienDong`, bên đặt đơn vẫn khóa và cập nhật SKU trong cùng giao dịch. Thay chỗ ghi cũ để mỗi lần giữ hoặc trả chỉ có một dòng.
+2. Tạo SKU thử có tồn 1. Cho hai khách cùng mua theo [CheckoutConcurrencyTest](../../api/tests/Feature/CheckoutConcurrencyTest.php). Đối chiếu một đơn giữ hàng, tồn về 0 và một dòng `giu_hang`. Trường hợp này đã có bài thử, cần chạy lại sau thay đổi dịch vụ.
+3. Cho phát lại cùng thông báo của đơn và mô phỏng thử gửi lại thư. Ghi nhận tồn vẫn 0. Với đơn đủ điều kiện hủy, hủy hai lần và chạy lại xử lý quá hạn. Tồn về 1, chỉ có một dòng `tra_hang`. Nếu ghi sổ lỗi, kiểm tra giao dịch quay lui và không phát thư cho thay đổi bị hủy.
+4. Chạy nhóm `InventoryMovementServiceTest|CheckoutOrderTest|CheckoutConcurrencyTest|AdminProductTest`. Lưu SKU, mã đơn thử, số trước và sau, số dòng giữ và trả. Bàn giao cho Công Huy, kèm phần chưa kiểm chứng trên giao diện kho.
+
+[Phân công sau PR #18](../04-phan-cong.md#kiem-tra-lai) · [Lệnh kiểm tra và cách ghi bằng chứng](../04-phan-cong.md#chay-lai). Ghi kết quả mới vào nhật ký BE cuối phiếu. Các mốc cũ dùng để đối chiếu.
+
 <a id="kiem-tra-2712"></a>
-## Sau khi ghép ngày 27/12/2026 · Việc cần làm tiếp
+## Lịch sử kiểm tra ngày 27/12/2026 trước PR #18
+
+> Các nhận xét dưới đây ứng với SHA cũ. Đọc [việc hiện tại](#sau-pr-18) trước khi nhận việc.
 
 **Bản kiểm tra** · [FE `41d2179`](https://github.com/ThoKhang/CNM/commit/41d217984ede3adeb88d3c124bf98012543bb015) · [BE `14af319`](https://github.com/ThoKhang/CNM-be/commit/14af3197607dfa4ca42cd5ce4d33a0259df11320) · Báo cáo chung ở thư mục DoAnCMN, tệp `KIEM-TRA-DEVELOP-27-12-2026.md`.
 
@@ -116,7 +131,7 @@ Mỗi commit bắt đầu bằng đúng tên nhánh, theo sau là `: ` và nội
 Xem trước mẫu tại gốc repo bằng lệnh sau.
 
 ```powershell
-node tools/nhom-git.mjs mau duchuy quyensanpham "Kiểm tra riêng từng yêu cầu của quản trị viên bị khóa"
+node tools/nhom-git.mjs mau duchuy sokho "Đối chiếu sổ kho khi giữ và trả hàng lặp"
 ```
 
 ## Đầu vào và người cần phối hợp
@@ -128,10 +143,10 @@ NH cung cấp hãng và danh mục, CH cung cấp FK đơn và transaction đặ
 Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm cập nhật đến 27/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
 
 - [x] **BE-DH-1 · 21–23/12** — **Đã tự kiểm.** Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
-- [ ] **BE-DH-2 · 24–25/12** — **Đã ghép CRUD cấp mẫu, còn biến thể và kiểm quyền sau sửa.** CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
+- [ ] **BE-DH-2 · 24–25/12** — **Đã ghép CRUD cấp mẫu, còn biến thể.** CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
 - [ ] **BE-DH-3 · 26–28/12** — **Chưa có API ảnh.** Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
 - [ ] **BE-DH-4 · 29/12** — **Chưa có API kho.** API kho, lọc, nhập và điều chỉnh có lý do. Khóa dòng, ghi biến động không âm, kiểm dấu thay đổi và số sau. Cấm ghi tồn qua endpoint chỉnh SKU.
-- [ ] **BE-DH-5 · 30/12** — **Đã thử ghi lặp đồng thời ở dịch vụ, còn ca hai khách đặt chiếc cuối.** Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
+- [ ] **BE-DH-5 · 30/12** — **Đã có bài tranh chiếc cuối. Cần thử lại cùng luồng thư.** Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
 
 - [ ] **BE-DH-6 · 24–25/12** — **Đã ghép dịch vụ, chờ kiểm chứng bên gọi với Công Huy.** Cung cấp hàm ghiBienDong dùng chung transaction với bên gọi, kiểm loại, dấu và số trước/sau. Với giữ/trả do CH thực hiện chỉ ghi sổ một lần. Riêng nhập và điều chỉnh do DH quản lý cả thay đổi số lượng lẫn lịch sử.
 

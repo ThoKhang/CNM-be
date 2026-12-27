@@ -7,17 +7,53 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đăng ký, đăng nhập, đọc hồ sơ và đăng xuất đã hoạt động. **Còn 2 bài lỗi về quyền và hủy phiên.** API đổi mật khẩu chưa có. |
+| Trạng thái | Đăng nhập, đổi mật khẩu và xác minh email đã nối API. [PR #18](https://github.com/ThoKhang/CNM-be/pull/18) đạt 7/7 ca điều phối. Hai trường hợp mất tác vụ chưa được xử lý. |
 | Người duyệt đề xuất | Trương Ngọc Châu (NC) |
 | Tên dùng trên nhánh | `minhhuy` |
-| Nhánh BE mẫu | `featurebe/minhhuy-phienquantri` |
-| Commit và tiêu đề PR mẫu | `featurebe/minhhuy-phienquantri: Hủy phiên bị khóa trước khi kiểm tra quyền quản trị` |
+| Nhánh BE mẫu | `featurebe/minhhuy-khoiphucmail` |
+| Commit và tiêu đề PR mẫu | `featurebe/minhhuy-khoiphucmail: Khôi phục lượt gửi bị mất khi hàng đợi gián đoạn` |
 | Giờ dự kiến | 27 giờ BE ở mức cơ sở, tổng hai repo 45–59 giờ |
-| Phối hợp trong buổi tới | Minh Huy sửa thứ tự middleware và phản hồi 403. Trương Đức Huy cập nhật cách tạo phiên trong AdminProductTest. Kiểm tra chung trước khi ghép. |
+| Phối hợp trong buổi tới | Minh Huy giữ quyền cấp lượt và phục hồi. Châu phụ trách gửi một lượt. Khang chạy tiến trình. Công Huy sửa nhóm route đơn hàng, Minh Huy kiểm tra chéo. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
+<a id="sau-pr-18"></a>
+
+## Việc tiếp theo ngày 27/12/2026 · BE `170ac29`
+
+### BE-MH-6 và BE-MH-T4 · Khôi phục lượt gửi bị mất
+
+[MailEventDispatcher](../../api/app/Services/MailEventDispatcher.php) dùng khóa sự kiện và khóa dòng khi cấp lượt. [SendMailEvent](../../api/app/Jobs/SendMailEvent.php) chỉ gọi bộ gửi một lần. [Bảy ca có sẵn](../../api/tests/Feature/MailEventDispatcherTest.php) đã đạt 71 lần xác nhận. Giữ các kiểm tra trùng, rollback, giới hạn lượt và tranh khóa khi sửa.
+
+**Tái hiện trên MySQL thử.** Viết thêm hai bài tích hợp dùng kết nối queue `database` và bộ gửi mô phỏng. Trong phạm vi mỗi bài, trỏ riêng kết nối queue thử sang tên bảng giả không tồn tại tại thời điểm cần mô phỏng lỗi. Khôi phục cấu hình trong `finally`. Giữ bảng `jobs` thật nguyên vẹn. `Queue::fake()` đơn thuần sẽ bỏ qua lỗi ghi DB.
+
+| Tình huống | Đã tái hiện | Sau khi sửa cần chứng minh |
+| --- | --- | --- |
+| Lưu sự kiện, đẩy job đầu thất bại | `cho_xu_ly`, số lượt 0, đăng ký lại cùng mã trả `false`, không có job | Khi queue hoạt động lại, lượt 1 được nhận đúng một lần mà không cần khách thao tác lại |
+| Bộ gửi trả `TemporaryFailure`, đẩy lượt 2 thất bại | `cho_thu_lai`, số lượt 1, không có job | Trước hạn 60 giây chưa gửi. Sau hạn phục hồi lượt 2, giữ nguyên mã và số lần đã gửi |
+
+**Cách triển khai đề xuất**
+
+1. Trong giao dịch tạo sự kiện tại `register` và giao dịch đổi trạng thái tại `finish`, lưu bền vững ý định phát từng lượt. Có thể dùng bảng outbox với khóa duy nhất `(ma_su_kien, lan_thu)`, thời điểm đến hạn và trạng thái chuyển vào queue. Khi giao dịch quay lui, cả sự kiện lẫn ý định phát phải quay lui.
+2. Cho một lệnh định kỳ lấy các lượt đến hạn theo lô. Nhận quyền xử lý trong giao dịch ngắn, đặt hạn giữ quyền để tiến trình khác có thể phục hồi nếu tiến trình đầu dừng. Chỉ ghi nhận chuyển thành công sau khi queue chấp nhận. Khang cần tên lệnh, lịch chạy và cách kiểm tra số lượt còn tồn. Giữ `afterCommit` làm đường chạy nhanh nếu cần.
+3. Nếu queue đã nhận nhưng cập nhật kết quả bị gián đoạn, job có thể xuất hiện hai lần. Giữ `lockForUpdate` và điều kiện số lượt trong `claim`. Chỉ một job được gọi `guiMotLan`. Lỗi đưa vào queue không được tính là lần gửi SMTP. Giữ tối đa 3 lần gửi tính cả lần đầu.
+4. Lập danh sách sự kiện cũ bị kẹt trước khi bật phục hồi. Đối chiếu `jobs`, `failed_jobs` và lịch sử theo mã, số lượt. Chỉ cấp lại lượt chưa bắt đầu. Khi `dang_gui` quá lâu hoặc `can_kiem_tra`, cảnh báo và đối soát với Châu trước khi xử lý. Tự gửi lại ở đây có thể làm khách nhận hai thư.
+5. Kiểm thử hai tiến trình cùng khôi phục, job đến muộn sau thành công, người nhận đã bị xóa và hết lượt. Ghi bảng trạng thái trước và sau, số lần gọi bộ gửi, số dòng lịch sử và số thư trong hộp thử.
+
+### BE-MH-3 và BE-MH-5 · Tài khoản và phiên
+
+- [VerificationTokenService](../../api/app/Services/VerificationTokenService.php) đang gửi trực tiếp sau commit. Bảng `ma_xac_thuc` chỉ giữ giá trị băm. Dùng `ma_ban_ghi` để định danh lần cấp, phối hợp Châu chốt cách tạo và giao liên kết dùng một lần trước khi chuyển luồng. Không thể dựng lại mã gốc chỉ từ ID. Giữ đường gửi hiện tại cho tới khi thử được luồng thay thế. Tránh để hai nơi gửi cùng thư. Không đưa mã gốc, URL có mã hoặc bí mật SMTP vào payload hay log.
+- Kiểm tra mã đã dùng, mã cũ sau khi cấp lại, hạn xác minh 60 phút, đặt lại mật khẩu 15 phút và thời gian chờ cấp lại 60 giây. Xác nhận yêu cầu quên mật khẩu vẫn trả phản hồi trung tính.
+- Khi Công Huy gửi PR, chạy lại [hai ca kiểm tra phiên đơn hàng](tran-cong-huy.md#sau-pr-18) trên nhánh đã sửa. Xác nhận lỗi 403 khi bị khóa và 401 với phiên cũ sau mở khóa. Chưa đánh dấu H04 chỉ dựa vào các ca tài khoản đã có.
+- Sửa định dạng [bootstrap/app.php](../../api/bootstrap/app.php) bằng Pint. Trong thư mục `api` có đủ thư viện, chạy `php vendor/bin/pint bootstrap/app.php`, xem `git diff -- bootstrap/app.php` rồi kiểm lại bằng `php vendor/bin/pint --test bootstrap/app.php`. Giữ nguyên thứ tự middleware khi sửa định dạng. Công Huy phụ trách `routes/api.php`.
+
+[Phân công sau PR #18](../04-phan-cong.md#kiem-tra-lai) · [Lệnh kiểm tra và cách ghi bằng chứng](../04-phan-cong.md#chay-lai). Ghi kết quả mới vào nhật ký BE cuối phiếu. Các mốc cũ dùng để đối chiếu.
+
 <a id="kiem-tra-2712"></a>
-## Sau khi ghép ngày 27/12/2026 · Việc cần làm tiếp
+## Lịch sử kiểm tra ngày 27/12/2026 trước PR #18
+
+> Các nhận xét dưới đây ứng với SHA cũ. Đọc [việc hiện tại](#sau-pr-18) trước khi nhận việc.
+
+**Kiểm tra khi ghép ngày 27/12/2026** · Trên `featurebe/minhhuy-socialite` (`dc781d0`) ghép với `origin/develop` (`7023988`), API đổi mật khẩu và liên kết tài khoản đã có ở bước 3.2 và 3.3. Middleware hủy phiên bị khóa trước khi kiểm quyền quản trị. Phản hồi 403 có `errors` và `request_id`. `docker compose exec -T api php artisan test` đạt 307 ca, bỏ qua 23 ca giỏ hàng cần môi trường riêng, không có ca lỗi. Kết quả sau đây ghi lại bản trước PR #18.
 
 **Bản kiểm tra** · [FE `41d2179`](https://github.com/ThoKhang/CNM/commit/41d217984ede3adeb88d3c124bf98012543bb015) · [BE `14af319`](https://github.com/ThoKhang/CNM-be/commit/14af3197607dfa4ca42cd5ce4d33a0259df11320) · Báo cáo chung ở thư mục DoAnCMN, tệp `KIEM-TRA-DEVELOP-27-12-2026.md`.
 
@@ -118,7 +154,7 @@ Mỗi commit bắt đầu bằng đúng tên nhánh, theo sau là `: ` và nội
 Xem trước mẫu tại gốc repo bằng lệnh sau.
 
 ```powershell
-node tools/nhom-git.mjs mau minhhuy phienquantri "Hủy phiên bị khóa trước khi kiểm tra quyền quản trị"
+node tools/nhom-git.mjs mau minhhuy khoiphucmail "Khôi phục lượt gửi bị mất khi hàng đợi gián đoạn"
 ```
 
 ## Đầu vào và người cần phối hợp
@@ -130,12 +166,12 @@ NH chốt origin FE, TK giao MySQL và hai tệp SQL khởi tạo, NC nhận s�
 Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm cập nhật đến 27/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
 
 - [ ] **BE-MH-1 · 20–21/12** — **Nền tảng và MySQL thử đã chạy, cần kiểm đủ cấu hình còn lại.** Dựng lại API từ bản sao mới, kiểm health, Sanctum, session, cache, queue và DB test theo [hướng dẫn](../10-cai-dat-mysql.md). Kiểm model nguoi_dung, ánh xạ tai_khoan_mang_xa_hoi và ma_xac_thuc. Viết migration bổ sung ten_dang_nhap. Ánh xạ tên khóa tiếng Việt, seed đủ vai trò. Điều phối thứ tự FK.
-- [ ] **BE-MH-2 · 22–24/12** — **Đã có API phiên, còn lỗi khóa admin và chưa thử OAuth thật.** Đăng ký, đăng nhập bằng tên hoặc email chuẩn hóa, băm mật khẩu, tái tạo và hủy phiên. Kiểm hoạt động và quyền admin ở BE. Thử Socialite với từng provider, callback có session và state.
-- [ ] **BE-MH-3 · 25–26/12** — **Đổi mật khẩu trả 404, các luồng email chưa nối đủ.** Làm xác thực, gửi lại, quên, reset token có hạn dùng một lần và đổi mật khẩu. Gắn provider chỉ khi chứng minh quyền, chặn liên kết trùng và gỡ phương thức cuối. Không lưu token gốc.
+- [ ] **BE-MH-2 · 22–24/12** — **Các ca phiên quản trị cũ đã qua, còn OAuth thật và hai nhóm đơn.** Đăng ký, đăng nhập bằng tên hoặc email chuẩn hóa, băm mật khẩu, tái tạo và hủy phiên. Kiểm hoạt động và quyền admin ở BE. Thử Socialite với từng provider, callback có session và state.
+- [ ] **BE-MH-3 · 25–26/12** — **Đã có API đổi mật khẩu và gửi thư trực tiếp. Còn ghép hàng đợi.** Làm xác thực, gửi lại, quên, reset token có hạn dùng một lần và đổi mật khẩu. Gắn provider chỉ khi chứng minh quyền, chặn liên kết trùng và gỡ phương thức cuối. Không lưu token gốc.
 - [ ] **BE-MH-4 · 27–28/12** — **Chưa có API.** CRUD theo B02, khóa/mở, không tự nâng quyền, chặn khóa admin cuối. Lấy lịch sử qua dịch vụ CH. Kiểm quy tắc khi tài khoản có đơn.
-- [ ] **BE-MH-5 · 02/01** — **Còn 2 lỗi trong AuthSessionTest.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
+- [ ] **BE-MH-5 · 02/01** — **Hai ca bổ sung cho đơn hàng còn lỗi. Bộ phiên gốc đã qua.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
 
-- [ ] **BE-MH-6 · 24–26/12 và 02/01** — **Chưa hoàn tất.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Tạo cơ chế H01-10 với khóa sự kiện, chỉ thử lại lỗi tạm thời tối đa 3 lần gửi tính cả lần đầu. Đưa lần gửi không rõ kết quả vào hàng kiểm tra. Giao hợp đồng job cho NC ngày 26/12, đối chiếu đủ thư ngày 02/01.
+- [ ] **BE-MH-6 · 24–26/12 và 02/01** — **Đã có điều phối, còn phục hồi khi đẩy tác vụ thất bại.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Tạo cơ chế H01-10 với khóa sự kiện, chỉ thử lại lỗi tạm thời tối đa 3 lần gửi tính cả lần đầu. Đưa lần gửi không rõ kết quả vào hàng kiểm tra. Giao hợp đồng job cho NC ngày 26/12, đối chiếu đủ thư ngày 02/01.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -180,12 +216,38 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | Mã test và ngày | Điều kiện và thao tác hoặc lệnh | Mong đợi | Thực tế | Đạt, lỗi hoặc chưa chạy | Link bằng chứng |
 | --- | --- | --- | --- | --- | --- |
 | BE-MH-T1 · 27/12/2026 | Kiểm tra đăng ký và chuẩn hóa định danh | Chặn tên trùng, không lộ mật khẩu | RegisterTest đạt 24/24 trên MySQL thử | Đạt trong bộ test chung | [RegisterTest](../../api/tests/Feature/RegisterTest.php) |
-| BE-MH-T2 | — | — | — | Chưa chạy | — |
+| BE-MH-T2 · phần email · 26/12/2026 | Khách đăng ký, xác thực và gửi lại trên `shop_xe_dap_test`, mô phỏng mail bằng `Mail::fake()`. Chạy `docker compose exec -T api php vendor/bin/phpunit --filter EmailVerificationTest` | Mã dùng một lần, đúng mục đích, hạn 60 phút, gửi lại cách nhau ít nhất 60 giây | Đạt 7/7 ca, 97 kiểm tra. Mã cũ, đã dùng, hết hạn hoặc sai mục đích trả 422. Gửi quá nhanh trả 429 kèm `Retry-After` | Đạt phần BE-MH-3 cho K01-06, K01-07. Chưa đánh giá ghép tài khoản OAuth trong nhóm test này | [EmailVerificationTest](../../api/tests/Feature/EmailVerificationTest.php) · [Hợp đồng API](../08-hop-dong-api.md) |
 | BE-MH-T3 · 25/12/2026 | Thử API quản trị và khóa tài khoản | Theo T3 ở trên | 401 và 403 đúng ở quản trị thanh toán, token cũ vẫn đọc được địa chỉ | Còn lỗi | Xem kết quả chung |
-| BE-MH-T4 | — | — | — | Chưa chạy | — |
+| BE-MH-T4 · Mailtrap bước 1 · 27/12/2026 | Hai tiến trình PHP tranh một sự kiện trên MySQL `shop_xe_dap_test`. Mô phỏng `guiMotLan` | Chỉ một lượt được cấp, thư thành công không phát lại, dữ liệu nhạy cảm không vào job hoặc log | 7/7 ca, 71 kiểm tra. Chỉ thử lại lỗi tạm thời, tối đa 3 lượt. Mất phản hồi chuyển sang `can_kiem_tra` | Đạt phần điều phối. Chưa ghép bộ gửi của NC hoặc gửi SMTP thật | [MailEventDispatcherTest](../../api/tests/Feature/MailEventDispatcherTest.php) · [Hợp đồng nội bộ](../08-hop-dong-api.md) |
 | BE-MH-T3 · một phần · 25/12/2026 | Dùng token đã cấp rồi khóa tài khoản thử | Không trả dữ liệu cá nhân | Giỏ 403, địa chỉ 200 | Lỗi quyền | [Các route](../../api/routes/api.php) |
 | BE-MH-T3 · 27/12/2026 | Khóa admin, gọi quản trị thanh toán rồi mở khóa và đọc `/me` với phiên cũ | 403 có mã truy vết, sau đó 401 | 403 thiếu `request_id`, sau mở khóa trả 200 | Lỗi | [Ca quản trị](../../api/tests/Feature/AuthSessionTest.php#L152) |
 | BE-MH-T3 · 27/12/2026 | Khách hàng gọi quản trị thanh toán | 403 đủ cấu trúc | Thiếu `errors` và `request_id` | Lỗi | [Ca khách hàng](../../api/tests/Feature/AuthSessionTest.php#L182) |
+
+### Bước 3.2 · 26/12/2026
+
+Đã triển khai `POST /auth/forgot-password`, `POST /auth/reset-password` và `PATCH /me/password` cho K01-08, K01-09, K01-10, A01-05. Dùng chung VerificationTokenService, mã đặt lại có hạn 15 phút và cooldown 60 giây. Quên mật khẩu vẫn trả 200 chung trong cooldown. Đổi mật khẩu thu hồi personal access token, mã reset chưa dùng và xoay phiên hiện tại. Đặt lại mật khẩu hủy phiên gửi request nếu có session.
+
+`PasswordManagementTest` có 15 ca cho băm token, thay mã, cooldown, hết hạn, sai mục đích, dùng lại, tài khoản khóa, đăng nhập bằng mật khẩu mới, user/admin, OAuth, Bearer token và session. Mail được mô phỏng bằng `Mail::fake()`, chưa thử SMTP thật. Chạy cùng EmailVerificationTest, AuthSessionTest, RegisterTest, SocialAuthTest và AccountModelsTest trên `shop_xe_dap_test` đạt 84/84 ca, 789 assertions. Pint đạt trên 6 tệp PHP thay đổi. Hai SQL khởi tạo giữ nguyên.
+
+```powershell
+docker compose exec -T api php vendor/bin/phpunit --filter 'PasswordManagementTest|EmailVerificationTest|AuthSessionTest|RegisterTest|SocialAuthTest|AccountModelsTest'
+```
+
+BE-MH-T2 phần mã đặt lại đã được kiểm thử. Chưa đánh dấu hoàn tất BE-MH-3 tổng thể vì phần liên kết và gỡ provider còn ngoài phạm vi bước này. Phiên ở trình duyệt khác chưa được thu hồi. [Hợp đồng request và response](../08-hop-dong-api.md) đã cập nhật.
+
+### Bước 3.3 · 26/12/2026
+
+Đã triển khai K02-04, K02-05 với `POST /me/social/{provider}/link` và `DELETE /me/social/{provider}`. API mở ý định kiểm mật khẩu hiện tại nếu có mật khẩu cục bộ, dùng phiên trình duyệt cho tài khoản social-only, lưu ý định 10 phút. Callback Socialite giữ kiểm tra state, tiêu thụ ý định một lần, đối chiếu user/provider/hạn dùng và trạng thái hoạt động. Danh tính đã thuộc user khác bị từ chối, không chuyển phiên sang chủ khác. Liên kết thành công xoay ID phiên và CSRF.
+
+API gỡ khóa dòng user trong transaction, kiểm tra còn mật khẩu hoặc provider khác trước khi xóa và trả UserResource mới. Phương thức cuối nhận `409 KHONG_THE_GO_PHUONG_THUC_CUOI`. Hai SQL khởi tạo giữ nguyên.
+
+`SocialLinkManagementTest` gồm 19 ca trên `shop_xe_dap_test`. Google/Facebook dùng HTTP giả lập, vẫn chạy kiểm tra state thật của Socialite. Nhóm hồi quy cùng SocialAuthTest, PasswordManagementTest, AuthSessionTest và AccountModelsTest đạt 72/72 ca, 735 assertions. Route đã kiểm tra middleware auth, trạng thái hoạt động và session/CSRF của API mở liên kết. Chưa kiểm tra ứng dụng Google/Facebook thật.
+
+```powershell
+docker compose exec -T api php vendor/bin/phpunit --filter 'SocialLinkManagementTest|SocialAuthTest|PasswordManagementTest|AuthSessionTest|AccountModelsTest'
+```
+
+BE-MH-3 phần liên kết/gỡ và BE-MH-6 phần chứng minh quyền liên kết đã có triển khai cùng kiểm thử. BE-MH-6 về chống gửi lặp email và thử lại vẫn ngoài phạm vi bước này. [Hợp đồng và ví dụ Postman](../08-hop-dong-api.md) đã cập nhật, bao gồm yêu cầu giữ cùng cookie phiên từ lúc mở ý định đến callback.
 
 ### Chốt bàn giao
 

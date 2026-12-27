@@ -35,7 +35,7 @@ services:
       DB_PORT: '3306'
       DB_DATABASE: shop_xe_dap_test
       DB_USERNAME: shop_test
-      DB_PASSWORD: cart-test-only
+      DB_TEST_PASSWORD: cart-test-only
     volumes:
       - ./api:/source:ro
       - ./database/queries:/var/www/database/queries:ro
@@ -45,7 +45,7 @@ services:
       - |
         cp -r /source/app /source/config /source/database /source/public /source/routes /source/tests .
         cp /source/bootstrap/app.php /source/bootstrap/providers.php bootstrap/
-        cp /source/.env.example /source/artisan /source/phpunit.xml .
+        cp /source/.env.example /source/.env.testing.example /source/artisan /source/phpunit.xml .
         composer dump-autoload --no-interaction --optimize --quiet
         php artisan migrate --force
         exec "$$@"

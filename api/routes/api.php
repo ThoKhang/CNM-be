@@ -3,22 +3,31 @@
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\DiaChiController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\SocialLinkManagementController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
 use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
 use App\Http\Controllers\ThanhToan\ThanhToanController;
 use App\Http\Middleware\EnsureCartCustomer;
+use App\Http\Middleware\EnsureOrderAccess;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::get('/health', HealthController::class)->name('health');
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
+Route::post('/auth/verify', [EmailVerificationController::class, 'verify'])->name('auth.verify');
+Route::post('/auth/resend', [EmailVerificationController::class, 'resend'])->name('auth.resend');
+Route::post('/auth/forgot-password', [PasswordManagementController::class, 'forgot'])->name('auth.forgot-password');
+Route::post('/auth/reset-password', [PasswordManagementController::class, 'reset'])->name('auth.reset-password');
 // Login luôn cần session và CSRF. Chỉ chạy một lần qua nhóm web.
 Route::post('/auth/login', [AuthSessionController::class, 'login'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
@@ -26,6 +35,22 @@ Route::post('/auth/login', [AuthSessionController::class, 'login'])
 
 // Stripe xác thực bằng chữ ký trên raw body.
 Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+
+Route::middleware(['auth:sanctum', EnsureOrderAccess::class])->group(function (): void {
+    Route::post('/checkout/quote', [OrderController::class, 'quote'])->name('orders.quote');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::post('/orders/lookup', [OrderController::class, 'lookup'])->name('orders.lookup');
+    Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{ma}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/orders/{ma}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', EnsureOrderAccess::class.':admin'])->group(function (): void {
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');
+});
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
@@ -36,6 +61,13 @@ Route::controller(ProductController::class)
     });
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
+    Route::post('/me/social/{provider}/link', [SocialLinkManagementController::class, 'link'])
+        ->whereIn('provider', ['google', 'facebook'])
+        ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+        ->middleware('web')->name('me.social.link');
+    Route::delete('/me/social/{provider}', [SocialLinkManagementController::class, 'unlink'])
+        ->whereIn('provider', ['google', 'facebook'])->name('me.social.unlink');
+    Route::patch('/me/password', [PasswordManagementController::class, 'change'])->name('me.password');
     Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
     Route::post('/auth/logout', [AuthSessionController::class, 'logout'])->name('auth.logout');
 

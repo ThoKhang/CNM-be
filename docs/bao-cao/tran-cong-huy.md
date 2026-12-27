@@ -7,14 +7,65 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã tích hợp 9 API giỏ. Sửa 4 lỗi dữ liệu kiểm thử trước khi triển khai báo giá, tạo đơn và giữ tồn. |
+| Trạng thái | Giỏ, báo giá, tạo đơn, tra cứu, hủy và hết hạn đã vào develop. Hai nhóm API đơn hàng còn giữ phiên cũ sau khi mở khóa. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
-| Nhánh BE mẫu | `featurebe/conghuy-dathang` |
-| Commit và tiêu đề PR mẫu | `featurebe/conghuy-dathang: Giữ tồn kho khi tạo đơn` |
+| Nhánh BE mẫu | `featurebe/conghuy-phiendonhang` |
+| Commit và tiêu đề PR mẫu | `featurebe/conghuy-phiendonhang: Kết thúc phiên bị khóa trên API đơn hàng` |
 | Giờ dự kiến | 29 giờ BE ở mức cơ sở, tổng hai repo 47–61 giờ |
-| Phối hợp trong buổi tới | Thống nhất dữ liệu thử với Nguyễn Huỳnh, giao dịch kho với Đức Huy và cách xác nhận thu với Quốc. |
+| Phối hợp trong buổi tới | Sửa route và bài kiểm tra phiên với Minh Huy. Giao mã lịch sử cho Châu, đối chiếu tồn với Đức Huy, trạng thái thu và hoàn với Quốc. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="sau-pr-18"></a>
+
+## Việc tiếp theo ngày 27/12/2026 · BE `170ac29`
+
+### Sửa phiên trước khi ghép email · H04-01, H04-02
+
+1. Trong [AuthSessionTest::protectedRoutes](../../api/tests/Feature/AuthSessionTest.php#L135), thêm hai dòng vào bộ dữ liệu của `test_lock_ends_existing_session_on_next_request`. Chạy lại bộ này trước khi sửa để xác nhận lỗi.
+
+   ```php
+   'orders' => ['/api/v1/orders', 'user'],
+   'admin.orders' => ['/api/v1/admin/orders', 'admin'],
+   ```
+
+2. Sửa **cả hai nhóm** trong [routes/api.php](../../api/routes/api.php#L38). Đặt [EnsureUserIsActive](../../api/app/Http/Middleware/EnsureUserIsActive.php) sau `auth:sanctum`, trước [EnsureOrderAccess](../../api/app/Http/Middleware/EnsureOrderAccess.php). Giữ tham số admin, quyền token, điều kiện chủ đơn và các route thanh toán hiện có.
+
+   ```php
+   ['auth:sanctum', EnsureUserIsActive::class, EnsureOrderAccess::class]
+   ['auth:sanctum', EnsureUserIsActive::class, EnsureOrderAccess::class.':admin']
+   ```
+
+3. Với từng vai trò, đăng nhập bằng tài khoản thử, khóa tài khoản rồi gọi đường dẫn tương ứng. Kiểm tra 403 có `request_id`, mã phiên thay đổi. Mở khóa và dùng cookie cũ gọi `GET /api/v1/me` phải trả 401. Đăng nhập mới phải truy cập lại được. Kiểm riêng khách còn hoạt động gọi API quản trị bị từ chối nhưng phiên khách vẫn hợp lệ.
+4. Bản sao trước khi sửa đạt 14/16. Lần thử middleware trước đó đạt 16/16 trên bản sao. Chạy lại trên nhánh thật và ghi SHA. Chạy cùng `CheckoutOrderTest`, `CheckoutConcurrencyTest` và các bài giỏ để xác nhận quyền và tồn kho. Chỉnh định dạng `routes/api.php` và `tests/Support/CartDatabaseTestCase.php` theo Pint.
+
+### BE-CH-3, 4, 6 · Bốn thư trạng thái đơn
+
+- [OrderHistory::record](../../api/app/Services/Orders/OrderHistory.php) lưu `ma_lich_su` rồi phát [OrderStatusChanged](../../api/app/Events/OrderStatusChanged.php) sau commit. Chốt với Châu một điểm đăng ký cho mỗi thay đổi. Ưu tiên ghi ý định gửi cùng giao dịch lưu lịch sử. Nếu dùng listener sau commit, phải có cách đọc lại lịch sử chưa xử lý.
+- Ánh xạ `da_xac_nhan`, `dang_giao`, `da_giao`, `da_huy` sang H01-04 đến H01-07. `cho_xac_nhan` sau khi đã thu là bước chờ quản trị xác nhận. Tránh gửi nhầm thư xác nhận đơn ở bước này. Dùng mã lịch sử và chủ đơn làm khóa ổn định. Kiểm kiểu số nguyên trước khi truyền ID cho dispatcher.
+- Thử phát lại cùng bản ghi lịch sử và hủy hai lần. Ghi số thư, số dòng giữ/trả, trạng thái cuối và số lượng tồn. Lỗi gửi thư không được làm quy trình tạo đơn chạy lại. Dùng [dịch vụ sổ kho chung với Đức Huy](truong-duc-huy.md#sau-pr-18) để tránh hai nơi cùng ghi.
+
+[Phân công sau PR #18](../04-phan-cong.md#kiem-tra-lai) · [Lệnh kiểm tra và cách ghi bằng chứng](../04-phan-cong.md#chay-lai). Ghi kết quả mới vào nhật ký BE cuối phiếu. Các mốc cũ dùng để đối chiếu.
+
+## Kết quả trên nhánh `featurebe/conghuy-dathang`
+
+- **BE-CH-1, 2, 6** — Sửa dữ liệu test giỏ bị trùng và cấu hình mật khẩu MySQL test. [CheckoutService](../../api/app/Services/Orders/CheckoutService.php) tạo báo giá cho giỏ và mua ngay, lưu bản chụp địa chỉ và giá, xử lý khóa chống lặp và khóa SKU trước khi giữ hàng. Cập nhật tồn, lịch sử kho và các dòng giỏ đã mua trong cùng giao dịch.
+- **BE-CH-3, 4, 5** — [API đơn hàng](../../api/routes/api.php) hỗ trợ xem, lọc, tra lại theo khóa đặt, mua lại, hủy và chuyển trạng thái quản trị. [OrderHistory](../../api/app/Services/Orders/OrderHistory.php) thực hiện hợp đồng xác nhận thu với DQ và phát sự kiện trạng thái sau commit. Scheduler đối soát đơn hết hạn. Khi hủy đơn đã thu, backend lưu yêu cầu hoàn để tác vụ thanh toán gửi sang Stripe sau commit.
+- [CheckoutOrderTest](../../api/tests/Feature/CheckoutOrderTest.php) kiểm gửi lặp, sai chủ, giá đổi, mua ngay và mua lại, hoàn tác khi ghi sổ lỗi, hoàn tiền khi hủy, webhook đến muộn và các bước quản trị. [CheckoutConcurrencyTest](../../api/tests/Feature/CheckoutConcurrencyTest.php) dùng hai kết nối MySQL để tranh chiếc cuối. Toàn bộ PHPUnit đạt **155 bài, 1.365 assertions**. Docker Compose phát hiện cả lịch hết hạn đơn lẫn lịch đối soát thanh toán.
+
+Luồng đặt hàng để đưa vào báo cáo chung.
+
+```mermaid
+flowchart LR
+    A[Báo giá] --> B[Kiểm lại giá và khóa SKU]
+    B --> C[Lưu đơn, giữ tồn và ghi sổ]
+    C --> D[Stripe xác nhận đã thu]
+    D --> E[Xác nhận, giao và hoàn tất]
+    C --> F[Đối soát khi hủy hoặc hết hạn]
+    F --> G[Trả tồn một lần và ghi yêu cầu hoàn nếu đã thu]
+```
+
+Lịch sử kho đang ghi trực tiếp theo lược đồ hiện tại. Các ca thanh toán dùng Stripe mô phỏng. Còn chờ tích hợp giao diện, thử Stripe Sandbox và người duyệt xác nhận các dòng nghiệm thu. [Ví dụ request và hướng dẫn kiểm thử](../08-hop-dong-api.md#chạy-và-thử-api-đơn-hàng)
 
 ## Kết quả kiểm tra chung ngày 25/12/2026
 
@@ -53,7 +104,7 @@ Mỗi commit bắt đầu bằng đúng tên nhánh, theo sau là `: ` và nội
 Xem trước mẫu tại gốc repo bằng lệnh sau.
 
 ```powershell
-node tools/nhom-git.mjs mau conghuy dathang "Giữ tồn kho khi tạo đơn"
+node tools/nhom-git.mjs mau conghuy phiendonhang "Kết thúc phiên bị khóa trên API đơn hàng"
 ```
 
 ## Đầu vào và người cần phối hợp
@@ -64,13 +115,13 @@ MH giao chủ phiên, DH giao hàm ghi sổ, NC giao địa chỉ. DQ và CH ch�
 
 Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm ghi nhận đến 25/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
 
-- [ ] **BE-CH-1 · 21–24/12** — **Đã có giỏ, thiếu phần đơn.** Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
-- [ ] **BE-CH-2 · 25–26/12** — **Chưa có API.** Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
-- [ ] **BE-CH-3 · 27–28/12** — **Chưa bàn giao.** Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
-- [ ] **BE-CH-4 · 29–30/12** — **Chưa có luồng đơn.** Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
+- [ ] **BE-CH-1 · 21–24/12** — **Đã có giỏ và đơn. Còn ghép giao diện đặt hàng.** Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
+- [ ] **BE-CH-2 · 25–26/12** — **API đã có, cần đối chiếu báo giá và sổ kho.** Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
+- [ ] **BE-CH-3 · 27–28/12** — **Đã có xác nhận thu và lịch sử. Còn kiểm phiên và ghép thư.** Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
+- [ ] **BE-CH-4 · 29–30/12** — **Đã có luồng đơn, cần thử liên thông và kiểm sổ kho.** Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
 - [ ] **BE-CH-5 · 30/12** — **Chưa thử đồng thời với Stripe.** Kiểm tra đồng thời hết hạn với webhook và đơn nhiều dòng. Trả lỗi 409 có mã thống nhất, không âm kho hoặc mở lại đơn hủy.
 
-- [ ] **BE-CH-6 · 24–30/12** — **Chưa có cơ chế giữ và trả kho.** Viết giuHang và traHang, khóa các SKU theo ID tăng dần, kiểm lại giá và lượng, ghi sổ qua DH cùng transaction. Khóa đơn trước khi chuyển trạng thái. Khi đối soát ngoài DB, đọc lại trạng thái dưới khóa trước khi hủy. Cung cấp API tra đơn theo khóa ý định. Không giữ khóa khi gọi Stripe.
+- [ ] **BE-CH-6 · 24–30/12** — **Đã giữ, trả kho và tra khóa. Cần thống nhất dịch vụ ghi sổ.** Viết giuHang và traHang, khóa các SKU theo ID tăng dần, kiểm lại giá và lượng, ghi sổ qua DH cùng transaction. Khóa đơn trước khi chuyển trạng thái. Khi đối soát ngoài DB, đọc lại trạng thái dưới khóa trước khi hủy. Cung cấp API tra đơn theo khóa ý định. Không giữ khóa khi gọi Stripe.
 
 ## Trách nhiệm đối chiếu với Word
 
