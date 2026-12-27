@@ -443,6 +443,46 @@ Ví dụ `GET /api/v1/admin/products/11/images` trên MySQL thử với `Product
 }
 ```
 
+### Tải ảnh quản trị · BE-DH-3 · A08-01 và A08-06
+
+`POST /api/v1/admin/products/{product}/images` dùng phiên Sanctum của quản trị viên đang hoạt động, `Accept: application/json` và `multipart/form-data`. Khi dùng phiên trình duyệt, gửi cookie và token CSRF như các thao tác ghi A06.
+
+| Trường | Giá trị |
+| --- | --- |
+| `hinh_anh[]` | Lặp lại trường File theo thứ tự gửi. Từ 1 đến 10 ảnh JPEG (.jpg, .jpeg), PNG hoặc WebP tĩnh. Tối đa 5 MiB và 12 triệu điểm ảnh mỗi tệp. Cả request kể cả biên multipart tối đa 52 MiB. |
+| `ma_bien_the` | Tùy chọn. Bỏ qua để lưu ảnh chung (NULL). Nếu có mã thì SKU phải thuộc sản phẩm trên URL. |
+| `thu_tu_hien_thi` | Tùy chọn. Số nguyên bắt đầu từ 0, tăng 1 theo thứ tự gửi. Giá trị cuối tối đa 2147483647. Mặc định nối sau số lớn nhất trong phạm vi, bắt đầu từ 0 nếu trống. |
+| `la_anh_chinh` | Tùy chọn, nhận `1`, `true`, `0`, `false`. Khi bật, ảnh đầu tiên thay ảnh chính trong phạm vi đã chọn. Khi tắt hoặc bỏ qua, giữ nguyên trạng thái các ảnh cũ và các ảnh mới đều là ảnh phụ. |
+
+Không gửi trường khác, kể cả `ma_san_pham` hoặc đường dẫn. Một lần gửi chỉ thuộc một phạm vi. API lưu cả lô hoặc hủy cả lô. Thành công trả 201 với `data` theo thứ tự gửi. A08 và K06 trả URL tuyệt đối của public disk cho ảnh mới, giữ đường dẫn tương đối `/images/...` cho ảnh seed.
+
+Ví dụ Postman sau khi đăng nhập admin, chọn Body → form-data, thêm hai dòng File cùng key `hinh_anh[]` với hai PNG, hai dòng Text `ma_bien_the=102` và `la_anh_chinh=true`. Để Postman tự thêm boundary. Dưới đây là phản hồi 201 của mẫu 11 trên máy chủ thử nghiệm cổng 18088.
+
+```json
+{
+  "data": [
+    {
+      "ma_hinh_anh": "1216",
+      "ma_san_pham": "11",
+      "ma_bien_the": "102",
+      "duong_dan_anh": "http://localhost:18088/storage/products/11/286170ed-9501-45e9-8073-327a3d77ac11.png",
+      "la_anh_chinh": true,
+      "thu_tu_hien_thi": 0
+    },
+    {
+      "ma_hinh_anh": "1217",
+      "ma_san_pham": "11",
+      "ma_bien_the": "102",
+      "duong_dan_anh": "http://localhost:18088/storage/products/11/597c96c9-be89-4088-89f5-8a9f28a5024c.png",
+      "la_anh_chinh": false,
+      "thu_tu_hien_thi": 1
+    }
+  ]
+}
+```
+
+Lỗi dùng `message`, `code`, `errors`, `request_id`. Chưa đăng nhập trả 401, thiếu quyền trả 403, thiếu sản phẩm trả 404, vượt giới hạn request trả 413. File hoặc trường sai trả 422, ví dụ `errors["hinh_anh.1"]` cho ảnh thứ hai. Lỗi ghi Storage hoặc MySQL trả 500 với mã `LOI_YEU_CAU`.
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.

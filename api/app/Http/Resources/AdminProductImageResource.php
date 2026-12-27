@@ -10,7 +10,7 @@ class AdminProductImageResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $path = $this->duong_dan_anh;
+        $path = $this->getRawOriginal('duong_dan_anh');
         $public = Str::startsWith($path, ['/images/', '/storage/'])
             || ! Str::startsWith($path, ['/', '\\']) && ! str_contains($path, ':');
 
@@ -18,7 +18,7 @@ class AdminProductImageResource extends JsonResource
             'ma_hinh_anh' => $this->ma_hinh_anh,
             'ma_san_pham' => $this->ma_san_pham,
             'ma_bien_the' => $this->ma_bien_the,
-            'duong_dan_anh' => $public && ! str_contains($path, '..') ? $path : null,
+            'duong_dan_anh' => $public && ! str_contains($path, '..') ? $this->duong_dan_anh : null,
             'la_anh_chinh' => $this->la_anh_chinh,
             'thu_tu_hien_thi' => $this->thu_tu_hien_thi,
         ];

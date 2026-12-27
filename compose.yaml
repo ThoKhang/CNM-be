@@ -79,7 +79,7 @@ services:
       - "127.0.0.1:${APP_PORT:-8080}:80"
     volumes:
       - uploads:/var/www/html/storage/app
-    command: ["sh", "-ec", "php artisan migrate --force && exec apache2-foreground"]
+    command: ["sh", "-ec", "install -d -o www-data -g www-data storage/app/public && php artisan migrate --force && exec apache2-foreground"]
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/v1/health') === false ? 1 : 0);"]
       interval: 15s

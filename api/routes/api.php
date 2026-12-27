@@ -103,6 +103,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                     ->prefix('{product}/images')->name('images.')
                     ->where(['image' => '[1-9][0-9]{0,19}'])->group(function () {
                         Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store');
                         Route::get('/{image}', 'show')->name('show');
                     });
 

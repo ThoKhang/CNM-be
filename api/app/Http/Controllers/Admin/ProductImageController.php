@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductImageIndexRequest;
+use App\Http\Requests\Admin\ProductImageStoreRequest;
 use App\Http\Resources\AdminProductImageResource;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Services\AdminProductImageService;
 use Illuminate\Http\JsonResponse;
 
 class ProductImageController extends Controller
@@ -38,6 +40,13 @@ class ProductImageController extends Controller
                 'last_page' => $page->lastPage(),
             ],
         ]);
+    }
+
+    public function store(ProductImageStoreRequest $request, Product $product, AdminProductImageService $service): JsonResponse
+    {
+        $images = $service->upload($product, $request->validated());
+
+        return AdminProductImageResource::collection($images)->response()->setStatusCode(201);
     }
 
     public function show(Product $product, string $image): AdminProductImageResource
