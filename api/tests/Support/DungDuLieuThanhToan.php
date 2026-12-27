@@ -32,6 +32,7 @@ trait DungDuLieuThanhToan
     {
         $id = DB::table('nguoi_dung')->insertGetId([
             'ho_ten' => 'Người thử '.$vaiTro,
+            'ten_dang_nhap' => 'stripe_'.Str::lower(Str::random(16)),
             'email' => Str::lower(Str::random(12)).'@vi-du.test',
             'mat_khau' => null,
             'vai_tro' => $vaiTro,
