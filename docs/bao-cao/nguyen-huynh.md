@@ -119,6 +119,28 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 25/12/2026 · **Kiểm tra chung** | BE-NH-1, 2, 3 · A04, A05, K05 | Đối chiếu model, khóa duy nhất và seeder `300ea49` | `7dcdc53` | `7954182` | 7 danh mục và 6 hãng. API danh sách trả 404 | Mở danh sách và thống nhất bộ lọc với TK |
 | 26/12/2026 | BE-NH-2, BE-NH-3, BE-NH-6 · A04, A05, K05 | Thêm API danh mục, hãng, sản phẩm và truy vấn `candidateVariants` | `db3a41a`, `d7acc7a` | `242bf89` | 8/8 bài sản phẩm trên MySQL thử riêng và 6/6 unit test. Sáu bộ đối chiếu SKU khớp. Khi trang có 1 hoặc 6 sản phẩm, mỗi yêu cầu dùng 8 truy vấn gồm bộ lọc. `EXPLAIN ANALYZE` ghi nhận dùng chỉ mục theo mã sản phẩm ở bảng biến thể. | Còn CRUD quản trị và kiểm tra cùng luồng RAG. |
 | 27/12/2026 | BE-NH-2, BE-NH-4 · A04, A05, K04 | CRUD quản trị, tải logo, API trang chủ và nhóm bán chạy | `8b9e4f4`, `10d61fa` | `3d7db6d`, `bac424f` | 12/12 bài taxonomy, trang chủ và sản phẩm trên MySQL thử riêng. 6/6 unit test. Kiểm 401/403, vòng lặp, trùng tên, xóa có liên kết và doanh số SKU đang bán từ đơn đã giao. | Đối chiếu đăng nhập và đơn thật khi tích hợp. |
+| 27/12/2026 | BE-NH-5 · A02 · Kiểm tra chéo | Đối chiếu DB và API tổng hợp thanh toán trước/sau lỗi gửi tạm thời và phát lại cùng mã thông báo | `c81288b` | — | 15/15 bài, 168 lần xác nhận trên MySQL 9.6 thử riêng. [Kịch bản A02](#đối-chiếu-a02-khi-phát-lại-thông-báo) | Chờ ca dữ liệu chung, dashboard FE và kiểm tra Docker. |
+
+### Đối chiếu A02 khi phát lại thông báo
+
+Ca tự kiểm trên MySQL `shop_xe_dap_test` tách biệt. Dùng hai đơn thử, một đơn có hai dòng hàng. Hai lần thu 6.400.000 và 2.000.000 VND đã chốt, sau đó hoàn toàn bộ đơn 2.000.000 VND qua Stripe giả lập. Giữ nguyên kỳ 27/12/2026 UTC khi đọc DB và gọi `GET /api/v1/admin/payments/summary`.
+
+| Chỉ số | Trước gửi thử | Sau lỗi tạm, thử lại và phát lại cùng mã |
+| --- | ---: | ---: |
+| Số đơn | 2 | 2 |
+| Số lần thu đã chốt | 2 | 2 |
+| Số lần hoàn thành công | 1 | 1 |
+| Tổng thu (VND) | 8.400.000 | 8.400.000 |
+| Tổng hoàn (VND) | 2.000.000 | 2.000.000 |
+| Thực thu (VND) | 6.400.000 | 6.400.000 |
+
+Cả hai thông báo thu và hoàn đều giữ cùng mã nghiệp vụ khi phát lại. Mỗi thông báo ghi đúng hai dòng lịch sử, một lỗi tạm và một lần thành công. Phát lại job cũ giữ nguyên số lượt gửi. Test dùng listener và bộ gửi giả để ghép các dịch vụ hiện có. Kết quả áp dụng cho dữ liệu thử ở mức DB và API tổng hợp thanh toán. Dashboard A02, dữ liệu bàn giao của nhóm và Docker bản sạch vẫn chờ kiểm riêng.
+
+Chạy từ `CNM-be/api` với MySQL thử đã nạp schema nền và migration.
+
+```powershell
+php vendor/bin/phpunit --filter 'DashboardMailReplayTest|QuanTriThanhToanTest|MailEventDispatcherTest'
+```
 
 ### Dữ liệu mẫu bàn giao cho Đức Huy
 
