@@ -122,9 +122,9 @@ Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm ghi nh�
 - [x] **BE-NH-2 · 22–24/12** — **Đã triển khai và tự kiểm API.** API public và admin CRUD, quyền, logo, chống cha con vòng lặp, trùng tên cùng cha kể cả gốc, từ chối xóa khi có tham chiếu. Quy định ẩn cả nhánh.
 - [x] **BE-NH-3 · 25–27/12** — **Đã triển khai và tự kiểm.** Gom điều kiện biến thể vào cùng truy vấn tồn tại, tính giá thấp nhất thỏa lọc, giới hạn sort và phân trang, xử lý tìm không dấu. Kiểm tra số truy vấn khi tải danh sách.
 - [x] **BE-NH-4 · 28/12** — **Đã triển khai và tự kiểm với đơn mẫu.** /home trả cấu hình banner, nhóm mới, nổi bật theo cờ DH, bán chạy theo số lượng đã giao và theo danh mục. Không đưa SKU tắt vào kết quả.
-- [ ] **BE-NH-5 · 31/12–02/01** — **Chưa có API.** /admin/dashboard tổng hợp theo khoảng ngày Việt Nam. Tính thu và hoàn riêng trước khi nối dòng hàng. Trả đủ 13 chỉ số và danh sách A02, nhóm tồn kho chụp tại thời điểm xem.
+- [ ] **BE-NH-5 · 31/12–02/01** — **Đã triển khai trên nhánh NH.** [API Dashboard](../08-hop-dong-api.md#a02--thống-kê-quản-trị) tổng hợp theo ngày Việt Nam, lấy lượng bán từ ngày xác nhận giao thành công. Đã kiểm tra ca thu và hoàn ở hai phía của 00:00, đơn nhiều dòng, và số liệu giữ nguyên khi email gửi lại hoặc phát lại thông báo. Còn đối chiếu với dữ liệu bàn giao chung.
 
-- [ ] **BE-NH-6 · 25–27/12 và 02/01** — **Đã có bộ lọc dùng chung, chờ tích hợp RAG.** Cung cấp một dịch vụ locBienThe cho API và RAG. Chuẩn hóa truy vấn có/không dấu, giữ phân biệt mã SKU. Dùng `EXPLAIN ANALYZE` (MySQL 8.0.18 trở lên) trên truy vấn SELECT với dữ liệu thử, so số truy vấn và thời gian trước/sau tối ưu. Kiểm case dashboard hoàn tiền khác ngày thu.
+- [ ] **BE-NH-6 · 25–27/12 và 02/01** — **Đã có bộ lọc dùng chung, chờ tích hợp RAG.** `ProductCatalog::candidateVariants($filters)` nhận bộ lọc đã chuẩn hóa theo API danh sách và trả Query Builder trước phân trang. Trên môi trường thử có 36 sản phẩm từ `ShopCatalogSeeder`, tập SKU đo được khớp API danh sách. Truy vấn ứng viên dùng 1 câu SQL, API danh sách dùng 8 câu ở cả ba kích thước trang 1, 12 và 50. Một lần `EXPLAIN ANALYZE` trên MySQL 8.4.11 với hãng Giant, danh mục xe đạp và còn hàng trả 39 SKU trong khoảng 7 ms tại nút kết quả. Còn chạy đối chiếu với chatbot của Khang.
 
 ## Trách nhiệm đối chiếu với Word
 

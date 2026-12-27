@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Services\ProductCatalog;
 use Database\Seeders\CatalogTaxonomySeeder;
 use Database\Seeders\ProductDemoSeeder;
+use Database\Seeders\ShopCatalogSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -48,5 +49,36 @@ class ProductListingTest extends TestCase
         $candidates = app(ProductCatalog::class)->candidateVariants(['danh_muc' => ['xe-dap', 'phu-kien']])->pluck('ma_bien_the');
         $this->assertEqualsCanonicalizing($ids->all(), $candidates->all());
         $this->getJson('/api/v1/products?gia_tu=100&gia_den=10')->assertUnprocessable();
+    }
+
+    public function test_shared_filters_match_the_shop_seed_without_per_item_listing_queries(): void
+    {
+        $this->seed(ShopCatalogSeeder::class);
+        $catalog = require database_path('seeders/data/catalog.php');
+        $this->assertSame(36, DB::table('san_pham')->whereIn('duong_dan_tinh', array_keys($catalog))->count());
+
+        $filters = ['danh_muc' => ['xe-dap'], 'thuong_hieu' => ['giant'], 'con_hang' => true];
+        $url = '/api/v1/products?'.http_build_query($filters);
+        DB::enableQueryLog();
+        try {
+            $counts = $lists = [];
+            foreach ([1, 12, 50] as $size) {
+                DB::flushQueryLog();
+                $lists[$size] = $this->getJson($url.'&per_page='.$size)->assertOk()->json('data');
+                $counts[$size] = count(DB::getQueryLog());
+            }
+            $this->assertCount(1, $lists[1]);
+            $this->assertGreaterThan(1, count($lists[12]));
+            $this->assertSame([1 => 8, 12 => 8, 50 => 8], $counts);
+
+            DB::flushQueryLog();
+            $candidates = app(ProductCatalog::class)->candidateVariants($filters)->pluck('ma_bien_the');
+            $this->assertCount(1, DB::getQueryLog());
+            $ids = collect($lists[50])->flatMap(fn ($product) => array_column($product['bien_the'], 'ma_bien_the'));
+            $this->assertEqualsCanonicalizing($ids->all(), $candidates->all());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
     }
 }
