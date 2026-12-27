@@ -8,31 +8,33 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | BE #22 đã đưa 36 sản phẩm, 120 SKU và bản SQL vào develop. Migration thư đã chạy trên máy kiểm tra. Còn tiến trình nền, API hội thoại và RAG toàn luồng. |
+| Trạng thái | Nhánh `featurebe/thokhang-phienchat` đã có 5 API khách, lưu lịch sử và chống gửi trùng. Đã qua [kiểm thử](../chat/CHAT_TEST_REPORT.md). Còn nạp tri thức, trả lời RAG, tích hợp FE, tiếp quản và vận hành tiến trình nền. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
-| Nhánh BE mẫu | `featurebe/thokhang-hangdoimail` |
-| Commit và tiêu đề PR mẫu | `featurebe/thokhang-hangdoimail: Bổ sung mẫu email cho Docker thử và cấu hình worker` |
+| Nhánh BE mẫu | `featurebe/thokhang-phienchat` |
+| Commit và tiêu đề PR mẫu | `featurebe/thokhang-phienchat: Thêm API phiên chat và lưu tin nhắn theo chủ phiên` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
-| Phối hợp trong buổi tới | Minh Huy xử lý lượt gửi, Châu triển khai bộ gửi. Cùng Công Huy và Quốc kiểm lịch. Nhận bộ lọc từ Huỳnh, bộ câu hỏi giữ riêng từ Đức Huy và Châu. |
+| Phối hợp trong buổi tới | Giao 5 API cho FE-TK-2. Huỳnh duyệt quyền phiên và thống nhất bộ lọc SKU. Cùng Minh Huy và Châu kiểm tra worker, Công Huy và Quốc kiểm lịch. Nhận bộ câu hỏi giữ riêng từ Đức Huy và Châu. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="sau-6-pr"></a>
 
-## Tiến độ sau 6 PR · 27/12/2026
+## Tiến độ sau 6 PR và nhánh phiên chat · 27/12/2026
 
-Bản `develop` ghép FE `c274890` với BE `d6ff801`. Lần kiểm tra chung trên MySQL riêng đạt 482/482 ca BE. Pint còn lỗi thứ tự import ở [routes/api.php](../../api/routes/api.php#L4). Kết quả dưới đây chỉ tính phần đã ghép. [Phạm vi gốc](#pham-vi) · [Ca tự kiểm T1–T4](#tu-kiem) · [Nhật ký bàn giao](#bao-cao)
+**Mới trên nhánh cá nhân** · BE `featurebe/thokhang-phienchat` được tách từ `c64a506`. Đã kiểm thử 5 API phiên và tin nhắn, chưa ghép vào `develop`. [Gọi API](../chat/CHAT_API_DOCUMENTATION.md) · [Postman](../chat/Chat.postman_collection.json) · [Kết quả thử](../chat/CHAT_TEST_REPORT.md)
+
+**Mốc trước** · Bộ thử sau 6 PR tại FE `c274890` và BE `d6ff801` đạt 482/482 ca, còn sai thứ tự import. Trên nhánh mới đã sửa định dạng trong [routes/api.php](../../api/routes/api.php), đạt 495/495 ca BE và Pint đạt 214 tệp. [Phạm vi gốc](#pham-vi) · [Ca tự kiểm T1–T4](#tu-kiem) · [Nhật ký bàn giao](#bao-cao)
 
 ### Kết quả từng nhiệm vụ
 
-**Đã làm** ghi nhận phần đã có trên `develop`. Ô tự kiểm và chữ ký duyệt ở cuối phiếu do thành viên và người duyệt xác nhận.
+Bảng ghi riêng kết quả trên nhánh cá nhân và phần đã có trên `develop`. Thành viên và người duyệt xác nhận khi toàn bộ yêu cầu của từng mã việc đã được kiểm tra.
 
 | Mã việc | Trạng thái | Kết quả và giới hạn |
 | --- | --- | --- |
 | `BE-TK-1` · Nền tảng | **Một phần** | Có Docker, MySQL, bảng RAG, `EmbeddingService` và kiểm thử đầu vào, cấu hình, vector, thời gian chờ. Cần lưu kết quả truy hồi trên MySQL mới. |
-| `BE-TK-2` · Phiên và nguồn | **Còn thiếu** | Cần lưu phiên, tin nhắn và người sở hữu, quản lý phiên bản tài liệu đã duyệt, chia đoạn và lập chỉ mục tìm kiếm. |
+| `BE-TK-2` · Phiên và nguồn | **Một phần trên nhánh** | Đã mở rộng hai bảng, gắn chủ từ cookie hoặc tài khoản, tạo và đọc phiên, lưu và tải tin qua con trỏ. Đã ánh xạ nguồn, đoạn và lọc nguồn đã duyệt. Còn quy trình nhập, duyệt, chia đoạn, thay phiên bản và lập chỉ mục. |
 | `BE-TK-3` · Truy xuất | **Một phần** | Có truy vấn SQL tham khảo. Chưa ghép tra đơn đúng chủ, giá, tồn và tư vấn dựa trên tài liệu. |
-| `BE-TK-4` · Tiếp quản | **Còn thiếu** | Cần API phiên khách và quản trị, gửi tin, chuyển nhân viên, nhận phiên và đóng phiên. |
+| `BE-TK-4` · Tiếp quản | **Một phần trên nhánh** | Có 5 API khách, kiểm tra quyền, chống gửi lặp và giới hạn yêu cầu. Còn chuyển nhân viên, nhận, trả lời và đóng phiên ở kênh quản trị. |
 | `BE-TK-5` · Đánh giá | **Còn thiếu** | Chưa có báo cáo B04 về độ đúng, nguồn, tốc độ và chi phí trên bộ câu hỏi giữ riêng. |
 | `BE-TK-6` · Tư vấn nhiều lượt | **Còn thiếu** | Cần duy trì tiêu chí qua nhiều lượt, kết hợp tìm từ khóa với ngữ nghĩa và bộ lọc SKU của Huỳnh. |
 
@@ -44,13 +46,13 @@ Bản `develop` ghép FE `c274890` với BE `d6ff801`. Lần kiểm tra chung tr
 
 **Tiến trình nền còn thiếu.** Khi kiểm tra `docker compose ps -a` chỉ có api và db. [Compose](../../compose.yaml#L90) khai báo scheduler nhưng chưa có worker. [Ba lệnh mỗi phút](../../api/routes/console.php) chưa được xác nhận tự chạy trên máy nhóm. Kiểm tra thêm nếu có tiến trình ngoài Docker.
 
-**Chatbot.** [EmbeddingService](../../api/app/Services/Rag/EmbeddingService.php) và [kiểm thử](../../api/tests/Feature/EmbeddingServiceTest.php) mới bao phủ bước tạo vector. [Truy vấn RAG](../../database/queries/rag.sql) chưa được nối thành API tư vấn và tiếp quản.
+**Chatbot.** Tin người dùng được lưu ở trạng thái `da_luu`. Chưa sinh câu trả lời hoặc ghi tin bot. [EmbeddingService](../../api/app/Services/Rag/EmbeddingService.php) đang được kiểm thử riêng. Giao diện FE `035a7f0` còn dùng ví dụ cục bộ. Chưa có điểm B04.
 
 ### Việc cần làm tiếp và cách kiểm tra
 
 1. `BE-TK-1` · Sửa [hướng dẫn nạp dữ liệu](../../HUONG-DAN-NAP-DU-LIEU.md#L5) theo develop. Phân biệt máy trống và máy có dữ liệu. Sau khi phục hồi SQL vào DB thử, chạy `docker compose exec api php artisan migrate` rồi kiểm `migrate:status`. Đối chiếu số mẫu, thử FULLTEXT và cosine cùng Minh Huy cho B03.
 2. `BE-TK-1` · Thêm worker dùng cùng mã nguồn, hàng đợi và MySQL với API. Trên môi trường thử, khởi tạo scheduler và worker. Sau khi Châu đăng ký bộ gửi và Minh Huy chặn lặp, kiểm tra một sự kiện qua nhiều chu kỳ, chỉ gửi một lần. Lưu log `mail:recover-stuck`, `thanh-toan:quet` và `don-hang:het-han` sau khởi động lại.
-3. `BE-TK-2`, `BE-TK-4` · Lưu phiên và tin nhắn, kiểm quyền, chặn gửi trùng. Làm `/chat/sessions` và `/admin/chat/sessions`, hỗ trợ chuyển, nhận và đóng phiên. Nạp, duyệt và thay phiên bản tài liệu. Kiểm tra thu hồi nguồn và bot dừng khi nhân viên nhận.
+3. `BE-TK-2`, `BE-TK-4` · Ghép FE vào API phiên và tin nhắn đã có. Nạp, duyệt và thay phiên bản tài liệu. Sau đó làm chuyển nhân viên, `/admin/chat/sessions`, nhận và đóng phiên. Kiểm tra thu hồi nguồn và bot dừng khi nhân viên nhận.
 4. `BE-TK-3`, `BE-TK-6` · Tra giá, tồn và đơn đúng chủ trực tiếp từ MySQL. Với tư vấn, ghép `locBienThe` của Huỳnh với tìm từ khóa, vector và nguồn đã duyệt. Giữ tiêu chí nhiều lượt và kiểm lại SKU trước khi trả. Chạy T1–T3 với nguồn bị thu hồi, đơn khác chủ, dịch vụ lỗi và thiếu nguồn.
 5. `BE-TK-5` · Chốt B01, dùng 20 câu phát triển, khóa cấu hình rồi mở 20 câu do Đức Huy và Châu giữ riêng. Ngày 04/01 ghi [B04](../06-chatbot-rag.md) gồm Hit@4, căn cứ, quyền, chi phí và p95. Mục tiêu tối đa 1 giây cho tra cứu, 5 giây cho tư vấn tổng hợp. Chưa có số đo. Cùng Châu kiểm bản dựng mới, nguồn tài sản, PDF và hai SHA cho B05–B06.
 
@@ -136,7 +138,7 @@ Mỗi commit bắt đầu bằng đúng tên nhánh, theo sau là `: ` và nội
 Xem trước mẫu tại gốc repo bằng lệnh sau.
 
 ```powershell
-node tools/nhom-git.mjs mau thokhang hangdoimail "Bổ sung mẫu email cho Docker thử và cấu hình worker"
+node tools/nhom-git.mjs mau thokhang phienchat "Thêm API phiên chat và lưu tin nhắn theo chủ phiên"
 ```
 
 ## Đầu vào và người cần phối hợp
@@ -150,9 +152,9 @@ MH cấp chính sách phiên. NH và DH giao phạm vi hiển thị, thông số
 Ngày bên cạnh mã việc là mốc kế hoạch gốc. Phần in đậm cập nhật theo [bản ghép ngày 27/12/2026](#sau-6-pr). Giữ dấu tự kiểm của thành viên, chỉ đánh dấu thêm khi đủ minh chứng cho toàn bộ đầu việc.
 
 - [ ] **BE-TK-1 · 19–22/12** — **Docker, dữ liệu và EmbeddingService đã có, cần chốt B01 và B03.** Ghi trạng thái B01 và kế hoạch giờ. Dựng MySQL riêng theo [hướng dẫn](../10-cai-dat-mysql.md), cùng MH kiểm tra 23 bảng nền và các migration, kiểm FULLTEXT và truy vấn cosine trên JSON. Thử một lượt tạo vector và sinh bằng dữ liệu giả, kiểm hạn mức và cờ tắt.
-- [ ] **BE-TK-2 · 23–26/12** — **Còn lưu phiên và quy trình duyệt nguồn.** Viết migration mở rộng phien_chat và tin_nhan_chat. Ánh xạ nguon_tri_thuc, doan_tri_thuc từ 02-rag.sql. Policy chủ hoặc khách, quy trình duyệt, nạp và thay bản không lặp. Gắn nguồn đến đúng mẫu.
+- [ ] **BE-TK-2 · 23–26/12** — **Đã có lưu phiên, tin nhắn, policy và model RAG trên nhánh. Còn quy trình duyệt và nhập nguồn.** Viết migration mở rộng phien_chat và tin_nhan_chat. Ánh xạ nguon_tri_thuc, doan_tri_thuc từ 02-rag.sql. Policy chủ hoặc khách, quy trình duyệt, nạp và thay bản không lặp. Gắn nguồn đến đúng mẫu.
 - [ ] **BE-TK-3 · 27–30/12** — **Có SQL tham khảo, chưa nối tra cứu và tư vấn.** Tách tra đơn cục bộ trước gọi AI, chuẩn hóa giá và chiều cao, lọc SQL cùng SKU, tìm từ khóa và cosine, hợp nhất hạng, sinh có cấu trúc. Kiểm nhãn và kiểm lại SKU trước trả.
-- [ ] **BE-TK-4 · 31/12–02/01** — **Chưa có API phiên và tiếp quản.** Khóa lượt trùng, giới hạn tốc độ, xử lý khi nhà cung cấp lỗi. Quản trị phiên và tiếp quản có phân quyền. Hoàn K12 và A13.
+- [ ] **BE-TK-4 · 31/12–02/01** — **Đã có 5 API khách trên nhánh. Còn API tiếp quản và xử lý khi dịch vụ AI lỗi.** Khóa lượt trùng, giới hạn tốc độ, xử lý khi nhà cung cấp lỗi. Quản trị phiên và tiếp quản có phân quyền. Hoàn K12 và A13.
 - [ ] **BE-TK-5 · 25/12–07/01** — **Chưa đo B04, còn B05 và B06.** Chốt 20 câu phát triển ngày 25/12. DH/NC giữ riêng 20 câu kiểm định đến khi khóa cấu hình. Đo và gửi kết quả B04 ngày 04/01. Kiểm cặp commit, PDF, cách dựng, nguồn gốc và trạng thái nộp B05–06 cùng NC.
 - [ ] **BE-TK-6 · 25/12–04/01** — **Chưa tích hợp bộ lọc nhiều lượt và đo độ trễ.** Tách tra cứu cục bộ và RAG, giữ bộ lọc nhiều lượt, dùng locBienThe của NH, kết hợp tìm kiếm, xác minh nguồn và SKU, đặt giới hạn từng bước. Khóa dữ liệu đo trước điều chỉnh, ghi phiên bản, chi phí và tỷ lệ rút gọn. Làm theo tài liệu 06.
 
@@ -192,6 +194,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 19/12/2026 14:50 | BE-TK-1 · Nền tảng cho K12-02 đến K12-07 | Thêm [Docker development](../../compose.dev.yaml), [cấu hình RAG](../../api/config/rag.php), [EmbeddingService](../../api/app/Services/Rag/EmbeddingService.php) và lệnh `rag:embed`. Tách cấu hình PHPUnit | Chưa commit, nhánh `featurebe/thokhang-chatbot` | Chưa ghép FE, thử qua CLI | 23 test đạt, 72 lần kiểm tra. Pint đạt 34 tệp. API và MySQL báo healthy | Trước 22/12 cần thử dịch vụ thật với dữ liệu giả, kiểm hạn mức, truy hồi và sinh câu. Chưa nghiệm thu K12 |
 | 25/12/2026 · **Kiểm tra chung** | BE-TK-1, 3, 5 · B03, K12 | Nền Docker và embedding `714a440`. Kiểm tra lại bộ thử chung | `7dcdc53` | `7954182` | 19/19 bài embedding mô phỏng, 3/3 health đạt. Chat trả 404 | Sửa môi trường thử, nạp nguồn và mở phiên |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-TK-1 đến BE-TK-6 · K12, A13, B01, B03–B06 | [BE #22, kiểm tra phục hồi, migration và tiến trình nền](#sau-6-pr) | `d6ff801` | `c274890` | 3 ca dữ liệu đạt. 36 sản phẩm và 120 SKU, migration thư đã chạy. | Chạy worker và scheduler, ghép chat và đo B04. |
+| 27/12/2026 · Kiểm tra nhánh | BE-TK-2, BE-TK-4 · K12-09, K12-10, một phần K12-01 | [Phiên, tin nhắn và model nguồn](../chat/CHAT_IMPLEMENTATION_PLAN.md) | `featurebe/thokhang-phienchat` trên nền `c64a506`, chưa commit riêng | FE `035a7f0` chưa ghép | PHPUnit 495/495, Pint đạt, [Newman 20/20](../chat/CHAT_TEST_REPORT.md) | Nối FE, hoàn thiện nhập tri thức, RAG và A13 trước khi duyệt. |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -207,6 +210,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-TK-T4 | — | — | — | Chưa chạy | — |
 | BE-TK-1 · kiểm tra lại · 25/12/2026 | Chạy `EmbeddingServiceTest` và `HealthTest` trong môi trường thử | Health hoạt động, kiểm được các phản hồi embedding mô phỏng | 22/22 bài đạt, chưa gọi mô hình thật | Đạt phần nền | [EmbeddingServiceTest](../../api/tests/Feature/EmbeddingServiceTest.php) |
 | BE-TK-1 · sau 6 PR · 27/12/2026 | Đối chiếu compose ps -a với lịch và dịch vụ | API, DB, worker và scheduler hoạt động | Chỉ có api và db trong Docker, chưa thấy service worker | Thiếu tiến trình trên máy thử | [Compose](../../compose.yaml#L90) |
+| BE-TK-2 · 27/12/2026 | PHPUnit trên MySQL thử, hai vòng hoàn tác và chạy lại migration | Chỉ đúng chủ đọc được phiên, lịch sử không lặp, lọc được nguồn hợp lệ | 13 ca chat đạt, 223 lần xác nhận. Migration chạy hai chiều và đã cập nhật local | Đạt phần lưu trữ | [ChatSessionTest](../../api/tests/Feature/ChatSessionTest.php) |
+| BE-TK-4 · 27/12/2026 | Collection, hai tài khoản, hai cookie và hai POST đồng thời | Không lộ lịch sử, chỉ ghi một tin cho một lượt | 10 yêu cầu và 20 lần xác nhận đạt. Hai POST cùng mã trả 201 và 200 cùng ID. Tài khoản khác nhận 404 | Đạt kênh khách, chưa thử tiếp quản | [Báo cáo HTTP](../chat/CHAT_TEST_REPORT.md) |
 
 ### Chốt bàn giao
 

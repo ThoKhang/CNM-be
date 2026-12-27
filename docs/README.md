@@ -30,6 +30,7 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 12. [Thanh toán Stripe và đối soát](12-thanh-toan-stripe.md) — API thanh toán, webhook, hoàn tiền, trạng thái, hợp đồng nội bộ với CH, NC, NH và cách chạy thử.
 13. [Dữ liệu mẫu, sao lưu và khôi phục](13-du-lieu-mau.md) — 24 xe, 12 phụ kiện, nguồn tra ảnh theo mẫu, SKU và bảng mô hình 3D.
 14. [API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md) — Hợp đồng cho frontend, Postman và cách chạy trên MySQL test.
+15. [API phiên chat và tin nhắn](chat/CHAT_API_DOCUMENTATION.md) — Hướng dẫn dùng cookie, 5 API khách, [Postman](chat/Chat.postman_collection.json) và [kết quả thử](chat/CHAT_TEST_REPORT.md).
 
 ## Phiếu giao việc và báo cáo
 

@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\ProductVariantController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\AuthSessionController;
+use App\Http\Controllers\ChatMessageController;
+use App\Http\Controllers\ChatSessionController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
 use App\Http\Controllers\ThanhToan\ThanhToanController;
 use App\Http\Middleware\EnsureCartCustomer;
+use App\Http\Middleware\EnsureChatCustomer;
 use App\Http\Middleware\EnsureOrderAccess;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +39,23 @@ Route::post('/auth/login', [AuthSessionController::class, 'login'])
 
 // Stripe xác thực bằng chữ ký trên raw body.
 Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+
+// Cả khách và người đăng nhập đều cần phiên web, kể cả khi gọi qua Postman.
+Route::prefix('chat/sessions')->name('chat.')
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware(['web', EnsureChatCustomer::class])
+    ->where(['id' => '[1-9][0-9]{0,19}'])
+    ->group(function (): void {
+        Route::post('/', [ChatSessionController::class, 'store'])
+            ->middleware('throttle:10,1,chat-create-')->name('sessions.store');
+        Route::post('/{id}/messages', [ChatMessageController::class, 'store'])
+            ->middleware('throttle:chat-messages')->name('messages.store');
+        Route::middleware('throttle:120,1,chat-read-')->group(function (): void {
+            Route::get('/', [ChatSessionController::class, 'index'])->name('sessions.index');
+            Route::get('/{id}', [ChatSessionController::class, 'show'])->name('sessions.show');
+            Route::get('/{id}/messages', [ChatMessageController::class, 'index'])->name('messages.index');
+        });
+    });
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class, EnsureOrderAccess::class])->group(function (): void {
     Route::post('/checkout/quote', [OrderController::class, 'quote'])->name('orders.quote');

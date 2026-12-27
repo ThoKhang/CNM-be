@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Models\DiaChiNguoiDung;
 use App\Policies\DiaChiNguoiDungPolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,5 +26,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(DiaChiNguoiDung::class, DiaChiNguoiDungPolicy::class);
+
+        RateLimiter::for('chat-messages', function (Request $request): array {
+            $actor = $request->user()?->getKey() ?? $request->session()->getId();
+
+            return [
+                Limit::perMinute(10)->by('ip:'.$request->ip()),
+                Limit::perMinute(10)->by('session:'.$actor.':'.$request->route('id')),
+            ];
+        });
     }
 }
