@@ -150,6 +150,39 @@ php artisan serve --env=testing --host=localhost --port=8080
 
 Dùng lại Brand và Category của NH tại `83a475c` cùng slug seed. NH cần đối chiếu khi ghép CatalogTaxonomySeeder. Giữ cover của CH tại `207356d`, đã kiểm trực tiếp quan hệ, chưa chạy toàn nhánh giỏ. CH cần hợp nhất ba model khi ghép. NC cung cấp đánh giá riêng. CRUD, upload, ghiBienDong, kho, đặt và hủy đơn chưa thực hiện trong đợt này.
 
+### BE-DH-6 · H03-10 · Ghi lịch sử kho · 26/12/2026
+
+| Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26/12/2026 22:42 UTC+7 | BE-DH-6 · H03-10 | Thêm [model](../../api/app/Models/InventoryMovement.php), [service](../../api/app/Services/Inventory/InventoryMovementService.php), [test](../../api/tests/Feature/InventoryMovementServiceTest.php), [tiến trình thứ hai](../../api/tests/Support/inventory-replay.php). Cập nhật [hợp đồng CH → DH](../08-hop-dong-api.md) và báo cáo này. | Thay đổi cục bộ trên featurebe/duchuy-tonkho, chờ cập nhật SHA sau khi commit. | Chưa ghép FE | Tự kiểm service đạt 39/39, 296 assertions. Pint đạt 4 tệp PHP. | Chờ CH ghép BE-CH-2, BE-CH-6 và duyệt H03-10, mốc 30/12. |
+
+**Kết quả tự kiểm trên Docker**. PHP 8.4.29, Laravel 13.48.0, MySQL 8.4.11 InnoDB. Không sửa SQL, migration hay dữ liệu phát triển. Dùng lại ProductDemoSeeder. Sau kiểm thử mẫu 11 còn SKU 101 giá 6.400.000 tồn 1, 102 giá 7.200.000 tồn 0. DB thử còn 0 đơn và 0 dòng lịch sử.
+
+| Ca | Quan sát |
+| --- | --- |
+| 01–05, 23 | Nhập 10 + 5 = 15, điều chỉnh 10 − 3 = 7 và 10 + 3 = 13, giữ 1 − 1 = 0, trả 0 + 1 = 1, giữ 10 − 2 = 8. Service không sửa tồn. |
+| 06–18, 22, 27 và bổ sung | Chặn sai loại, dấu, công thức, lý do, quyền, ID, tràn số, ngoài transaction. Kiểm đúng hai SKU. MySQL chặn CHECK 3819 và FK 1452. |
+| 19–21, 26, 28 | Giữ/trả lặp cùng dữ liệu trả dòng cũ, khác dữ liệu báo xung đột. Hai lần nhập cùng thông số có hai ID. Hai tiến trình dùng dữ liệu đã commit, quan sát kết nối thứ hai chờ khóa SKU, cả hai nhận cùng ID, một dòng giữ và tồn 0. |
+| 24–25, 29 | Trong transaction cô lập dữ liệu thử, rollback giao dịch con của bên gọi khi thiếu mã đơn, INSERT vi phạm CHECK hoặc lỗi sau ghi. Đơn và lịch sử biến mất, tồn 0 về 1. Lần trừ lặp 1 xuống 0 bị hoàn tác cả khi gửi số cũ và số mới, giữ một dòng. |
+
+**Chạy lại** từ CNM-be với project Compose thử mới, DB tmpfs riêng. Truyền biến thử trong phiên PowerShell để khớp cấu hình testing, sao chép mẫu môi trường bên trong container. Kiểm đúng DB và tài khoản trước khi chạy API. Entrypoint API tự migrate.
+
+```powershell
+$c = @('-p', 'dh6-261226-2236', '-f', 'compose.cart-test.yaml')
+docker compose @c up -d --wait db
+docker compose @c exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE -e "SELECT DATABASE(),CURRENT_USER(),VERSION();"'
+# Chỉ tiếp tục khi là shop_xe_dap_test và shop_test@%
+$env:DB_TEST_PASSWORD = (docker compose @c config --format json | ConvertFrom-Json).services.db.environment.MYSQL_PASSWORD
+docker compose @c run --rm -T --no-deps -e DB_TEST_PASSWORD api sh -ec 'cp /source/.env.testing.example .env.testing; php artisan db:seed --class=CatalogTaxonomySeeder; php artisan db:seed --class=ProductDemoSeeder; php artisan test --filter=InventoryMovementServiceTest; php artisan test'
+Push-Location api
+php vendor/bin/pint --test app/Models/InventoryMovement.php app/Services/Inventory/InventoryMovementService.php tests/Feature/InventoryMovementServiceTest.php tests/Support/inventory-replay.php
+Pop-Location
+```
+
+Toàn bộ `php artisan test` trên DB thử đã seed có 72 đạt, 74 lỗi trước khi thêm code và 111 đạt, 74 lỗi sau đó (739 assertions). Có 20 lỗi 1062 trùng danh mục gốc Xe đạp ở giỏ hàng và 54 lỗi 1364 thiếu ten_dang_nhap trong dữ liệu thử địa chỉ, thanh toán. Không sửa các module này.
+
+**Bàn giao cho Công Huy**. Inject `App\Services\Inventory\InventoryMovementService`, gọi `ghiBienDong` sau khi khóa và cập nhật SKU trong cùng giao dịch. CH chặn lặp theo đơn trước khi cập nhật, để exception thoát ra để rollback. Chưa kiểm hai khách đặt chiếc cuối qua API, hủy lặp hay trả khi hết hạn trên luồng thật. Chưa xác nhận thay người duyệt.
+
 ### Chốt bàn giao
 
 - [ ] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.

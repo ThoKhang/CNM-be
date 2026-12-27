@@ -240,6 +240,79 @@ Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu
 | CH → TK | `traDonCuaToi` | Chủ từ phiên máy chủ và mã đơn. Chỉ trả trạng thái an toàn qua mẫu cố định |
 | CH, DQ, DH → NH | Đơn, thu, hoàn, tồn | Dùng thống nhất ngày và trạng thái để không đếm lặp khi nối nhiều dòng |
 
+#### CH → DH · BE-DH-6 / H03-10 · Ghi lịch sử kho
+
+Laravel tự inject [InventoryMovementService](../api/app/Services/Inventory/InventoryMovementService.php) vào constructor của service đơn hàng. Không có endpoint ghi sổ.
+
+```php
+use App\Models\DonHang;
+use App\Models\InventoryMovement;
+use App\Models\ProductVariant;
+use App\Services\Inventory\InventoryMovementService;
+use Illuminate\Support\Facades\DB;
+
+// Trong lớp của CH
+public function __construct(private readonly InventoryMovementService $kho) {}
+```
+
+Chữ ký trả về [InventoryMovement](../api/app/Models/InventoryMovement.php) đã lưu trong giao dịch hiện tại, hoặc dòng cũ khi gọi lại hợp lệ.
+
+```php
+public function ghiBienDong(
+    mixed $maBienThe,
+    string $loaiBienDong,
+    mixed $soLuongTruoc,
+    mixed $soLuongThayDoi,
+    mixed $soLuongSau,
+    mixed $maDonHang = null,
+    mixed $maNguoiThucHien = null,
+    ?string $ghiChu = null,
+): InventoryMovement
+```
+
+Năm tham số đầu bắt buộc. Các vị trí `mixed` được kiểm kiểu trực tiếp để chặn PHP tự đổi số thực hoặc boolean. ID phải là `int` dương hoặc chuỗi chữ số thập phân dương không có số 0 đầu, trong BIGINT UNSIGNED, có bản ghi tương ứng. Ba số lượng phải là `int` trong INT có dấu, trước và sau không âm, thay đổi khác 0, sau = trước + thay đổi. Ghi chú UTF-8 tối đa 65.535 byte.
+
+| Loại | Thay đổi | Mã đơn | Người thực hiện và ghi chú |
+| --- | --- | --- | --- |
+| giu_hang | Âm | Bắt buộc | Có thể bỏ cả hai |
+| tra_hang | Dương | Bắt buộc | Có thể bỏ cả hai khi tự động trả |
+| nhap_hang | Dương | null | Admin đang hoạt động, ghi chú tùy chọn |
+| dieu_chinh | Tăng hoặc giảm | null | Admin đang hoạt động, lý do có ký tự ngoài khoảng trắng |
+
+**Trình tự bên CH**. Dùng cùng connection MySQL mặc định của Laravel. Trong `DB::transaction`, khi đặt kiểm khóa yêu cầu theo chủ và nội dung, trả đơn cũ nếu trùng hợp lệ, từ chối khi khác. Khi hủy hoặc hết hạn khóa đơn và kiểm lại trạng thái, chỉ trả phần đã giữ chưa hoàn. Khóa toàn bộ SKU theo ID số tăng dần bằng `orderBy('ma_bien_the')->lockForUpdate()`. Gộp các dòng cùng SKU trước khi cập nhật. Không gọi dịch vụ ngoài khi giữ khóa.
+
+Ví dụ cho một SKU của đơn vừa tạo hoặc đã khóa. Hai callback do CH cung cấp, chạy dưới khóa đơn. `$canXuLy` kiểm tra trạng thái và chống lặp trước khi sửa tồn, `$hoanTat` lưu trạng thái tương ứng. Khi tạo mới, đặt cả bước tạo đơn trong cùng giao dịch. Số lượng dương lấy từ nghiệp vụ đơn đã kiểm, khi trả lấy từ dòng đơn đã giữ.
+
+```php
+// $tra = false khi giữ, true khi hủy hoặc hết hạn
+DB::transaction(function () use ($maDon, $maSku, $qty, $tra, $canXuLy, $hoanTat) {
+    $don = DonHang::query()->lockForUpdate()->findOrFail($maDon);
+    if (! $canXuLy($don, $tra)) {
+        return;
+    }
+    $sku = ProductVariant::query()->lockForUpdate()->findOrFail($maSku);
+    $truoc = $sku->so_luong_ton;
+    if (! is_int($qty) || $qty <= 0 || (! $tra && $truoc < $qty)
+        || ($tra && $qty > 2147483647 - $truoc)) {
+        throw new \DomainException('Số lượng không hợp lệ hoặc không đủ tồn.');
+    }
+    if ($tra) {
+        $sku->increment('so_luong_ton', $qty);
+        $this->kho->ghiBienDong($maSku, 'tra_hang', $truoc, $qty, $truoc + $qty, $maDon);
+    } else {
+        $sku->decrement('so_luong_ton', $qty);
+        $this->kho->ghiBienDong($maSku, 'giu_hang', $truoc, -$qty, $truoc - $qty, $maDon);
+    }
+    $hoanTat($don, $tra);
+});
+```
+
+**Ghi lặp**. Service chỉ ghi sổ cho cả bốn loại. CH cập nhật tồn giữ/trả, DH sẽ cập nhật tồn nhập/điều chỉnh ở nghiệp vụ quản trị riêng. Service đọc lại tồn dưới khóa, yêu cầu bằng số sau kể cả khi gọi lặp. Chỉ xử lý MySQL 1062 của `uq_lich_su_ton_kho_cap_1` theo đơn, SKU và loại. Ba số lượng, người và ghi chú phải giống hệt. Với đơn NULL mỗi lần nhập/điều chỉnh ghi riêng. Nếu đã cập nhật lần hai, số sau cũ sẽ lệch tồn hoặc số liệu mới xung đột. Khi tồn đã thay đổi rồi trở lại cùng giá trị, riêng sổ không thể nhận diện mọi lần xử lý lặp. CH luôn phải chặn từ trạng thái đơn trước khi cập nhật.
+
+**Rollback**. Để exception thoát khỏi closure để Laravel rollback cả đơn, tồn và lịch sử. Chỉ xử lý phản hồi bên ngoài giao dịch. `LogicException` khi thiếu transaction, `InvalidArgumentException` khi sai đầu vào, quan hệ hoặc quyền, `DomainException` khi lệch tồn hoặc xung đột, `RuntimeException` khi lưu bị hủy. Các lỗi DB khác truyền nguyên lên bên gọi, không trả SQL hoặc thông báo DB thô cho khách. Service không commit hay rollback.
+
+**Dữ liệu thử**. Trên MySQL thử riêng đã migrate, chạy `php artisan db:seed --env=testing --class=ProductDemoSeeder`. Mẫu 11 có 101 (`DH01-DEN-M-275`, 6.400.000 VND, tồn 1) và 102 (`DH01-DEN-L-275`, 7.200.000 VND, tồn 0). Khi có API đặt hàng, cho hai khách dùng hai khóa khác nhau đặt cùng lúc mỗi người một chiếc 101. Kỳ vọng một đơn giữ thành công, tồn 0 và một dòng giữ. Test 28 hiện kiểm hai kết nối ghi cùng một biến động của một đơn.
+
 ## 4. Lỗi và cách FE phản hồi
 
 ```json
