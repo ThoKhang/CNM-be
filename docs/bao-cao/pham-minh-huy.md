@@ -134,7 +134,7 @@ Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm cập n
 - [ ] **BE-MH-1 · 20–21/12** — **Nền tảng và MySQL thử đã chạy, cần kiểm đủ cấu hình còn lại.** Dựng lại API từ bản sao mới, kiểm health, Sanctum, session, cache, queue và DB test theo [hướng dẫn](../10-cai-dat-mysql.md). Kiểm model nguoi_dung, ánh xạ tai_khoan_mang_xa_hoi và ma_xac_thuc. Viết migration bổ sung ten_dang_nhap. Ánh xạ tên khóa tiếng Việt, seed đủ vai trò. Điều phối thứ tự FK.
 - [ ] **BE-MH-2 · 22–24/12** — **Đã có API phiên, còn lỗi khóa admin và chưa thử OAuth thật.** Đăng ký, đăng nhập bằng tên hoặc email chuẩn hóa, băm mật khẩu, tái tạo và hủy phiên. Kiểm hoạt động và quyền admin ở BE. Thử Socialite với từng provider, callback có session và state.
 - [ ] **BE-MH-3 · 25–26/12** — **Đổi mật khẩu trả 404, các luồng email chưa nối đủ.** Làm xác thực, gửi lại, quên, reset token có hạn dùng một lần và đổi mật khẩu. Gắn provider chỉ khi chứng minh quyền, chặn liên kết trùng và gỡ phương thức cuối. Không lưu token gốc.
-- [ ] **BE-MH-4 · 27–28/12** — **Chưa có API.** CRUD theo B02, khóa/mở, không tự nâng quyền, chặn khóa admin cuối. Lấy lịch sử qua dịch vụ CH. Kiểm quy tắc khi tài khoản có đơn.
+- [ ] **BE-MH-4 · 27–28/12** — **Đã có API đọc danh sách và chi tiết, A03-01 đến A03-05.** CRUD theo B02, khóa/mở, không tự nâng quyền, chặn khóa admin cuối. Lấy lịch sử qua dịch vụ CH. Kiểm quy tắc khi tài khoản có đơn.
 - [ ] **BE-MH-5 · 02/01** — **Còn 2 lỗi trong AuthSessionTest.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
 
 - [ ] **BE-MH-6 · 24–26/12 và 02/01** — **Chưa hoàn tất.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Tạo cơ chế H01-10 với khóa sự kiện, chỉ thử lại lỗi tạm thời tối đa 3 lần gửi tính cả lần đầu. Đưa lần gửi không rõ kết quả vào hàng kiểm tra. Giao hợp đồng job cho NC ngày 26/12, đối chiếu đủ thư ngày 02/01.
@@ -214,6 +214,12 @@ docker compose exec -T api php vendor/bin/phpunit --filter 'SocialLinkManagement
 ```
 
 BE-MH-3 phần liên kết/gỡ và BE-MH-6 phần chứng minh quyền liên kết đã có triển khai cùng kiểm thử. BE-MH-6 về chống gửi lặp email và thử lại vẫn ngoài phạm vi bước này. [Hợp đồng và ví dụ Postman](../08-hop-dong-api.md) đã cập nhật, bao gồm yêu cầu giữ cùng cookie phiên từ lúc mở ý định đến callback.
+
+### BE-MH-4 · Bước 1 · 27/12/2026
+
+Đã triển khai hai API GET quản trị người dùng cho A03-01 đến A03-05. Danh sách tìm theo tên, tên đăng nhập hoặc email, lọc vai trò và trạng thái, phân trang ổn định. Chi tiết dùng `OrderQueries` của CH để lấy tối đa 5 đơn gần nhất của đúng tài khoản. Tạo, sửa và khóa/mở tài khoản thuộc bước tiếp theo.
+
+[AdminUserReadTest](../../api/tests/Feature/AdminUserReadTest.php) đạt 23/23 ca với 244 kiểm tra. Trên MySQL riêng của `compose.cart-test.yaml`, `php artisan test` đạt 369/369 ca với 3.610 kiểm tra. `php vendor/bin/pint --test` đạt 184 tệp. Xem [hợp đồng API](../08-hop-dong-api.md).
 
 ### Chốt bàn giao
 

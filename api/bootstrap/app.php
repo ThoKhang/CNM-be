@@ -43,7 +43,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['token', 'mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
         $exceptions->context(function (): array {
-            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password', 'me.social.*')) {
+            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*')) {
                 return [];
             }
 
@@ -70,7 +70,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => 500,
             };
-            if (! $request->routeIs('auth.*', 'me', 'me.password', 'me.social.*') && ! in_array($status, [401, 403, 419], true)) {
+            if (! $request->routeIs('auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*') && ! in_array($status, [401, 403, 419], true)) {
                 return null;
             }
 

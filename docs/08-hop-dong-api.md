@@ -22,7 +22,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | MH | Nền, đăng nhập | `GET /health`, `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`. Login nhận `dinh_danh, mat_khau`. Trả hồ sơ công khai trong phiên và vai trò |
 | MH | Tài khoản | `POST /auth/verify`, `/auth/resend`, `/auth/forgot-password`, `/auth/reset-password`, `PATCH /me/password`. Mã xác thực dùng một lần theo mục đích và thời hạn |
 | MH | Mạng xã hội | Ngoài tiền tố, dùng route có session `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`. `POST /me/social/{provider}/link` mở ý định liên kết, `DELETE /me/social/{provider}` gỡ. Chỉ Google, Facebook |
-| MH | Quản trị tài khoản | `CRUD /admin/users` với xóa logic theo quyết định B02. `PATCH /admin/users/{id}/status`. Lọc `q, vai_tro, trang_thai_hoat_dong`. Đọc lịch sử qua API admin/orders của CH |
+| MH | Quản trị tài khoản | Đã có `GET /admin/users` và `GET /admin/users/{id}`. Lịch sử đầy đủ qua `GET /admin/orders?ma_nguoi_dung={id}` của CH. Bước sau gồm tạo, sửa, xóa logic theo B02 và khóa/mở bằng `PATCH /admin/users/{id}/status` |
 | NC | Hồ sơ và địa chỉ | `PATCH /me`, `POST /me/avatar`, `CRUD /me/addresses`, `PATCH /me/addresses/{id}/default`. Trả ID mới cho checkout. Dùng cho cả hồ sơ admin |
 | NH | Trang chủ và phân loại | `GET /home`, `/categories`, `/brands`. `CRUD /admin/categories`, `CRUD /admin/brands`, `POST /admin/brands/{id}/logo`. Cây trả ID cha, tên, slug và cờ hiển thị |
 | NH | Tìm kiếm | `GET /products` với `q, danh_muc, thuong_hieu, gia_tu, gia_den, mau, khung, banh, con_hang, sort`. Cho phép `gia_tang, gia_giam, moi_nhat`. Giá từ biến thể thỏa lọc |
@@ -233,6 +233,19 @@ Callback thành công đổi ID phiên và CSRF, chuyển hướng `FRONTEND_URL
 - Còn mật khẩu hoặc provider thứ hai thì xóa liên kết, trả `200` với `UserResource` trong `data`, gồm `nha_cung_cap_da_lien_ket` và `socialAccounts` đã cập nhật. Không trả ID bên provider hay mật khẩu.
 
 Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, đăng nhập trước khi mở ý định. Toàn bộ luồng OAuth cần cùng cookie phiên, tránh mở URL sang trình duyệt chưa đăng nhập. Thay `google` bằng `facebook` để thử Facebook.
+
+### Quản trị tài khoản · BE-MH-4 · A03-01 đến A03-05
+
+Hai API đọc yêu cầu admin đang hoạt động. Khách chưa đăng nhập nhận `401`. Khách hàng và admin bị khóa nhận `403`. Hệ thống thu hồi phiên của tài khoản bị khóa.
+
+`GET /api/v1/admin/users?q=Minh&vai_tro=user&trang_thai_hoat_dong=1&page=1&per_page=12` kết hợp các bộ lọc bằng AND.
+
+- `q` tìm chuỗi con trong họ tên, tên đăng nhập hoặc email. Từ khóa tối đa 255 ký tự, được bỏ khoảng trắng thừa và coi `%`, `_`, `!` là ký tự thường.
+- `vai_tro` nhận `user` hoặc `admin`. `trang_thai_hoat_dong` nhận `1`, `true` cho tài khoản hoạt động và `0`, `false` cho tài khoản bị khóa.
+- `page` mặc định 1, từ 1 đến 2147483647. `per_page` mặc định 12, từ 1 đến 50. Giá trị không hợp lệ trả `422 DU_LIEU_KHONG_HOP_LE` với lỗi theo trường.
+- Kết quả sắp theo `ngay_tao` giảm dần rồi `ma_nguoi_dung` giảm dần. `data` là mảng hồ sơ như `GET /me`, gồm ID chuỗi, `co_mat_khau`, `nha_cung_cap_da_lien_ket` và thêm `so_don_hang` cho từng tài khoản. Ví dụ khi không tìm thấy kết quả, API trả `{"data":[],"meta":{"page":1,"per_page":12,"total":0,"last_page":1}}`.
+
+`GET /api/v1/admin/users/{id}` trả một hồ sơ trong `data`, thêm `so_dia_chi` và `don_hang_gan_day`. Mảng này gồm tối đa 5 đơn của tài khoản trong đường dẫn, mới nhất trước, cùng cấu trúc tóm tắt với `GET /admin/orders`. Khi chưa có đơn, mảng rỗng và `so_don_hang` bằng 0. ID sai hoặc không tồn tại trả `404 KHONG_TIM_THAY` với `message`, `code`, `errors` và `request_id`.
 
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
