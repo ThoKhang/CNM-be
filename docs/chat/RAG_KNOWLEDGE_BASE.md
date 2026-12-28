@@ -22,6 +22,8 @@ docker compose exec api php artisan rag:evaluate --preview
 - `--preview` dành cho người vận hành xem trước bản mới nhất, kể cả nháp. Bỏ cờ để chỉ lấy bản công khai. Nếu chưa duyệt, kết quả rỗng là đúng. Trong ví dụ trên, hai câu đầu cần tìm `hd-do-thi` và `sp-giant-escape-3`. Câu đổi trả cần trả rỗng vì nhóm chưa cung cấp chính sách.
 - `--product` nhận slug đang hiển thị. Thiếu slug thì chỉ tìm FAQ và hướng dẫn. Dùng `--type=faq`, `--type=huong_dan` hoặc khi đã chọn mẫu dùng `--type=san_pham`, `--type=bang_co`. Với nhu cầu so sánh, truy hồi riêng từng mẫu.
 - `rag:evaluate` đối chiếu 20 câu trong [tập phát triển](../../api/resources/rag/development.json) với đúng mã và phiên bản của dữ liệu demo. Mẫu bị ẩn, đổi phiên bản hoặc chưa được duyệt có thể khiến phép đo khác đi. Không đổi đáp án chỉ để tăng điểm.
+- Trước khi đo, [KnowledgeEvaluationSet](../../api/app/Services/Rag/KnowledgeEvaluationSet.php) kiểm tra từng câu có ID riêng, câu hỏi có từ dùng để tìm, mã nguồn và phiên bản phù hợp với loại tài liệu và sản phẩm. Câu dự kiến không có đáp án phải ghi rõ `"code": null` và `"version": null`. Bộ phát triển phải có cả hai loại câu. Nếu dữ liệu thử không hợp lệ, lệnh thoát 1 trước khi tính điểm.
+- `--preview` chỉ dùng phiên bản có số `phien_ban` cao nhất và còn khớp đầu vào hiện tại. Nếu vừa sửa FAQ mà chưa nạp lại, bản nháp cũ không được dùng để đo. Khi đó chạy `rag:audit`, kiểm tra chênh lệch rồi nhập lại đúng mã. FAQ đã duyệt vẫn có thể phục vụ khách theo quy trình thu hồi bên dưới.
 
 ## 2. Biên tập nguồn
 
@@ -33,6 +35,8 @@ docker compose exec api php artisan rag:evaluate --preview
 | `co-<slug>` trong `sources.json` | Bảng cỡ đúng mẫu, đơn vị cm, gồm cả hai đầu khoảng | Đức Huy cung cấp thông tin được xác minh theo phiên bản xe. Chưa có bảng chính thức nên chưa nạp bảng cỡ demo vào DB người dùng. |
 
 ### Thêm FAQ hay hướng dẫn
+
+[KnowledgeFile](../../api/app/Services/Rag/KnowledgeFile.php) đọc tệp nguồn, tham chiếu, showroom và bộ câu hỏi. Từng tệp tối đa 1 MiB. Trường lặp trong cùng một đối tượng JSON, kể cả khi viết bằng escape Unicode, làm tệp bị từ chối. Cùng một tên trường trong hai đối tượng khác nhau vẫn hợp lệ. Tìm byte được báo lỗi và chỉ giữ giá trị đã đối chiếu. Nếu tệp bị hỏng, hệ thống không sử dụng lại nội dung từ lần đọc trước.
 
 Thêm một phần tử vào mảng JSON của `sources.json`, dùng tiền tố `faq-` hoặc `hd-`. Mã tối đa 100 ký tự, chữ thường không dấu, số và gạch nối. Tiêu đề, từ khóa và nội dung là văn bản thuần. `het_hieu_luc` tùy chọn, theo UTC dạng `YYYY-MM-DD HH:MM:SS`. Giữ nguyên mã khi cập nhật nội dung. Không chép thông tin đơn cụ thể, email, số điện thoại, thông tin đăng nhập, HTML, liên kết ngoài, giá hoặc tồn vào kho.
 
@@ -169,6 +173,12 @@ docker compose exec api php artisan queue:work database --queue=rag-index --stop
 ```
 
 ## 4. Tích hợp với chatbot sau giai đoạn này
+
+Trước khi gắn trích dẫn, gọi `KnowledgeReader::resolve` với đúng mã nguồn, phiên bản và ID đoạn. Bộ đọc kiểm tra lại trạng thái sau khi đã đọc các đoạn. Nếu nguồn bị rút, bị thay thế hoặc hết hạn trong lúc chờ, bỏ trích dẫn và các ý liên quan. Khi duyệt, nếu bản nháp hết hạn trong lúc kiểm nội dung, API trả 409 và giao dịch giữ nguyên bản đã duyệt trước đó.
+
+Với giao dịch MySQL đang mở, Laravel kiểm tra lại mẫu, hãng, danh mục cha, khung đang bán và dữ liệu phân loại xe 3D bằng các truy vấn đọc có khóa chia sẻ. Giữ giao dịch ngắn. Đóng giao dịch trước khi gọi dịch vụ AI hoặc chờ người dùng. Sau khi sinh câu trả lời phải kiểm lại căn cứ vì dữ liệu vẫn có thể thay đổi sau lần đọc cuối.
+
+Khi nhiều đoạn lặp chiếm ưu thế, bộ xếp hạng xét tiếp các ứng viên trong phạm vi 32 đoạn ban đầu để tìm thêm nguồn khác. Giới hạn cuối vẫn là tối đa hai đoạn mỗi nguồn và bốn đoạn cho một truy vấn. Một tài liệu ngoài danh sách 32 ứng viên vẫn có thể bị bỏ sót.
 
 [SourceImporter](../../api/app/Services/Rag/SourceImporter.php) khóa theo mã, kiểm dấu nội dung và toàn bộ đoạn trước khi ghi. FAQ giữ nguyên câu hỏi ở tiêu đề và câu trả lời trong một đoạn. Bảng cỡ luôn giữ nguyên. Hướng dẫn dài tách theo câu với tối đa 1.000 ký tự gồm tiêu đề, lặp câu cuối tối đa 160 ký tự nếu đủ chỗ. Lỗi giữa lượt ghi sẽ hoàn tác toàn bộ phiên bản của nguồn đó.
 

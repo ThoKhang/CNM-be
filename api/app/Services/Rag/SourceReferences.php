@@ -4,7 +4,6 @@ namespace App\Services\Rag;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use JsonException;
 
 /** Hồ sơ do người biên tập kiểm tra ngoại tuyến. Không tải URL và không tự xác nhận nội dung của hãng. */
 final class SourceReferences
@@ -19,26 +18,18 @@ final class SourceReferences
         'lezyne' => 'lezyne.com',
     ];
 
-    public function __construct(private readonly ?string $file = null) {}
+    private readonly KnowledgeFile $file;
+
+    public function __construct(?string $file = null)
+    {
+        $this->file = new KnowledgeFile($file ?? resource_path('rag/references.json'));
+    }
 
     /** @return array<string, array> */
     public function entries(): array
     {
-        $path = $this->file ?? resource_path('rag/references.json');
-        if (! is_file($path) || filesize($path) > 1024 * 1024) {
-            throw new InvalidArgumentException('Thiếu references.json hoặc tệp vượt 1 MiB.');
-        }
-        try {
-            $json = file_get_contents($path);
-            $data = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            throw new InvalidArgumentException('references.json không phải JSON hợp lệ.');
-        }
-        if (! str_starts_with(ltrim($json), '[') || ! is_array($data) || ! array_is_list($data)) {
-            throw new InvalidArgumentException('Cần danh sách tài liệu tham khảo.');
-        }
         $entries = [];
-        foreach ($data as $row) {
+        foreach ($this->file->read() as $row) {
             $code = $row['ma_nguon'] ?? null;
             if (! is_string($code) || ! KnowledgeCode::valid($code) || ! in_array(substr($code, 0, 3), ['sp-', 'co-'], true)
                 || isset($entries[$code])) {

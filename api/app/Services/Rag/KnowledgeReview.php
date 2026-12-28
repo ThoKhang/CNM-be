@@ -54,8 +54,12 @@ final class KnowledgeReview
                         ->where('loai', $source->loai));
                 }
             })->update(['dang_dung' => false, 'cong_khai' => false]);
+            // Khóa hoặc kiểm tra các đoạn có thể kéo dài qua thời điểm hết hạn.
+            // Ném lỗi ngay trong giao dịch để hoàn tác cả việc tắt phiên bản trước.
+            $approvedAt = now('UTC');
+            abort_if($source->het_hieu_luc?->lte($approvedAt), 409, 'Nguồn đã hết hạn trong lúc duyệt.');
             $source->forceFill([
-                'ngay_duyet' => now('UTC'), 'nguoi_duyet' => $admin->getKey(),
+                'ngay_duyet' => $approvedAt, 'nguoi_duyet' => $admin->getKey(),
                 'cong_khai' => true, 'dang_dung' => true,
             ])->save();
 

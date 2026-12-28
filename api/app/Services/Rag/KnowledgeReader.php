@@ -3,6 +3,7 @@
 namespace App\Services\Rag;
 
 use App\Models\NguonTriThuc;
+use Illuminate\Database\Eloquent\Collection;
 use InvalidArgumentException;
 
 final class KnowledgeReader
@@ -14,10 +15,10 @@ final class KnowledgeReader
         if (! KnowledgeCode::valid($code) || $version < 1) {
             return null;
         }
-        $source = NguonTriThuc::published()->where('ma_nguon', $code)->where('phien_ban', $version)
-            ->with('chunks')->first();
+        $sources = NguonTriThuc::published()->where('ma_nguon', $code)->where('phien_ban', $version)
+            ->with('chunks')->get();
 
-        return $source && $this->current($source) ? $source : null;
+        return $this->confirmed($sources)->first();
     }
 
     /** Kiểm lại mã đoạn, mẫu, hạn và phiên bản khi trích dẫn sau một tác vụ dài. */
@@ -42,8 +43,9 @@ final class KnowledgeReader
             return null;
         }
         // Sau khi đổi slug, bản cũ trong DB có thể còn cùng ID sản phẩm với bảng mới.
-        $source = NguonTriThuc::published()->where('loai', 'bang_co')->where('ma_san_pham', $productId)
-            ->with('chunks')->latest('id')->get()->first($this->current(...));
+        $sources = NguonTriThuc::published()->where('loai', 'bang_co')->where('ma_san_pham', $productId)
+            ->with('chunks')->latest('id')->get();
+        $source = $this->confirmed($sources)->first();
         if (! $source) {
             return null;
         }
@@ -69,13 +71,39 @@ final class KnowledgeReader
         ];
     }
 
-    public function current(NguonTriThuc $source): bool
+    /**
+     * Eager loading đọc nguồn và đoạn bằng hai truy vấn. Đọc lại một lượt trên kết nối ghi
+     * sau khi kiểm nội dung để loại bản vừa bị thu hồi, thay thế hoặc hết hạn.
+     *
+     * @param  Collection<int, NguonTriThuc>  $sources
+     * @return Collection<int, NguonTriThuc>
+     */
+    public function confirmed(Collection $sources, bool $preview = false): Collection
+    {
+        $checked = $sources->filter(fn ($source) => $this->current($source, $preview));
+        if ($checked->isEmpty()) {
+            return $checked;
+        }
+
+        $rows = NguonTriThuc::query()->whereKey($checked->modelKeys())->readable($preview)
+            ->sharedLock()->toBase()->get()->keyBy('id');
+
+        return $checked->filter(function (NguonTriThuc $source) use ($rows) {
+            $row = $rows->get($source->id);
+
+            return $row !== null && $source->getRawOriginal() === (array) $row
+                && ! $source->het_hieu_luc?->lte(now('UTC'));
+        });
+    }
+
+    private function current(NguonTriThuc $source, bool $preview): bool
     {
         if (($source->dang_dung && $source->needsChartReference()) || $source->chunks->isEmpty()
             || $source->chunks->contains(fn ($chunk) => $chunk->mo_hinh !== LocalIndex::MODEL)) {
             return false;
         }
-        if ($source->ma_san_pham === null) {
+        // Bài đã duyệt phục vụ đến khi thay phiên bản. Chế độ thử phải khớp tệp đang biên tập.
+        if (! $preview && $source->ma_san_pham === null) {
             return KnowledgeDocument::intactArticle($source);
         }
 

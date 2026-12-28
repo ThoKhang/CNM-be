@@ -6,15 +6,21 @@ use App\Models\Product;
 use App\Services\ProductCatalog;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use JsonException;
 
 final class SourceLibrary
 {
+    private readonly KnowledgeFile $file;
+
+    private readonly KnowledgeFile $showroom;
+
     public function __construct(
         private readonly ProductCatalog $catalog,
-        private readonly ?string $file = null,
+        ?string $file = null,
         private readonly SourceReferences $references = new SourceReferences,
-    ) {}
+    ) {
+        $this->file = new KnowledgeFile($file ?? resource_path('rag/sources.json'));
+        $this->showroom = new KnowledgeFile(resource_path('showroom.json'), list: false);
+    }
 
     public function productCodes(): array
     {
@@ -76,21 +82,8 @@ final class SourceLibrary
 
     private function entries(): array
     {
-        $path = $this->file ?? resource_path('rag/sources.json');
-        if (! is_file($path) || filesize($path) > 1024 * 1024) {
-            throw new InvalidArgumentException('Thiếu sources.json hoặc tệp vượt 1 MiB.');
-        }
-        try {
-            $json = file_get_contents($path);
-            $rows = json_decode($json, true, 12, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            throw new InvalidArgumentException('sources.json không phải JSON hợp lệ.');
-        }
-        if (! str_starts_with(ltrim($json), '[') || ! is_array($rows) || ! array_is_list($rows)) {
-            throw new InvalidArgumentException('Cần danh sách nguồn JSON.');
-        }
         $entries = $titles = [];
-        foreach ($rows as $row) {
+        foreach ($this->file->read() as $row) {
             $code = $row['ma_nguon'] ?? null;
             if (! is_string($code) || ! KnowledgeCode::valid($code) || str_starts_with($code, 'sp-') || isset($entries[$code])) {
                 throw new InvalidArgumentException('Mã nguồn bị trùng hoặc không hợp lệ trong sources.json.');
@@ -118,11 +111,51 @@ final class SourceLibrary
             $query->where('duong_dan_tinh', $suffix);
         }
         $product = $query->first();
+        if ($product && DB::transactionLevel() > 0) {
+            $product = $this->currentProduct($product);
+        }
         if (! $product || KnowledgeCode::product($product->duong_dan_tinh) !== 'sp-'.$suffix) {
             throw new InvalidArgumentException('Mẫu không tồn tại hoặc đã bị ẩn.');
         }
 
         return $product;
+    }
+
+    /**
+     * Một giao dịch MySQL có thể đã giữ ảnh chụp cũ của danh mục. Đọc có khóa theo
+     * khóa chính sau khi tìm ứng viên, tránh khóa cả danh mục khi tìm slug dài.
+     * Khóa ở bảng ngoài không đảm bảo các truy vấn con cũng đọc dữ liệu mới.
+     */
+    private function currentProduct(Product $candidate): ?Product
+    {
+        $product = Product::whereKey($candidate->getKey())->where('trang_thai_ban', true)->sharedLock()->first();
+        if (! $product) {
+            return null;
+        }
+        $brand = $product->brand()->sharedLock()->first();
+        if (! $brand?->trang_thai_hien_thi) {
+            return null;
+        }
+        $category = $product->category()->sharedLock()->first();
+        $parent = $category;
+        $seen = [];
+        while ($parent?->trang_thai_hien_thi && ! isset($seen[$parent->getKey()])) {
+            $seen[$parent->getKey()] = true;
+            if ($parent->ma_danh_muc_cha === null) {
+                break;
+            }
+            $parent = $parent->parent()->sharedLock()->first();
+        }
+        if (! $parent?->trang_thai_hien_thi || $parent->ma_danh_muc_cha !== null) {
+            return null;
+        }
+        $variants = $product->variants()->where('trang_thai_ban', true)->sharedLock()
+            ->get(['ma_bien_the', 'ma_san_pham', 'kich_thuoc_khung']);
+        if ($variants->isEmpty()) {
+            return null;
+        }
+
+        return $product->setRelation('brand', $brand)->setRelation('category', $category)->setRelation('variants', $variants);
     }
 
     private function product(string $code, Product $product, bool $forEvidence): KnowledgeDocument
@@ -146,17 +179,9 @@ final class SourceLibrary
     private function metadata(string $code, Product $product, array $lines, array $specs, bool $forEvidence): array
     {
         $slug = $product->duong_dan_tinh;
-        $file = resource_path('showroom.json');
-        try {
-            $showroom = is_file($file) ? json_decode(file_get_contents($file), true, 12, JSON_THROW_ON_ERROR) : null;
-        } catch (JsonException) {
-            throw new InvalidArgumentException('Không thể xác định xe minh họa. Kiểm tra JSON của showroom.');
-        }
-        if (! is_array($showroom) || array_is_list($showroom)) {
-            throw new InvalidArgumentException('Thiếu danh sách mẫu minh họa trong showroom.json.');
-        }
-        $demo = isset($showroom[$slug]) || DB::table('mo_hinh_3d_san_pham')
-            ->where('ma_san_pham', $product->getKey())->where('duong_dan_glb', 'like', 'models/showroom/%')->exists();
+        $demo = array_key_exists($slug, $this->showroom->read()) || DB::table('mo_hinh_3d_san_pham')
+            ->where('ma_san_pham', $product->getKey())->where('duong_dan_glb', 'like', 'models/showroom/%')
+            ->when(DB::transactionLevel() > 0, fn ($query) => $query->sharedLock())->value('ma_mo_hinh') !== null;
         $meta = [
             'schema' => 1, 'ngon_ngu' => 'vi',
             'nguon_goc' => $demo ? 'minh_hoa' : 'danh_muc',
@@ -180,7 +205,9 @@ final class SourceLibrary
         if (! is_array($ranges) || ! array_is_list($ranges) || count($ranges) < 1 || count($ranges) > 20) {
             throw new InvalidArgumentException('Bảng cỡ cần 1 đến 20 khoảng chiều cao.');
         }
-        $frames = $product->variants()->where('trang_thai_ban', true)->pluck('kich_thuoc_khung')->all();
+        $frames = $product->relationLoaded('variants')
+            ? $product->variants->pluck('kich_thuoc_khung')->all()
+            : $product->variants()->where('trang_thai_ban', true)->pluck('kich_thuoc_khung')->all();
         $sizes = [];
         $rows = ['Chiều cao người đi xe tính bằng cm, bao gồm cả hai đầu mỗi khoảng.'];
         foreach ($ranges as $range) {

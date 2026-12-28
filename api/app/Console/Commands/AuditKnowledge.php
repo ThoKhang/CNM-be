@@ -46,14 +46,17 @@ final class AuditKnowledge extends Command
                 $warnings[] = "$code · Mã ngoài danh sách vẫn đang bật. Kiểm tra bản công khai và thu hồi nếu cần.";
             }
         }
-        foreach (NguonTriThuc::published()->with('chunks')->lazyById(25) as $source) {
-            if ($reader->current($source)) {
-                $stats['cong_khai_hop_le']++;
-                $live[$source->ma_nguon] = $source->phien_ban;
-            } else {
-                $warnings[] = "{$source->ma_nguon} · Bản từng duyệt đã bị bộ đọc loại, cần rà soát.";
+        NguonTriThuc::published()->with('chunks')->chunkById(25, function ($sources) use ($reader, &$live, &$warnings) {
+            $confirmed = $reader->confirmed($sources)->keyBy('id');
+            foreach ($sources as $source) {
+                if ($confirmed->has($source->id)) {
+                    $live[$source->ma_nguon] = $source->phien_ban;
+                } else {
+                    $warnings[] = "{$source->ma_nguon} · Bản từng duyệt đã bị bộ đọc loại, cần rà soát.";
+                }
             }
-        }
+        });
+        $stats['cong_khai_hop_le'] = count($live);
 
         // Cây xe đạp áp dụng cả cho mẫu chưa nhập cỡ. Xét thêm khung thật nếu danh mục gốc đã đổi slug.
         $bicycleIds = $catalog->candidateVariants(['danh_muc' => ['xe-dap']])->distinct()->pluck('ma_san_pham')->flip();
@@ -111,7 +114,7 @@ final class AuditKnowledge extends Command
                     ! $latest => 'thieu',
                     $document->canUpgrade($latest) => 'can_nang_cap',
                     ! $document->matches($latest) => 'lech',
-                    ($live[$code] ?? null) === $latest->phien_ban => 'da_duyet',
+                    $latest->dang_dung && ($live[$code] ?? null) === $latest->phien_ban => 'da_duyet',
                     $latest->dang_dung => 'khong_kha_dung',
                     $latest->ngay_duyet !== null => 'da_thu_hoi',
                     default => 'ban_nhap',

@@ -48,4 +48,20 @@ class NguonTriThuc extends Model
             ->whereNotNull('nguoi_duyet')->where('ngay_duyet', '<=', $now)
             ->where(fn (Builder $q) => $q->whereNull('het_hieu_luc')->orWhere('het_hieu_luc', '>', $now));
     }
+
+    /** Dùng chung khi lấy ứng viên và khi xác nhận lại ngay trước khi trả kết quả. */
+    public function scopeReadable(Builder $query, bool $preview): Builder
+    {
+        if (! $preview) {
+            return $query->published();
+        }
+
+        return $query->whereNotExists(fn ($next) => $next->selectRaw('1')->from('nguon_tri_thuc as newer')
+            ->whereColumn('newer.ma_nguon', 'nguon_tri_thuc.ma_nguon')
+            ->whereColumn('newer.phien_ban', '>', 'nguon_tri_thuc.phien_ban'))
+            ->where(fn ($q) => $q->where(fn ($draft) => $draft->whereNull('ngay_duyet')
+                ->whereNull('nguoi_duyet')->where('dang_dung', false)->where('cong_khai', false))
+                ->orWhere(fn ($active) => $active->published()))
+            ->where(fn ($q) => $q->whereNull('het_hieu_luc')->orWhere('het_hieu_luc', '>', now()));
+    }
 }
