@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AdminTaxonomyController;
@@ -118,6 +119,16 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                 Route::get('/{product}', 'show')->name('show');
                 Route::patch('/{product}', 'update')->name('update');
                 Route::delete('/{product}', 'destroy')->name('destroy');
+
+                Route::controller(ProductImageController::class)
+                    ->prefix('{product}/images')->name('images.')
+                    ->where(['image' => '[1-9][0-9]{0,19}'])->group(function () {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store');
+                        Route::get('/{image}', 'show')->name('show');
+                        Route::patch('/{image}', 'update')->name('update');
+                        Route::delete('/{image}', 'destroy')->name('destroy');
+                    });
 
                 Route::controller(ProductVariantController::class)->scopeBindings()
                     ->prefix('{product}/variants')->name('variants.')

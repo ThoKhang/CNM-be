@@ -22,6 +22,7 @@ services:
         php artisan config:clear
         php artisan route:clear
         php artisan migrate --force
+        install -d -o www-data -g www-data storage/app/public
         exec apache2-foreground
 
   scheduler:
