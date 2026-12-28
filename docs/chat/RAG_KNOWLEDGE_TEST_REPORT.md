@@ -1,6 +1,30 @@
 # Kiểm thử kho tri thức
 
-## Giai đoạn 2.1A · 28/12/2026
+## Rà soát lại 2.1A · 28/12/2026
+
+Kiểm tra trên nhánh `featurebe/thokhang-khotrithuc`, nền `7ea3510` kèm sửa đổi cục bộ. Các thử nghiệm thay đổi nội dung, tài khoản và trạng thái duyệt chỉ diễn ra trên MySQL 8.4 riêng của project `cnm-rag-review`. Không áp dụng migration mới.
+
+**Kết luận.** Các kiểm thử về nhập, kiểm nguồn, phiên bản, duyệt và đồng bộ đã qua. Bộ dữ liệu phát triển còn thiếu minh chứng để công khai toàn bộ. Dùng [quy trình kiểm tra](RAG_KNOWLEDGE_BASE.md) trước khi chuyển nguồn từ nháp sang công khai.
+
+### Tình huống đã tái hiện và kiểm tra lại
+
+| Tình huống | Trước khi sửa | Kết quả sau sửa |
+| --- | --- | --- |
+| Mã đoạn trích dẫn có số 0 ở đầu hoặc viết dưới dạng số thực | Có thể trỏ tới một ID khác do ép kiểu | Chỉ chấp nhận chuỗi ID đúng từng ký tự. Bỏ trích dẫn khi sai mã. |
+| Đổi tên danh mục và nhập một bảng cỡ chưa xác minh | Báo thiếu 18 thay vì 24 bảng trong bộ thử | Vẫn nhận diện đúng 24. Có cảnh báo riêng khi thiếu một cỡ khung đang bán. |
+| Đổi slug xe rồi duyệt bảng cỡ mới | Có thể lấy nhầm bản cũ rồi trả rỗng | Đúng bảng cỡ mới, URL cũ trả 404. Duyệt mô tả không tắt bảng cỡ hoặc mô tả của xe khác. |
+| Tệp FAQ sai cú pháp khi chạy lịch | 0/36 sản phẩm được đồng bộ trong DB thử trống | Đủ 36 mô tả độc lập. Lệnh vẫn báo lỗi tệp để sửa. |
+| Hai slug dài 280 ký tự chỉ khác ký tự cuối | Vượt giới hạn mã nguồn 100 ký tự | Hai mã riêng biệt, lưu đủ slug, duyệt và đọc đúng từng sản phẩm. |
+
+### Kiểm chứng bổ sung
+
+- [Các ca kiểm tra mới](../../api/tests/Feature/KnowledgeReadinessTest.php) bao gồm tạo lại bản nháp sau thu hồi, kiểm tra trước công bố, đảo khoảng chiều cao, lịch sử cũ và trường hợp đủ tài liệu giả lập. Kho thử đạt `--strict` khi mô tả cùng bảng cỡ đủ căn cứ và đã duyệt. Thay đổi tồn kho không làm sai kết quả. Thay đổi mô tả làm bộ đọc ngừng trả bảng cỡ cũ.
+- `php vendor/bin/phpunit --filter Knowledge` đạt 51/51 ca với 361 lần xác nhận. Chạy lại `--order-by=random --random-order-seed=2812` đạt cùng kết quả. Toàn bộ backend đạt 614/614 ca, 6.749 lần xác nhận. Pint đạt 258 tệp.
+- Hai tiến trình `rag:index --catalog` cùng chạy trên DB thử. Một bên tạo 41 bản, bên còn lại tạo 0. Lần nạp tổng bổ sung 14 bài, chạy lại thêm 0 bản. Trước khi duyệt thử, `rag:evaluate --preview` đạt 16/16 hạng đầu và 4/4 câu rỗng đúng.
+- Hai quản trị viên thử gọi `KnowledgeReview::decide` trong hai tiến trình PHP sau cùng một điểm chờ. Cùng duyệt một ID cho một lần thành công và một lỗi 409. Duyệt hai xe khác nhau cùng lúc đều thành công. Ba nguồn thử cùng đọc được. Đây là kiểm tra trực tiếp dịch vụ Laravel trong DB riêng.
+- Máy phát triển có 55 nháp, 0 nguồn công khai. `rag:audit` trả 0, `rag:audit --strict` trả 1 và `san_sang=false`. Có 36 sản phẩm chờ đối chiếu và 24 mẫu thiếu bảng cỡ. `rag:evaluate --preview` đạt 16/16 hạng đầu, 4/4 câu rỗng đúng. p95 một lượt 34,57 ms chỉ đo truy hồi trên tập phát triển.
+
+## Giai đoạn 2.1A lần đầu · 28/12/2026
 
 Backend `featurebe/thokhang-khotrithuc` trên nền `1d4da6f`, PHP 8.4.29, PHPUnit 12.5.50, MySQL 8.4. Dùng project Compose riêng `cnm-rag21a` từ [compose.cart-test.yaml](../../compose.cart-test.yaml). [Hướng dẫn thao tác](RAG_KNOWLEDGE_BASE.md).
 

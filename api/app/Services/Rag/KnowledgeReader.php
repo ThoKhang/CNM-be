@@ -11,6 +11,9 @@ final class KnowledgeReader
 
     public function published(string $code, int $version): ?NguonTriThuc
     {
+        if (! KnowledgeCode::valid($code) || $version < 1) {
+            return null;
+        }
         $source = NguonTriThuc::published()->where('ma_nguon', $code)->where('phien_ban', $version)
             ->with('chunks')->first();
 
@@ -20,8 +23,11 @@ final class KnowledgeReader
     /** Kiểm lại mã đoạn, mẫu, hạn và phiên bản khi trích dẫn sau một tác vụ dài. */
     public function resolve(string $code, int $version, string $chunkId): ?array
     {
+        if (! preg_match('/\A[1-9][0-9]{0,19}\z/', $chunkId)) {
+            return null;
+        }
         $source = $this->published($code, $version);
-        $chunk = $source?->chunks->find($chunkId);
+        $chunk = $source?->chunks->first(fn ($chunk) => (string) $chunk->id === $chunkId);
         if (! $chunk) {
             return null;
         }
@@ -35,9 +41,10 @@ final class KnowledgeReader
         if (! preg_match('/\A[1-9][0-9]{0,19}\z/', $productId) || ! is_finite($heightCm) || $heightCm <= 0) {
             return null;
         }
+        // Sau khi đổi slug, bản cũ trong DB có thể còn cùng ID sản phẩm với bảng mới.
         $source = NguonTriThuc::published()->where('loai', 'bang_co')->where('ma_san_pham', $productId)
-            ->with('chunks')->first();
-        if (! $source || ! $this->current($source)) {
+            ->with('chunks')->latest('id')->get()->first($this->current(...));
+        if (! $source) {
             return null;
         }
         $ranges = array_filter($source->du_lieu_co['khoang'],

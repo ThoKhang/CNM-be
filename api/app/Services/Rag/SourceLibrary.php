@@ -16,16 +16,22 @@ final class SourceLibrary
         private readonly SourceReferences $references = new SourceReferences,
     ) {}
 
+    public function productCodes(): array
+    {
+        return $this->catalog->visible()->orderBy('ma_san_pham')->pluck('duong_dan_tinh')
+            ->map(KnowledgeCode::product(...))->all();
+    }
+
     /** Chỉ đọc tệp quản lý trong repo và các mẫu đang hiển thị trên cửa hàng. */
     public function codes(bool $catalogOnly = false): array
     {
-        $products = $this->catalog->visible()->orderBy('ma_san_pham')->pluck('duong_dan_tinh');
         $entries = array_keys($this->entries());
+        $products = $this->productCodes();
         if ($catalogOnly) {
-            $entries = array_filter($entries, fn ($code) => str_starts_with($code, 'co-') && $products->containsStrict(substr($code, 3)));
+            $entries = array_intersect($entries, array_map(fn ($code) => 'co-'.substr($code, 3), $products));
         }
 
-        return [...$entries, ...$products->map(fn ($slug) => 'sp-'.$slug)];
+        return [...$entries, ...$products];
     }
 
     public function referenceCodes(): array
@@ -35,7 +41,7 @@ final class SourceLibrary
 
     public function get(string $code, bool $forEvidence = false): KnowledgeDocument
     {
-        if (! preg_match('/\A(?:sp|faq|hd|co)-[a-z0-9]+(?:-[a-z0-9]+)*\z/', $code) || strlen($code) > 100) {
+        if (! KnowledgeCode::valid($code)) {
             throw new InvalidArgumentException('Mã nguồn không hợp lệ.');
         }
         if (str_starts_with($code, 'sp-')) {
@@ -86,8 +92,7 @@ final class SourceLibrary
         $entries = $titles = [];
         foreach ($rows as $row) {
             $code = $row['ma_nguon'] ?? null;
-            if (! is_string($code) || ! preg_match('/\A(?:faq|hd|co)-[a-z0-9]+(?:-[a-z0-9]+)*\z/', $code)
-                || strlen($code) > 100 || isset($entries[$code])) {
+            if (! is_string($code) || ! KnowledgeCode::valid($code) || str_starts_with($code, 'sp-') || isset($entries[$code])) {
                 throw new InvalidArgumentException('Mã nguồn bị trùng hoặc không hợp lệ trong sources.json.');
             }
             if (is_string($row['tieu_de'] ?? null)) {
@@ -103,10 +108,17 @@ final class SourceLibrary
         return $entries;
     }
 
-    private function visible(string $slug): Product
+    private function visible(string $suffix): Product
     {
-        $product = $this->catalog->visible()->where('duong_dan_tinh', $slug)->first();
-        if (! $product || $product->duong_dan_tinh !== $slug) {
+        $query = $this->catalog->visible();
+        if (str_starts_with($suffix, '-')) {
+            $query->whereRaw('CHAR_LENGTH(duong_dan_tinh) > ? AND SHA2(duong_dan_tinh, 256) = ?',
+                [KnowledgeCode::MAX_INLINE_SLUG, substr($suffix, 1)]);
+        } else {
+            $query->where('duong_dan_tinh', $suffix);
+        }
+        $product = $query->first();
+        if (! $product || KnowledgeCode::product($product->duong_dan_tinh) !== 'sp-'.$suffix) {
             throw new InvalidArgumentException('Mẫu không tồn tại hoặc đã bị ẩn.');
         }
 
@@ -185,13 +197,18 @@ final class SourceLibrary
                 if ($previous['tu'] === $from && $previous['den'] === $to) {
                     throw new InvalidArgumentException('Hai khung có khoảng chiều cao giống hệt nhau. Cần đối chiếu bảng cỡ.');
                 }
+                $order = self::compareFrames($frame, $previous['khung']);
+                if ($order !== null && ($order === 0 || $order * ($from - $previous['tu']) < 0
+                    || $order * ($to - $previous['den']) < 0)) {
+                    throw new InvalidArgumentException('Thứ tự cỡ khung và khoảng chiều cao mâu thuẫn. Kiểm tra lại bảng hãng.');
+                }
             }
             $sizes[$frame] = ['khung' => $frame, 'tu' => $from, 'den' => $to];
             $rows[] = "Khung $frame từ $from đến $to cm.";
         }
 
         // Đổi cấu hình mẫu xe cũng cần kiểm lại cỡ, kể cả khi tên và slug giữ nguyên.
-        $model = $this->product('sp-'.$product->duong_dan_tinh, $product, true);
+        $model = $this->product(KnowledgeCode::product($product->duong_dan_tinh), $product, true);
         $metadata = $this->metadata($code, $product, [...$rows, $model->metadata['dau_tu_lieu']], [], $forEvidence);
         $referenceExpiry = $metadata['tai_lieu']['het_hieu_luc'] ?? null;
         if ($referenceExpiry && (! $expires || $referenceExpiry < $expires)) {
@@ -201,5 +218,16 @@ final class SourceLibrary
         return new KnowledgeDocument($code, 'bang_co', 'Bảng cỡ '.$product->ten_san_pham,
             implode("\n", $rows), 'chiều cao kích thước khung size', (string) $product->getKey(),
             sizes: array_values($sizes), expires: $expires, metadata: $metadata);
+    }
+
+    /** Chỉ so sánh cùng thang cỡ, không suy ra khoảng chiều cao. Chấp nhận khoảng giao nhau. */
+    private static function compareFrames(string $a, string $b): ?int
+    {
+        $letters = ['XXS' => 0, 'XS' => 1, 'S' => 2, 'M' => 3, 'ML' => 4, 'M/L' => 4, 'L' => 5, 'XL' => 6, 'XXL' => 7];
+        if (isset($letters[$a], $letters[$b])) {
+            return $letters[$a] <=> $letters[$b];
+        }
+
+        return is_numeric($a) && is_numeric($b) ? $a <=> $b : null;
     }
 }

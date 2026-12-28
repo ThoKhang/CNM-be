@@ -40,7 +40,7 @@ final class SourceReferences
         $entries = [];
         foreach ($data as $row) {
             $code = $row['ma_nguon'] ?? null;
-            if (! is_string($code) || strlen($code) > 100 || ! preg_match('/\A(?:sp|co)-[a-z0-9]+(?:-[a-z0-9]+)*\z/', $code)
+            if (! is_string($code) || ! KnowledgeCode::valid($code) || ! in_array(substr($code, 0, 3), ['sp-', 'co-'], true)
                 || isset($entries[$code])) {
                 throw new InvalidArgumentException('Mã tham chiếu không hợp lệ hoặc bị trùng.');
             }
@@ -66,7 +66,7 @@ final class SourceReferences
         if (array_diff($keys, array_keys($row)) || array_diff(array_keys($row), [...$keys, 'het_hieu_luc'])
             || ! is_string($url) || strlen($url) > 500 || ! filter_var($url, FILTER_VALIDATE_URL)
             || ! preg_match('~\Ahttps://(?:www\.)?'.preg_quote($domain, '~').'/[a-zA-Z0-9_./%+-]+\z~', $url)
-            || ! preg_match('/[a-z0-9]/i', parse_url($url, PHP_URL_PATH))
+            || ! self::validPath(parse_url($url, PHP_URL_PATH))
             || ! is_string($row['thi_truong']) || ! preg_match('/\A[A-Z]{2}\z/', $row['thi_truong'])
             || ! is_int($row['nam_mau']) || $row['nam_mau'] < 1900 || $row['nam_mau'] > now('UTC')->year + 1) {
             throw new InvalidArgumentException('Thiếu thông tin tham chiếu, sai URL hãng, thị trường hoặc năm mẫu.');
@@ -93,6 +93,16 @@ final class SourceReferences
             'loai' => 'hang', 'url' => $url, 'nam_mau' => $row['nam_mau'], 'thi_truong' => $row['thi_truong'],
             'ngay_xac_minh' => $date, 'het_hieu_luc' => $expires,
         ];
+    }
+
+    private static function validPath(string $path): bool
+    {
+        $decoded = rawurldecode($path);
+
+        return ! preg_match('/%(?![0-9a-f]{2})/i', $path)
+            && mb_check_encoding($decoded, 'UTF-8')
+            && preg_match('/[\pL\pN]/u', $decoded)
+            && ! preg_match('~(?:^|/)\.{1,2}(?:/|$)|[?#%\\\\\p{Cc}\p{Cf}]~u', $decoded);
     }
 
     public static function expiry(mixed $value): ?string

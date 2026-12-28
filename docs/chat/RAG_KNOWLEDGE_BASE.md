@@ -49,6 +49,8 @@ Thêm một phần tử vào mảng JSON của `sources.json`, dùng tiền tố
 
 ### Thêm bảng cỡ
 
+Tra mã dự kiến ở trường `ma_bang_co` của `rag:audit --json`. Mã thông thường là `co-<slug>`. Khi đường dẫn tĩnh dài hơn 97 ký tự, [KnowledgeCode](../../api/app/Services/Rag/KnowledgeCode.php) tự sinh mã `sp--<dấu SHA-256>` và `co--<dấu SHA-256>` để vừa cột 100 ký tự. Không cắt bớt đường dẫn. Trang sản phẩm và `--product` vẫn dùng slug nguyên gốc. Cả hai mã rút gọn giữ nguyên trên các máy có cùng slug.
+
 Dạng mẫu dưới đây chỉ minh họa cấu trúc cho dữ liệu thử, không dùng làm khuyến nghị thực tế. Thay slug và từng khoảng bằng dữ liệu đã được kiểm tra. Không lấy cỡ của xe cùng hãng áp sang mẫu khác.
 
 ```json
@@ -62,6 +64,8 @@ Dạng mẫu dưới đây chỉ minh họa cấu trúc cho dữ liệu thử, k
 ```
 
 Hệ thống đối chiếu tên khung với biến thể đang bán, chặn khoảng đảo và cỡ lặp. Khi tích hợp, gọi `KnowledgeReader::sizeRanges($productId, $heightCm)`. Kết quả `null` là thiếu bảng hợp lệ. Mảng `khoang_phu_hop` rỗng là ngoài phạm vi. Nếu có hai khoảng như tại 165 cm trong mẫu, hãy hỏi thêm hoặc mời thử xe. Một kết quả duy nhất vẫn cần đối chiếu đúng SKU, ngân sách, màu và tồn hiện tại.
+
+Kiểm tra thứ tự chiều cao trong cùng thang cỡ số hoặc cỡ chữ phổ biến từ XXS đến XXL. M/L và ML được coi là cùng bậc. Khi khung lớn hơn có mốc dưới hoặc trên nhỏ hơn khung nhỏ, chương trình yêu cầu rà lại tài liệu. Nếu hãng dùng thang riêng, giữ nguyên bằng chứng và rà quy tắc trước khi nạp. Không quy đổi cỡ chữ sang cỡ số bằng suy đoán.
 
 ### Metadata và tài liệu hãng
 
@@ -111,11 +115,27 @@ docker compose exec api php artisan rag:audit
 
 ### Đọc kết quả kiểm tra và xử lý khi đồng bộ
 
-- `rag:audit` chỉ đọc. `dau_vao` đếm mã hiện có, `da_luu` đếm mã khác nhau kể cả mã cũ. `cong_khai_hop_le` chỉ đếm nguồn đã duyệt mà bộ đọc còn chấp nhận. Các bộ đếm xác minh đếm sản phẩm. `thieu_bang_co` kiểm tra 4 nhóm xe trong danh mục mẫu, loại trừ dòng minh họa.
+- `rag:audit` chỉ đọc. `dau_vao` đếm mã hiện có, `da_luu` đếm mã khác nhau kể cả mã cũ. `cong_khai_hop_le` chỉ đếm nguồn đã duyệt mà bộ đọc còn chấp nhận. `ban_moi_nhat_cong_khai` đếm mã trong danh sách có đúng bản mới nhất đang phục vụ. Một FAQ có thể còn bản v1 được duyệt khi v2 đang chờ. So `phien_ban_cong_khai` với `phien_ban` trong JSON.
 - Mã thoát 1 khi thiếu nguồn, nội dung không khớp, cần nâng cấp hoặc lỗi tham chiếu. Kiểm tra mục `loi` và `nguon` trong JSON. Với `thieu`, `lech` hoặc `can_nang_cap`, kiểm đầu vào rồi chạy `rag:index`. Nếu sai hạn, trùng mã, trùng tiêu đề chuẩn hóa hay sai tài liệu, sửa đầu vào trước.
-- Cảnh báo không làm lệnh trả lỗi. Rà các mã từng có nhưng đã bị ẩn, trùng nội dung, thiếu thông số hoặc thiếu bảng cỡ. Không tạo khoảng chiều cao giả chỉ để hết cảnh báo.
+- Chế độ mặc định cho phép cảnh báo. `ngoai_danh_sach` đếm cả lịch sử đã thu hồi. Chỉ mã ngoài danh sách còn bật mới phát cảnh báo này. Rà thêm các nguồn trùng nội dung và thiếu thông số.
+- `thieu_bang_co` đếm xe thuộc cây `xe-dap` hoặc có biến thể khai báo khung, loại trừ mẫu minh họa. Bảng chưa đối chiếu, sai hoặc hết hạn vẫn tính là thiếu. `bang_co_thieu_khung` đếm bảng có tài liệu hợp lệ nhưng thiếu ít nhất một cỡ đang bán. Số này và `bang_co_da_doi_chieu` đo đầu vào. Cần kiểm riêng trạng thái duyệt. Không điền chiều cao giả để hết cảnh báo.
 - Với bản nháp cũ chưa từng duyệt, chương trình đối chiếu dấu cũ, đường dẫn, từng đoạn và vector trước khi bổ sung metadata tại chỗ. ID và phiên bản giữ nguyên, `dau_noi_dung` thay đổi. Bắt buộc tải lại màn duyệt. Khi nội dung khác hoặc phiên bản đã được duyệt, nhập tạo bản nháp mới nếu cần. Lịch sử cũ được giữ. Mô tả sản phẩm đã duyệt trước khi có metadata cần nhập lại và duyệt phiên bản mới. FAQ và hướng dẫn đã duyệt vẫn được đọc nếu còn nguyên vẹn.
 - Kiểm tra `docker compose ps scheduler`, `docker compose exec api php artisan schedule:list` và `docker compose logs --tail 40 scheduler`. Chủ động đồng bộ ngay bằng `docker compose exec api php artisan rag:index --catalog`. Nếu scheduler không chạy, các bản đang công khai vẫn được kiểm lại mỗi lần đọc. Thay đổi giá hoặc tồn không cần lập chỉ mục.
+
+### Kiểm tra trước khi dùng toàn bộ kho
+
+```powershell
+docker compose exec -T api php artisan rag:audit
+docker compose exec -T api php artisan rag:audit --strict
+$result = docker compose exec -T api php artisan rag:audit --strict --json | ConvertFrom-Json
+$result.san_sang
+$result.tong
+$result.nguon | Where-Object { $_.trang_thai -ne 'da_duyet' }
+```
+
+`--strict` trả mã 1 khi `san_sang` là `false`. Muốn đạt cần có ít nhất một nguồn đầu vào, không có lỗi hay cảnh báo, mọi phiên bản mới nhất đều đã được duyệt và đọc được, mọi sản phẩm ngoài showroom có tài liệu đối chiếu. Bộ kiểm tra này đánh giá toàn danh sách hiện có. Người quản trị vẫn có thể duyệt riêng từng nguồn đủ căn cứ. Chỉ số này chưa đánh giá chất lượng câu trả lời AI hoặc mức độ bao phủ tất cả câu hỏi của khách.
+
+Nếu `sources.json` sai cấu trúc, `rag:index --catalog` tiếp tục xử lý các mẫu độc lập từ MySQL, bỏ qua bảng cỡ không đọc được và trả mã lỗi. Lịch tự động ghi thông báo khi chạy thất bại. Sửa tệp, kiểm `rag:index --dry-run` rồi chạy `rag:index` và `rag:audit`. Nếu `references.json` hỏng, không bỏ qua việc kiểm nguồn tham khảo để nhập sản phẩm.
 
 ## 3. Duyệt và thu hồi
 
@@ -134,6 +154,9 @@ Dùng Postman với phiên đăng nhập quản trị của shop, cùng cookie, 
 Cả hai POST dùng JSON `{"dau_noi_dung":"<sao chép đủ 64 ký tự từ GET chi tiết>" }`. Đường dẫn quản trị dùng ID bản ghi, còn đường đọc công khai dùng mã nguồn và số phiên bản. Ví dụ `GET /chat/knowledge/faq-huy-don/1`. Với 401, đăng nhập lại. Với 403, kiểm tra tài khoản, vai trò và quyền. Với 422, kiểm dữ liệu gửi. Với 409, tải lại đúng bản và đối chiếu thay đổi trước khi quyết định. Sau khi thu hồi, chạy lại lệnh với nội dung y hệt sẽ giữ bản đã thu hồi. Để xuất bản lại, biên tập nguồn, tạo bản mới và duyệt lại.
 
 ### Khi dữ liệu thay đổi
+
+- Muốn xin duyệt lại nội dung đã thu hồi mà vẫn giữ nguyên văn bản, chạy `docker compose exec api php artisan rag:index --source=faq-huy-don --redraft`. Chỉ dùng cho một mã có phiên bản mới nhất đã thu hồi. Lệnh tạo bản nháp mới, cần duyệt lại theo ID mới, không kết hợp với `--queue`, `--catalog` hay `--dry-run`. Đồng bộ định kỳ không tự thực hiện bước này.
+- Khi đổi slug, cập nhật cả mã bảng cỡ và mã tham chiếu. Sau khi đối chiếu, duyệt lại mô tả và bảng cỡ riêng. Phê duyệt sẽ tắt bản cũ của đúng mẫu và đúng loại nguồn trong cùng giao dịch. Duyệt mô tả không thay đổi trạng thái duyệt của bảng cỡ. Khi tích hợp trích dẫn, dùng chuỗi mã đoạn chính xác mà API trả về, không đệm số 0 hoặc chuyển sang số thực.
 
 - Đổi giá hoặc số lượng ở SKU không tạo bản tri thức mới. Lấy giá và tồn trực tiếp từ MySQL ở bước lọc SKU. Đơn cá nhân cần tra tại Laravel sau kiểm tra chủ sở hữu. Kho không đọc lịch sử chat, đơn, khách hàng hay đánh giá tự do để làm nguồn.
 - Sau khi đổi mô tả hoặc thuộc tính công khai, chạy lại `rag:index`. Bản mô tả không còn khớp hoặc sản phẩm bị ẩn sẽ bị loại khi tra cứu. Đổi slug thì rà lại mã bảng cỡ và liên kết. Khóa ngoại từ nguồn tới sản phẩm có thể chặn xóa vật lý. Dùng trạng thái ngừng bán khi có lịch sử liên quan.

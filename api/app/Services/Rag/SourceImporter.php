@@ -12,25 +12,28 @@ final class SourceImporter
 {
     public function __construct(private readonly SourceLibrary $library) {}
 
-    public function stage(string $code): NguonTriThuc
+    public function stage(string $code, bool $redraft = false): NguonTriThuc
     {
         // Tại lần nhập đầu có thể chưa có dòng để khóa. Đọc lại sau khi bên kia thắng khóa UNIQUE.
         try {
-            return $this->write($code);
+            return $this->write($code, $redraft);
         } catch (UniqueConstraintViolationException) {
-            return $this->write($code);
+            return $this->write($code, $redraft);
         }
     }
 
-    private function write(string $code): NguonTriThuc
+    private function write(string $code, bool $redraft): NguonTriThuc
     {
-        return DB::transaction(function () use ($code) {
+        return DB::transaction(function () use ($code, $redraft) {
             $latest = NguonTriThuc::where('ma_nguon', $code)->orderByDesc('phien_ban')->lockForUpdate()->first();
+            if ($redraft && (! $latest?->ngay_duyet || $latest->dang_dung || $latest->cong_khai)) {
+                throw new InvalidArgumentException('Chỉ tạo lại bản nháp nếu bản mới nhất đã được duyệt rồi thu hồi.');
+            }
             $document = $this->library->get($code);
             if ($document->expires !== null && $document->expires <= now('UTC')->toDateTimeString()) {
                 throw new InvalidArgumentException('Nguồn đã hết hiệu lực.');
             }
-            if ($latest && $document->matches($latest)) {
+            if (! $redraft && $latest && $document->matches($latest)) {
                 return $latest;
             }
             if ($latest && $document->canUpgrade($latest)) {
