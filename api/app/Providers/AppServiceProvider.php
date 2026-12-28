@@ -2,9 +2,15 @@
 
 namespace App\Providers;
 
+use App\Contracts\MailEventSender;
 use App\Models\DiaChiNguoiDung;
+use App\Models\User;
 use App\Policies\DiaChiNguoiDungPolicy;
+use App\Services\SmtpMailEventSender;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -14,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(MailEventSender::class, SmtpMailEventSender::class);
     }
 
     /**
@@ -23,5 +29,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(DiaChiNguoiDung::class, DiaChiNguoiDungPolicy::class);
+        Gate::define('review-knowledge', fn (User $user) => $user->vai_tro === 'admin'
+            && $user->trang_thai_hoat_dong && $user->tokenCan('knowledge:review'));
+
+        RateLimiter::for('chat-messages', function (Request $request): array {
+            $actor = $request->user()?->getKey() ?? $request->session()->getId();
+
+            return [
+                Limit::perMinute(10)->by('ip:'.$request->ip()),
+                Limit::perMinute(10)->by('session:'.$actor.':'.$request->route('id')),
+            ];
+        });
     }
 }

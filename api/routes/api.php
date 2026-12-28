@@ -1,12 +1,22 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductImageController;
+use App\Http\Controllers\Admin\ProductVariantController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AdminTaxonomyController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\AuthSessionController;
+use App\Http\Controllers\CatalogTaxonomyController;
+use App\Http\Controllers\ChatMessageController;
+use App\Http\Controllers\ChatSessionController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
@@ -16,12 +26,22 @@ use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
 use App\Http\Controllers\ThanhToan\ThanhToanController;
 use App\Http\Middleware\EnsureCartCustomer;
+use App\Http\Middleware\EnsureChatCustomer;
 use App\Http\Middleware\EnsureOrderAccess;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::get('/health', HealthController::class)->name('health');
+Route::get('/chat/knowledge/{code}/{version}', [KnowledgeController::class, 'show'])
+    ->where(['code' => '[a-z0-9-]{1,100}', 'version' => '[1-9][0-9]{0,9}'])
+    ->middleware('throttle:60,1,knowledge-read-')->name('chat.knowledge.show');
+Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
+Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/catalog-logos/{name}', [AdminTaxonomyController::class, 'logo'])
+    ->where('name', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)')->name('catalog-logos.show');
+
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
 Route::post('/auth/verify', [EmailVerificationController::class, 'verify'])->name('auth.verify');
 Route::post('/auth/resend', [EmailVerificationController::class, 'resend'])->name('auth.resend');
@@ -35,7 +55,24 @@ Route::post('/auth/login', [AuthSessionController::class, 'login'])
 // Stripe xác thực bằng chữ ký trên raw body.
 Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 
-Route::middleware(['auth:sanctum', EnsureOrderAccess::class])->group(function (): void {
+// Cả khách và người đăng nhập đều cần phiên web, kể cả khi gọi qua Postman.
+Route::prefix('chat/sessions')->name('chat.')
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware(['web', EnsureChatCustomer::class])
+    ->where(['id' => '[1-9][0-9]{0,19}'])
+    ->group(function (): void {
+        Route::post('/', [ChatSessionController::class, 'store'])
+            ->middleware('throttle:10,1,chat-create-')->name('sessions.store');
+        Route::post('/{id}/messages', [ChatMessageController::class, 'store'])
+            ->middleware('throttle:chat-messages')->name('messages.store');
+        Route::middleware('throttle:120,1,chat-read-')->group(function (): void {
+            Route::get('/', [ChatSessionController::class, 'index'])->name('sessions.index');
+            Route::get('/{id}', [ChatSessionController::class, 'show'])->name('sessions.show');
+            Route::get('/{id}/messages', [ChatMessageController::class, 'index'])->name('messages.index');
+        });
+    });
+
+Route::middleware(['auth:sanctum', EnsureUserIsActive::class, EnsureOrderAccess::class])->group(function (): void {
     Route::post('/checkout/quote', [OrderController::class, 'quote'])->name('orders.quote');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
@@ -45,11 +82,7 @@ Route::middleware(['auth:sanctum', EnsureOrderAccess::class])->group(function ()
     Route::post('/orders/{ma}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
 });
 
-Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', EnsureOrderAccess::class.':admin'])->group(function (): void {
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');
-});
+Route::get('/home', HomeController::class);
 
 Route::controller(ProductController::class)
     ->prefix('products/{slug}')
@@ -82,6 +115,37 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::controller(KnowledgeController::class)->prefix('knowledge')->name('knowledge.')
+            ->middleware('can:review-knowledge')->where(['id' => '[1-9][0-9]{0,19}'])->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{id}', 'preview')->name('preview');
+                Route::post('/{id}/{action}', 'decide')->whereIn('action', ['publish', 'revoke'])
+                    ->middleware('throttle:30,1,knowledge-review-')->name('decide');
+            });
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])
+            ->where('id', '[1-9][0-9]{0,19}');
+        Route::controller(AdminTaxonomyController::class)
+            ->where(['kind' => 'categories|brands', 'id' => '[1-9][0-9]{0,19}'])->group(function () {
+                Route::get('/{kind}', 'index');
+                Route::post('/{kind}', 'store');
+                Route::get('/{kind}/{id}', 'show');
+                Route::patch('/{kind}/{id}', 'update');
+                Route::delete('/{kind}/{id}', 'destroy');
+            });
+
+        Route::middleware(EnsureOrderAccess::class.':admin')->group(function (): void {
+            Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
+            Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');
+        });
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+        Route::get('/users/{id}', [AdminUserController::class, 'show'])->name('users.show');
+        Route::patch('/users/{id}', [AdminUserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{id}/status', [AdminUserController::class, 'update'])->name('users.status');
+        Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
         Route::controller(AdminProductController::class)->prefix('products')->name('products.')
             ->where(['product' => '[1-9][0-9]{0,19}'])->group(function () {
                 Route::get('/', 'index')->name('index');
@@ -89,6 +153,26 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                 Route::get('/{product}', 'show')->name('show');
                 Route::patch('/{product}', 'update')->name('update');
                 Route::delete('/{product}', 'destroy')->name('destroy');
+
+                Route::controller(ProductImageController::class)
+                    ->prefix('{product}/images')->name('images.')
+                    ->where(['image' => '[1-9][0-9]{0,19}'])->group(function () {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store');
+                        Route::get('/{image}', 'show')->name('show');
+                        Route::patch('/{image}', 'update')->name('update');
+                        Route::delete('/{image}', 'destroy')->name('destroy');
+                    });
+
+                Route::controller(ProductVariantController::class)->scopeBindings()
+                    ->prefix('{product}/variants')->name('variants.')
+                    ->where(['variant' => '[1-9][0-9]{0,19}'])->group(function () {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store');
+                        Route::get('/{variant}', 'show')->name('show');
+                        Route::patch('/{variant}', 'update')->name('update');
+                        Route::delete('/{variant}', 'destroy')->name('destroy');
+                    });
             });
 
         Route::get('/payments', [QuanTriThanhToanController::class, 'index'])->name('payments.index');

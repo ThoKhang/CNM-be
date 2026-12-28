@@ -7,14 +7,126 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã có dữ liệu nền danh mục và hãng. Cần bàn giao API công khai và bộ lọc dùng chung cho React và RAG. |
+| Trạng thái | **29/12** · Đã có API trang chủ, lọc cùng biến thể và thống kê. Còn kiểm tra ranh giới ngày và doanh thu hoàn. |
 | Người duyệt đề xuất | Trương Đức Huy (DH) |
 | Tên dùng trên nhánh | `nguyenhuynh` |
 | Nhánh BE mẫu | `featurebe/nguyenhuynh-timkiem` |
 | Commit và tiêu đề PR mẫu | `featurebe/nguyenhuynh-timkiem: Lọc màu và giá trên cùng một SKU` |
 | Giờ dự kiến | 22 giờ BE ở mức cơ sở, tổng hai repo 44–58 giờ |
-| Phối hợp trong buổi tới | Giao danh mục, hãng và API danh sách cho React. Chốt điều kiện lọc chung với Đức Huy và Khang. |
+| Phối hợp trong buổi tới | Chốt dữ liệu lọc với Đức Huy, đối chiếu doanh thu với Quốc và giao bộ lọc SKU cho Khang. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="hien-tai"></a>
+
+## Cập nhật ngày 29/12/2026
+
+<a id="ra-soat-2912"></a>
+
+[Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao) · [Cách chạy lại](../04-phan-cong.md#chay-lai)
+
+**Việc tiếp theo** · Kiểm kỳ báo cáo, hoàn tiền và bàn giao truy vấn SKU cho tư vấn. **Mốc phối hợp dự kiến** · 30/12 · lọc, 31/12 · số liệu.
+
+| Phần rà soát | Kết quả |
+| --- | --- |
+| Đã thực hiện và kiểm tra | HomeController và ProductCatalog đã hoạt động. Bản `fe99596` trả bốn nhóm xe thay cho việc lấy đầu danh sách chữ cái vốn đưa Bình nước, Bơm xe và Đèn xe lên đầu. Dữ liệu thử gồm 29 xe và 12 phụ kiện. |
+| Lỗi hoặc phần chưa đủ bằng chứng | Thống kê đã trả kết quả. Một đơn chưa ghi doanh thu chưa đủ để kiểm tra quy tắc thu, giao và hoàn theo ngày. Cần kiểm chứng nhiều trạng thái trước khi chốt A02. |
+| Phiên bản kiểm tra | FE [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) · BE [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac). PR trong đợt này [#30](https://github.com/ThoKhang/CNM-be/pull/30) · [#31](https://github.com/ThoKhang/CNM-be/pull/31) · [#32](https://github.com/ThoKhang/CNM-be/pull/32). |
+
+### Hướng dẫn sửa và kiểm tra lại
+
+[HomeController.php](../../api/app/Http/Controllers/HomeController.php) · [ProductCatalog.php](../../api/app/Services/ProductCatalog.php) · [AdminDashboard.php](../../api/app/Services/AdminDashboard.php)
+
+1. Chạy HomeCatalogTest và ProductListingTest. Giữ điều kiện danh mục xe theo dữ liệu ổn định, loại mã đã chọn khi dựng khối mới. Thêm bộ dữ liệu có phụ kiện đứng đầu bảng chữ cái.
+2. Tạo một xe mà màu hợp ở SKU thứ nhất và cỡ hợp ở SKU thứ hai. Truy vấn đồng thời phải loại xe này. Cung cấp `candidateVariants` cho Khang, tránh gọi hàm lọc riêng tư. So giá, tồn và trạng thái bán trên cùng SKU.
+3. Gửi `tu_ngay` và `den_ngay` dạng YYYY-MM-DD theo Asia/Ho_Chi_Minh. Kiểm tra một ngày, 366 ngày, 367 ngày, thiếu một mốc và khoảng đảo. Kiểm tra lỗi 422 của khoảng sai.
+4. Đối chiếu đơn, khoản thu và khoản hoàn ở hai phía nửa đêm. Chạy DashboardMailReplayTest, thử phát lại sự kiện rồi so số đếm và doanh thu trước và sau. Ghi truy vấn cùng số liệu gốc cho từng chỉ số.
+
+**Điều kiện bàn giao** · Đính kèm kết quả 4 nhóm, danh sách SKU, số truy vấn theo kích thước trang và bảng 13 dòng đối chiếu A02. Phát lại sự kiện không được tăng doanh thu.
+
+**Kiểm tra chung ngày 29/12** · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. Đường dẫn API nghiệp vụ dùng tiền tố `/api/v1`.
+
+**Phạm vi [nhật ký](#bao-cao)** · Các ca tích hợp tài khoản, đơn, thư và chat ghi theo lượt sau 9 PR (`aa4b193` và `bc2e99c`). Lượt sau hai bản sửa kiểm tra lại trang chủ, bộ lọc, ảnh và bộ test tự động. Các bước còn thiếu ở trên là hướng dẫn cho lần chạy tiếp theo.
+
+<a id="moc-2812"></a>
+
+<details>
+<summary>Lịch sử ngày 28/12 · dùng để so sánh với kết quả mới</summary>
+
+## Cập nhật ngày 28/12/2026
+
+[Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao)
+
+**Đã kiểm chứng.** BE #27 đã ghép API danh mục, hãng, logo, tìm kiếm và [dashboard](../../api/app/Services/AdminDashboard.php). Đã tạo, xem, sửa, xóa hãng và danh mục bằng HTTP trên DB thử. [ProductCatalog](../../api/app/Services/ProductCatalog.php) có `candidateVariants` để lấy tập SKU ứng viên cho chatbot.
+
+**K04 chưa có API.** Gọi `GET /api/v1/home` trả 404 dù các đường chi tiết và tìm kiếm trả 200. Các commit thử nghiệm trang chủ đã được tách khỏi phần tìm kiếm. Cần đối chiếu lại dữ liệu khi bổ sung năm xe mới, tránh dùng ID tự tăng cố định cho các máy khác nhau.
+
+### Thứ tự xử lý đề xuất
+
+1. **28–29/12 · BE-NH-4.** Thêm route công khai trong [routes](../../api/routes/api.php), controller, dịch vụ và ca kiểm thử K04. Khai báo rõ từng khối banner, danh mục, hãng, mới, nổi bật và bán chạy. Dùng điều kiện hiển thị chung của catalog, loại SKU dừng bán, chỉ tính số lượng đã giao cho bán chạy. Trả slug, ảnh, giá và trạng thái tồn của SKU phù hợp.
+2. **29/12 · BE-NH-1, 2, 3.** T1–T2 thử vòng danh mục, trùng gốc, hãng tắt, danh mục cha ẩn, xe không còn SKU bán. Tạo một hãng chưa có xe và giao ví dụ phân trang quản trị cho Đức Huy. Kiểm lại bộ lọc kết hợp màu, khung và giá trên cùng một SKU.
+3. **30/12–02/01 · BE-NH-6.** Với Khang chạy lại ít nhất sáu bộ lọc trong phiếu. So ID ứng viên trước phân trang trên cùng DB với kết quả tìm xe, lưu phần chênh và số truy vấn. Không dùng danh sách ID của một máy làm đáp án cố định.
+4. **Trước 02/01 · BE-NH-5.** T3 đối chiếu thu, hoàn và doanh thu ròng từng ngày Việt Nam với Quốc. Thử một đơn hai dòng, ba lần thanh toán, phát lại thư và hoàn khác kỳ. Tổng tiền không được nhân theo dòng hàng hay lượt gửi.
+
+**Bản làm việc đã kiểm.** BE `7fc40ba` với bộ nạp 3D cục bộ, ghép FE `cdebafb` kèm sửa build và điều hướng. Trên MySQL 8.4 riêng, PHPUnit đạt 594/594 ca với 6.528 lần xác nhận. Pint đạt 252 tệp. [Cấu hình kiểm thử](../../compose.cart-test.yaml). Phần cục bộ chưa có trong hai mã commit trên.
+
+</details>
+
+<details>
+<summary>Lịch sử kiểm tra ngày 27/12 sau 6 PR · giữ để đối chiếu</summary>
+
+<a id="sau-6-pr"></a>
+
+## Tiến độ sau 6 PR · 27/12/2026
+
+Bản `develop` ghép FE `c274890` với BE `d6ff801`. Lần kiểm tra chung trên MySQL riêng đạt 482/482 ca BE. Pint còn lỗi thứ tự import ở [routes/api.php](../../api/routes/api.php#L4). Kết quả dưới đây chỉ tính phần đã ghép. [Phạm vi gốc](#pham-vi) · [Ca tự kiểm T1–T4](#tu-kiem) · [Nhật ký bàn giao](#bao-cao)
+
+### Kết quả từng nhiệm vụ
+
+**Đã làm** ghi nhận phần đã có trên `develop`. Ô tự kiểm và chữ ký duyệt ở cuối phiếu do thành viên và người duyệt xác nhận.
+
+| Mã việc | Trạng thái | Kết quả và giới hạn |
+| --- | --- | --- |
+| `BE-NH-1` · Mô hình dữ liệu | **Đã làm** | Có mô hình danh mục và thương hiệu, dữ liệu cây hai cấp, hãng mẫu và xử lý trùng tên danh mục gốc. |
+| `BE-NH-2` · Danh mục và hãng | **Còn thiếu** | Cần API công khai, API quản trị danh mục và hãng, tải logo và kiểm tra quan hệ cha con. |
+| `BE-NH-3` · Tìm kiếm | **Còn thiếu** | Chưa có `GET /products` để tìm, lọc, tính giá và phân trang trên các biến thể thật. |
+| `BE-NH-4` · Trang chủ | **Còn thiếu** | Cần `GET /home` trả xe mới, nổi bật, bán chạy, danh mục và hãng đủ điều kiện hiển thị. |
+| `BE-NH-5` · Thống kê | **Còn thiếu** | Chưa có `GET /admin/dashboard` cho 13 yêu cầu A02. Quốc đã có API tổng hợp thu và hoàn. |
+| `BE-NH-6` · Lọc theo SKU | **Còn thiếu** | Chưa có hàm lọc SKU dùng chung với chatbot và số đo truy vấn trước, sau tối ưu. |
+
+### Lỗi và phần còn vướng
+
+**Thiếu đường dẫn danh sách.** Đã có [Category](../../api/app/Models/Category.php), [Brand](../../api/app/Models/Brand.php) và [CatalogTaxonomySeeder](../../api/database/seeders/CatalogTaxonomySeeder.php). Trong [routes/api.php](../../api/routes/api.php) chưa có `GET /products`, `/categories`, `/brands`, `/home` và `/admin/dashboard`. FE chưa có nguồn để thay danh sách mẫu.
+
+**Phân biệt kết quả 404.** API chi tiết của Đức Huy đã trả 200 cho `giant-contend-3` và 404 với sáu slug cũ. Danh sách cần lấy slug đang bán từ MySQL. Chưa có kết quả kiểm thử truy vấn lọc hoặc thống kê mới.
+
+### Việc cần làm tiếp và cách kiểm tra
+
+1. `BE-NH-1`, `BE-NH-2` · Cung cấp danh mục hai cấp, hãng, logo và các thao tác quản trị theo [hợp đồng API](../08-hop-dong-api.md). Trả cả danh mục có thể chọn dù chưa có sản phẩm. Thử T1 với vòng cha con, trùng tên cùng cấp, ẩn nhánh và xóa hãng đã dùng.
+2. `BE-NH-3`, `BE-NH-6` · Viết `locBienThe` dùng chung cho tìm kiếm và RAG. Màu, giá, cỡ khung, bánh và tồn phải đúng trên cùng một SKU. Tính giá thấp nhất trong các SKU thỏa mãn. Chạy T2 và T4, so tập ID trước phân trang với Khang trên ít nhất 6 bộ lọc và lưu số đo truy vấn.
+3. `BE-NH-4` · Trả nhóm xe mới, nổi bật và bán chạy theo số lượng đã giao. Loại hàng dừng bán. Đối chiếu từng slug ở trang chủ với API chi tiết và kiểm tra lại khi quản trị viên ẩn hãng hoặc sản phẩm.
+4. `BE-NH-5` · Làm đủ 13 dòng A02 theo giờ Việt Nam. Tổng hợp thu và hoàn riêng trước khi ghép dòng hàng. Đối chiếu [số liệu thanh toán](../../api/app/Services/ThanhToan/BaoCaoThanhToan.php) với Quốc, thử T3 với hai dòng hàng, ba lần thử trả tiền và ngày hoàn khác ngày thu.
+
+Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-cao) theo đúng mã việc và ca đã chạy. Đính kèm lệnh thử, phản hồi và dữ liệu trước, sau trên môi trường thử. Ghi rõ phần còn chờ và che thông tin riêng.
+
+</details>
+
+<a id="sau-pr-18"></a>
+
+<details>
+<summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
+
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 29/12/2026](#hien-tai) để chọn việc tiếp theo.
+
+## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
+
+### Kiểm tra chéo Docker và BE-NH-5 · A02
+
+1. Dùng bản sạch chứa PR của Khang. Từ `CNM-be` chạy [bộ lệnh thử](../04-phan-cong.md#chay-lai) với tên project riêng, ví dụ `cnm-nh-pr18`. Không sao chép thêm file vào container. Ghi rõ kết quả hai nhóm email, số bài bỏ qua và toàn bộ PHPUnit. Nếu thiếu view, gửi tên mẫu và SHA cho Khang. Nếu lỗi kết nối DB, ghi bước dừng thay vì cộng vào lỗi nghiệp vụ.
+2. Nhận một đơn đã thu và một kết quả hoàn từ Quốc, ghi kỳ thống kê, mã đơn, tổng thu, tổng hoàn. Chụp số liệu trước khi phát lại thông báo. Nhờ Quốc phát lại cùng mã và Châu mô phỏng một lần gửi thư lỗi rồi thành công.
+3. Đếm lại số đơn, số giao dịch, tiền thu, tiền hoàn và doanh thu ròng cùng kỳ. Các số này phải giữ nguyên qua các lần thử gửi. Nếu nối bảng để truy vấn, tổng hợp tiền theo giao dịch trước khi nối các dòng khác. Lịch sử thư có thể có nhiều dòng cho một sự kiện.
+4. Khi API dashboard chưa có, ghi kết quả đối chiếu DB và đánh dấu phần hiển thị còn chờ. Bàn giao bảng trước, sau cùng dữ liệu thử cho Khang và Quốc. Đây là phần kiểm tra chéo, Minh Huy vẫn phụ trách điều phối gửi.
+
+[Phân công sau PR #18](../04-phan-cong.md#kiem-tra-lai) · [Lệnh kiểm tra và cách ghi bằng chứng](../04-phan-cong.md#chay-lai). Ghi kết quả mới vào nhật ký BE cuối phiếu. Các mốc cũ dùng để đối chiếu.
 
 ## Kết quả kiểm tra chung ngày 25/12/2026
 
@@ -35,6 +147,8 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 3. Bổ sung `/home`, `/admin/dashboard` và đối chiếu T3 với Công Huy, Quốc. Đơn nhiều dòng chỉ tính tiền thu một lần, tiền hoàn trừ đúng ngày hoàn.
 
 Các đường dẫn API nghiệp vụ dùng tiền tố `/api/v1`. Xem [cách kiểm tra trên MySQL riêng](../04-phan-cong.md#kiem-tra-lai).
+
+</details>
 
 ## Kết quả chịu trách nhiệm tại CNM-be
 
@@ -58,17 +172,19 @@ node tools/nhom-git.mjs mau nguyenhuynh timkiem "Lọc màu và giá trên cùng
 
 DH cần ID hãng, danh mục ngày 21/12. Dùng chung điều kiện hiển thị với DH và TK. CH chốt ngày đặt, giao. DQ chốt thời điểm thu và hoàn. DH chốt mức tồn.
 
+<a id="pham-vi"></a>
+
 ## Việc phải giao tại BE
 
-Các mốc dưới đây là kế hoạch gốc. Trạng thái in đậm ghi nhận đến 25/12/2026. Chỉ đánh dấu khi đủ minh chứng cho toàn bộ đầu việc.
+Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 29/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
 
-- [ ] **BE-NH-1 · 20–21/12** — **Đã tự kiểm, chờ bàn giao.** Ánh xạ thuong_hieu, danh_muc. Viết migration chặn trùng tên danh mục gốc sau khi kiểm tra dữ liệu. Seed cây hai cấp và hãng có trạng thái hiển thị. Chốt slug, phân trang, thứ tự ổn định với DH.
-- [ ] **BE-NH-2 · 22–24/12** — **Chưa có API.** API public và admin CRUD, quyền, logo, chống cha con vòng lặp, trùng tên cùng cha kể cả gốc, từ chối xóa khi có tham chiếu. Quy định ẩn cả nhánh.
-- [ ] **BE-NH-3 · 25–27/12** — **Chưa có API.** Gom điều kiện biến thể vào cùng truy vấn tồn tại, tính giá thấp nhất thỏa lọc, giới hạn sort và phân trang, xử lý tìm không dấu. Kiểm tra số truy vấn khi tải danh sách.
-- [ ] **BE-NH-4 · 28/12** — **Chưa có API.** /home trả cấu hình banner, nhóm mới, nổi bật theo cờ DH, bán chạy theo số lượng đã giao và theo danh mục. Không đưa SKU tắt vào kết quả.
-- [ ] **BE-NH-5 · 31/12–02/01** — **Chưa có API.** /admin/dashboard tổng hợp theo khoảng ngày Việt Nam. Tính thu và hoàn riêng trước khi nối dòng hàng. Trả đủ 13 chỉ số và danh sách A02, nhóm tồn kho chụp tại thời điểm xem.
+- [ ] **BE-NH-1 · 20–21/12** — **Đã có dữ liệu danh mục và thương hiệu.** Ánh xạ thuong_hieu, danh_muc. Viết migration chặn trùng tên danh mục gốc sau khi kiểm tra dữ liệu. Seed cây hai cấp và hãng có trạng thái hiển thị. Chốt slug, phân trang, thứ tự ổn định với DH.
+- [x] **BE-NH-2 · 22–24/12** — **Có API quản trị, cần đối chiếu đủ quyền và ảnh.** API public và admin CRUD, quyền, logo, chống cha con vòng lặp, trùng tên cùng cha kể cả gốc, từ chối xóa khi có tham chiếu. Quy định ẩn cả nhánh.
+- [x] **BE-NH-3 · 25–27/12** — **Lọc cùng biến thể đã có kiểm thử.** Gom điều kiện biến thể vào cùng truy vấn tồn tại, tính giá thấp nhất thỏa lọc, giới hạn sort và phân trang, xử lý tìm không dấu. Kiểm tra số truy vấn khi tải danh sách.
+- [ ] **BE-NH-4 · 28/12** — **API trang chủ và nhóm xe đã sửa.** /home trả cấu hình banner, nhóm mới, nổi bật theo cờ DH, bán chạy theo số lượng đã giao và theo danh mục. Không đưa SKU tắt vào kết quả.
+- [ ] **BE-NH-5 · 31/12–02/01** — **Có thống kê thật, cần rà kỳ và khoản hoàn.** [API Dashboard](../08-hop-dong-api.md#a02--thống-kê-quản-trị) tổng hợp theo ngày Việt Nam, lấy lượng bán từ ngày xác nhận giao thành công. Đã kiểm tra ca thu và hoàn ở hai phía của 00:00, đơn nhiều dòng, và số liệu giữ nguyên khi email gửi lại hoặc phát lại thông báo. Còn đối chiếu với dữ liệu bàn giao chung.
 
-- [ ] **BE-NH-6 · 25–27/12 và 02/01** — **Chưa có dịch vụ chung.** Cung cấp một dịch vụ locBienThe cho API và RAG. Chuẩn hóa truy vấn có/không dấu, giữ phân biệt mã SKU. Dùng `EXPLAIN ANALYZE` (MySQL 8.0.18 trở lên) trên truy vấn SELECT với dữ liệu thử, so số truy vấn và thời gian trước/sau tối ưu. Kiểm case dashboard hoàn tiền khác ngày thu.
+- [ ] **BE-NH-6 · 25–27/12 và 02/01** — **Có candidateVariants và kiểm tra truy vấn, chờ ghép RAG.** `ProductCatalog::candidateVariants($filters)` nhận bộ lọc đã chuẩn hóa theo API danh sách và trả Query Builder trước phân trang. Trên môi trường thử có 36 sản phẩm từ `ShopCatalogSeeder`, tập SKU đo được khớp API danh sách. Truy vấn ứng viên dùng 1 câu SQL, API danh sách dùng 8 câu ở cả ba kích thước trang 1, 12 và 50. Một lần `EXPLAIN ANALYZE` trên MySQL 8.4.11 với hãng Giant, danh mục xe đạp và còn hàng trả 39 SKU trong khoảng 7 ms tại nút kết quả. Còn chạy đối chiếu với chatbot của Khang.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -82,6 +198,8 @@ Các mã dưới đây là trách nhiệm tổng thể của Nguyễn Huỳnh qu
 | A04 · Quản lý danh mục | Toàn bộ 8 dòng | 24/12 |
 | A05 · Quản lý thương hiệu | Toàn bộ 8 dòng | 24/12 |
 
+<a id="tu-kiem"></a>
+
 ## Tình huống phải tự kiểm
 
 - [ ] **BE-NH-T1** — Không tạo vòng A → B → A hoặc hai nút gốc cùng tên. Hãng được tham chiếu không thể xóa.
@@ -94,7 +212,11 @@ Các mã dưới đây là trách nhiệm tổng thể của Nguyễn Huỳnh qu
 
 **Phần đưa vào báo cáo chung** — Minh họa người dùng lọc cùng lúc nhiều điều kiện và giải thích cách đối chiếu doanh thu với các lần hoàn. Gửi bản đầu cho NC trước 31/12, bổ sung kết quả thực trước 05/01. Phần viết chung giữa hai phiếu chỉ cần gửi một lần.
 
+<a id="bao-cao"></a>
+
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
+
+**Đọc báo cáo ngày 29/12.** Xem [kết quả và hướng dẫn hiện tại](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và PR sau khi hoàn thành.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -104,6 +226,57 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | --- | --- | --- | --- | --- | --- | --- |
 | 20/12/2026 20:03 (UTC+7) | BE-NH-1 · Dữ liệu nền A04 và A05 | Ánh xạ model, thêm ràng buộc tên danh mục gốc và seed cây hai cấp, hãng hiện/ẩn | `1ed5db5`, `dd5400a`, `300ea49` | — | Pint và 23/23 test đạt. Kiểm tra migration và seed trên MySQL 9.6 cục bộ. | Chờ Đức Huy xác nhận ID, slug và thứ tự phân trang trước mốc 21/12. |
 | 25/12/2026 · **Kiểm tra chung** | BE-NH-1, 2, 3 · A04, A05, K05 | Đối chiếu model, khóa duy nhất và seeder `300ea49` | `7dcdc53` | `7954182` | 7 danh mục và 6 hãng. API danh sách trả 404 | Mở danh sách và thống nhất bộ lọc với TK |
+| 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-NH-1 đến BE-NH-6 · A04, A05, K04, K05, A02 | [Rà mô hình, dữ liệu phân loại và route](#sau-6-pr) | `d6ff801` | `c274890` | Đã có dữ liệu nền. Chưa có 5 đường đọc chính cho cửa hàng và thống kê. | Cấp API phân loại, tìm kiếm và lọc dùng chung trước. |
+| 26/12/2026 | BE-NH-2, BE-NH-3, BE-NH-6 · A04, A05, K05 | Thêm API danh mục, hãng, sản phẩm và truy vấn `candidateVariants` | `db3a41a`, `d7acc7a` | `242bf89` | 8/8 bài sản phẩm trên MySQL thử riêng và 6/6 unit test. Sáu bộ đối chiếu SKU khớp. Khi trang có 1 hoặc 6 sản phẩm, mỗi yêu cầu dùng 8 truy vấn gồm bộ lọc. `EXPLAIN ANALYZE` ghi nhận dùng chỉ mục theo mã sản phẩm ở bảng biến thể. | Còn CRUD quản trị và kiểm tra cùng luồng RAG. |
+| 27/12/2026 | BE-NH-2 · A04, A05 | CRUD quản trị và tải logo | `8b9e4f4` | `3d7db6d` | Đã kiểm 401/403, vòng lặp, trùng tên và xóa có liên kết trên MySQL thử riêng. | Đối chiếu dữ liệu phân loại trong form sản phẩm của Đức Huy. |
+| 27/12/2026 | BE-NH-5 · A02 · Kiểm tra chéo | Đối chiếu DB và API tổng hợp thanh toán trước/sau lỗi gửi tạm thời và phát lại cùng mã thông báo | `c81288b` | — | 15/15 bài, 168 lần xác nhận trên MySQL 9.6 thử riêng. [Kịch bản A02](#đối-chiếu-a02-khi-phát-lại-thông-báo) | Chờ ca dữ liệu chung, dashboard FE và kiểm tra Docker. |
+| 27/12/2026 | BE-NH-6 · K05 | Chuẩn bị sáu ca lọc SKU để đối chiếu với chatbot | Nhánh PR BE #27 | `33590e1` | Cả sáu ca cho cùng tập SKU ở API danh sách và truy vấn ứng viên trên dữ liệu mẫu. | Chờ chạy cùng chatbot của Khang. |
+| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#moc-2812) | BE-NH-5, 6 · A02, K05 | Bổ sung mốc API dashboard và bàn giao truy vấn ứng viên sau các ca đối chiếu trước đó. | [#27](https://github.com/ThoKhang/CNM-be/pull/27) · `02a6692` | FE `cdebafb` + sửa cục bộ | Dashboard trả 200. [DashboardMailReplayTest](../../api/tests/Feature/ThanhToan/DashboardMailReplayTest.php) 2/2 ca đạt. | Đối chiếu khác kỳ và ghép bộ lọc với Khang trước 02/01. |
+| 27/12/2026 | BE-NH-5 · A02 | Thêm ca đơn hai dòng, ba lần thử trả tiền | Nhánh NH | `33590e1` | Dashboard tính đúng một lần thu dù hai phiên trước hết hạn và thất bại. | Còn đối chiếu với dữ liệu Quốc bàn giao. |
+| 29/12/2026 · **Kiểm tra chung** | BE-NH-1 đến BE-NH-6 · rà soát | [HomeController.php](../../api/app/Http/Controllers/HomeController.php) · Đã có API trang chủ, lọc cùng biến thể và thống kê. Còn kiểm tra ranh giới ngày và doanh thu hoàn. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Kiểm kỳ báo cáo, hoàn tiền và bàn giao truy vấn SKU cho tư vấn. 30/12 · lọc, 31/12 · số liệu |
+
+### Đối chiếu A02 khi phát lại thông báo
+
+Ca tự kiểm trên MySQL `shop_xe_dap_test` tách biệt. Dùng hai đơn thử, một đơn có hai dòng hàng. Hai lần thu 6.400.000 và 2.000.000 VND đã chốt, sau đó hoàn toàn bộ đơn 2.000.000 VND qua Stripe giả lập. Giữ nguyên kỳ 27/12/2026 UTC khi đọc DB và gọi `GET /api/v1/admin/payments/summary`.
+
+| Chỉ số | Trước gửi thử | Sau lỗi tạm, thử lại và phát lại cùng mã |
+| --- | ---: | ---: |
+| Số đơn | 2 | 2 |
+| Số lần thu đã chốt | 2 | 2 |
+| Số lần hoàn thành công | 1 | 1 |
+| Tổng thu (VND) | 8.400.000 | 8.400.000 |
+| Tổng hoàn (VND) | 2.000.000 | 2.000.000 |
+| Thực thu (VND) | 6.400.000 | 6.400.000 |
+
+Cả hai thông báo thu và hoàn đều giữ cùng mã nghiệp vụ khi phát lại. Mỗi thông báo ghi đúng hai dòng lịch sử, một lỗi tạm và một lần thành công. Phát lại job cũ giữ nguyên số lượt gửi. Test dùng listener và bộ gửi giả để ghép các dịch vụ hiện có. Kết quả áp dụng cho dữ liệu thử ở mức DB và API tổng hợp thanh toán. Dashboard A02, dữ liệu bàn giao của nhóm và Docker bản sạch vẫn chờ kiểm riêng.
+
+Chạy từ `CNM-be/api` với MySQL thử đã nạp schema nền và migration.
+
+Ca ngày 28/12 trên nhánh Dashboard dùng listener thanh toán `DangKyThuThanhToan` đã ghép vào develop. Hai phiên trước của đơn hai dòng lần lượt hết hạn và thất bại. Phiên thứ ba chốt đúng một khoản thu. Bộ gửi vẫn dùng dữ liệu mô phỏng để kiểm thử lỗi tạm, gửi lại và chống xếp trùng job. Cần chạy riêng với bộ gửi đã đăng ký và dữ liệu của Quốc để nghiệm thu cùng nhóm.
+
+Ca đối chiếu hai ngày theo giờ Việt Nam kiểm số thu 8.400.000 đ ở ngày đầu và hoàn 2.000.000 đ ở ngày sau. Khi chọn cả hai ngày, API phải trả thu ròng 6.400.000 đ và giữ đúng từng điểm doanh thu theo ngày.
+
+```powershell
+php vendor/bin/phpunit --filter 'DashboardMailReplayTest|QuanTriThanhToanTest|MailEventDispatcherTest'
+```
+
+### Ca đối chiếu bộ lọc với chatbot · K05
+
+Nạp `ShopCatalogSeeder` và `ShowroomBikeSeeder` trên MySQL thử (41 sản phẩm, 126 SKU). Từ cùng bộ lọc đã chuẩn hóa, lấy ID SKU của `ProductCatalog::candidateVariants($filters)` trước phân trang. Đối chiếu với ID SKU của chatbot ở bước lọc ứng viên trước xếp hạng. So dưới dạng tập hợp và giữ mã SKU để đọc kết quả giữa các môi trường có ID khác nhau.
+
+| Ca | Bộ lọc | SKU dự kiến |
+| --- | --- | --- |
+| Tên, danh mục cha, hãng | `q=Giant Contend 3`, `danh_muc[]=xe-dap`, `thuong_hieu[]=giant` | `GCT3-A-S`, `GCT3-A-M`, `GCT3-A-L`, `GCT3-B-M` |
+| Mã SKU | `q=GCT3-A-L` | `GCT3-A-L` |
+| Đủ điều kiện cùng SKU | `q=Giant Contend 3`, màu Xanh dương, khung M, bánh 700C, còn hàng | `GCT3-B-M` |
+| Màu và giá ở hai SKU khác nhau | `q=Giant Contend 3`, màu Xanh dương, `gia_den=15000000` | Rỗng |
+| Loại SKU hết hàng | `q=SALS-A-49`, `con_hang=1` | Rỗng |
+| Phụ kiện trong danh mục con | `q=CPC21-B`, `danh_muc[]=phu-kien`, `thuong_hieu[]=camelbak`, `con_hang=1` | `CPC21-B` |
+| Hai biến thể Đi Học 01 | `q=DH01-DEN-`, `danh_muc[]=xe-dap` | `DH01-DEN-M-275`, `DH01-DEN-L-275` |
+| Đi Học 01 còn hàng | `q=DH01-DEN-`, `con_hang=1` | `DH01-DEN-M-275` |
+| Tìm tên tiếng Việt không dấu | `q=di hoc 01`, `con_hang=1` | `DH01-DEN-M-275` |
+
+Ca tự kiểm `ProductListingTest::test_rag_handoff_cases_match_product_listing_and_expected_shop_skus` dùng chín bộ lọc để so API danh sách và truy vấn ứng viên. Còn xác nhận cột kết quả của chatbot với Khang sau khi nối dịch vụ.
 
 ### Dữ liệu mẫu bàn giao cho Đức Huy
 
@@ -150,6 +323,12 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-NH-T3 | — | — | — | Chưa chạy | — |
 | BE-NH-T4 | — | — | — | Chưa chạy | — |
 | BE-NH-T1 · một phần · 25/12/2026 | Tạo lặp tên danh mục gốc trong bộ thử giỏ | MySQL từ chối tên trùng | 1062 khi tên gốc đã tồn tại | Đạt riêng điều kiện trùng tên | [Migration](../../api/database/migrations/2026_12_20_200000_enforce_unique_root_category_names.php) |
+| BE-NH-3 · sau 6 PR · 27/12/2026 | Đối chiếu route danh sách với route chi tiết sản phẩm | Có GET danh sách và chi tiết riêng | Có chi tiết, thiếu GET danh sách | Rà mã, chưa chạy lọc thật | [Định tuyến](../../api/routes/api.php) |
+| BE-NH-4 · K04 · 28/12/2026 | GET /api/v1/home và năm slug 3D | Danh sách trang chủ cùng các trang đích dùng dữ liệu shop | Trang chủ 404, năm sản phẩm trả 200 | Thiếu route K04 | [Routes](../../api/routes/api.php) |
+| BE-NH-T1, T2 · một phần · 28/12/2026 | Chạy AdminTaxonomyTest và ProductListingTest | Phân loại và lọc đúng dữ liệu | 3/3 và 4/4 ca đạt. Còn đối chiếu với chatbot | Đạt các bộ đã chạy | [Ca danh sách](../../api/tests/Feature/ProductListingTest.php) |
+| Danh sách · 29/12 | Đo với 1, 12 và 50 sản phẩm | Số truy vấn không tăng theo số dòng | 8 truy vấn ở mỗi cỡ trang | **Đạt** | [ProductCatalog.php](../../api/app/Services/ProductCatalog.php) · [Mốc kiểm tra](#hien-tai) |
+| Thống kê · 29/12 | Xem dữ liệu thử với quyền quản trị | Khớp dữ liệu nền | 1 đơn, 2 khách, 41 sản phẩm, doanh thu 0 đ | **Đạt trên mẫu** | [AdminDashboard.php](../../api/app/Services/AdminDashboard.php) · [Mốc kiểm tra](#hien-tai) |
+| Khoản hoàn · 29/12 | Thu, giao và hoàn ở hai ngày khác nhau | Đúng từng kỳ theo quy tắc A02 | Chưa đủ mẫu tích hợp để chốt | **Chưa xác nhận** | [AdminDashboard.php](../../api/app/Services/AdminDashboard.php) · [Mốc kiểm tra](#hien-tai) |
 
 ### Chốt bàn giao
 
@@ -162,3 +341,9 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | --- | --- | --- | --- |
 | Nguyễn Huỳnh | — | — | Chưa tự xác nhận |
 | Trương Đức Huy | — | — | Chưa duyệt |
+
+### Kết quả tự kiểm BE-NH-4 · K04 trên nhánh trang chủ
+
+- `HomeCatalogTest` đạt 20 lần xác nhận trên MySQL Docker, gồm nhóm bán chạy theo SKU đang bán trong đơn đã giao, nhóm nổi bật và loại nhánh danh mục bị ẩn.
+- Kiểm tra tích hợp Chrome với FE trên dữ liệu mẫu thấy đủ 7 nhóm từ `GET /api/v1/home`. Còn đối chiếu dữ liệu đơn bàn giao của nhóm.
+- Kiểm thử với bộ 41 sản phẩm trên MySQL Docker. Sau khi ẩn hãng Giant qua API quản trị, hãng và xe bán chạy của hãng biến mất khỏi trang chủ. Khi mở lại, Giant Contend 3 xuất hiện lại trong nhóm bán chạy theo đơn thử đã giao.

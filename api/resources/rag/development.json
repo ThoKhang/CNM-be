@@ -1,0 +1,130 @@
+[
+  {
+    "id": "DEV-01",
+    "question": "Khi nào có thể huỷ đơn hàng?",
+    "code": "faq-huy-don",
+    "version": 1
+  },
+  {
+    "id": "DEV-02",
+    "question": "Đổi địa chỉ mặc định ở đâu?",
+    "code": "faq-dia-chi",
+    "version": 1
+  },
+  {
+    "id": "DEV-03",
+    "question": "Giá trong giỏ hàng thay đổi phải làm sao?",
+    "code": "faq-gia-thay-doi",
+    "version": 1
+  },
+  {
+    "id": "DEV-04",
+    "question": "diều kiện đánh giá sản phẩm",
+    "code": "faq-danh-gia",
+    "version": 1
+  },
+  {
+    "id": "DEV-05",
+    "question": "Mất kết nối khi thanh toán Stripe",
+    "code": "faq-thanh-toan",
+    "version": 1
+  },
+  {
+    "id": "DEV-06",
+    "question": "Xem kết quả hoàn tiền",
+    "code": "faq-hoan-tien",
+    "version": 1
+  },
+  {
+    "id": "DEV-07",
+    "question": "Theo doi tinh trang giao hang",
+    "code": "faq-theo-doi-don",
+    "version": 1
+  },
+  {
+    "id": "DEV-08",
+    "question": "Xe đi học trong thành phố",
+    "code": "hd-do-thi",
+    "version": 1
+  },
+  {
+    "id": "DEV-09",
+    "question": "MTB cho đường mòn",
+    "code": "hd-dia-hinh",
+    "version": 1
+  },
+  {
+    "id": "DEV-10",
+    "question": "road bike tập tốc độ",
+    "code": "hd-duong-truong",
+    "version": 1
+  },
+  {
+    "id": "DEV-11",
+    "question": "Đạp tour đường nhựa xen đường sỏi",
+    "code": "hd-gravel",
+    "version": 1
+  },
+  {
+    "id": "DEV-12",
+    "question": "Chọn kích thước khung xe như thế nào?",
+    "code": "hd-khung",
+    "version": 1
+  },
+  {
+    "id": "DEV-13",
+    "question": "Phân biệt bơm tay và bơm sàn",
+    "code": "hd-phu-kien",
+    "version": 1
+  },
+  {
+    "id": "DEV-14",
+    "question": "Tay lái thẳng đi học",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": "sp-giant-escape-3",
+    "version": 1
+  },
+  {
+    "id": "DEV-15",
+    "question": "Ghi đông cong chất liệu gì?",
+    "slug": "giant-contend-3",
+    "type": "san_pham",
+    "code": "sp-giant-contend-3",
+    "version": 1
+  },
+  {
+    "id": "DEV-16",
+    "question": "dung tich binh nuoc",
+    "slug": "camelbak-podium-24oz",
+    "type": "san_pham",
+    "code": "sp-camelbak-podium-24oz",
+    "version": 1
+  },
+  {
+    "id": "DEV-17",
+    "question": "Bảo hành xe mấy năm?",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-18",
+    "question": "Shop cho đổi trả trong mấy ngày?",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-19",
+    "question": "1m65 nên mua khung gì?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-20",
+    "question": "Có bán vợt cầu lông không?",
+    "code": null,
+    "version": null
+  }
+]

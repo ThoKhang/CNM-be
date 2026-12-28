@@ -1,0 +1,125 @@
+{
+  "aero-r1": {
+    "ten": "Aero R1 Carbon",
+    "hang": "aero",
+    "ten_hang": "Aero",
+    "nhom": "duong-truong",
+    "gia": 32990000,
+    "noi_bat": true,
+    "mo_ta": "Khung carbon màu đỏ, ghi đông cong và vành cao. Phù hợp cho những buổi tập tốc độ trên đường nhựa.",
+    "thong_so": {
+      "Chất liệu": "Carbon"
+    },
+    "anh": "/images/xe0.jpg",
+    "bien_the": [
+      [
+        "AERO-R1-54",
+        "Đỏ",
+        "54",
+        "700C",
+        5,
+        32990000
+      ]
+    ]
+  },
+  "ridge-x3": {
+    "ten": "Ridge X3 Trail",
+    "hang": "ridge",
+    "ten_hang": "Ridge",
+    "nhom": "dia-hinh",
+    "gia": 24500000,
+    "noi_bat": true,
+    "mo_ta": "Phuộc trước và giảm xóc sau giúp xe bám đường trên những lối mòn gồ ghề. Lốp gai rộng, khung màu xanh rêu.",
+    "thong_so": {
+      "Chất liệu": "Nhôm"
+    },
+    "anh": "/images/xe1.jpg",
+    "bien_the": [
+      [
+        "RIDGE-X3-M",
+        "Xanh rêu",
+        "M",
+        "29",
+        2,
+        24500000
+      ]
+    ]
+  },
+  "terra-g2": {
+    "ten": "Terra G2 Gravel",
+    "hang": "terra",
+    "ten_hang": "Terra",
+    "nhom": "gravel",
+    "gia": 18900000,
+    "noi_bat": true,
+    "mo_ta": "Khung titan cùng bộ lốp hông nâu có gai nhỏ. Dành cho hành trình chuyển từ phố sang đường sỏi ven đô.",
+    "thong_so": {
+      "Chất liệu": "Titan"
+    },
+    "anh": "/images/terra.jpg",
+    "bien_the": [
+      [
+        "TERRA-G2-L",
+        "Bạc",
+        "L",
+        "700C",
+        3,
+        18900000
+      ]
+    ]
+  },
+  "city-s1": {
+    "ten": "City S1 Classic",
+    "hang": "city",
+    "ten_hang": "City",
+    "nhom": "do-thi",
+    "gia": 6490000,
+    "noi_bat": true,
+    "mo_ta": "Khung thấp dễ lên xuống, tay lái cao và baga sau tiện chở đồ. Màu xanh da trời, yên và tay nắm màu nâu.",
+    "thong_so": {
+      "Chất liệu": "Thép"
+    },
+    "anh": "/images/xe2.jpg",
+    "bien_the": [
+      [
+        "CITY-S1-S",
+        "Xanh nhạt",
+        "S",
+        "26",
+        4,
+        6490000
+      ]
+    ]
+  },
+  "di-hoc-01": {
+    "ten": "Đi Học 01",
+    "hang": "velo7",
+    "ten_hang": "VELO7",
+    "nhom": "do-thi",
+    "gia": 6400000,
+    "noi_bat": true,
+    "mo_ta": "Mẫu xe dùng cho quãng đường đi học hằng ngày. Khung gọn, tay lái cong và lốp có gai nhỏ cho những đoạn đường thay đổi mặt nền.",
+    "thong_so": {
+      "Chất liệu": "Nhôm"
+    },
+    "anh": "/images/xe3.jpg",
+    "bien_the": [
+      [
+        "DH01-DEN-M-275",
+        "Đen",
+        "M",
+        "27.5",
+        1,
+        6400000
+      ],
+      [
+        "DH01-DEN-L-275",
+        "Đen",
+        "L",
+        "27.5",
+        0,
+        7200000
+      ]
+    ]
+  }
+}

@@ -10,7 +10,7 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 
 **Chạy backend** theo [hướng dẫn cài MySQL và Laravel bằng Docker](10-cai-dat-mysql.md). Bản mặc định mở API trên `http://localhost:8080` và MySQL trên `127.0.0.1:3308`. React chỉ gọi API.
 
-1. Đọc mô tả và đánh giá. Đã có API chi tiết xe, địa chỉ, giỏ và thanh toán. Xem [kết quả kiểm thử và các lỗi cần sửa](04-phan-cong.md#kiem-tra-lai).
+1. **29/12/2026** · Đã đặt được đơn từ giỏ và build thành công. Xem [việc từng thành viên](11-cong-viec-tung-thanh-vien.md#ra-soat-2912), [thứ tự sửa và cách chạy lại](04-phan-cong.md#kiem-tra-lai).
 2. Mở lịch và hai phiếu mang tên mình. Chốt với người phối hợp trường dữ liệu, lỗi và ngày bàn giao. Tạo nhánh theo mẫu trong phiếu.
 3. Khi hoàn thành một đầu việc, cập nhật phiếu ở **đúng repo**, gắn PR và bằng chứng kiểm thử. Người duyệt đối chiếu bảng kiểm chung trước khi đánh dấu đạt.
 
@@ -28,7 +28,10 @@ Khách tìm xe theo nhu cầu, chọn đúng màu, cỡ khung và bánh, đặt 
 10. [Cài đặt MySQL và Docker](10-cai-dat-mysql.md) — Tự động nạp SQL, dùng Workbench, chạy Laravel và đưa lên máy chủ.
 11. [Công việc chi tiết của từng thành viên](11-cong-viec-tung-thanh-vien.md) — Chọn tên để xem từng việc FE và BE, hạn giao, người phối hợp và cách tự kiểm.
 12. [Thanh toán Stripe và đối soát](12-thanh-toan-stripe.md) — API thanh toán, webhook, hoàn tiền, trạng thái, hợp đồng nội bộ với CH, NC, NH và cách chạy thử.
-12. [API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md) — Hợp đồng cho frontend, Postman và cách chạy trên MySQL test.
+13. [Dữ liệu mẫu, sao lưu và khôi phục](13-du-lieu-mau.md) — 24 xe, 12 phụ kiện, nguồn tra ảnh theo mẫu, SKU và bảng mô hình 3D.
+14. [API giỏ hàng UC07](cart/CART_API_DOCUMENTATION.md) — Hợp đồng cho frontend, Postman và cách chạy trên MySQL test.
+15. [API phiên chat và tin nhắn](chat/CHAT_API_DOCUMENTATION.md) — Hướng dẫn dùng cookie, 5 API khách, [Postman](chat/Chat.postman_collection.json) và [kết quả thử](chat/CHAT_TEST_REPORT.md).
+16. [Kho tri thức RAG](chat/RAG_KNOWLEDGE_BASE.md) — Nhập, duyệt, thu hồi, thử tìm kiếm cục bộ và [kiểm thử giai đoạn 2](chat/RAG_KNOWLEDGE_TEST_REPORT.md).
 
 ## Phiếu giao việc và báo cáo
 

@@ -3,7 +3,9 @@
 namespace App\Services\ThanhToan;
 
 use App\Models\DonHang;
+use App\Models\ProductVariant;
 use App\Models\ThanhToan;
+use App\Models\User;
 use App\Services\ThanhToan\Stripe\CongStripe;
 use App\Services\ThanhToan\Stripe\LoiKetNoiStripe;
 use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
@@ -213,14 +215,90 @@ class PhienThanhToanService
                     'currency' => 'vnd',
                     // VND là tiền tệ không có phần lẻ: gửi đúng số đồng, không nhân 100.
                     'unit_amount' => (int) $tt->so_tien,
-                    'product_data' => ['name' => 'Đơn hàng '.$don->ma_hien_thi_don_hang],
+                    'product_data' => $this->sanPhamHienThi($don),
                 ],
             ]],
+            // Trang Stripe bằng tiếng Việt, nút "Thanh toán" và lời nhắc hạn giữ đơn.
+            'locale' => 'vi',
+            // Điền sẵn email tài khoản để khách không phải gõ lại và nhận biên lai Stripe.
+            ...$this->emailKhach($don),
+            'submit_type' => 'pay',
+            'custom_text' => ['submit' => ['message' => $this->loiNhac($don)]],
             'metadata' => $metadata,
             'payment_intent_data' => ['metadata' => $metadata],
             'expires_at' => $tt->het_han_phien->getTimestamp(),
             'success_url' => $frontend.'/orders/'.$ma.'/payment-result?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => $frontend.'/orders/'.$ma.'/payment-result?cancelled=1',
         ];
+    }
+
+    /**
+     * Thông tin khách thấy trên Stripe Checkout. Vẫn một dòng bằng đúng số tiền của lần thu để tổng
+     * trên Stripe luôn khớp so_tien khi đối soát. Chỉ đọc ảnh chụp lúc mua (chi_tiet_don_hang) nên gửi
+     * lại cùng khóa chống lặp vẫn ra cùng tham số.
+     *
+     * @return array{name: string, description?: string, images?: list<string>}
+     */
+    private function sanPhamHienThi(DonHang $don): array
+    {
+        $dong = DB::table('chi_tiet_don_hang')->where('ma_don_hang', $don->getKey())->orderBy('ma_chi_tiet_don_hang')
+            ->get(['ma_bien_the', 'ten_san_pham_luc_mua', 'thong_tin_bien_the_luc_mua', 'so_luong']);
+        if ($dong->isEmpty()) {
+            return ['name' => 'Đơn hàng '.$don->ma_hien_thi_don_hang];
+        }
+
+        $ten = $dong[0]->ten_san_pham_luc_mua.($dong->count() > 1 ? ' và '.($dong->count() - 1).' sản phẩm khác' : '');
+        $moTa = $dong->take(3)->map(fn ($d) => $d->ten_san_pham_luc_mua
+            .($d->thong_tin_bien_the_luc_mua ? ' ('.$d->thong_tin_bien_the_luc_mua.')' : '').' × '.(int) $d->so_luong)->all();
+        if ($dong->count() > 3) {
+            $moTa[] = 'và '.($dong->count() - 3).' sản phẩm khác';
+        }
+        $phi = (int) $don->phi_van_chuyen;
+        $moTa[] = $phi > 0 ? 'Gồm phí vận chuyển '.$this->tien($phi) : 'Miễn phí vận chuyển';
+        $moTa[] = 'Mã đơn '.$don->ma_hien_thi_don_hang;
+
+        $sanPham = ['name' => mb_substr($ten, 0, 250), 'description' => mb_substr(implode(' · ', $moTa), 0, 500)];
+        $anh = $this->anhCongKhai($dong->pluck('ma_bien_the')->all());
+
+        return $anh ? $sanPham + ['images' => $anh] : $sanPham;
+    }
+
+    /**
+     * Stripe tự tải ảnh nên chỉ gửi URL https công khai (tối đa 8). Ảnh nội bộ hoặc localhost bị bỏ qua.
+     *
+     * @param  list<int|string>  $maBienThe
+     * @return list<string>
+     */
+    private function anhCongKhai(array $maBienThe): array
+    {
+        $bienThe = ProductVariant::query()->with(['cover', 'product.cover'])->whereIn('ma_bien_the', $maBienThe)->get()->keyBy('ma_bien_the');
+
+        return collect($maBienThe)
+            ->map(fn ($ma) => $bienThe->get($ma))->filter()
+            ->map(fn (ProductVariant $v) => $v->cover?->duong_dan_anh ?? $v->product?->cover?->duong_dan_anh)
+            ->filter(fn ($url) => is_string($url) && str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL)
+                && ! in_array(parse_url($url, PHP_URL_HOST), ['localhost', '127.0.0.1'], true))
+            ->unique()->take(8)->values()->all();
+    }
+
+    private function loiNhac(DonHang $don): string
+    {
+        $han = $don->han_thanh_toan?->copy()->setTimezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y');
+
+        return ($han ? 'VELO7 giữ đơn đến '.$han.'. ' : '')
+            .'Đơn chỉ được xác nhận khi cửa hàng nhận thông báo đã thu tiền từ Stripe. VELO7 không lưu thông tin thẻ.';
+    }
+
+    /** @return array{customer_email?: string} */
+    private function emailKhach(DonHang $don): array
+    {
+        $email = User::query()->whereKey($don->ma_nguoi_dung)->value('email');
+
+        return is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL) ? ['customer_email' => $email] : [];
+    }
+
+    private function tien(int $so): string
+    {
+        return number_format($so, 0, ',', '.').' ₫';
     }
 }

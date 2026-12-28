@@ -17,12 +17,14 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 
 ## 2. Danh sách API và người chịu trách nhiệm
 
+**Chat · cập nhật 27/12/2026** · [5 API phiên và tin nhắn phía khách](chat/CHAT_API_DOCUMENTATION.md) đã có trên nhánh `featurebe/thokhang-phienchat`. Hiện POST tin trả tin người dùng đã lưu. Nhận phản hồi bot, sửa tiêu chí, chuyển nhân viên và các route quản trị bên dưới là kế hoạch tiếp theo.
+
 | Người | Nhóm | Đường dẫn đề xuất và dữ liệu trao đổi |
 | --- | --- | --- |
 | MH | Nền, đăng nhập | `GET /health`, `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`. Login nhận `dinh_danh, mat_khau`. Trả hồ sơ công khai trong phiên và vai trò |
 | MH | Tài khoản | `POST /auth/verify`, `/auth/resend`, `/auth/forgot-password`, `/auth/reset-password`, `PATCH /me/password`. Mã xác thực dùng một lần theo mục đích và thời hạn |
 | MH | Mạng xã hội | Ngoài tiền tố, dùng route có session `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`. `POST /me/social/{provider}/link` mở ý định liên kết, `DELETE /me/social/{provider}` gỡ. Chỉ Google, Facebook |
-| MH | Quản trị tài khoản | `CRUD /admin/users` với xóa logic theo quyết định B02. `PATCH /admin/users/{id}/status`. Lọc `q, vai_tro, trang_thai_hoat_dong`. Đọc lịch sử qua API admin/orders của CH |
+| MH | Quản trị tài khoản | `CRUD /admin/users` với DELETE vô hiệu hóa logic theo B02. Khóa/mở bằng `PATCH /admin/users/{id}/status`. Lịch sử đầy đủ qua `GET /admin/orders?ma_nguoi_dung={id}` của CH |
 | NC | Hồ sơ và địa chỉ | `PATCH /me`, `POST /me/avatar`, `CRUD /me/addresses`, `PATCH /me/addresses/{id}/default`. Trả ID mới cho checkout. Dùng cho cả hồ sơ admin |
 | NH | Trang chủ và phân loại | `GET /home`, `/categories`, `/brands`. `CRUD /admin/categories`, `CRUD /admin/brands`, `POST /admin/brands/{id}/logo`. Cây trả ID cha, tên, slug và cờ hiển thị |
 | NH | Tìm kiếm | `GET /products` với `q, danh_muc, thuong_hieu, gia_tu, gia_den, mau, khung, banh, con_hang, sort`. Cho phép `gia_tang, gia_giam, moi_nhat`. Giá từ biến thể thỏa lọc |
@@ -38,8 +40,29 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | NC | Đánh giá | `GET /products/{slug}/reviews` trả sao trung bình và phân trang, `POST /reviews` nhận ID dòng đơn, sao, nội dung, `GET /me/reviews`. `GET /admin/reviews` và `GET /admin/reviews/{id}` |
 | NC | Nhật ký mail | `GET /admin/mail-logs` và `GET /admin/mail-logs/{id}` với loại, trạng thái, mã đơn. Không trả token hay thông tin đăng nhập SMTP |
 | NH | Thống kê | `GET /admin/dashboard?tu_ngay=2026-12-19&den_ngay=2027-01-07`. Nhận tổng và chuỗi ngày, danh sách tồn yếu, top bán, danh sách chờ. Định nghĩa theo mục 7 bản mô tả |
+
+### A02 · Thống kê quản trị
+
+`GET /api/v1/admin/dashboard` yêu cầu phiên quản trị đang hoạt động. Gửi cả `tu_ngay` và `den_ngay` theo dạng `YYYY-MM-DD`, tối đa 366 ngày tính cả hai đầu. Khi bỏ cả hai tham số, kỳ mặc định gồm hôm nay và 6 ngày liền trước theo giờ Việt Nam. Khoảng ngày không hợp lệ trả 422.
+
+- `data.tong` có `tong_thu`, `tong_hoan`, `thuc_thu` (số nguyên VND), `don_hang`, `don_can_xu_ly`, `khach_hang`, `san_pham`, `da_ban`, `sap_het` và `het_hang`. Ngày đầu được tính từ 00:00 đến trước 00:00 ngày sau ngày cuối, theo `mui_gio: Asia/Ho_Chi_Minh`.
+- `doanh_thu_theo_ngay` trả từng ngày, kể cả ngày trống. Thu chốt ghi theo ngày trả gốc, hoàn thành công ghi theo ngày hoàn. `don_theo_trang_thai` đếm trạng thái hiện tại của đơn đặt trong kỳ. `ban_chay` gom tối đa 8 sản phẩm theo số lượng từ lần ghi nhận giao thành công trong kỳ, dùng mã sản phẩm dạng chuỗi.
+- `khach_hang` (vai trò `user`), `san_pham` và tồn kho là số hiện tại. `canh_bao_ton` lấy tối đa 8 SKU đang bán của sản phẩm đang bán, ưu tiên tồn 0 rồi tồn 1–3. `don_can_xu_ly` lấy tối đa 8 đơn đặt sớm nhất trong kỳ đang chờ xác nhận hoặc đã xác nhận, có giao dịch chốt đã thu còn hiệu lực. Ngày đặt trong danh sách trả ISO 8601 UTC.
 | TK | Tiêu chí hội thoại | `GET /chat/sessions/{id}` trả bộ lọc đang dùng cho đúng chủ. Khi sửa chip trên FE, `POST /chat/sessions/{id}/messages` nhận thêm `phien_ban_bo_loc`, `thay_doi_bo_loc` theo danh sách trường cho phép. Bản cũ trả 409. Đọc lại trước khi gửi tiếp |
 | TK | Hỗ trợ | `GET/POST /chat/sessions`, `GET/POST /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/handoff`. `GET /admin/chat/sessions`, `GET/POST /admin/chat/sessions/{id}/messages`, `POST /admin/chat/sessions/{id}/claim` và `/close`. Xem [hợp đồng RAG](06-chatbot-rag.md) |
+
+### Danh sách công khai
+
+- `GET /api/v1/categories` và `GET /api/v1/brands` trả `data` là mảng để dùng làm bộ lọc. Danh mục là danh sách phẳng có ID cha. Ẩn danh mục cha sẽ loại cả nhánh. Hãng ẩn không xuất hiện. Thứ tự mặc định là tên, rồi ID tăng dần.
+- `GET /api/v1/products` trả cấu trúc sản phẩm như trang chi tiết. `bien_the` chỉ gồm các SKU khớp toàn bộ điều kiện và xếp theo giá tăng dần, rồi ID tăng dần. Danh sách sản phẩm sắp xếp giá theo SKU khớp rẻ nhất. Nếu giá hoặc thời điểm tạo bằng nhau, thứ tự theo ID sản phẩm tăng dần.
+- `danh_muc`, `thuong_hieu`, `mau`, `khung` và `banh` nhận một giá trị hoặc mảng dạng `khung[]=M&khung[]=L`. Danh mục và thương hiệu dùng slug. Chọn danh mục cha bao gồm các danh mục con hiển thị. `con_hang=1` giới hạn SKU có tồn. Kết quả trả `meta` có `page`, `per_page`, `total`, `last_page` và `bo_loc` chứa các giá trị màu, khung, bánh công khai.
+- Ví dụ lọc xe đạp khung L tối đa 7 triệu qua `/api/v1/products?danh_muc=xe-dap&khung=L&gia_den=7000000`. Dịch vụ RAG có thể dùng `ProductCatalog::candidateVariants($filters)` để lấy cùng tập SKU trước khi phân trang hay xếp hạng.
+
+### Quản trị danh mục và thương hiệu
+
+- `GET /api/v1/admin/categories` và `/admin/brands` nhận `q`, `page`, `per_page`. Trả số sản phẩm liên kết theo từng dòng. Danh mục có thêm số danh mục con và `meta.danh_muc_cha` để chọn cha trong biểu mẫu.
+- `GET`, `PATCH`, `DELETE /api/v1/admin/{categories|brands}/{id}` dùng ID dạng chuỗi. `POST` vào danh sách trả 201. Tên và slug là bắt buộc khi tạo. Danh mục gốc dùng `ma_danh_muc_cha: null`. Ẩn cha loại cả nhánh ở danh sách công khai. Lỗi slug, tên trùng hoặc vòng lặp trả 422. Xóa bản ghi có liên kết trả 409. Các thao tác quản trị yêu cầu tài khoản admin đang hoạt động.
+- `POST /api/v1/admin/brands/{id}/logo` nhận trường multipart `logo`, định dạng JPG, PNG hoặc WebP tối đa 2 MiB. Phản hồi trả `data.logo_url` dạng đường dẫn API phục vụ ảnh.
 
 ## 3. Mẫu dữ liệu chung
 
@@ -234,6 +257,50 @@ Callback thành công đổi ID phiên và CSRF, chuyển hướng `FRONTEND_URL
 
 Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, đăng nhập trước khi mở ý định. Toàn bộ luồng OAuth cần cùng cookie phiên, tránh mở URL sang trình duyệt chưa đăng nhập. Thay `google` bằng `facebook` để thử Facebook.
 
+### Quản trị tài khoản · BE-MH-4 · A03-01 đến A03-08 · B02
+
+Các API quản trị người dùng yêu cầu admin đang hoạt động. Khách chưa đăng nhập nhận `401`. Khách hàng và admin bị khóa nhận `403`. Hệ thống thu hồi phiên của tài khoản bị khóa.
+
+`GET /api/v1/admin/users?q=Minh&vai_tro=user&trang_thai_hoat_dong=1&page=1&per_page=12` kết hợp các bộ lọc bằng AND.
+
+- `q` tìm chuỗi con trong họ tên, tên đăng nhập hoặc email. Từ khóa tối đa 255 ký tự, được bỏ khoảng trắng thừa và coi `%`, `_`, `!` là ký tự thường.
+- `vai_tro` nhận `user` hoặc `admin`. `trang_thai_hoat_dong` nhận `1`, `true` cho tài khoản hoạt động và `0`, `false` cho tài khoản bị khóa.
+- `page` mặc định 1, từ 1 đến 2147483647. `per_page` mặc định 12, từ 1 đến 50. Giá trị không hợp lệ trả `422 DU_LIEU_KHONG_HOP_LE` với lỗi theo trường.
+- Kết quả sắp theo `ngay_tao` giảm dần rồi `ma_nguoi_dung` giảm dần. `data` là mảng hồ sơ như `GET /me`, gồm ID chuỗi, `co_mat_khau`, `nha_cung_cap_da_lien_ket` và thêm `so_don_hang` cho từng tài khoản. Ví dụ khi không tìm thấy kết quả, API trả `{"data":[],"meta":{"page":1,"per_page":12,"total":0,"last_page":1}}`.
+
+`GET /api/v1/admin/users/{id}` trả một hồ sơ trong `data`, thêm `so_dia_chi` và `don_hang_gan_day`. Mảng này gồm tối đa 5 đơn của tài khoản trong đường dẫn, mới nhất trước, cùng cấu trúc tóm tắt với `GET /admin/orders`. Khi chưa có đơn, mảng rỗng và `so_don_hang` bằng 0. ID sai hoặc không tồn tại trả `404 KHONG_TIM_THAY` với `message`, `code`, `errors` và `request_id`.
+
+Để xem lịch sử đầy đủ, dùng `GET /api/v1/admin/orders?ma_nguoi_dung={id}`. Khi dùng token Sanctum cho API đơn hàng, token cần quyền `orders:admin`.
+
+#### Tạo và cập nhật tài khoản
+
+`POST /api/v1/admin/users` trả `201` cùng hồ sơ trong `data`. Máy chủ băm mật khẩu và đánh dấu email đã xác thực khi tạo. Ví dụ tạo khách hàng đang hoạt động với dữ liệu thử.
+
+```json
+{
+  "ho_ten": "Nguyễn Minh An",
+  "ten_dang_nhap": "minh.an_01",
+  "email": "minh.an@example.test",
+  "vai_tro": "user",
+  "mat_khau": "ViDu!2026"
+}
+```
+
+- Các trường trong ví dụ là bắt buộc khi tạo. Họ tên tối đa 150 ký tự. Tên đăng nhập và email được bỏ khoảng trắng hai đầu, chuyển thành chữ thường và kiểm tra duy nhất theo từng trường. Tên đăng nhập dài 3–50 ký tự, chỉ gồm `a-z`, `0-9`, dấu chấm và gạch dưới. Email tối đa 255 ký tự. Vai trò nhận `user` hoặc `admin`.
+- Mật khẩu tối thiểu 8 ký tự, giữ khoảng trắng và phải khớp `mat_khau_confirmation` nếu gửi kèm. `so_dien_thoai` có thể bỏ qua hoặc gửi `null`. Cột dài 20 ký tự và ràng buộc MySQL yêu cầu 9–15 chữ số, có thể bắt đầu bằng `+`. `trang_thai_hoat_dong` là boolean, mặc định `true`.
+- `PATCH /api/v1/admin/users/{id}` nhận từng phần, ví dụ `{"ho_ten":"Nguyễn An","so_dien_thoai":null}`. Giá trị bỏ qua được giữ nguyên. Nếu bỏ qua mật khẩu hoặc gửi `null`, mật khẩu cũ vẫn còn. Tài khoản được giữ tên đăng nhập và email của chính mình. Thành công trả `200` cùng hồ sơ.
+
+#### Khóa, mở khóa và vô hiệu hóa
+
+- `PATCH /api/v1/admin/users/{id}/status` nhận `{"trang_thai_hoat_dong":false,"ly_do":"Yêu cầu của chủ tài khoản"}`. Gửi `true` để mở khóa. Trường trạng thái bắt buộc. Lý do tùy chọn, tối đa 255 ký tự, chỉ kiểm tra đầu vào và chưa lưu vào DB. Thành công trả `200` cùng hồ sơ.
+- `DELETE /api/v1/admin/users/{id}` đặt trạng thái hoạt động về `false`, giữ người dùng, đơn hàng, thanh toán và các liên kết. Thành công trả `200` với `{"message":"Đã vô hiệu hóa tài khoản và giữ nguyên lịch sử giao dịch."}`.
+- Admin không được tự đổi vai trò, tự khóa hay tự vô hiệu hóa. Phải giữ ít nhất một admin hoạt động. Vi phạm quy tắc hoặc trùng định danh trả `422 DU_LIEU_KHONG_HOP_LE` kèm lỗi theo trường. Tài khoản không tồn tại trả `404 KHONG_TIM_THAY`.
+- Đổi mật khẩu, hạ quyền hoặc khóa sẽ thu hồi phiên lưu trong bảng `sessions` và token Sanctum của tài khoản đó. Mở khóa cần đăng nhập mới. Đổi email hủy mã xác thực và mã đặt lại chưa dùng của địa chỉ cũ. Đổi mật khẩu hủy mã đặt lại chưa dùng.
+
+### Trang chủ · K04
+
+`GET /api/v1/home` trả `data` gồm `banner`, `danh_muc`, `thuong_hieu`, `moi`, `noi_bat`, `ban_chay` và `theo_danh_muc`. Mỗi nhóm sản phẩm chứa tối đa 4 mẫu, dùng cùng cấu trúc chi tiết sản phẩm và quy tắc hiển thị công khai. Nhóm nổi bật dựa vào cờ `noi_bat`. Nhóm bán chạy cộng số lượng của SKU đang bán trong các đơn `da_giao`. Khi chưa có đơn đã giao, nhóm bán chạy trả mảng rỗng.
+
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
 Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển sang `xe-mau-di-hoc-01`, giữ tham số `khung`. Có thể chọn trực tiếp bằng `?ma_bien_the=102`. API không dùng tiền tố giao diện.
@@ -382,6 +449,116 @@ Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu
 {"message":"Sản phẩm đã có dữ liệu liên quan. Vui lòng chuyển sang ngừng bán.","code":"SAN_PHAM_DANG_SU_DUNG","errors":{},"request_id":"57d35917-0eb6-46d3-8d82-c6b9b7957688"}
 ```
 
+### Đọc ảnh quản trị · BE-DH-3 · A08
+
+Hai API yêu cầu phiên Sanctum của quản trị viên đang hoạt động, kể cả khi mẫu hoặc SKU ngừng bán.
+
+- `GET /api/v1/admin/products/{product}/images` trả tất cả ảnh của mẫu, gồm cả ảnh riêng của SKU. Dùng `pham_vi=chung` để lấy ảnh có `ma_bien_the=null`, `pham_vi=sku` để lấy tất cả ảnh riêng hoặc `ma_bien_the=101` để lấy ảnh riêng của một SKU thuộc mẫu. Không ghép ảnh chung vào kết quả lọc SKU.
+- Trên toàn bộ kết quả sau lọc, xếp `la_anh_chinh` giảm dần, rồi `thu_tu_hien_thi` và `ma_hinh_anh` tăng dần trước khi phân trang. Mỗi phạm vi có thể có một ảnh chính riêng. `page` từ 1 đến 2147483647, `per_page` từ 1 đến 50, mặc định lần lượt 1 và 12. Không có ảnh vẫn trả 200 với `data: []`.
+- `GET /api/v1/admin/products/{product}/images/{image}` trả một ảnh trong `data`, không có `meta`. Đường dẫn ảnh mẫu dùng `/images/...` của FE. Đường dẫn hệ thống không công khai được trả thành `null`.
+- Chưa đăng nhập trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Sản phẩm hoặc ảnh không tồn tại và ảnh thuộc mẫu khác trả 404. Danh sách trả 422 nếu SKU không thuộc mẫu, kết hợp mã SKU với `pham_vi=chung`, dùng tham số lạ hoặc giá trị không hợp lệ.
+
+Ví dụ `GET /api/v1/admin/products/11/images` trên MySQL thử với `ProductDemoSeeder`. ID ảnh thay đổi theo lần nạp.
+
+```json
+{
+  "data": [
+    {"ma_hinh_anh":"688","ma_san_pham":"11","ma_bien_the":null,"duong_dan_anh":"/images/urban.jpg","la_anh_chinh":true,"thu_tu_hien_thi":1},
+    {"ma_hinh_anh":"689","ma_san_pham":"11","ma_bien_the":"101","duong_dan_anh":"/images/xe3.jpg","la_anh_chinh":true,"thu_tu_hien_thi":1}
+  ],
+  "meta": {"page":1,"per_page":12,"total":2,"last_page":1}
+}
+```
+
+### Tải ảnh quản trị · BE-DH-3 · A08-01 và A08-06
+
+`POST /api/v1/admin/products/{product}/images` dùng phiên Sanctum của quản trị viên đang hoạt động, `Accept: application/json` và `multipart/form-data`. Khi dùng phiên trình duyệt, gửi cookie và token CSRF như các thao tác ghi A06.
+
+| Trường | Giá trị |
+| --- | --- |
+| `hinh_anh[]` | Lặp lại trường File theo thứ tự gửi. Từ 1 đến 10 ảnh JPEG (.jpg, .jpeg), PNG hoặc WebP tĩnh. Tối đa 5 MiB và 12 triệu điểm ảnh mỗi tệp. Cả request kể cả biên multipart tối đa 52 MiB. |
+| `ma_bien_the` | Tùy chọn. Bỏ qua để lưu ảnh chung (NULL). Nếu có mã thì SKU phải thuộc sản phẩm trên URL. |
+| `thu_tu_hien_thi` | Tùy chọn. Số nguyên bắt đầu từ 0, tăng 1 theo thứ tự gửi. Giá trị cuối tối đa 2147483647. Mặc định nối sau số lớn nhất trong phạm vi, bắt đầu từ 0 nếu trống. |
+| `la_anh_chinh` | Tùy chọn, nhận `1`, `true`, `0`, `false`. Khi bật, ảnh đầu tiên thay ảnh chính trong phạm vi đã chọn. Khi tắt hoặc bỏ qua, giữ nguyên trạng thái các ảnh cũ và các ảnh mới đều là ảnh phụ. |
+
+Không gửi trường khác, kể cả `ma_san_pham` hoặc đường dẫn. Một lần gửi chỉ thuộc một phạm vi. API lưu cả lô hoặc hủy cả lô. Thành công trả 201 với `data` theo thứ tự gửi. A08 và K06 trả URL tuyệt đối của public disk cho ảnh mới, giữ đường dẫn tương đối `/images/...` cho ảnh seed.
+
+Ví dụ Postman sau khi đăng nhập admin, chọn Body → form-data, thêm hai dòng File cùng key `hinh_anh[]` với hai PNG, hai dòng Text `ma_bien_the=102` và `la_anh_chinh=true`. Để Postman tự thêm boundary. Dưới đây là phản hồi 201 của mẫu 11 trên máy chủ thử nghiệm cổng 18088.
+
+```json
+{
+  "data": [
+    {
+      "ma_hinh_anh": "1216",
+      "ma_san_pham": "11",
+      "ma_bien_the": "102",
+      "duong_dan_anh": "http://localhost:18088/storage/products/11/286170ed-9501-45e9-8073-327a3d77ac11.png",
+      "la_anh_chinh": true,
+      "thu_tu_hien_thi": 0
+    },
+    {
+      "ma_hinh_anh": "1217",
+      "ma_san_pham": "11",
+      "ma_bien_the": "102",
+      "duong_dan_anh": "http://localhost:18088/storage/products/11/597c96c9-be89-4088-89f5-8a9f28a5024c.png",
+      "la_anh_chinh": false,
+      "thu_tu_hien_thi": 1
+    }
+  ]
+}
+```
+
+Lỗi dùng `message`, `code`, `errors`, `request_id`. Chưa đăng nhập trả 401, thiếu quyền trả 403, thiếu sản phẩm trả 404, vượt giới hạn request trả 413. File hoặc trường sai trả 422, ví dụ `errors["hinh_anh.1"]` cho ảnh thứ hai. Lỗi ghi Storage hoặc MySQL trả 500 với mã `LOI_YEU_CAU`.
+
+### Cập nhật ảnh quản trị · BE-DH-3 · A08-02, A08-04, A08-05 và A08-06
+
+`PATCH /api/v1/admin/products/{product}/images/{image}` dùng phiên admin đang hoạt động và CSRF như khi tải ảnh. Gửi `Content-Type: application/json`, `Accept: application/json`. Thành công trả 200 với một ảnh trong `data` theo cấu trúc GET chi tiết.
+
+| Thao tác | Body JSON |
+| --- | --- |
+| Đổi thứ tự, giữ SKU và cờ chính | `{"thu_tu_hien_thi":0}` |
+| Đặt làm ảnh chính trong phạm vi hiện tại | `{"la_anh_chinh":true}` |
+| Bỏ cờ chính | `{"la_anh_chinh":false}` |
+| Gắn ảnh chung hoặc chuyển từ SKU khác sang SKU 101 | `{"ma_bien_the":"101"}` |
+| Chuyển thành ảnh chung | `{"ma_bien_the":null}` |
+| Chuyển sang SKU 102 và thay ảnh chính, đổi thứ tự | `{"ma_bien_the":"102","la_anh_chinh":true,"thu_tu_hien_thi":3}` |
+
+- Gửi ít nhất một trường. Chỉ nhận ba trường trên. Không thay file hoặc đường dẫn. Mã SKU nhận số nguyên dương hoặc chuỗi chữ số không có số 0 ở đầu, phải thuộc mẫu. Chỉ JSON `null` gỡ SKU, bỏ qua trường thì giữ SKU cũ.
+- Cờ chính nhận boolean JSON. `true` thay ảnh chính tại đích, `false` chỉ bỏ cờ của ảnh được sửa. Khi chuyển phạm vi mà bỏ qua cờ, ảnh phụ vẫn là ảnh phụ. Ảnh chính giữ cờ nếu đích chưa có ảnh chính, nếu đã có thì ảnh chuyển đến thành ảnh phụ. Không tự chọn ảnh thay thế ở nguồn.
+- Thứ tự nhận số nguyên JSON từ 0 đến 2147483647. Giữ nguyên khi bỏ qua. FE có thể gửi từng PATCH để sắp xếp. Cho phép trùng thứ tự. A08 và K06 xếp ảnh chính trước, tiếp theo thứ tự tăng dần rồi mã ảnh tăng dần trong tập ảnh đang đọc.
+- Trả 401 khi thiếu phiên, 403 khi thiếu quyền, 404 khi thiếu sản phẩm hoặc ảnh không thuộc sản phẩm. Trả 422 khi body sai hoặc SKU không thuộc mẫu. Trả 409 với `XUNG_DOT_ANH_CHINH` khi MySQL báo trùng khóa duy nhất của ảnh chính.
+
+#### Ví dụ chuyển ảnh riêng về ảnh chung và xử lý lỗi A08
+
+Trong Postman, dùng cùng một host cho cả phiên. Gửi `Origin` thuộc danh sách SPA của Sanctum và `Accept: application/json`. Gọi `GET /sanctum/csrf-cookie`, giữ cookie, rồi gửi `POST /api/v1/auth/login` với JSON gồm `dinh_danh` và `mat_khau` của admin thử. Trước mỗi lần ghi, kể cả đăng nhập, đặt `X-XSRF-TOKEN` bằng giá trị cookie `XSRF-TOKEN` hiện tại sau khi giải mã URL.
+
+Với ảnh 10 của sản phẩm 11 đang gắn SKU 101, gửi `PATCH /api/v1/admin/products/11/images/10` với `Content-Type: application/json` và `{"ma_bien_the":null}`. Đọc lại bằng GET cùng URL sau khi API khởi động lại được 200. ID, tên file và cổng dưới đây thuộc lần thử riêng.
+
+```json
+{
+  "data": {
+    "ma_hinh_anh": "10",
+    "ma_san_pham": "11",
+    "ma_bien_the": null,
+    "duong_dan_anh": "http://localhost:18138/storage/products/11/eaea76b7-181f-4930-8df5-f2e3fa679425.png",
+    "la_anh_chinh": false,
+    "thu_tu_hien_thi": 4
+  }
+}
+```
+
+Gửi tiếp `{"ma_bien_the":"103"}` khi SKU 103 thuộc mẫu 12 sẽ nhận 422 với `code=DU_LIEU_KHONG_HOP_LE` và `errors.ma_bien_the=["Biến thể không thuộc sản phẩm."]`. FE giữ lựa chọn cũ, hiển thị lỗi tại ô SKU. Với lỗi tệp, chỉ số trong `errors["hinh_anh.1"]` bắt đầu từ 0. Nếu có 409 khi đổi ảnh chính, đọc lại danh sách của phạm vi đích trước khi thử lại.
+
+Sau POST, PATCH hoặc DELETE thành công, tải lại các phạm vi bị tác động và chi tiết K06. Khi chuyển ảnh, cập nhật cả nhóm nguồn và đích. Dùng trực tiếp URL tuyệt đối API trả về cho ảnh mới. Với `/images/...`, dùng origin FE. Hiển thị ảnh dự phòng nếu đường dẫn là `null`.
+
+### Xóa ảnh quản trị · BE-DH-3 · A08-03
+
+`DELETE /api/v1/admin/products/{product}/images/{image}` dùng phiên quản trị viên đang hoạt động và CSRF như PATCH. Gửi `Accept: application/json`. Không gửi body, file hay tham số truy vấn. Ví dụ `DELETE /api/v1/admin/products/11/images/648` trả **204** với body rỗng khi xóa thành công.
+
+- Xóa đúng bản ghi thuộc sản phẩm trên URL, kể cả ảnh riêng của SKU. Không tự đặt cờ chính cho ảnh khác. Nếu còn ảnh phụ, K06 vẫn xếp theo thứ tự hiển thị rồi mã ảnh. Hết ảnh trong phạm vi thì trả `hinh_anh: []`.
+- Chỉ sau khi commit mới dọn file do API upload quản lý và không còn tham chiếu. Ảnh seed, URL ngoài và đường dẫn ngoài phạm vi chỉ bị gỡ khỏi DB. File đã mất không cản trở xóa bản ghi. Nếu dọn file thất bại, server ghi cảnh báo để đối soát và vẫn trả 204 vì bản ghi đã xóa.
+- Thiếu phiên trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Thiếu sản phẩm, ảnh sai sản phẩm hoặc gọi lại sau khi đã xóa trả 404. Gửi thêm trường dữ liệu, kể cả đường dẫn, trả 422.
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.
@@ -431,6 +608,8 @@ Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu
 | CH → TK | `traDonCuaToi` | Chủ từ phiên máy chủ và mã đơn. Chỉ trả trạng thái an toàn qua mẫu cố định |
 | CH, DQ, DH → NH | Đơn, thu, hoàn, tồn | Dùng thống nhất ngày và trạng thái để không đếm lặp khi nối nhiều dòng |
 
+<a id="loi-gui-mail"></a>
+
 #### MH, CH, DQ → NC · BE-MH-6 / H01-10 · Đăng ký và nhận lượt gửi
 
 Trong transaction nghiệp vụ, gọi [MailEventDispatcher](../api/app/Services/MailEventDispatcher.php) với khóa ổn định cho mỗi sự kiện và người nhận. Ví dụ khi xử lý thông báo đã thu tiền của DQ, dùng lại cùng `ma_thong_bao` nếu thông báo được phát lại.
@@ -450,6 +629,23 @@ $dispatcher->register(
 - NC trả [MailSendResult](../api/app/Contracts/MailSendResult.php). `Success` kết thúc thành công. `TemporaryFailure` cho thử lại sau một phút, tối đa ba lượt tính cả lượt đầu. `PermanentFailure` dừng ngay. `Unknown` hoặc ngoại lệ khi gửi chuyển sang `can_kiem_tra`. Khi worker dừng đột ngột ở `dang_gui`, cần đối soát trước khi xử lý tiếp.
 
 Bước 1 kiểm thử bằng bộ gửi mô phỏng. Trước khi chạy worker gửi thật, NC cần đăng ký lớp triển khai `MailEventSender` trong Laravel. Các luồng gửi email hiện có vẫn hoạt động độc lập.
+
+**Điểm cần xử lý sau PR #18.** Nếu thao tác đẩy job sau commit thất bại, sự kiện vẫn tồn tại và đăng ký trùng sẽ trả `false`. Theo dõi cả lượt đầu và lượt thử lại ở [phiếu Minh Huy](bao-cao/pham-minh-huy.md#sau-pr-18). [Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) triển khai bộ gửi. [Công Huy](bao-cao/tran-cong-huy.md#sau-pr-18) đối chiếu mã lịch sử đơn. [Quốc](bao-cao/le-duy-quoc.md#sau-pr-18) xác định chủ đơn cho cả thông báo hoàn tiền. Ví dụ `da_thu` ở trên chỉ áp dụng khi dữ liệu có mã người dùng.
+
+##### Khôi phục sự kiện gửi thư bị kẹt
+
+Lệnh `mail:recover-stuck` gọi `MailEventDispatcher::recoverStuckEvents()` để quét bảng `su_kien_gui_mail` theo lô và khôi phục cả lượt đầu lẫn lượt thử lại bị mất sau commit.
+
+Sau khi chạy migration, bật Laravel Scheduler bằng `php artisan schedule:work` hoặc cron gọi `php artisan schedule:run` mỗi phút. [Lệnh khôi phục](../api/app/Console/Commands/RecoverStuckMailEvents.php) chạy mỗi phút với `withoutOverlapping()`. Có thể chạy thủ công bằng `php artisan mail:recover-stuck`. Số sự kiện in ra gồm cả các bản ghi chuyển sang đối soát hoặc hết lượt.
+
+| Trạng thái | Điều kiện theo UTC | Xử lý |
+| --- | --- | --- |
+| `cho_xu_ly` | Chưa nhận lượt nào, `lan_gui_cuoi_luc` là NULL và đã đủ 60 giây từ `ngay_tao` | Đẩy lại job lượt 1 |
+| `cho_thu_lai` | Đến `thu_lai_luc`, được đặt một phút sau khi `finish()` ghi nhận lỗi tạm. Dữ liệu cũ thiếu mốc này dùng `lan_gui_cuoi_luc` cộng 60 giây | Đẩy job lượt `so_lan_thu + 1`. Nếu đã đủ 3 lượt, chuyển sang `that_bai_vinh_vien` |
+| `dang_gui` | Đã đủ 180 giây từ `lan_gui_cuoi_luc`. Nếu mốc này là NULL, dùng `ngay_tao` | Chuyển sang `can_kiem_tra` ở mọi lượt. Đối soát với NC vì SMTP có thể đã nhận thư. Không tự động gửi lại |
+| `thanh_cong`, `can_kiem_tra`, `that_bai_vinh_vien` | Mọi thời điểm | Bỏ qua |
+
+Mỗi sự kiện được kiểm tra lại dưới khóa dòng trong transaction. Hai trạng thái chờ chỉ được đẩy lại khi `dispatch_lai_sau` là NULL hoặc đã đến hạn. Trước khi commit, MH đặt mốc này cách hiện tại 60 giây để lần quét tiếp theo tránh đẩy trùng. Job chỉ được đẩy sau commit. Nếu job cũ vẫn còn trong hàng đợi, chỉ một job nhận được quyền gửi cùng lượt qua `claim()`. Chỉ `claim()` tăng `so_lan_thu` và xóa hai mốc chờ. Kết quả `finish()` đến muộn không ghi đè trạng thái đã chuyển sang đối soát.
 
 #### CH → DH · BE-DH-6 / H03-10 · Ghi lịch sử kho
 

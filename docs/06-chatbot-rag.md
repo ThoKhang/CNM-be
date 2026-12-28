@@ -2,6 +2,8 @@
 
 [Thư mục tài liệu](README.md) · Nhóm 7ae · Bản kế hoạch ngày 19/12/2026
 
+**Giai đoạn 2 đã có trên nhánh `featurebe/thokhang-khotrithuc`.** Xem [các lệnh, dữ liệu đầu vào và API duyệt](chat/RAG_KNOWLEDGE_BASE.md) cùng [kết quả thử trên MySQL 8.4](chat/RAG_KNOWLEDGE_TEST_REPORT.md). Kho hiện tìm theo từ vựng cục bộ. Các ví dụ mô hình bên dưới mô tả thiết kế và thử nghiệm riêng. Chưa cần tạo API key Gemini.
+
 **Mục tiêu của nhóm** là tư vấn xe đạp có căn cứ, phản hồi nhanh và giữ kín thông tin đơn hàng. Tài liệu này là hướng dẫn triển khai TK phụ trách, dùng cùng [hợp đồng API](08-hop-dong-api.md) và [bảng kiểm](07-bang-kiem-yeu-cau.md). Chỉ kết luận đạt sau khi đo trên hai mã commit và dữ liệu cụ thể.
 
 | Khi cần | Phần nên đọc |
@@ -142,7 +144,7 @@ Nếu thấy “RAG đang tắt.”, kiểm tra biến tại đúng tệp và ch
 | 7 | Gắn widget React và giao diện nhận phiên cho admin, đo theo từng lượt | Thử đổi tab, bấm lặp, đổi tiêu chí, nhận phiên khi đang sinh, API chậm |
 | 8 | So sánh phương án, khóa cấu hình, chạy bộ kiểm định riêng và báo cáo B04 | Có bảng kết quả, giới hạn và ca lỗi tái hiện được. Chưa có số đo phải ghi “chưa đo” |
 
-Hiện đã có lệnh `rag:embed` và lớp tạo embedding. Các lệnh nạp nguồn, đánh giá, truy hồi và sinh câu trả lời vẫn đang trong kế hoạch.
+Đã có `rag:index`, `rag:search` và `rag:evaluate` cho kho cục bộ. Lệnh `rag:embed` dùng cấu hình riêng. Chưa ghép bước sinh câu trả lời.
 
 ### 2.2. Chia lớp để thay từng phần độc lập
 
@@ -203,7 +205,7 @@ Ghép tiêu đề, từ khóa và nội dung để tạo `van_ban_tim`. Dùng c�
 
 ### 3.3. Nạp và cập nhật
 
-1. Tạo lệnh nhóm tự viết, ví dụ `php artisan rag:index --source=SP-11-MUCDICH`. Đọc nguồn trong danh sách cho phép, chuyển HTML thành văn bản, bỏ script, điều hướng, nội dung riêng và đường dẫn lạ. Kiểm tra thủ công đoạn có chỉ dẫn cho mô hình. Lưu bản gốc trong kho nội dung được quản lý.
+1. Chạy `php artisan rag:index --source=sp-giant-escape-3` để tạo nháp nếu mẫu đang hiển thị. Dùng văn bản thuần trong [danh sách cho phép](chat/RAG_KNOWLEDGE_BASE.md). Các mã viết hoa trong ví dụ thiết kế chỉ minh họa. Kiểm tra thủ công nguồn trước khi duyệt.
 2. Tính dấu nội dung trên văn bản chuẩn hóa, metadata có ảnh hưởng và cấu hình tách. Nếu không đổi và đủ vector đúng model thì bỏ qua. Khi nguồn đổi, thêm bản nháp mới.
 3. Chia theo mục ý nghĩa. Với FAQ giữ câu hỏi và trả lời cùng đoạn. Với bảng cỡ giữ tên xe, đơn vị, tiêu đề cột và từng hàng liên quan cùng nhau. Thử 250–450 token, chồng khoảng 40 token cho văn bản dài. Không cắt đôi câu, không ghép thông tin của hai mẫu.
 4. Tạo embedding cho tiêu đề và đoạn. Gắn ID đoạn, loại, mã sản phẩm, phiên bản và đường dẫn. Không đưa giá, tồn, tình trạng thanh toán vào vector. Kiểm số phần tử, số hữu hạn và vector khác 0 trước lưu. Gửi theo lô nhỏ, ánh xạ theo `index` nếu gửi nhiều đoạn.

@@ -2,12 +2,14 @@
 
 namespace Tests\Support;
 
+use App\Jobs\SendMailEvent;
 use App\Models\DonHang;
 use App\Models\SuKienWebhookStripe;
 use App\Models\ThanhToan;
 use App\Models\User;
 use App\Services\ThanhToan\Stripe\CongStripe;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -26,20 +28,22 @@ trait DungDuLieuThanhToan
         $this->stripe = new StripeGiaLap;
         $this->app->instance(CongStripe::class, $this->stripe);
         config(['services.stripe.webhook_secret' => $this->webhookSecret]);
+        // Job gửi thư do MH và NC kiểm riêng. Ở đây chỉ đếm việc được đẩy vào hàng đợi.
+        Queue::fake([SendMailEvent::class]);
     }
 
     protected function taoNguoiDung(string $vaiTro = 'user'): User
-{
-    $id = DB::table('nguoi_dung')->insertGetId([
-        'ho_ten' => 'Người thử '.$vaiTro,
-        'ten_dang_nhap' => 'stripe_'.Str::lower(Str::random(16)),
-        'email' => Str::lower(Str::random(12)).'@vi-du.test',
-        'mat_khau' => null,
-        'vai_tro' => $vaiTro,
-    ]);
+    {
+        $id = DB::table('nguoi_dung')->insertGetId([
+            'ho_ten' => 'Người thử '.$vaiTro,
+            'ten_dang_nhap' => 'stripe_'.Str::lower(Str::random(16)),
+            'email' => Str::lower(Str::random(12)).'@vi-du.test',
+            'mat_khau' => null,
+            'vai_tro' => $vaiTro,
+        ]);
 
-    return User::query()->findOrFail($id);
-}
+        return User::query()->findOrFail($id);
+    }
 
     protected function taoDon(User $chu, int $tongTien = 6430000, ?string $han = '+60 minutes', string $trangThai = DonHang::CHO_THANH_TOAN): DonHang
     {
