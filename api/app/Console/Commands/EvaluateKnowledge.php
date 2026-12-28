@@ -3,8 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Services\ProductCatalog;
+use App\Services\Rag\KnowledgeEvaluationSet;
 use App\Services\Rag\KnowledgeSearch;
 use Illuminate\Console\Command;
+use InvalidArgumentException;
 
 final class EvaluateKnowledge extends Command
 {
@@ -12,17 +14,23 @@ final class EvaluateKnowledge extends Command
 
     protected $description = 'Kiểm tra truy hồi trên bộ câu hỏi phát triển, không đo sinh câu trả lời.';
 
-    public function handle(KnowledgeSearch $search, ProductCatalog $catalog): int
+    public function handle(KnowledgeSearch $search, ProductCatalog $catalog, KnowledgeEvaluationSet $set): int
     {
-        $cases = json_decode(file_get_contents(resource_path('rag/development.json')), true, 12, JSON_THROW_ON_ERROR);
+        try {
+            $cases = $set->cases();
+        } catch (InvalidArgumentException $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
         $preview = $this->option('preview');
         $this->info($preview ? 'Tập phát triển · gồm bản nháp' : 'Tập phát triển · chỉ nguồn đã duyệt');
         $positives = $hit = $first = $empty = 0;
         $times = [];
         foreach ($cases as $case) {
             $slug = $case['slug'] ?? null;
-            $productId = $slug ? $catalog->visible()->where('duong_dan_tinh', $slug)->value('ma_san_pham') : null;
-            if ($slug && ! $productId) {
+            $productId = $slug !== null ? $catalog->visible()->where('duong_dan_tinh', $slug)->value('ma_san_pham') : null;
+            if ($slug !== null && ! $productId) {
                 $this->error("Thiếu sản phẩm thử $slug. Kiểm tra ShopCatalogSeeder.");
 
                 return self::FAILURE;

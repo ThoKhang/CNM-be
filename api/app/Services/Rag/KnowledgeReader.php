@@ -3,6 +3,7 @@
 namespace App\Services\Rag;
 
 use App\Models\NguonTriThuc;
+use Illuminate\Database\Eloquent\Collection;
 use InvalidArgumentException;
 
 final class KnowledgeReader
@@ -11,17 +12,23 @@ final class KnowledgeReader
 
     public function published(string $code, int $version): ?NguonTriThuc
     {
-        $source = NguonTriThuc::published()->where('ma_nguon', $code)->where('phien_ban', $version)
-            ->with('chunks')->first();
+        if (! KnowledgeCode::valid($code) || $version < 1) {
+            return null;
+        }
+        $sources = NguonTriThuc::published()->where('ma_nguon', $code)->where('phien_ban', $version)
+            ->with('chunks')->get();
 
-        return $source && $this->current($source) ? $source : null;
+        return $this->confirmed($sources)->first();
     }
 
     /** Kiểm lại mã đoạn, mẫu, hạn và phiên bản khi trích dẫn sau một tác vụ dài. */
     public function resolve(string $code, int $version, string $chunkId): ?array
     {
+        if (! preg_match('/\A[1-9][0-9]{0,19}\z/', $chunkId)) {
+            return null;
+        }
         $source = $this->published($code, $version);
-        $chunk = $source?->chunks->find($chunkId);
+        $chunk = $source?->chunks->first(fn ($chunk) => (string) $chunk->id === $chunkId);
         if (! $chunk) {
             return null;
         }
@@ -35,9 +42,11 @@ final class KnowledgeReader
         if (! preg_match('/\A[1-9][0-9]{0,19}\z/', $productId) || ! is_finite($heightCm) || $heightCm <= 0) {
             return null;
         }
-        $source = NguonTriThuc::published()->where('loai', 'bang_co')->where('ma_san_pham', $productId)
-            ->with('chunks')->first();
-        if (! $source || ! $this->current($source)) {
+        // Sau khi đổi slug, bản cũ trong DB có thể còn cùng ID sản phẩm với bảng mới.
+        $sources = NguonTriThuc::published()->where('loai', 'bang_co')->where('ma_san_pham', $productId)
+            ->with('chunks')->latest('id')->get();
+        $source = $this->confirmed($sources)->first();
+        if (! $source) {
             return null;
         }
         $ranges = array_filter($source->du_lieu_co['khoang'],
@@ -58,15 +67,43 @@ final class KnowledgeReader
             'ma_san_pham' => $source->ma_san_pham === null ? null : (string) $source->ma_san_pham,
             'tieu_de' => $source->tieu_de, 'duong_dan' => $source->duong_dan,
             'noi_dung' => $body, 'du_lieu_co' => $source->du_lieu_co,
+            'metadata' => $source->publicMetadata(),
         ];
     }
 
-    public function current(NguonTriThuc $source): bool
+    /**
+     * Eager loading đọc nguồn và đoạn bằng hai truy vấn. Đọc lại một lượt trên kết nối ghi
+     * sau khi kiểm nội dung để loại bản vừa bị thu hồi, thay thế hoặc hết hạn.
+     *
+     * @param  Collection<int, NguonTriThuc>  $sources
+     * @return Collection<int, NguonTriThuc>
+     */
+    public function confirmed(Collection $sources, bool $preview = false): Collection
     {
-        if ($source->chunks->isEmpty() || $source->chunks->contains(fn ($chunk) => $chunk->mo_hinh !== LocalIndex::MODEL)) {
+        $checked = $sources->filter(fn ($source) => $this->current($source, $preview));
+        if ($checked->isEmpty()) {
+            return $checked;
+        }
+
+        $rows = NguonTriThuc::query()->whereKey($checked->modelKeys())->readable($preview)
+            ->sharedLock()->toBase()->get()->keyBy('id');
+
+        return $checked->filter(function (NguonTriThuc $source) use ($rows) {
+            $row = $rows->get($source->id);
+
+            return $row !== null && $source->getRawOriginal() === (array) $row
+                && ! $source->het_hieu_luc?->lte(now('UTC'));
+        });
+    }
+
+    private function current(NguonTriThuc $source, bool $preview): bool
+    {
+        if (($source->dang_dung && $source->needsChartReference()) || $source->chunks->isEmpty()
+            || $source->chunks->contains(fn ($chunk) => $chunk->mo_hinh !== LocalIndex::MODEL)) {
             return false;
         }
-        if ($source->ma_san_pham === null) {
+        // Bài đã duyệt phục vụ đến khi thay phiên bản. Chế độ thử phải khớp tệp đang biên tập.
+        if (! $preview && $source->ma_san_pham === null) {
             return KnowledgeDocument::intactArticle($source);
         }
 

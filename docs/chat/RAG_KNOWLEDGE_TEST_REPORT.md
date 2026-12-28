@@ -1,8 +1,92 @@
-# Kiểm thử kho tri thức · 27/12/2026
+# Kiểm thử kho tri thức
+
+## Rà soát lần hai 2.1A · 28/12/2026
+
+Nền `8b38dc1` của nhánh `featurebe/thokhang-khotrithuc` và thay đổi cục bộ. Chạy PHP 8.4.29, MySQL 8.4 trên hai project Docker riêng. `cnm-rag-audit2` dùng để thử tình huống đồng thời, `cnm-rag-final2` dùng cho toàn bộ PHPUnit. Không chạy ca ghi, duyệt hoặc thu hồi thủ công trên dữ liệu phát triển.
+
+### Sự cố đã tái hiện và kết quả sau sửa
+
+| Trường hợp | Trước khi sửa | Sau khi sửa |
+| --- | --- | --- |
+| Thu hồi giữa hai lần đọc nguồn và đoạn | Trích dẫn hoặc truy hồi có thể vẫn trả văn bản cũ. | Kiểm lại trạng thái và phiên bản đã đọc. Hai tiến trình riêng trả `null` khi tra đoạn và `[]` khi tìm kiếm sau khi bên kia thu hồi. |
+| Hết hạn giữa lúc duyệt | API trả 200 và tắt phiên bản cũ. | API trả 409. Bản đã được duyệt trước đó vẫn còn hiệu lực. |
+| Bản nháp không còn khớp tệp FAQ | Xem thử vẫn tìm được nội dung cũ. | Bỏ nháp lệch. Khi khách đọc, giữ đúng phiên bản đã được duyệt cho đến lúc thay, thu hồi hoặc hết hạn. |
+| Một nguồn dài lặp nội dung | Tám vị trí đầu cùng nguồn có thể che nguồn liên quan khác. | Xét tiếp trong nhóm tối đa 32 ứng viên. Bài thử trả được cả hai nguồn và loại đoạn lặp. |
+| Trùng trường JSON | Bộ giải mã có thể âm thầm lấy giá trị cuối. | Chặn bốn mẫu lỗi ở nội dung, trường Unicode, khoảng cỡ lồng nhau và URL tham khảo. Chấp nhận tên trường giống nhau ở hai đối tượng tách biệt. |
+| Xe bị ẩn khi giao dịch MySQL đang mở | Trong cùng giao dịch, lần đọc sau vẫn thấy mẫu vừa bị ẩn ở kết nối khác. | Kiểm lại mẫu và các điều kiện hiển thị trong giao dịch bằng truy vấn đọc có khóa. Đã thử tám tình huống bên dưới. |
+
+### Cách kiểm chứng độc lập
+
+Kết quả trên bản sửa cuối với PHP 8.4.29 và PHPUnit 12.5.50
+
+| Bộ kiểm tra | Kết quả |
+| --- | --- |
+| `php vendor/bin/phpunit` | 627/627 bài, 6.808 lần xác nhận |
+| `php vendor/bin/phpunit --filter Knowledge --order-by=random --random-order-seed=2821` | 64/64 bài, 420 lần xác nhận |
+| `php vendor/bin/phpunit --filter KnowledgeIntegrityTest` trên DB đã có dữ liệu và trạng thái duyệt khác nhau | 13/13 bài, 59 lần xác nhận |
+| `php vendor/bin/pint --test` | 261 tệp đạt |
+
+1. Xem [các ca kiểm tra tính toàn vẹn](../../api/tests/Feature/KnowledgeIntegrityTest.php). Chạy `php vendor/bin/phpunit --filter KnowledgeIntegrityTest` trong container thử. Các ca mô phỏng thời điểm chuyển trạng thái khi đọc đoạn, kiểm tệp quá lớn hoặc bị sửa, bộ câu hỏi thiếu đáp án và kiểm tra phạm vi tra cứu.
+2. Với hai tiến trình riêng trên DB thử, duyệt một FAQ thử rồi xác nhận đọc được. Cho tiến trình đọc mở giao dịch, dừng tại sự kiện tải đoạn, để tiến trình thứ hai thu hồi và commit. Tiếp tục đọc trên kết nối thứ nhất. Đã thử riêng `faq-huy-don` qua `resolve` và `faq-gio-hang` qua `search`. Cả hai đều không trả lại nội dung đã thu hồi.
+3. Với hai kết nối MySQL, mở giao dịch ở kết nối A và đọc trước dữ liệu để tạo ảnh chụp. Dùng B cập nhật rồi commit. Xác nhận truy vấn thông thường trên A còn thấy giá trị cũ. Dùng `KnowledgeReader::published` trên A. Mỗi lượt kết thúc giao dịch và khôi phục dữ liệu thử trước lượt sau.
+4. Bảy tình huống phải loại mô tả cũ gồm ẩn sản phẩm, sửa mô tả, ẩn hãng, đổi tên hãng, ẩn danh mục, ẩn danh mục cha và tắt toàn bộ biến thể. Cả bảy đều trả rỗng. Trường hợp thứ tám chỉ đưa tồn kho về 0, mô tả vẫn đọc được. Thông tin còn hàng phải tra riêng theo SKU.
+5. Hai tiến trình `rag:index --catalog` nhập đồng thời cùng 41 mẫu. Tổng cộng 41 bản nháp được tạo, nhập tiếp 14 bài nội bộ đạt 55 mã. Chạy lại không sinh bản trùng. Đã thử đồng bộ lặp lại sau khi có cả nguồn đã duyệt và nguồn đã thu hồi.
+
+### Đánh giá trên máy phát triển
+
+- `rag:audit` trả mã 0. `rag:audit --strict` trả mã 1, `san_sang=false`. Còn 55 nháp, 0 nguồn công khai, 36 sản phẩm chờ đối chiếu, 5 mẫu minh họa và 24 cảnh báo thiếu bảng cỡ. Lịch đồng bộ báo `DONE`.
+- `rag:evaluate --preview` đạt 16/16 câu đúng nguồn đầu, 4/4 câu cần trả rỗng, p95 một lượt 26,97 ms. `rag:evaluate` chỉ sử dụng bản công khai đạt 0/16 câu có đáp án. Health 200, quản trị thiếu phiên 401, hai URL nháp thử đều 404.
+- **Chưa duyệt `faq-danh-gia`.** Nội dung mô tả đánh giá sau khi nhận hàng, nhưng lần rà này chưa thấy API đánh giá sản phẩm trong [route Laravel](../../api/routes/api.php). Đề nghị Châu kiểm tra nghiệp vụ thật và đối chiếu lại trước khi công bố. Việc tìm đúng đoạn văn chưa chứng minh quy trình đó đã có trên website.
+- Phạm vi là kho dữ liệu và truy hồi cục bộ. Không đo sinh câu trả lời, độ trễ toàn luồng, tải lớn hay B04. Tại bước tích hợp cần kiểm lại trích dẫn sát lúc trả lời. Không giữ khóa MySQL trong lúc gọi dịch vụ bên ngoài.
+
+## Rà soát lại 2.1A · 28/12/2026
+
+Kiểm tra trên nhánh `featurebe/thokhang-khotrithuc`, nền `7ea3510` kèm sửa đổi cục bộ. Các thử nghiệm thay đổi nội dung, tài khoản và trạng thái duyệt chỉ diễn ra trên MySQL 8.4 riêng của project `cnm-rag-review`. Không áp dụng migration mới.
+
+**Kết luận.** Các kiểm thử về nhập, kiểm nguồn, phiên bản, duyệt và đồng bộ đã qua. Bộ dữ liệu phát triển còn thiếu minh chứng để công khai toàn bộ. Dùng [quy trình kiểm tra](RAG_KNOWLEDGE_BASE.md) trước khi chuyển nguồn từ nháp sang công khai.
+
+### Tình huống đã tái hiện và kiểm tra lại
+
+| Tình huống | Trước khi sửa | Kết quả sau sửa |
+| --- | --- | --- |
+| Mã đoạn trích dẫn có số 0 ở đầu hoặc viết dưới dạng số thực | Có thể trỏ tới một ID khác do ép kiểu | Chỉ chấp nhận chuỗi ID đúng từng ký tự. Bỏ trích dẫn khi sai mã. |
+| Đổi tên danh mục và nhập một bảng cỡ chưa xác minh | Báo thiếu 18 thay vì 24 bảng trong bộ thử | Vẫn nhận diện đúng 24. Có cảnh báo riêng khi thiếu một cỡ khung đang bán. |
+| Đổi slug xe rồi duyệt bảng cỡ mới | Có thể lấy nhầm bản cũ rồi trả rỗng | Đúng bảng cỡ mới, URL cũ trả 404. Duyệt mô tả không tắt bảng cỡ hoặc mô tả của xe khác. |
+| Tệp FAQ sai cú pháp khi chạy lịch | 0/36 sản phẩm được đồng bộ trong DB thử trống | Đủ 36 mô tả độc lập. Lệnh vẫn báo lỗi tệp để sửa. |
+| Hai slug dài 280 ký tự chỉ khác ký tự cuối | Vượt giới hạn mã nguồn 100 ký tự | Hai mã riêng biệt, lưu đủ slug, duyệt và đọc đúng từng sản phẩm. |
+
+### Kiểm chứng bổ sung
+
+- [Các ca kiểm tra mới](../../api/tests/Feature/KnowledgeReadinessTest.php) bao gồm tạo lại bản nháp sau thu hồi, kiểm tra trước công bố, đảo khoảng chiều cao, lịch sử cũ và trường hợp đủ tài liệu giả lập. Kho thử đạt `--strict` khi mô tả cùng bảng cỡ đủ căn cứ và đã duyệt. Thay đổi tồn kho không làm sai kết quả. Thay đổi mô tả làm bộ đọc ngừng trả bảng cỡ cũ.
+- `php vendor/bin/phpunit --filter Knowledge` đạt 51/51 ca với 361 lần xác nhận. Chạy lại `--order-by=random --random-order-seed=2812` đạt cùng kết quả. Toàn bộ backend đạt 614/614 ca, 6.749 lần xác nhận. Pint đạt 258 tệp.
+- Hai tiến trình `rag:index --catalog` cùng chạy trên DB thử. Một bên tạo 41 bản, bên còn lại tạo 0. Lần nạp tổng bổ sung 14 bài, chạy lại thêm 0 bản. Trước khi duyệt thử, `rag:evaluate --preview` đạt 16/16 hạng đầu và 4/4 câu rỗng đúng.
+- Hai quản trị viên thử gọi `KnowledgeReview::decide` trong hai tiến trình PHP sau cùng một điểm chờ. Cùng duyệt một ID cho một lần thành công và một lỗi 409. Duyệt hai xe khác nhau cùng lúc đều thành công. Ba nguồn thử cùng đọc được. Đây là kiểm tra trực tiếp dịch vụ Laravel trong DB riêng.
+- Máy phát triển có 55 nháp, 0 nguồn công khai. `rag:audit` trả 0, `rag:audit --strict` trả 1 và `san_sang=false`. Có 36 sản phẩm chờ đối chiếu và 24 mẫu thiếu bảng cỡ. `rag:evaluate --preview` đạt 16/16 hạng đầu, 4/4 câu rỗng đúng. p95 một lượt 34,57 ms chỉ đo truy hồi trên tập phát triển.
+
+## Giai đoạn 2.1A lần đầu · 28/12/2026
+
+Backend `featurebe/thokhang-khotrithuc` trên nền `1d4da6f`, PHP 8.4.29, PHPUnit 12.5.50, MySQL 8.4. Dùng project Compose riêng `cnm-rag21a` từ [compose.cart-test.yaml](../../compose.cart-test.yaml). [Hướng dẫn thao tác](RAG_KNOWLEDGE_BASE.md).
+
+| Phạm vi | Cách kiểm tra và kết quả |
+| --- | --- |
+| Migration | Thêm cột JSON, rollback riêng migration mới trên DB thử rồi áp dụng lại thành công. DB phát triển chỉ chạy chiều thêm cột. |
+| [Metadata](../../api/tests/Feature/KnowledgeMetadataTest.php), [kiểm soát kho](../../api/tests/Feature/KnowledgeBaseTest.php), [văn bản](../../api/tests/Unit/KnowledgeTextTest.php) | `php vendor/bin/phpunit --filter Knowledge` đạt 41/41 bài, 272 lần xác nhận. Gồm nâng cấp nháp cũ, chặn duyệt khi dấu thay đổi, thử sai hãng, tài liệu giả lập hết hạn, cỡ xe chưa có tài liệu, đổi cấu hình xe, trùng tiêu đề và dữ liệu minh họa. |
+| Toàn backend | `php vendor/bin/phpunit` đạt 604/604 bài, 6.660 lần xác nhận. `php vendor/bin/pint --test` đạt 256 tệp. |
+| Ghi đồng thời trên DB riêng | Nạp hai seeder rồi chạy hai tiến trình `rag:index --catalog` đồng thời. Một tiến trình tạo 41 nháp, tiến trình kia tạo 0, không có lỗi. Chạy `rag:index` bổ sung 14 nguồn nội bộ, tổng cộng 55 mã. |
+| Máy phát triển | Trước khi cập nhật, 50 bản nháp đủ điều kiện nâng cấp và 5 mã còn thiếu. Lịch Laravel lúc 12 giờ 20 phút giờ Việt Nam thêm 5 xe, cập nhật metadata 36 sản phẩm. Nạp thủ công bổ sung metadata 14 bài. Chạy lại thêm 0 bản và cập nhật 0 dòng. |
+| Đối chiếu MySQL | 55 mã, 55 phiên bản đều là v1, 55 đoạn, 55 bản có metadata, 0 nguồn công khai. Danh mục vẫn có 41 sản phẩm, 126 SKU, 735 đơn vị tồn. |
+| `rag:audit --json` | 0 lỗi đồng bộ. Có 5 xe minh họa, 36 sản phẩm chưa đối chiếu hãng, 24 cảnh báo thiếu bảng cỡ. Chưa nhập tài liệu hãng hoặc cỡ thử vào DB phát triển. |
+| HTTP và giới hạn đọc | Health 200, danh sách quản trị thiếu đăng nhập 401. Đọc công khai `sp-aero-r1/1` và `faq-huy-don/1` trả 404. Tìm Aero R1 Carbon theo slug trong chế độ xem thử có kết quả, tìm công khai trả rỗng. |
+| Truy hồi trên tập phát triển | Ba lượt `rag:evaluate --preview` liên tiếp đạt hạng đầu và Hit@4 là 16/16, trả rỗng đúng 4/4. p95 từng lượt trên máy phát triển là 24,97 ms, 24,67 ms và 25,77 ms. Máy thử riêng đo 9,91 ms một lượt. |
+| Truy hồi chỉ nguồn công khai | `rag:evaluate` đạt 0/16 câu cần nguồn và 4/4 câu cần trả rỗng. Lệnh trả mã lỗi đúng dự kiến khi quản trị viên chưa duyệt nguồn nào. |
+
+**Giới hạn.** Kết quả chỉ đo truy hồi trên 20 câu phát triển. Chưa có số đo từ lúc gửi tin đến khi thấy câu trả lời, kiểm định độc lập B04 hay đánh giá Gemini. Tài liệu giả lập chỉ dùng trong kiểm thử trên MySQL riêng. Việc xác nhận thông số và bảng cỡ chính thức thuộc giai đoạn 2.1B.
+
+## Giai đoạn 2 · 27/12/2026
 
 Nhánh `featurebe/thokhang-khotrithuc` phát triển từ `8a0195c` của `featurebe/thokhang-phienchat`. PHP 8.4.29, PHPUnit 12.5.50 và MySQL 8.4 trong Docker. [Cách chạy và duyệt nguồn](RAG_KNOWLEDGE_BASE.md)
 
-## Kết quả
+### Kết quả
 
 | Kiểm tra | Đã quan sát |
 | --- | --- |
@@ -34,16 +118,20 @@ $test = @('-p', $project, '-f', 'compose.cart-test.yaml')
 try {
     docker compose @test run --rm -T api php vendor/bin/phpunit --filter Knowledge
     if ($LASTEXITCODE) { throw 'Knowledge failed' }
-    docker compose @test run --rm -T api php vendor/bin/phpunit --order-by=random --random-order-seed=2712
+    docker compose @test run --rm -T api php vendor/bin/phpunit
     if ($LASTEXITCODE) { throw 'PHPUnit failed' }
     docker compose @test run --rm -T api php vendor/bin/pint --test
     if ($LASTEXITCODE) { throw 'Pint failed' }
     docker compose @test run --rm -T api php artisan db:seed --class=ShopCatalogSeeder
     if ($LASTEXITCODE) { throw 'ShopCatalogSeeder failed' }
+    docker compose @test run --rm -T api php artisan db:seed --class=ShowroomBikeSeeder
+    if ($LASTEXITCODE) { throw 'ShowroomBikeSeeder failed' }
     1..2 | ForEach-Object {
         docker compose @test run --rm -T api php artisan rag:index
         if ($LASTEXITCODE) { throw 'rag:index failed' }
     }
+    docker compose @test run --rm -T api php artisan rag:audit
+    if ($LASTEXITCODE) { throw 'rag:audit failed' }
     docker compose @test run --rm -T api php artisan rag:evaluate --preview
     if ($LASTEXITCODE) { throw 'rag:evaluate failed' }
 } finally {

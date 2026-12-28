@@ -12,3 +12,7 @@ Artisan::command('inspire', function () {
 Schedule::command('thanh-toan:quet')->everyMinute()->withoutOverlapping();
 Schedule::command('don-hang:het-han')->everyMinute()->withoutOverlapping();
 Schedule::command('mail:recover-stuck')->everyMinute()->withoutOverlapping();
+
+// Đối chiếu cả thay đổi từ SQL, danh mục cha và biến thể. Chạy trực tiếp, không cần worker hay khóa AI.
+Schedule::command('rag:index --catalog --quiet')->everyFiveMinutes()->withoutOverlapping(15)
+    ->onFailure(fn () => logger()->error('Đồng bộ kho RAG chưa hoàn tất. Chạy php artisan rag:audit --json để kiểm tra nguồn.'));

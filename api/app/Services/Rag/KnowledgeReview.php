@@ -3,6 +3,7 @@
 namespace App\Services\Rag;
 
 use App\Models\NguonTriThuc;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -18,7 +19,12 @@ final class KnowledgeReview
             $admin = User::whereKey($actor->getKey())->where('vai_tro', 'admin')
                 ->where('trang_thai_hoat_dong', true)->sharedLock()->first();
             abort_unless($admin, 403);
-            $code = NguonTriThuc::findOrFail($id)->ma_nguon;
+            $target = NguonTriThuc::whereKey($id)->lockForUpdate()->firstOrFail();
+            $code = $target->ma_nguon;
+            if ($publish && $target->ma_san_pham !== null) {
+                // Hai mã khác nhau sau khi đổi slug vẫn thuộc cùng mẫu. Tuần tự hóa việc duyệt theo mẫu.
+                Product::whereKey($target->ma_san_pham)->lockForUpdate()->firstOrFail();
+            }
             $versions = NguonTriThuc::where('ma_nguon', $code)->orderByDesc('phien_ban')
                 ->lockForUpdate()->get();
             $source = $versions->find($id);
@@ -39,11 +45,21 @@ final class KnowledgeReview
                 $matches = false;
             }
             abort_unless($matches, 409, 'Nguồn đã đổi hoặc chỉ mục thiếu. Kiểm tra và nạp lại.');
+            abort_if($source->needsChartReference(), 409, 'Bảng cỡ cần tài liệu hãng đã đối chiếu đúng mẫu.');
 
-            NguonTriThuc::where('ma_nguon', $code)->where('dang_dung', true)
-                ->update(['dang_dung' => false, 'cong_khai' => false]);
+            NguonTriThuc::where('dang_dung', true)->where(function ($query) use ($code, $source) {
+                $query->where('ma_nguon', $code);
+                if ($source->ma_san_pham !== null) {
+                    $query->orWhere(fn ($same) => $same->where('ma_san_pham', $source->ma_san_pham)
+                        ->where('loai', $source->loai));
+                }
+            })->update(['dang_dung' => false, 'cong_khai' => false]);
+            // Khóa hoặc kiểm tra các đoạn có thể kéo dài qua thời điểm hết hạn.
+            // Ném lỗi ngay trong giao dịch để hoàn tác cả việc tắt phiên bản trước.
+            $approvedAt = now('UTC');
+            abort_if($source->het_hieu_luc?->lte($approvedAt), 409, 'Nguồn đã hết hạn trong lúc duyệt.');
             $source->forceFill([
-                'ngay_duyet' => now('UTC'), 'nguoi_duyet' => $admin->getKey(),
+                'ngay_duyet' => $approvedAt, 'nguoi_duyet' => $admin->getKey(),
                 'cong_khai' => true, 'dang_dung' => true,
             ])->save();
 

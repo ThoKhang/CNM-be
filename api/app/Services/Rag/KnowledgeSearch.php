@@ -44,15 +44,7 @@ final class KnowledgeSearch
         // Tách riêng các cụm dễ nhầm như “đổi trả” và “đổi giá”.
         preg_match_all('/\b(?:bao hanh|doi tra|tra hang|doi hang|phi giao hang|phi van chuyen|phi ship|thoi gian giao hang|tra gop|hoan tien|huy don|dia chi|danh gia|khung|kich thuoc khung|di hoc|di lam)\b/', $text, $phrases);
         $scope = static function (Builder $sources) use ($preview, $type, $types, $productId) {
-            $sources->whereIn('loai', $type ? [$type] : $types)->where('ma_san_pham', $productId);
-            if (! $preview) {
-                $sources->published();
-
-                return;
-            }
-            $sources->whereIn('id', NguonTriThuc::selectRaw('MAX(id)')->groupBy('ma_nguon'))
-                ->where(fn ($q) => $q->whereNull('ngay_duyet')->orWhere(fn ($active) => $active->published()))
-                ->where(fn ($q) => $q->whereNull('het_hieu_luc')->orWhere('het_hieu_luc', '>', now()));
+            $sources->whereIn('loai', $type ? [$type] : $types)->where('ma_san_pham', $productId)->readable($preview);
         };
 
         // FULLTEXT giới hạn số vector cần đọc. Đối chiếu từ nguyên vẹn để loại va chạm của feature hashing.
@@ -89,14 +81,17 @@ final class KnowledgeSearch
             $scores[$id] = 1 / (61 + $lexical[$id]) + 1 / (61 + $cosineRank[$id]);
         }
         arsort($scores);
-        $top = array_slice(array_keys($scores), 0, 8);
+        // Giữ toàn bộ tối đa 32 ứng viên đến khi kiểm nguồn và loại trùng. Một tài liệu
+        // dài có thể chiếm cả tám vị trí đầu nhưng chỉ được trả tối đa hai đoạn.
+        $top = array_keys($scores);
         if (! $top) {
             return [];
         }
         $byId = $matches->keyBy('id');
         // Đọc lại sau khi xếp hạng để loại nguồn vừa bị thu hồi.
-        $sources = NguonTriThuc::query()->whereIn('id', $matches->whereIn('id', $top)->pluck('nguon_id'))
-            ->where($scope)->with('chunks')->get()->filter($this->reader->current(...))->keyBy('id');
+        $candidates = NguonTriThuc::query()->whereIn('id', $matches->whereIn('id', $top)->pluck('nguon_id')->unique())
+            ->where($scope)->with('chunks')->get();
+        $sources = $this->reader->confirmed($candidates, $preview)->keyBy('id');
         $seen = $counts = $results = [];
         foreach ($top as $id) {
             $chunk = $byId[$id];
