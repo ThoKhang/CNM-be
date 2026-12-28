@@ -218,9 +218,9 @@ Chạy từ `CNM-be/api` với MySQL thử đã nạp schema nền và migration
 php vendor/bin/phpunit --filter 'DashboardMailReplayTest|QuanTriThanhToanTest|MailEventDispatcherTest'
 ```
 
-### Sáu ca đối chiếu bộ lọc với chatbot · K05
+### Ca đối chiếu bộ lọc với chatbot · K05
 
-Nạp `ShopCatalogSeeder` trên MySQL thử. Từ cùng bộ lọc đã chuẩn hóa, lấy ID SKU của `ProductCatalog::candidateVariants($filters)` trước phân trang. Đối chiếu với ID SKU của chatbot ở bước lọc ứng viên trước xếp hạng. So dưới dạng tập hợp và giữ mã SKU để đọc kết quả giữa các môi trường có ID khác nhau.
+Nạp `ShopCatalogSeeder` và `ShowroomBikeSeeder` trên MySQL thử (41 sản phẩm, 126 SKU). Từ cùng bộ lọc đã chuẩn hóa, lấy ID SKU của `ProductCatalog::candidateVariants($filters)` trước phân trang. Đối chiếu với ID SKU của chatbot ở bước lọc ứng viên trước xếp hạng. So dưới dạng tập hợp và giữ mã SKU để đọc kết quả giữa các môi trường có ID khác nhau.
 
 | Ca | Bộ lọc | SKU dự kiến |
 | --- | --- | --- |
@@ -230,8 +230,10 @@ Nạp `ShopCatalogSeeder` trên MySQL thử. Từ cùng bộ lọc đã chuẩn 
 | Màu và giá ở hai SKU khác nhau | `q=Giant Contend 3`, màu Xanh dương, `gia_den=15000000` | Rỗng |
 | Loại SKU hết hàng | `q=SALS-A-49`, `con_hang=1` | Rỗng |
 | Phụ kiện trong danh mục con | `q=CPC21-B`, `danh_muc[]=phu-kien`, `thuong_hieu[]=camelbak`, `con_hang=1` | `CPC21-B` |
+| Hai biến thể Đi Học 01 | `q=DH01-DEN-`, `danh_muc[]=xe-dap` | `DH01-DEN-M-275`, `DH01-DEN-L-275` |
+| Đi Học 01 còn hàng | `q=DH01-DEN-`, `con_hang=1` | `DH01-DEN-M-275` |
 
-Ca tự kiểm `ProductListingTest::test_rag_handoff_cases_match_product_listing_and_expected_shop_skus` dùng cùng sáu bộ lọc để so API danh sách và truy vấn ứng viên. Còn xác nhận cột kết quả của chatbot với Khang sau khi nối dịch vụ.
+Ca tự kiểm `ProductListingTest::test_rag_handoff_cases_match_product_listing_and_expected_shop_skus` dùng tám bộ lọc để so API danh sách và truy vấn ứng viên. Còn xác nhận cột kết quả của chatbot với Khang sau khi nối dịch vụ.
 
 ### Dữ liệu mẫu bàn giao cho Đức Huy
 

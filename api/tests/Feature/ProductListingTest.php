@@ -6,6 +6,7 @@ use App\Services\ProductCatalog;
 use Database\Seeders\CatalogTaxonomySeeder;
 use Database\Seeders\ProductDemoSeeder;
 use Database\Seeders\ShopCatalogSeeder;
+use Database\Seeders\ShowroomBikeSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -18,11 +19,11 @@ class ProductListingTest extends TestCase
     {
         parent::setUp();
         $this->assertSame('shop_xe_dap_test', DB::connection()->getDatabaseName());
-        $this->seed([CatalogTaxonomySeeder::class, ProductDemoSeeder::class]);
     }
 
     public function test_variant_filters_match_the_same_sku_and_preserve_its_price(): void
     {
+        $this->seed([CatalogTaxonomySeeder::class, ProductDemoSeeder::class]);
         $url = '/api/v1/products?danh_muc=xe-dap&thuong_hieu=velo7&khung=L';
         $this->getJson($url.'&gia_den=7000000')->assertOk()->assertJsonPath('data', []);
         $this->getJson($url.'&con_hang=1')->assertOk()->assertJsonPath('data', []);
@@ -35,6 +36,7 @@ class ProductListingTest extends TestCase
 
     public function test_pagination_and_shared_candidates_use_the_visible_catalog(): void
     {
+        $this->seed([CatalogTaxonomySeeder::class, ProductDemoSeeder::class]);
         DB::table('danh_muc')->where('duong_dan_tinh', 'phu-kien')->update(['trang_thai_hien_thi' => false]);
         $this->getJson('/api/v1/categories')->assertOk()->assertJsonMissing(['duong_dan_tinh' => 'mu-bao-hiem']);
         $this->getJson('/api/v1/brands')->assertOk()->assertJsonMissing(['duong_dan_tinh' => 'velo7-thu-nghiem']);
@@ -53,7 +55,7 @@ class ProductListingTest extends TestCase
 
     public function test_shared_filters_match_the_shop_seed_without_per_item_listing_queries(): void
     {
-        $this->seed(ShopCatalogSeeder::class);
+        $this->seed([CatalogTaxonomySeeder::class, ProductDemoSeeder::class, ShopCatalogSeeder::class]);
         $catalog = require database_path('seeders/data/catalog.php');
         $this->assertSame(36, DB::table('san_pham')->whereIn('duong_dan_tinh', array_keys($catalog))->count());
 
@@ -84,7 +86,9 @@ class ProductListingTest extends TestCase
 
     public function test_rag_handoff_cases_match_product_listing_and_expected_shop_skus(): void
     {
-        $this->seed(ShopCatalogSeeder::class);
+        $this->seed([ShopCatalogSeeder::class, ShowroomBikeSeeder::class]);
+        $this->assertSame(41, DB::table('san_pham')->count());
+        $this->assertSame(126, DB::table('bien_the_san_pham')->count());
         $cases = [
             'Các biến thể cùng sản phẩm' => [
                 ['q' => 'Giant Contend 3', 'danh_muc' => ['xe-dap'], 'thuong_hieu' => ['giant']],
@@ -109,6 +113,14 @@ class ProductListingTest extends TestCase
             'Phụ kiện trong nhánh danh mục con' => [
                 ['q' => 'CPC21-B', 'danh_muc' => ['phu-kien'], 'thuong_hieu' => ['camelbak'], 'con_hang' => true],
                 ['CPC21-B'],
+            ],
+            'Hai SKU Đi Học 01 trong dữ liệu showroom' => [
+                ['q' => 'DH01-DEN-', 'danh_muc' => ['xe-dap']],
+                ['DH01-DEN-M-275', 'DH01-DEN-L-275'],
+            ],
+            'Đi Học 01 chỉ chọn SKU còn hàng' => [
+                ['q' => 'DH01-DEN-', 'con_hang' => true],
+                ['DH01-DEN-M-275'],
             ],
         ];
 
