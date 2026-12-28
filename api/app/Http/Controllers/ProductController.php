@@ -18,7 +18,7 @@ class ProductController extends Controller
             'per_page' => $page->perPage(),
             'total' => $page->total(),
             'last_page' => $page->lastPage(),
-            'bo_loc' => $catalog->filterOptions(),
+            'bo_loc' => $catalog->filterOptions($request->validated('danh_muc', [])),
         ]]);
     }
 

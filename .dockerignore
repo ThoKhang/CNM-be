@@ -8,6 +8,8 @@
 !api/bootstrap/**
 !api/config/**
 !api/database/**/*.php
+!api/database/seeders/data/images.csv
+!api/database/seeders/data/legacy-images.txt
 !api/public/**
 !api/routes/**
 !api/resources/**

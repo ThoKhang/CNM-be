@@ -110,16 +110,20 @@ class ProductCatalog
         return $query;
     }
 
-    public function filterOptions(): array
+    public function filterOptions(array $categories = []): array
     {
         $columns = ['mau' => 'mau_sac', 'khung' => 'kich_thuoc_khung', 'banh' => 'kich_thuoc_banh'];
+        // Keep alternatives available when a colour or size is already selected.
+        $products = $this->filterProducts(['danh_muc' => $categories])->select('ma_san_pham', 'ma_thuong_hieu');
         $variants = ProductVariant::query()->where('trang_thai_ban', true)
-            ->whereIn('ma_san_pham', $this->visible()->select('ma_san_pham'))
-            ->distinct()->get(array_values($columns));
+            ->joinSub($products, 'listed', 'listed.ma_san_pham', '=', 'bien_the_san_pham.ma_san_pham')
+            ->distinct()->get([...array_values($columns), 'listed.ma_thuong_hieu']);
 
         return array_map(fn (string $column) => $variants->pluck($column)
             ->filter(fn ($value) => $value !== null && $value !== '' && $value !== 'khong_ap_dung')
-            ->unique()->sort()->values()->all(), $columns);
+            ->unique()->sort()->values()->all(), $columns) + [
+                'ma_thuong_hieu' => $variants->pluck('ma_thuong_hieu')->unique()->map(fn ($id) => (string) $id)->values()->all(),
+            ];
     }
 
     public function find(string $slug, bool $withDetails = true): Product
@@ -141,9 +145,14 @@ class ProductCatalog
             ->orderByDesc('noi_bat')->orderBy('ma_san_pham')->limit(4)->get();
     }
 
-    public function homeProducts(string $group, ?string $category = null): Collection
+    public function homeBikes(): Builder
     {
-        $query = $this->visible();
+        return $this->filterProducts(['danh_muc' => ['xe-dap']]);
+    }
+
+    public function homeProducts(string $group, ?string $category = null, array $exclude = []): Collection
+    {
+        $query = $this->homeBikes()->whereNotIn('san_pham.ma_san_pham', $exclude);
         if ($category !== null) {
             $query->where('ma_danh_muc', $category);
         }
@@ -168,10 +177,5 @@ class ProductCatalog
             'variants' => fn ($variants) => $variants->where('trang_thai_ban', true)
                 ->orderBy('gia_ban')->orderBy('ma_bien_the'),
         ])->orderBy('san_pham.ma_san_pham')->limit(4)->get();
-    }
-
-    public function homeCategoryIds(): Builder
-    {
-        return $this->visible()->select('ma_danh_muc');
     }
 }

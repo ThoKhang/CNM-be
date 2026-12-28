@@ -6,71 +6,69 @@ Mở [công việc chi tiết của từng thành viên](11-cong-viec-tung-thanh
 
 <a id="kiem-tra-lai"></a>
 
-## Việc cần sửa sau PR #18 ngày 27/12/2026
+## Việc cần sửa sau kiểm tra ngày 29/12/2026
 
-**Mở tên mình ở bảng dưới để xem tệp cần sửa và cách kiểm tra.** Mỗi người ghi kết quả vào phiếu của mình tại repo đã làm. Giữ nguyên các mốc của [kế hoạch chung](03-ke-hoach-23-ngay.md). Bảng này thay phần phân công xử lý lỗi ngày 25/12. Các phiếu cá nhân vẫn lưu kết quả cũ.
+**Bản kiểm tra ngày 29/12/2026** · FE [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) và BE [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) trùng `develop` trên GitHub khi đối chiếu. Frontend build thành công, lint không cảnh báo và 139/139 test đạt. Backend đạt 644/644 test, 7.224 lần xác nhận và 268 tệp qua Pint trên cơ sở dữ liệu thử riêng.
 
-**Cách đọc mã việc.** Ví dụ `BE-MH-T4` là bài kiểm tra số 4 của Phạm Minh Huy ở backend. Tìm nguyên mã trong phiếu để xem yêu cầu. `H01-10` là mục nghiệm thu chung trong [bảng kiểm](07-bang-kiem-yeu-cau.md#kiem-thu-h01). Một bài kiểm tra cá nhân đạt chưa đủ để đánh dấu xong cả mục chung.
+**Kết luận** · Có thể tiếp tục ghép và trình diễn luồng đặt đơn từ giỏ trên dữ liệu thử. Đề xuất giữ ở `develop` đến khi xử lý xong đổi tài khoản lúc đặt đơn, nút thanh toán mặc định, đối soát thu và hoàn, dữ liệu quản trị cùng hàng đợi thư. Tư vấn thật còn thiếu câu trả lời có nguồn.
 
-**Cách theo dõi một thư.** Khi có sự kiện, hệ thống ghi nhận yêu cầu gửi và đưa tác vụ vào hàng đợi. Worker là tiến trình lấy tác vụ ra xử lý. Scheduler chạy các lệnh theo lịch. Khi kiểm thử, đối chiếu cùng mã sự kiện từ lúc ghi nhận đến lịch sử gửi và hộp thư thử. Nếu tác vụ chưa vào hàng đợi, cần kiểm tra bước đưa tác vụ vào hàng đợi trước khi kiểm tra worker.
+**Cách đọc kết quả** · Các ca trình duyệt về tài khoản, đơn và SMTP cục bộ được chạy sau 9 PR ở FE `aa4b193` và BE `bc2e99c`. Sau hai bản sửa, đã kiểm tra lại trang chủ, bộ lọc, ảnh và bộ test tự động. Các ca còn mở cần thử lại sau khi sửa. Chưa có giao dịch Stripe Sandbox mới, bộ tám thư Mailtrap hay kiểm định B04 độc lập trong đợt này.
 
-| Phụ trách | Việc tiếp theo | Bàn giao cho ai và khi nào đạt |
-| --- | --- | --- |
-| [Phạm Minh Huy](bao-cao/pham-minh-huy.md#sau-pr-18) | **Ưu tiên cao** · Khôi phục lượt gửi bị mất lúc hàng đợi lỗi. Kiểm tra lại phiên đơn hàng | Châu và Khang nhận hai ca tự phục hồi. Cùng Công Huy xác nhận phiên cũ hết hiệu lực |
-| [Trần Công Huy](bao-cao/tran-cong-huy.md#sau-pr-18) | **Ưu tiên cao** · Sửa middleware hai nhóm đơn. Ghép bốn thư trạng thái đơn | Minh Huy kiểm quyền. Châu kiểm từng mã lịch sử, Đức Huy kiểm kho |
-| [Trương Ngọc Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) | Triển khai bộ gửi một lượt, ghi lịch sử và kiểm Mailtrap Sandbox | Minh Huy nhận kết quả phân loại lỗi. Nhóm đối chiếu đủ tám loại thư, mỗi lượt một dòng lịch sử |
-| [Trần Văn Thọ Khang](bao-cao/tran-van-tho-khang.md#sau-pr-18) | Sửa Docker kiểm thử, cấu hình worker và kiểm tra scheduler | Mọi người chạy được PHPUnit từ bản sạch. Huỳnh kiểm lại quy trình độc lập |
-| [Lê Duy Quốc](bao-cao/le-duy-quoc.md#sau-pr-18) | Ghép thư thu tiền và hoàn tiền từ thông báo đã ghi | Châu nhận hai mã thông báo. Phát lại vẫn chỉ có một thư cho mỗi kết quả |
-| [Nguyễn Huỳnh](bao-cao/nguyen-huynh.md#sau-pr-18) | Kiểm tra chéo Docker với Khang và đối chiếu thống kê | Đối chiếu số đơn, thu và hoàn trước và sau phát lại. Ghi rõ nếu dashboard chưa có API |
-| [Trương Đức Huy](bao-cao/truong-duc-huy.md#sau-pr-18) | Đối chiếu giữ và trả kho với Công Huy | Cung cấp SKU, số trước và sau, lịch sử kho khi gửi lại thông báo và khi hủy lặp |
+[Đối chiếu kết quả từng phần](11-cong-viec-tung-thanh-vien.md#ra-soat-2912) · [Lệnh kiểm tra](#chay-lai)
+
+| Thành viên và phiếu chi tiết | Việc ưu tiên | Điều kiện kiểm lại | Mốc phối hợp dự kiến |
+| --- | --- | --- | --- |
+| **Trần Công Huy**<br>[FE](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-cong-huy.md#hien-tai) · [BE](bao-cao/tran-cong-huy.md#hien-tai) | Tách đơn chờ theo chủ và sửa nút thanh toán. Nối mua ngay, hủy, mua lại và quản trị đơn. | A lấy lại đúng một đơn, B không thấy gợi ý. Admin đọc cùng mã. Hủy lặp chỉ hoàn kho và phát thư một lần. | 30/12 · đơn, 02/01 · thư |
+| **Phạm Minh Huy**<br>[FE](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/pham-minh-huy.md#hien-tai) · [BE](bao-cao/pham-minh-huy.md#hien-tai) | Kiểm tra phiên khi đổi tài khoản với Công Huy, kiểm tra worker với Khang và kết quả gửi với Châu. | Hai tab mất quyền khi khóa. Đổi tài khoản không còn dữ liệu riêng, gửi lặp chỉ có một thư thành công. | 30/12 · phiên, 02/01 · thư |
+| **Lê Duy Quốc**<br>[FE](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/le-duy-quoc.md#hien-tai) · [BE](bao-cao/le-duy-quoc.md#hien-tai) | Dùng chung chế độ API với Công Huy. Thử hai tab, tiền đến muộn, thu và hoàn trên Stripe Sandbox. | Mở thanh toán được khi bỏ biến cấu hình. Một thu, một hoàn, phát lại không đổi số tiền. | 30/12 · thu và hoàn |
+| **Trương Đức Huy**<br>[FE](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-duc-huy.md#hien-tai) · [BE](bao-cao/truong-duc-huy.md#hien-tai) | Ánh xạ ảnh đã xác minh theo SKU. Nối quản trị ảnh, tồn và thay chỗ ghi sổ kho riêng cùng Công Huy. | Hai màu có ảnh đúng. Hai khách mua SKU cuối chỉ một bên giữ được. Hủy lặp trả đúng một lần. | 30/12 · ảnh và kho |
+| **Nguyễn Huỳnh**<br>[FE](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/nguyen-huynh.md#hien-tai) · [BE](bao-cao/nguyen-huynh.md#hien-tai) | Kiểm tra lọc khi đổi điều kiện liên tục, so 13 chỉ số A02 với Quốc. Giao truy vấn SKU cho Khang. | Từng kết quả khớp một SKU. Kỳ thu và kỳ hoàn khớp dữ liệu gốc, không tăng khi nhận lặp. | 30/12 · lọc, 31/12 · số liệu |
+| **Trương Ngọc Châu**<br>[FE](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-ngoc-chau.md#hien-tai) · [BE](bao-cao/truong-ngoc-chau.md#hien-tai) | Nối hồ sơ, đánh giá và lịch sử thư. Nhận bản thảo của từng người và lập bảng tám thư. | Mỗi dòng đã giao chỉ được đánh giá một lần. Có kết quả từng lần gửi và PDF mở được. | 31/12 · bản thảo, 02/01 · thư |
+| **Trần Văn Thọ Khang**<br>[FE](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-van-tho-khang.md#hien-tai) · [BE](bao-cao/tran-van-tho-khang.md#hien-tai) | Bổ sung worker, nối chat thật, duyệt nguồn cùng Đức Huy và Châu, kiểm thử đóng gói. | Hàng đợi chạy tự động, tư vấn có nguồn, nhân viên nhận được phiên, B04 có kết quả độc lập. | 31/12 · tích hợp, 04/01 · B04 |
 
 ### Thứ tự ghép và mốc kiểm tra
 
-1. **Làm song song ngay.** Khang sửa thư mục mẫu email trong Docker thử. Minh Huy viết ca tái hiện mất lượt. Công Huy thêm hai ca khóa phiên trước khi sửa route. Châu thử bộ gửi giả theo [hợp đồng H01-10](08-hop-dong-api.md#loi-gui-mail). Quốc chuẩn bị thông báo thu và hoàn đã khử dữ liệu cá nhân.
-2. **Trước buổi ghép ngày 29–30/12.** Đối chiếu nhật ký A14, thống nhất khóa sự kiện và một nơi duy nhất đăng ký từng loại thư. Chạy worker trên dữ liệu thử sau khi bộ gửi đã đăng ký được trong Laravel. Huỳnh và Đức Huy kiểm số liệu và kho. Nếu API hoặc môi trường chưa có, ghi rõ phần chờ.
-3. **Ngày 02/01/2027.** Châu đối chiếu tám thư trong Mailtrap Sandbox. Minh Huy kiểm lỗi tạm, mất phản hồi, mất tác vụ và phiên. Công Huy, Quốc xác nhận cùng một đơn từ React tới MySQL. Khang tổng hợp kết quả. Xem [bảng kiểm H01](07-bang-kiem-yeu-cau.md#kiem-thu-h01).
-4. **Bàn giao chung.** Gửi bản đầu cho Châu trước 31/12, đo B04 ngày 04/01, bổ sung bằng chứng trước 05/01, duyệt chéo 06/01 và chốt bộ nộp 07/01. Khang xác nhận hạn và kênh nộp theo B01.
-
-### Mốc đối chiếu khi chạy lại
-
-- **BE** · [PR #18](https://github.com/ThoKhang/CNM-be/pull/18), `develop` tại `170ac29` và `main` tại `f53af13` có cùng nội dung khi kiểm tra. 7/7 ca mới đạt, 71 lần xác nhận. Tám tệp PHP mới qua Pint. Chưa thử gửi SMTP thật.
-- **Bộ tích hợp** · Docker nguyên trạng đạt 342/346, 4 lỗi thiếu view. Chép `api/resources` riêng vào container thử rồi chạy lại đạt 346/346. Các lỗi tạo dữ liệu 4 + 6 + 48 ngày 25/12 đã hết. Bốn tệp Pint còn lỗi được chia ở phiếu Minh Huy, Công Huy và Quốc.
-- **Ngoài 346 ca** · Đã tái hiện mất tác vụ ở lần đầu và lần thử lại. Bộ kiểm tra phiên mở rộng tạm thời đạt 14/16, hai đường dẫn đơn hàng giữ phiên cũ. Chưa đánh dấu đạt các mục này.
-- **FE** · `0509d6d` đã khôi phục giao diện, lint và build đạt, 73/73 test đạt. Giỏ đã nối API, trang kiểm tra đơn còn thiếu thao tác tạo đơn. Xem [phân công từng người](11-cong-viec-tung-thanh-vien.md).
+1. **29–30/12/2026** · Dùng chung mã đơn để kiểm tra từ giỏ, địa chỉ, báo giá, đặt đơn, đổi phiên đến thanh toán. Tách đơn hủy và đơn giao thành hai kịch bản. Đối chiếu sổ kho, khoản thu, khoản hoàn và thư.
+2. **31/12/2026** · Mỗi người gửi bản thảo cùng bằng chứng cho Châu. Khang tập hợp phiên bản, thử demo và ghi rõ màn hình nào còn dùng dữ liệu mẫu.
+3. **02/01/2027** · Châu cùng Minh Huy, Công Huy, Quốc và Khang đối chiếu tám thư trên Mailtrap Sandbox. **04/01** · Khang báo cáo B04 trên bộ câu hỏi độc lập do Đức Huy và Châu giữ.
+4. **Trước 05/01** · Hoàn tất tự kiểm và minh chứng. **06/01** · Duyệt chéo. **07/01** · Chốt bộ nộp nội bộ. Đối chiếu lịch chính thức của giảng viên trước khi nộp.
 
 <a id="chay-lai"></a>
 
 ### Cách chạy lại trên Docker thử
 
-Từ thư mục `CNM-be`, mở PowerShell với Docker Desktop đang chạy. Đặt tên project riêng nếu chạy nhiều nhánh trên cùng máy. Tệp `compose.cart-test.yaml` dùng MySQL tạm trên bộ nhớ. Dùng cùng cửa sổ PowerShell để giữ biến `$kiemThu`.
-
-```powershell
-$kiemThu = @('-p', 'cnm-kiem-thu-pr18', '-f', 'compose.cart-test.yaml')
-docker compose @kiemThu run --rm --build -T api php vendor/bin/phpunit --filter MailEventDispatcherTest
-docker compose @kiemThu run --rm -T api php vendor/bin/phpunit --filter AuthSessionTest
-docker compose @kiemThu run --rm -T api php vendor/bin/phpunit --filter 'EmailVerificationTest|PasswordManagementTest'
-docker compose @kiemThu run --rm -T api php vendor/bin/phpunit --order-by=random --random-order-seed=2712
-docker compose @kiemThu run --rm -T api php vendor/bin/pint --test
-git diff --check
-```
-
-Lưu số đạt, lỗi, bỏ qua và các dòng lỗi đã che dữ liệu. Nếu số ca tăng sau khi bổ sung test, đối chiếu tên các ca mới với PR. Kết quả PHPUnit dùng hàng đợi giả chưa chứng minh worker đã xử lý việc. Xem [cách kiểm tra hàng đợi thật](bao-cao/pham-minh-huy.md#sau-pr-18) và [cách kiểm tra tiến trình](bao-cao/tran-van-tho-khang.md#sau-pr-18).
-
-Dọn riêng môi trường thử sau khi đã lưu bằng chứng. Dữ liệu MySQL tạm sẽ mất khi dừng container.
-
-```powershell
-docker compose @kiemThu down
-```
-
-Nếu dùng Docker development, [chuẩn bị DB thử riêng](10-cai-dat-mysql.md#db-riêng-cho-kiểm-thử-có-dữ-liệu) trước khi chạy PHPUnit. Một số ca giỏ và đơn cần `CART_MYSQL_TESTS=1` trong bộ tích hợp ở trên.
-
-Từ `CNM/web`, dùng Node.js 24. Khi mới tải mã hoặc lockfile thay đổi, chạy `npm.cmd ci` trước.
+**Giao diện** · Từ `CNM/web` với Node 24 và các gói đã cài theo lockfile, chạy lần lượt các lệnh bên dưới. Với bản sao mới, chạy `npm.cmd ci` trước.
 
 ```powershell
 npm.cmd run lint
 npm.cmd test
 npm.cmd run build
 ```
+
+**Máy chủ** · Từ `CNM-be` mở PowerShell với Docker đang chạy. Dùng tên dự án Compose riêng, DB MySQL tạm trong bộ nhớ và tài khoản thử. Lệnh kiểm tra tên DB và người dùng trước khi chạy PHPUnit. Kết thúc phiên sẽ dọn các container thử. Giữ Compose phát triển riêng.
+
+```powershell
+$kiemThu = @('-p', 'cnm-docs29-check', '-f', 'compose.cart-test.yaml')
+$matKhauCu = $env:DB_TEST_PASSWORD
+try {
+    docker compose @kiemThu up -d --wait db
+    if ($LASTEXITCODE -ne 0) { throw 'DB thử chưa sẵn sàng' }
+    $db = 'SELECT DATABASE(), CURRENT_USER();' | docker compose @kiemThu exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -N -u$MYSQL_USER $MYSQL_DATABASE'
+    if ($LASTEXITCODE -ne 0 -or $db -notmatch 'shop_xe_dap_test\s+shop_test@') { throw 'Dừng vì sai DB hoặc tài khoản thử' }
+    $env:DB_TEST_PASSWORD = (docker compose @kiemThu config --format json | ConvertFrom-Json).services.db.environment.MYSQL_PASSWORD
+    docker compose @kiemThu run --rm --build -T --no-deps -e DB_TEST_PASSWORD api sh -ec 'cp /source/.env.testing.example .env.testing && php vendor/bin/pint --test && php vendor/bin/phpunit --colors=never'
+    if ($LASTEXITCODE -ne 0) { throw 'Cần kiểm tra log Pint và PHPUnit' }
+} finally {
+    $env:DB_TEST_PASSWORD = $matKhauCu
+    docker compose @kiemThu down
+}
+```
+
+Để chạy riêng từng phần, thêm `--filter CheckoutOrderTest` sau `--colors=never` trong lệnh trên. Có thể đổi tên bộ test thành `ProductImageSeederTest`, `HomeCatalogTest`, `ProductListingTest`, `MailEventDispatcherTest` hoặc `DashboardMailReplayTest`. Chạy lại toàn bộ trước khi bàn giao.
+
+**Khi máy đã có sản phẩm nhưng thiếu ảnh** · Kiểm tra đúng DB phát triển và sao lưu trước khi nạp. Từ `CNM-be` chạy `docker compose exec api php artisan db:seed --class=ProductImageSeeder` trên DB thử đã có sản phẩm. Không cần khởi tạo lại DB hay xóa volume. Với bộ 36 sản phẩm danh mục và 5 xe demo, kiểm tra 179 ảnh danh mục cộng 5 ảnh demo, đúng 41 bìa. Nếu dữ liệu nền khác, so theo từng slug. Thử nạp lại trên bản sao và xác nhận không tăng số ảnh.
+
+**Kiểm tra tích hợp trên DB phát triển riêng** · Dùng hai khách A, B và một quản trị viên thử. Thêm xe 14.990.000 đ, chọn địa chỉ và đối chiếu phí 30.000 đ, tổng 15.020.000 đ nếu dùng đúng bộ mẫu. Sau khi BE tạo đơn, mô phỏng mất phản hồi trên trình duyệt. Đổi sang B trên cùng tab, về A và tra lại. Kiểm tra nút thanh toán cả khi bỏ biến chế độ. Chọn nhánh hủy để kiểm tồn 4 → 3 → 4 và nhánh riêng để đối soát tiền cùng thư thử.
 
 ### Ghi kết quả để người khác kiểm lại
 

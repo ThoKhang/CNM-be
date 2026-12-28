@@ -34,6 +34,20 @@ class ProductListingTest extends TestCase
             ->assertJsonCount(1, 'data.0.bien_the')->assertJsonPath('data.0.bien_the.0.ma_bien_the', '102');
     }
 
+    public function test_filters_only_offer_variants_and_brands_from_the_selected_category(): void
+    {
+        $this->seed(ShopCatalogSeeder::class);
+        $road = $this->getJson('/api/v1/products?danh_muc=duong-truong')->assertOk()->json('meta.bo_loc');
+        $bottles = $this->getJson('/api/v1/products?danh_muc=binh-nuoc')->assertOk()->json('meta.bo_loc');
+        $this->assertSame(['700C'], $road['banh']);
+        $this->assertContains('M', $road['khung']);
+        $this->assertNotEmpty($road['ma_thuong_hieu']);
+        $this->assertNotEmpty($bottles['ma_thuong_hieu']);
+        $this->assertEmpty(array_intersect($road['ma_thuong_hieu'], $bottles['ma_thuong_hieu']));
+        $this->assertSame([], $bottles['banh']);
+        $this->assertSame([], $bottles['khung']);
+    }
+
     public function test_pagination_and_shared_candidates_use_the_visible_catalog(): void
     {
         $this->seed([CatalogTaxonomySeeder::class, ProductDemoSeeder::class]);
