@@ -17,6 +17,8 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 
 ## 2. Danh sách API và người chịu trách nhiệm
 
+**Chat · cập nhật 27/12/2026** · [5 API phiên và tin nhắn phía khách](chat/CHAT_API_DOCUMENTATION.md) đã có trên nhánh `featurebe/thokhang-phienchat`. Hiện POST tin trả tin người dùng đã lưu. Nhận phản hồi bot, sửa tiêu chí, chuyển nhân viên và các route quản trị bên dưới là kế hoạch tiếp theo.
+
 | Người | Nhóm | Đường dẫn đề xuất và dữ liệu trao đổi |
 | --- | --- | --- |
 | MH | Nền, đăng nhập | `GET /health`, `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`. Login nhận `dinh_danh, mat_khau`. Trả hồ sơ công khai trong phiên và vai trò |

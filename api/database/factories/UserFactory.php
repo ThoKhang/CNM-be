@@ -23,6 +23,7 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        // Thời điểm xác thực của tài khoản thử không được sớm hơn lúc tạo.
         $createdAt = now();
 
         return [

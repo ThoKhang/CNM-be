@@ -10,9 +10,12 @@ use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\CatalogTaxonomyController;
+use App\Http\Controllers\ChatMessageController;
+use App\Http\Controllers\ChatSessionController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
@@ -22,12 +25,16 @@ use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
 use App\Http\Controllers\ThanhToan\StripeWebhookController;
 use App\Http\Controllers\ThanhToan\ThanhToanController;
 use App\Http\Middleware\EnsureCartCustomer;
+use App\Http\Middleware\EnsureChatCustomer;
 use App\Http\Middleware\EnsureOrderAccess;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::get('/health', HealthController::class)->name('health');
+Route::get('/chat/knowledge/{code}/{version}', [KnowledgeController::class, 'show'])
+    ->where(['code' => '[a-z0-9-]{1,100}', 'version' => '[1-9][0-9]{0,9}'])
+    ->middleware('throttle:60,1,knowledge-read-')->name('chat.knowledge.show');
 Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
 Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
 Route::get('/products', [ProductController::class, 'index']);
@@ -46,6 +53,23 @@ Route::post('/auth/login', [AuthSessionController::class, 'login'])
 
 // Stripe xác thực bằng chữ ký trên raw body.
 Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+
+// Cả khách và người đăng nhập đều cần phiên web, kể cả khi gọi qua Postman.
+Route::prefix('chat/sessions')->name('chat.')
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware(['web', EnsureChatCustomer::class])
+    ->where(['id' => '[1-9][0-9]{0,19}'])
+    ->group(function (): void {
+        Route::post('/', [ChatSessionController::class, 'store'])
+            ->middleware('throttle:10,1,chat-create-')->name('sessions.store');
+        Route::post('/{id}/messages', [ChatMessageController::class, 'store'])
+            ->middleware('throttle:chat-messages')->name('messages.store');
+        Route::middleware('throttle:120,1,chat-read-')->group(function (): void {
+            Route::get('/', [ChatSessionController::class, 'index'])->name('sessions.index');
+            Route::get('/{id}', [ChatSessionController::class, 'show'])->name('sessions.show');
+            Route::get('/{id}/messages', [ChatMessageController::class, 'index'])->name('messages.index');
+        });
+    });
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class, EnsureOrderAccess::class])->group(function (): void {
     Route::post('/checkout/quote', [OrderController::class, 'quote'])->name('orders.quote');
@@ -88,6 +112,13 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::controller(KnowledgeController::class)->prefix('knowledge')->name('knowledge.')
+            ->middleware('can:review-knowledge')->where(['id' => '[1-9][0-9]{0,19}'])->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{id}', 'preview')->name('preview');
+                Route::post('/{id}/{action}', 'decide')->whereIn('action', ['publish', 'revoke'])
+                    ->middleware('throttle:30,1,knowledge-review-')->name('decide');
+            });
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])
             ->where('id', '[1-9][0-9]{0,19}');

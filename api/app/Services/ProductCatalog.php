@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductCatalog
 {
-    private function visible(): Builder
+    public function visible(): Builder
     {
         // Start at visible roots. Hidden ancestors and disconnected cycles cannot be reached.
         return Product::query()->where('trang_thai_ban', true)
