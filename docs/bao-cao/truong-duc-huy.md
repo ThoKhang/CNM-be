@@ -426,3 +426,58 @@ Toàn bộ `php artisan test` trên DB thử đã seed có 72 đạt, 74 lỗi t
 | --- | --- | --- | --- |
 | Trương Đức Huy | — | — | Chưa tự xác nhận |
 | Trần Công Huy | — | — | Chưa duyệt |
+
+
+## BE-DH-3 · Catalog JPG cho K06 và A08
+
+Trên Docker local, chạy từ CNM-be sau migration. Máy có đủ 36 mẫu chỉ chạy lệnh thứ hai.
+
+```powershell
+docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
+docker compose exec api php artisan db:seed --class=ProductImageSeeder
+```
+
+179 JPEG cho 36 mẫu trong `api/public/catalog/{slug}/{slug}_imgN.jpg`. img1 là toàn cảnh, sau đó là góc khác và chi tiết. Đánh số liên tục từ 1. Khi bổ sung hãy cập nhật [danh sách nguồn, thứ tự và SHA-256](../../api/database/seeders/data/images.csv). Seeder đọc file trong repo, kiểm tra hash rồi đồng bộ trong transaction. Giữ bản sao bảng hinh_anh_san_pham trước khi chuyển bộ. Chỉ những đường dẫn thuộc danh sách legacy-images.txt mới được thay thế hoặc loại bỏ. Ảnh cũ gắn SKU thiếu ánh xạ sẽ khiến giao dịch dừng. Chạy lại phục hồi ảnh seed bị xóa nếu còn trong danh sách.
+
+Giới hạn khi chuyển bộ cũ: JPEG trùng đường dẫn được giữ theo vị trí, nên ID có thể đại diện nội dung mới. Ảnh bìa cũ ở vị trí mặc định được coi là lựa chọn của seed. Hai ảnh Domane số 2 và 5 trùng byte. Bộ ảnh dùng theo thư mục do người cung cấp phân loại.
+
+MySQL local có 42 sản phẩm, 127 SKU. Từ 140 ảnh catalog lên 179, giữ 7 ảnh ngoài bộ. Chạy hai lần cho kết quả giống nhau. HTTP và kiểm tra byte đạt 179/179. Gallery và zoom đạt 10 mẫu ở 1280 và 390 px. PHPUnit MySQL riêng đạt 598 test, 6735 assertions với image dev. Pint đạt 4 file. FE build, lint và 127 test đạt.
+
+| Sản phẩm | Nguồn | Repo | DB | HTTP 200 |
+|---|---:|---:|---:|---:|
+| CamelBak Podium 24oz | 4 | 4 | 4 | 4 |
+| CamelBak Podium Chill 21oz | 4 | 4 | 4 | 4 |
+| CamelBak Podium Dirt Series 21oz | 4 | 4 | 4 | 4 |
+| Cannondale Quick 3 | 8 | 8 | 8 | 8 |
+| Cannondale Topstone 4 | 6 | 6 | 6 | 6 |
+| Cannondale Trail 5 | 6 | 6 | 6 | 6 |
+| Giant Contend 3 | 5 | 5 | 5 | 5 |
+| Giant Defy Advanced 2 | 3 | 3 | 3 | 3 |
+| Giant Escape 3 | 7 | 7 | 7 | 7 |
+| Giant FastRoad AR 2 | 6 | 6 | 6 | 6 |
+| Giant Fathom 2 | 3 | 3 | 3 | 3 |
+| Giant Revolt 2 | 3 | 3 | 3 | 3 |
+| Giant Revolt Advanced 2 | 5 | 5 | 5 | 5 |
+| Giant Revolt X Advanced Pro 2 | 9 | 9 | 9 | 9 |
+| Giant Roam 2 Disc | 11 | 11 | 11 | 11 |
+| Giant Stance | 8 | 8 | 8 | 8 |
+| Giant Talon 2 | 6 | 6 | 6 | 6 |
+| Giant TCR Advanced 2 KOM | 7 | 7 | 7 | 7 |
+| Giro Fixture Mips II | 4 | 4 | 4 | 4 |
+| Giro Register Mips II | 4 | 4 | 4 | 4 |
+| Giro Syntax Mips | 4 | 4 | 4 | 4 |
+| Lezyne Hecto Drive 500XL | 2 | 2 | 2 | 2 |
+| Lezyne KTV Drive Pro+ Rear | 3 | 3 | 3 | 3 |
+| Lezyne Lite Drive 1200+ | 3 | 3 | 3 | 3 |
+| Lezyne Macro Floor Drive ABS | 4 | 4 | 4 | 4 |
+| Lezyne Pocket Drive | 4 | 4 | 4 | 4 |
+| Lezyne Pressure Drive | 4 | 4 | 4 | 4 |
+| Specialized Allez Sport | 3 | 3 | 3 | 3 |
+| Specialized Diverge E5 | 3 | 3 | 3 | 3 |
+| Specialized Rockhopper Sport 29 | 4 | 4 | 4 | 4 |
+| Specialized Sirrus 2.0 | 4 | 4 | 4 | 4 |
+| Specialized Tarmac SL8 Comp | 5 | 5 | 5 | 5 |
+| Trek Checkpoint ALR 5 Gen 3 | 4 | 4 | 4 | 4 |
+| Trek Domane AL 2 Gen 4 | 5 | 5 | 5 | 5 |
+| Trek FX 2 Gen 4 | 5 | 5 | 5 | 5 |
+| Trek Marlin 5 Gen 3 | 9 | 9 | 9 | 9 |

@@ -11,7 +11,7 @@ class AdminProductImageResource extends JsonResource
     public function toArray(Request $request): array
     {
         $path = $this->getRawOriginal('duong_dan_anh');
-        $public = Str::startsWith($path, ['/images/', '/storage/'])
+        $public = Str::startsWith($path, ['/images/', '/storage/', '/catalog/'])
             || ! Str::startsWith($path, ['/', '\\']) && ! str_contains($path, ':');
 
         return [
