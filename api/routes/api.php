@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AdminTaxonomyController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\AuthSessionController;
+use App\Http\Controllers\CatalogTaxonomyController;
 use App\Http\Controllers\ChatMessageController;
 use App\Http\Controllers\ChatSessionController;
 use App\Http\Controllers\DiaChiController;
@@ -31,6 +35,12 @@ Route::get('/health', HealthController::class)->name('health');
 Route::get('/chat/knowledge/{code}/{version}', [KnowledgeController::class, 'show'])
     ->where(['code' => '[a-z0-9-]{1,100}', 'version' => '[1-9][0-9]{0,9}'])
     ->middleware('throttle:60,1,knowledge-read-')->name('chat.knowledge.show');
+Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
+Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/catalog-logos/{name}', [AdminTaxonomyController::class, 'logo'])
+    ->where('name', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)')->name('catalog-logos.show');
+
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
 Route::post('/auth/verify', [EmailVerificationController::class, 'verify'])->name('auth.verify');
 Route::post('/auth/resend', [EmailVerificationController::class, 'resend'])->name('auth.resend');
@@ -109,6 +119,18 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                 Route::post('/{id}/{action}', 'decide')->whereIn('action', ['publish', 'revoke'])
                     ->middleware('throttle:30,1,knowledge-review-')->name('decide');
             });
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])
+            ->where('id', '[1-9][0-9]{0,19}');
+        Route::controller(AdminTaxonomyController::class)
+            ->where(['kind' => 'categories|brands', 'id' => '[1-9][0-9]{0,19}'])->group(function () {
+                Route::get('/{kind}', 'index');
+                Route::post('/{kind}', 'store');
+                Route::get('/{kind}/{id}', 'show');
+                Route::patch('/{kind}/{id}', 'update');
+                Route::delete('/{kind}/{id}', 'destroy');
+            });
+
         Route::middleware(EnsureOrderAccess::class.':admin')->group(function (): void {
             Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
@@ -128,6 +150,16 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                 Route::get('/{product}', 'show')->name('show');
                 Route::patch('/{product}', 'update')->name('update');
                 Route::delete('/{product}', 'destroy')->name('destroy');
+
+                Route::controller(ProductImageController::class)
+                    ->prefix('{product}/images')->name('images.')
+                    ->where(['image' => '[1-9][0-9]{0,19}'])->group(function () {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store');
+                        Route::get('/{image}', 'show')->name('show');
+                        Route::patch('/{image}', 'update')->name('update');
+                        Route::delete('/{image}', 'destroy')->name('destroy');
+                    });
 
                 Route::controller(ProductVariantController::class)->scopeBindings()
                     ->prefix('{product}/variants')->name('variants.')

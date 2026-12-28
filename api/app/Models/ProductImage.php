@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
@@ -24,6 +26,18 @@ class ProductImage extends Model
     protected function casts(): array
     {
         return ['ma_san_pham' => 'string', 'ma_bien_the' => 'string', 'la_anh_chinh' => 'boolean', 'thu_tu_hien_thi' => 'integer'];
+    }
+
+    // K06 và quản trị dùng cùng URL. Ảnh seed /images/ vẫn do frontend phục vụ.
+    protected function duongDanAnh(): Attribute
+    {
+        return Attribute::get(function (?string $path) {
+            if (! str_starts_with($path ?? '', '/storage/products/')) {
+                return $path;
+            }
+
+            return url(Storage::disk('public')->url(substr($path, strlen('/storage/'))));
+        });
     }
 
     public function product(): BelongsTo

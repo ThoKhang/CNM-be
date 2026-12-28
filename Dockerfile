@@ -5,6 +5,12 @@ RUN docker-php-ext-install -j"$(nproc)" pdo_mysql opcache \
 RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev \
     && docker-php-ext-install -j"$(nproc)" intl \
     && apt-get purge -y libicu-dev && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends libjpeg62-turbo-dev libpng-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" gd \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN printf '%s\n' 'upload_max_filesize=5M' 'post_max_size=52M' 'max_file_uploads=20' > "$PHP_INI_DIR/conf.d/uploads.ini" \
+    && mkdir -p /var/www/html/storage/app/public && chown -R www-data:www-data /var/www/html/storage/app
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 WORKDIR /var/www/html
 
