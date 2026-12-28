@@ -422,6 +422,116 @@ Tất cả đường dẫn dưới đây dùng tiền tố `/api/v1`, yêu cầu
 {"message":"Sản phẩm đã có dữ liệu liên quan. Vui lòng chuyển sang ngừng bán.","code":"SAN_PHAM_DANG_SU_DUNG","errors":{},"request_id":"57d35917-0eb6-46d3-8d82-c6b9b7957688"}
 ```
 
+### Đọc ảnh quản trị · BE-DH-3 · A08
+
+Hai API yêu cầu phiên Sanctum của quản trị viên đang hoạt động, kể cả khi mẫu hoặc SKU ngừng bán.
+
+- `GET /api/v1/admin/products/{product}/images` trả tất cả ảnh của mẫu, gồm cả ảnh riêng của SKU. Dùng `pham_vi=chung` để lấy ảnh có `ma_bien_the=null`, `pham_vi=sku` để lấy tất cả ảnh riêng hoặc `ma_bien_the=101` để lấy ảnh riêng của một SKU thuộc mẫu. Không ghép ảnh chung vào kết quả lọc SKU.
+- Trên toàn bộ kết quả sau lọc, xếp `la_anh_chinh` giảm dần, rồi `thu_tu_hien_thi` và `ma_hinh_anh` tăng dần trước khi phân trang. Mỗi phạm vi có thể có một ảnh chính riêng. `page` từ 1 đến 2147483647, `per_page` từ 1 đến 50, mặc định lần lượt 1 và 12. Không có ảnh vẫn trả 200 với `data: []`.
+- `GET /api/v1/admin/products/{product}/images/{image}` trả một ảnh trong `data`, không có `meta`. Đường dẫn ảnh mẫu dùng `/images/...` của FE. Đường dẫn hệ thống không công khai được trả thành `null`.
+- Chưa đăng nhập trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Sản phẩm hoặc ảnh không tồn tại và ảnh thuộc mẫu khác trả 404. Danh sách trả 422 nếu SKU không thuộc mẫu, kết hợp mã SKU với `pham_vi=chung`, dùng tham số lạ hoặc giá trị không hợp lệ.
+
+Ví dụ `GET /api/v1/admin/products/11/images` trên MySQL thử với `ProductDemoSeeder`. ID ảnh thay đổi theo lần nạp.
+
+```json
+{
+  "data": [
+    {"ma_hinh_anh":"688","ma_san_pham":"11","ma_bien_the":null,"duong_dan_anh":"/images/urban.jpg","la_anh_chinh":true,"thu_tu_hien_thi":1},
+    {"ma_hinh_anh":"689","ma_san_pham":"11","ma_bien_the":"101","duong_dan_anh":"/images/xe3.jpg","la_anh_chinh":true,"thu_tu_hien_thi":1}
+  ],
+  "meta": {"page":1,"per_page":12,"total":2,"last_page":1}
+}
+```
+
+### Tải ảnh quản trị · BE-DH-3 · A08-01 và A08-06
+
+`POST /api/v1/admin/products/{product}/images` dùng phiên Sanctum của quản trị viên đang hoạt động, `Accept: application/json` và `multipart/form-data`. Khi dùng phiên trình duyệt, gửi cookie và token CSRF như các thao tác ghi A06.
+
+| Trường | Giá trị |
+| --- | --- |
+| `hinh_anh[]` | Lặp lại trường File theo thứ tự gửi. Từ 1 đến 10 ảnh JPEG (.jpg, .jpeg), PNG hoặc WebP tĩnh. Tối đa 5 MiB và 12 triệu điểm ảnh mỗi tệp. Cả request kể cả biên multipart tối đa 52 MiB. |
+| `ma_bien_the` | Tùy chọn. Bỏ qua để lưu ảnh chung (NULL). Nếu có mã thì SKU phải thuộc sản phẩm trên URL. |
+| `thu_tu_hien_thi` | Tùy chọn. Số nguyên bắt đầu từ 0, tăng 1 theo thứ tự gửi. Giá trị cuối tối đa 2147483647. Mặc định nối sau số lớn nhất trong phạm vi, bắt đầu từ 0 nếu trống. |
+| `la_anh_chinh` | Tùy chọn, nhận `1`, `true`, `0`, `false`. Khi bật, ảnh đầu tiên thay ảnh chính trong phạm vi đã chọn. Khi tắt hoặc bỏ qua, giữ nguyên trạng thái các ảnh cũ và các ảnh mới đều là ảnh phụ. |
+
+Không gửi trường khác, kể cả `ma_san_pham` hoặc đường dẫn. Một lần gửi chỉ thuộc một phạm vi. API lưu cả lô hoặc hủy cả lô. Thành công trả 201 với `data` theo thứ tự gửi. A08 và K06 trả URL tuyệt đối của public disk cho ảnh mới, giữ đường dẫn tương đối `/images/...` cho ảnh seed.
+
+Ví dụ Postman sau khi đăng nhập admin, chọn Body → form-data, thêm hai dòng File cùng key `hinh_anh[]` với hai PNG, hai dòng Text `ma_bien_the=102` và `la_anh_chinh=true`. Để Postman tự thêm boundary. Dưới đây là phản hồi 201 của mẫu 11 trên máy chủ thử nghiệm cổng 18088.
+
+```json
+{
+  "data": [
+    {
+      "ma_hinh_anh": "1216",
+      "ma_san_pham": "11",
+      "ma_bien_the": "102",
+      "duong_dan_anh": "http://localhost:18088/storage/products/11/286170ed-9501-45e9-8073-327a3d77ac11.png",
+      "la_anh_chinh": true,
+      "thu_tu_hien_thi": 0
+    },
+    {
+      "ma_hinh_anh": "1217",
+      "ma_san_pham": "11",
+      "ma_bien_the": "102",
+      "duong_dan_anh": "http://localhost:18088/storage/products/11/597c96c9-be89-4088-89f5-8a9f28a5024c.png",
+      "la_anh_chinh": false,
+      "thu_tu_hien_thi": 1
+    }
+  ]
+}
+```
+
+Lỗi dùng `message`, `code`, `errors`, `request_id`. Chưa đăng nhập trả 401, thiếu quyền trả 403, thiếu sản phẩm trả 404, vượt giới hạn request trả 413. File hoặc trường sai trả 422, ví dụ `errors["hinh_anh.1"]` cho ảnh thứ hai. Lỗi ghi Storage hoặc MySQL trả 500 với mã `LOI_YEU_CAU`.
+
+### Cập nhật ảnh quản trị · BE-DH-3 · A08-02, A08-04, A08-05 và A08-06
+
+`PATCH /api/v1/admin/products/{product}/images/{image}` dùng phiên admin đang hoạt động và CSRF như khi tải ảnh. Gửi `Content-Type: application/json`, `Accept: application/json`. Thành công trả 200 với một ảnh trong `data` theo cấu trúc GET chi tiết.
+
+| Thao tác | Body JSON |
+| --- | --- |
+| Đổi thứ tự, giữ SKU và cờ chính | `{"thu_tu_hien_thi":0}` |
+| Đặt làm ảnh chính trong phạm vi hiện tại | `{"la_anh_chinh":true}` |
+| Bỏ cờ chính | `{"la_anh_chinh":false}` |
+| Gắn ảnh chung hoặc chuyển từ SKU khác sang SKU 101 | `{"ma_bien_the":"101"}` |
+| Chuyển thành ảnh chung | `{"ma_bien_the":null}` |
+| Chuyển sang SKU 102 và thay ảnh chính, đổi thứ tự | `{"ma_bien_the":"102","la_anh_chinh":true,"thu_tu_hien_thi":3}` |
+
+- Gửi ít nhất một trường. Chỉ nhận ba trường trên. Không thay file hoặc đường dẫn. Mã SKU nhận số nguyên dương hoặc chuỗi chữ số không có số 0 ở đầu, phải thuộc mẫu. Chỉ JSON `null` gỡ SKU, bỏ qua trường thì giữ SKU cũ.
+- Cờ chính nhận boolean JSON. `true` thay ảnh chính tại đích, `false` chỉ bỏ cờ của ảnh được sửa. Khi chuyển phạm vi mà bỏ qua cờ, ảnh phụ vẫn là ảnh phụ. Ảnh chính giữ cờ nếu đích chưa có ảnh chính, nếu đã có thì ảnh chuyển đến thành ảnh phụ. Không tự chọn ảnh thay thế ở nguồn.
+- Thứ tự nhận số nguyên JSON từ 0 đến 2147483647. Giữ nguyên khi bỏ qua. FE có thể gửi từng PATCH để sắp xếp. Cho phép trùng thứ tự. A08 và K06 xếp ảnh chính trước, tiếp theo thứ tự tăng dần rồi mã ảnh tăng dần trong tập ảnh đang đọc.
+- Trả 401 khi thiếu phiên, 403 khi thiếu quyền, 404 khi thiếu sản phẩm hoặc ảnh không thuộc sản phẩm. Trả 422 khi body sai hoặc SKU không thuộc mẫu. Trả 409 với `XUNG_DOT_ANH_CHINH` khi MySQL báo trùng khóa duy nhất của ảnh chính.
+
+#### Ví dụ chuyển ảnh riêng về ảnh chung và xử lý lỗi A08
+
+Trong Postman, dùng cùng một host cho cả phiên. Gửi `Origin` thuộc danh sách SPA của Sanctum và `Accept: application/json`. Gọi `GET /sanctum/csrf-cookie`, giữ cookie, rồi gửi `POST /api/v1/auth/login` với JSON gồm `dinh_danh` và `mat_khau` của admin thử. Trước mỗi lần ghi, kể cả đăng nhập, đặt `X-XSRF-TOKEN` bằng giá trị cookie `XSRF-TOKEN` hiện tại sau khi giải mã URL.
+
+Với ảnh 10 của sản phẩm 11 đang gắn SKU 101, gửi `PATCH /api/v1/admin/products/11/images/10` với `Content-Type: application/json` và `{"ma_bien_the":null}`. Đọc lại bằng GET cùng URL sau khi API khởi động lại được 200. ID, tên file và cổng dưới đây thuộc lần thử riêng.
+
+```json
+{
+  "data": {
+    "ma_hinh_anh": "10",
+    "ma_san_pham": "11",
+    "ma_bien_the": null,
+    "duong_dan_anh": "http://localhost:18138/storage/products/11/eaea76b7-181f-4930-8df5-f2e3fa679425.png",
+    "la_anh_chinh": false,
+    "thu_tu_hien_thi": 4
+  }
+}
+```
+
+Gửi tiếp `{"ma_bien_the":"103"}` khi SKU 103 thuộc mẫu 12 sẽ nhận 422 với `code=DU_LIEU_KHONG_HOP_LE` và `errors.ma_bien_the=["Biến thể không thuộc sản phẩm."]`. FE giữ lựa chọn cũ, hiển thị lỗi tại ô SKU. Với lỗi tệp, chỉ số trong `errors["hinh_anh.1"]` bắt đầu từ 0. Nếu có 409 khi đổi ảnh chính, đọc lại danh sách của phạm vi đích trước khi thử lại.
+
+Sau POST, PATCH hoặc DELETE thành công, tải lại các phạm vi bị tác động và chi tiết K06. Khi chuyển ảnh, cập nhật cả nhóm nguồn và đích. Dùng trực tiếp URL tuyệt đối API trả về cho ảnh mới. Với `/images/...`, dùng origin FE. Hiển thị ảnh dự phòng nếu đường dẫn là `null`.
+
+### Xóa ảnh quản trị · BE-DH-3 · A08-03
+
+`DELETE /api/v1/admin/products/{product}/images/{image}` dùng phiên quản trị viên đang hoạt động và CSRF như PATCH. Gửi `Accept: application/json`. Không gửi body, file hay tham số truy vấn. Ví dụ `DELETE /api/v1/admin/products/11/images/648` trả **204** với body rỗng khi xóa thành công.
+
+- Xóa đúng bản ghi thuộc sản phẩm trên URL, kể cả ảnh riêng của SKU. Không tự đặt cờ chính cho ảnh khác. Nếu còn ảnh phụ, K06 vẫn xếp theo thứ tự hiển thị rồi mã ảnh. Hết ảnh trong phạm vi thì trả `hinh_anh: []`.
+- Chỉ sau khi commit mới dọn file do API upload quản lý và không còn tham chiếu. Ảnh seed, URL ngoài và đường dẫn ngoài phạm vi chỉ bị gỡ khỏi DB. File đã mất không cản trở xóa bản ghi. Nếu dọn file thất bại, server ghi cảnh báo để đối soát và vẫn trả 204 vì bản ghi đã xóa.
+- Thiếu phiên trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Thiếu sản phẩm, ảnh sai sản phẩm hoặc gọi lại sau khi đã xóa trả 404. Gửi thêm trường dữ liệu, kể cả đường dẫn, trả 422.
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.
