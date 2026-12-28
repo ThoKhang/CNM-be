@@ -55,6 +55,30 @@ class HomeCatalogTest extends TestCase
             ->assertJsonPath('data.noi_bat', [])->assertJsonMissing(['duong_dan_tinh' => 'do-thi']);
     }
 
+    public function test_admin_brand_visibility_controls_home_and_preserves_delivered_sales(): void
+    {
+        $this->seed([ShopCatalogSeeder::class, ShowroomBikeSeeder::class]);
+        $admin = User::factory()->create(['vai_tro' => 'admin', 'trang_thai_hoat_dong' => true]);
+        $buyer = User::factory()->create();
+        $sku = (int) DB::table('bien_the_san_pham')->where('ma_sku', 'GCT3-A-S')->value('ma_bien_the');
+        $brand = DB::table('thuong_hieu')->where('duong_dan_tinh', 'giant')->value('ma_thuong_hieu');
+        $this->sale($buyer, 'home-giant-delivered', 'da_giao', $sku, 2);
+
+        $this->getJson('/api/v1/home')->assertOk()
+            ->assertJsonPath('data.ban_chay.0.duong_dan_tinh', 'giant-contend-3');
+
+        $this->actingAs($admin, 'sanctum')
+            ->patchJson("/api/v1/admin/brands/{$brand}", ['trang_thai_hien_thi' => false])->assertOk();
+        $this->getJson('/api/v1/home')->assertOk()
+            ->assertJsonMissing(['duong_dan_tinh' => 'giant'])
+            ->assertJsonMissing(['duong_dan_tinh' => 'giant-contend-3'])
+            ->assertJsonPath('data.ban_chay', []);
+
+        $this->patchJson("/api/v1/admin/brands/{$brand}", ['trang_thai_hien_thi' => true])->assertOk();
+        $this->getJson('/api/v1/home')->assertOk()
+            ->assertJsonPath('data.ban_chay.0.duong_dan_tinh', 'giant-contend-3');
+    }
+
     private function sale(User $user, string $code, string $status, int $sku, int $quantity): void
     {
         $placed = now()->subDay();

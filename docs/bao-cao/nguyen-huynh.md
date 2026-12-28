@@ -298,3 +298,4 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 - `HomeCatalogTest` đạt 20 lần xác nhận trên MySQL Docker, gồm nhóm bán chạy theo SKU đang bán trong đơn đã giao, nhóm nổi bật và loại nhánh danh mục bị ẩn.
 - Kiểm tra tích hợp Chrome với FE trên dữ liệu mẫu thấy đủ 7 nhóm từ `GET /api/v1/home`. Còn đối chiếu dữ liệu đơn bàn giao của nhóm.
+- Kiểm thử với bộ 41 sản phẩm trên MySQL Docker. Sau khi ẩn hãng Giant qua API quản trị, hãng và xe bán chạy của hãng biến mất khỏi trang chủ. Khi mở lại, Giant Contend 3 xuất hiện lại trong nhóm bán chạy theo đơn thử đã giao.
