@@ -226,7 +226,11 @@ class MailEventDispatcherTest extends TestCase
         $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
         $this->assertSame(1, $jobs->count());
         $this->assertSame($attempt - 1, $this->eventRow()->so_lan_thu);
+        $this->runOnceAndAssertSuccess($attempt);
+    }
 
+    private function runOnceAndAssertSuccess(int $attempt): void
+    {
         $this->artisan('queue:work', [
             'connection' => 'database', '--queue' => $this->key, '--once' => true, '--sleep' => 0,
         ])->assertSuccessful();
@@ -235,7 +239,7 @@ class MailEventDispatcherTest extends TestCase
         $this->assertSame(MailEvent::THANH_CONG, $row->trang_thai);
         $this->assertSame($attempt, $row->so_lan_thu);
         $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
-        $this->assertFalse($jobs->exists());
+        $this->assertDatabaseMissing('jobs', ['queue' => $this->key]);
         $this->assertDatabaseMissing('failed_jobs', ['queue' => $this->key]);
     }
 
@@ -283,6 +287,68 @@ class MailEventDispatcherTest extends TestCase
         $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
         $this->travelTo($row->thu_lai_luc->addSecond());
         $this->recoverAndRunOnce(2);
+    }
+
+    public function test_stopped_database_worker_keeps_one_pending_job_across_three_recovery_cycles(): void
+    {
+        $this->useDatabaseQueue();
+        $this->mock(MailEventSender::class)->shouldReceive('guiMotLan')->once()
+            ->withArgs(fn (MailEvent $event) => $event->ma_su_kien === $this->key && $event->so_lan_thu === 1)
+            ->andReturn(MailSendResult::Success);
+        $this->assertTrue($this->register());
+        $jobs = DB::table('jobs')->where('queue', $this->key);
+        $original = $jobs->sole();
+        $created = $this->eventRow()->ngay_tao;
+        $counts = [];
+        for ($cycle = 1; $cycle <= 3; $cycle++) {
+            $this->travelTo($created->copy()->addSeconds(61 * $cycle));
+            $this->artisan('mail:recover-stuck')->assertSuccessful();
+            $counts[] = $jobs->count();
+            $this->assertSame(0, $this->eventRow()->so_lan_thu);
+        }
+        $this->assertSame([1, 1, 1], $counts);
+        $this->assertSame($original->id, $jobs->sole()->id);
+        $this->assertNull($jobs->sole()->reserved_at);
+        $this->runOnceAndAssertSuccess(1);
+    }
+
+    public function test_database_recovery_keeps_a_reserved_job_and_the_scheduled_retry(): void
+    {
+        $this->useDatabaseQueue();
+        $this->mock(MailEventSender::class)->shouldReceive('guiMotLan')->twice()
+            ->andReturn(MailSendResult::TemporaryFailure, MailSendResult::Success);
+        $this->assertTrue($this->register());
+        $first = Queue::connection('database')->pop($this->key);
+        $this->assertNotNull($first);
+        $this->travelTo($this->eventRow()->ngay_tao->addSeconds(61));
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $first->fire();
+
+        $jobs = DB::table('jobs')->where('queue', $this->key);
+        $retry = $jobs->sole();
+        $this->travelTo($this->eventRow()->thu_lai_luc->addMinute());
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $this->assertSame($retry->id, $jobs->sole()->id);
+        $this->assertSame(1, $this->eventRow()->so_lan_thu);
+        $this->runOnceAndAssertSuccess(2);
+    }
+
+    public function test_database_recovery_replaces_a_lost_job_despite_other_events_and_attempts(): void
+    {
+        $this->useDatabaseQueue();
+        $this->assertTrue($this->register());
+        $jobs = DB::table('jobs')->where('queue', $this->key);
+        $this->assertSame(1, $jobs->delete());
+        SendMailEvent::dispatch($this->key, 2);
+        SendMailEvent::dispatch(strtoupper($this->key), 1);
+
+        $this->travelTo($this->eventRow()->ngay_tao->addSeconds(61));
+        $this->assertSame(1, $this->dispatcher->recoverStuckEvents());
+        $this->assertSame(3, $jobs->count());
+        $this->travel(61)->seconds();
+        $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+        $this->assertSame(3, $jobs->count());
+        $this->assertSame(0, $this->eventRow()->so_lan_thu);
     }
 
     public function test_pending_first_attempt_is_requeued_only_after_commit_and_respects_the_dispatch_window(): void

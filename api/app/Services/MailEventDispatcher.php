@@ -7,7 +7,9 @@ use App\Jobs\SendMailEvent;
 use App\Models\MailEvent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Queue\DatabaseQueue;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use InvalidArgumentException;
 use SensitiveParameter;
 
@@ -164,9 +166,13 @@ final class MailEventDispatcher
                 $event->trang_thai = MailEvent::THAT_BAI_VINH_VIEN;
                 $event->loi_cuoi = 'Đã hết lượt gửi thư.';
             } else {
+                $next = $event->so_lan_thu + 1;
+                if ($this->hasQueuedAttempt($maSuKien, $next)) {
+                    return false;
+                }
+
                 $event->dispatch_lai_sau = now()->addMinute();
                 $event->save();
-                $next = $event->so_lan_thu + 1;
                 DB::afterCommit(fn () => SendMailEvent::dispatch($maSuKien, $next));
 
                 return true;
@@ -178,6 +184,26 @@ final class MailEventDispatcher
 
             return true;
         }, 3);
+    }
+
+    private function hasQueuedAttempt(string $maSuKien, int $lanThu): bool
+    {
+        $queue = Queue::connection();
+        if (! $queue instanceof DatabaseQueue) {
+            return false;
+        }
+
+        // Laravel lưu data.command dưới dạng PHP serialize. So khớp từng thuộc tính
+        // theo byte, kể cả job cũ có delay, không giải tuần tự hóa payload.
+        $command = "CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.data.command')) AS BINARY)";
+
+        // Job đang chờ, hẹn giờ hoặc đã được worker giữ đều còn trong bảng.
+        return $queue->getDatabase()->table($queue->getConfig()['table'])->useWritePdo()
+            ->where('queue', $queue->getQueue(null))
+            ->where('payload->data->commandName', SendMailEvent::class)
+            ->whereRaw("LOCATE(?, $command) > 0", [serialize('maSuKien').serialize($maSuKien)])
+            ->whereRaw("LOCATE(?, $command) > 0", [serialize('lanThu').serialize($lanThu)])
+            ->exists();
     }
 
     private function safeData(array $data): array
