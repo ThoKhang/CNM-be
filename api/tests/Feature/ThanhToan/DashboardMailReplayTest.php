@@ -190,6 +190,15 @@ class DashboardMailReplayTest extends ThanhToanTestCase
             ->assertJsonPath('data.ban_chay.0.so_luong', 2)
             ->assertJsonPath('data.tong.sap_het', 1)
             ->assertJsonPath('data.tong.het_hang', 1);
+
+        $this->dashboard($day, $next->toDateString())->assertOk()
+            ->assertJsonPath('data.tong.tong_thu', 8400000)
+            ->assertJsonPath('data.tong.tong_hoan', 2000000)
+            ->assertJsonPath('data.tong.thuc_thu', 6400000)
+            ->assertJsonPath('data.tong.da_ban', 2)
+            ->assertJsonCount(2, 'data.doanh_thu_theo_ngay')
+            ->assertJsonPath('data.doanh_thu_theo_ngay.0.thuc_thu', 8400000)
+            ->assertJsonPath('data.doanh_thu_theo_ngay.1.thuc_thu', -2000000);
     }
 
     private function dashboard(string $start, string $end): TestResponse

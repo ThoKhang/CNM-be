@@ -217,6 +217,8 @@ Chạy từ `CNM-be/api` với MySQL thử đã nạp schema nền và migration
 
 Ca ngày 28/12 trên nhánh Dashboard dùng listener thanh toán `DangKyThuThanhToan` đã ghép vào develop. Hai phiên trước của đơn hai dòng lần lượt hết hạn và thất bại. Phiên thứ ba chốt đúng một khoản thu. Bộ gửi vẫn dùng dữ liệu mô phỏng để kiểm thử lỗi tạm, gửi lại và chống xếp trùng job. Cần chạy riêng với bộ gửi đã đăng ký và dữ liệu của Quốc để nghiệm thu cùng nhóm.
 
+Ca đối chiếu hai ngày theo giờ Việt Nam kiểm số thu 8.400.000 đ ở ngày đầu và hoàn 2.000.000 đ ở ngày sau. Khi chọn cả hai ngày, API phải trả thu ròng 6.400.000 đ và giữ đúng từng điểm doanh thu theo ngày.
+
 ```powershell
 php vendor/bin/phpunit --filter 'DashboardMailReplayTest|QuanTriThanhToanTest|MailEventDispatcherTest'
 ```
