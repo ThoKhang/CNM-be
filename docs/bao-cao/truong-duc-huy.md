@@ -426,3 +426,62 @@ Toàn bộ `php artisan test` trên DB thử đã seed có 72 đạt, 74 lỗi t
 | --- | --- | --- | --- |
 | Trương Đức Huy | — | — | Chưa tự xác nhận |
 | Trần Công Huy | — | — | Chưa duyệt |
+
+
+<a id="anh-catalog"></a>
+
+## BE-DH-3 · Ảnh catalog cho K06 và A08 · Phần 1/2
+
+Nhánh `featurebe/duchuy-duulieuhinhanh` từ `develop` tại `1d4da6f`. [Hướng dẫn nạp và kiểm tra](../13-du-lieu-mau.md) · [Ánh xạ 185 tệp và SHA-256](anh-san-pham.csv).
+
+Đã đối chiếu 36 thư mục với 36 tên và slug. Thư mục New folder trống. Nguồn gồm 104 JPG, 50 WEBP, 29 AVIF và 2 PNG. Không phát hiện trùng byte, lỗi giải mã hay sai đuôi. Chromium đọc được cả 29 AVIF. Đã sao chép nguyên byte 75 JPG, 45 WEBP, 18 AVIF và 2 PNG vào `api/public/catalog`. Giữ riêng 45 ảnh do tên phiên bản hoặc nội dung cần xác minh. Cột số ảnh chỉ tính liên kết mới trong MySQL.
+
+| Sản phẩm | Slug | Số ảnh | Ảnh chính | Trạng thái |
+| --- | --- | ---: | --- | --- |
+| CamelBak Podium 24oz | `camelbak-podium-24oz` | 4 | [img1.webp](../../api/public/catalog/camelbak-podium-24oz/camelbak-podium-24oz_img1.webp) | Đã nạp |
+| CamelBak Podium Chill 21oz | `camelbak-podium-chill-21oz` | 4 | [img1.webp](../../api/public/catalog/camelbak-podium-chill-21oz/camelbak-podium-chill-21oz_img1.webp) | Đã nạp |
+| CamelBak Podium Dirt Series 21oz | `camelbak-podium-dirt-series-21oz` | 4 | [img1.webp](../../api/public/catalog/camelbak-podium-dirt-series-21oz/camelbak-podium-dirt-series-21oz_img1.webp) | Đã nạp |
+| Cannondale Quick 3 | `cannondale-quick-3` | 7 | [img1.webp](../../api/public/catalog/cannondale-quick-3/cannondale-quick-3_img1.webp) | Đã nạp |
+| Cannondale Topstone 4 | `cannondale-topstone-4` | 0 | — | Chờ đối chiếu 6 ảnh · Topstone Carbon 4 |
+| Cannondale Trail 5 | `cannondale-trail-5` | 6 | [img1.webp](../../api/public/catalog/cannondale-trail-5/cannondale-trail-5_img1.webp) | Đã nạp |
+| Giant Contend 3 | `giant-contend-3` | 5 | [img1.avif](../../api/public/catalog/giant-contend-3/giant-contend-3_img1.avif) | Đã nạp |
+| Giant Defy Advanced 2 | `giant-defy-advanced-2` | 7 | [img1.jpg](../../api/public/catalog/giant-defy-advanced-2/giant-defy-advanced-2_img1.jpg) | Đã nạp |
+| Giant Escape 3 | `giant-escape-3` | 0 | — | Chờ đối chiếu 7 ảnh · Escape 3 Disc |
+| Giant FastRoad AR 2 | `giant-fastroad-ar-2` | 6 | [img1.jpg](../../api/public/catalog/giant-fastroad-ar-2/giant-fastroad-ar-2_img1.jpg) | Đã nạp |
+| Giant Fathom 2 | `giant-fathom-2` | 3 | [img1.jpg](../../api/public/catalog/giant-fathom-2/giant-fathom-2_img1.jpg) | Đã nạp |
+| Giant Revolt 2 | `giant-revolt-2` | 3 | [img1.jpg](../../api/public/catalog/giant-revolt-2/giant-revolt-2_img1.jpg) | Đã nạp |
+| Giant Revolt Advanced 2 | `giant-revolt-advanced-2` | 6 | [img1.jpg](../../api/public/catalog/giant-revolt-advanced-2/giant-revolt-advanced-2_img1.jpg) | Đã nạp |
+| Giant Revolt X Advanced Pro 2 | `giant-revolt-x-advanced-pro-2` | 8 | [img1.jpg](../../api/public/catalog/giant-revolt-x-advanced-pro-2/giant-revolt-x-advanced-pro-2_img1.jpg) | Đã nạp |
+| Giant Roam 2 Disc | `giant-roam-2-disc` | 11 | [img1.jpg](../../api/public/catalog/giant-roam-2-disc/giant-roam-2-disc_img1.jpg) | Đã nạp |
+| Giant Stance | `giant-stance` | 8 | [img1.jpg](../../api/public/catalog/giant-stance/giant-stance_img1.jpg) | Đã nạp |
+| Giant Talon 2 | `giant-talon-2` | 6 | [img1.jpg](../../api/public/catalog/giant-talon-2/giant-talon-2_img1.jpg) | Đã nạp |
+| Giant TCR Advanced 2 KOM | `giant-tcr-advanced-2-kom` | 7 | [img1.jpg](../../api/public/catalog/giant-tcr-advanced-2-kom/giant-tcr-advanced-2-kom_img1.jpg) | Đã nạp |
+| Giro Fixture Mips II | `giro-fixture-mips-ii` | 4 | [img1.webp](../../api/public/catalog/giro-fixture-mips-ii/giro-fixture-mips-ii_img1.webp) | Đã nạp |
+| Giro Register Mips II | `giro-register-mips-ii` | 4 | [img1.webp](../../api/public/catalog/giro-register-mips-ii/giro-register-mips-ii_img1.webp) | Đã nạp |
+| Giro Syntax Mips | `giro-syntax-mips` | 4 | [img1.webp](../../api/public/catalog/giro-syntax-mips/giro-syntax-mips_img1.webp) | Đã nạp |
+| Lezyne Hecto Drive 500XL | `lezyne-hecto-drive-500xl` | 2 | [img1.jpg](../../api/public/catalog/lezyne-hecto-drive-500xl/lezyne-hecto-drive-500xl_img1.jpg) | Đã nạp |
+| Lezyne KTV Drive Pro+ Rear | `lezyne-ktv-drive-pro-plus-rear` | 3 | [img1.jpg](../../api/public/catalog/lezyne-ktv-drive-pro-plus-rear/lezyne-ktv-drive-pro-plus-rear_img1.jpg) | Đã nạp |
+| Lezyne Lite Drive 1200+ | `lezyne-lite-drive-1200-plus` | 3 | [img1.avif](../../api/public/catalog/lezyne-lite-drive-1200-plus/lezyne-lite-drive-1200-plus_img1.avif) | Đã nạp |
+| Lezyne Macro Floor Drive ABS | `lezyne-macro-floor-drive-abs` | 0 | — | Chờ đối chiếu 4 ảnh · Macro HP DV |
+| Lezyne Pocket Drive | `lezyne-pocket-drive` | 0 | — | Chờ đối chiếu 4 ảnh · Pocket Torque |
+| Lezyne Pressure Drive | `lezyne-pressure-drive` | 0 | — | Chờ đối chiếu 4 ảnh · CFH / CO2 |
+| Specialized Allez Sport | `specialized-allez-sport` | 3 | [img1.webp](../../api/public/catalog/specialized-allez-sport/specialized-allez-sport_img1.webp) | Đã nạp |
+| Specialized Diverge E5 | `specialized-diverge-e5` | 0 | — | Chờ đối chiếu 7 ảnh · Diverge E5 Comp |
+| Specialized Rockhopper Sport 29 | `specialized-rockhopper-sport-29` | 4 | [img1.webp](../../api/public/catalog/specialized-rockhopper-sport-29/specialized-rockhopper-sport-29_img1.webp) | Đã nạp |
+| Specialized Sirrus 2.0 | `specialized-sirrus-2-0` | 0 | — | Chờ đối chiếu 4 ảnh · Sirrus X |
+| Specialized Tarmac SL8 Comp | `specialized-tarmac-sl8-comp` | 5 | [img1.webp](../../api/public/catalog/specialized-tarmac-sl8-comp/specialized-tarmac-sl8-comp_img1.webp) | Đã nạp |
+| Trek Checkpoint ALR 5 Gen 3 | `trek-checkpoint-alr-5-gen-3` | 0 | — | Chờ đối chiếu 4 ảnh · Checkpoint SL 5 |
+| Trek Domane AL 2 Gen 4 | `trek-domane-al-2-gen-4` | 4 | [img1.png](../../api/public/catalog/trek-domane-al-2-gen-4/trek-domane-al-2-gen-4_img1.png) | Đã nạp |
+| Trek FX 2 Gen 4 | `trek-fx-2-gen-4` | 0 | — | Chờ đối chiếu 5 ảnh · FX 2 Midstep |
+| Trek Marlin 5 Gen 3 | `trek-marlin-5-gen-3` | 9 | [img1.jpg](../../api/public/catalog/trek-marlin-5-gen-3/trek-marlin-5-gen-3_img1.jpg) | Đã nạp |
+
+### Kết quả tự kiểm
+
+- Docker `cnm-be`, Laravel local, MySQL `shop_xe_dap`. Trước khi nạp có 7 ảnh của 6 mẫu cũ. Lần đầu có 147 ảnh của 33 mẫu, trong đó 140 ảnh chung cho 27/36 mẫu mới. Lần hai giữ nguyên mọi dòng ảnh và ID. Không có ảnh mồ côi, sai đường dẫn, trùng đường dẫn trên cùng sản phẩm hay nhiều ảnh chính cùng phạm vi. Dữ liệu sản phẩm, biến thể và 7 ảnh cũ giữ nguyên.
+- API danh sách trả 12 mẫu ở trang đầu. Đã kiểm tra thứ tự ảnh chi tiết của 27 mẫu, 4 gợi ý cho Giant Contend 3 và 140/140 tệp HTTP 200 đúng MIME, đúng byte. A08 trả 401 cho khách trên local. Đã kiểm tra quyền admin, đọc URL và xóa metadata trong môi trường test riêng.
+- Chromium hiển thị ảnh bìa trên `/xe-dap` và `/phu-kien`. Đã chọn ảnh thứ hai và phóng to ở Giant Contend 3, Trek Marlin 5 Gen 3, Cannondale Quick 3, Specialized Allez Sport, CamelBak Podium 24oz, Giro Fixture Mips II và Lezyne Lite Drive 1200+.
+- MySQL tmpfs `shop_xe_dap_test` riêng. ProductImageSeederTest, ProductTest, ProductListingTest, ShopCatalogSeederTest và bốn lớp AdminProductImage (đọc, upload, cập nhật, xóa) đạt 61 ca, 1.113 assertions. Pint đạt 4 tệp PHP.
+
+### Việc còn lại cho phần 2
+
+Đối chiếu đúng phiên bản cho các dòng chờ trong bảng. Ảnh Pocket Torque là bộ dụng cụ vặn vít, cần ảnh bơm Pocket Drive. Kiểm tra cả các ảnh có bình CO₂ trong nhóm Pressure Drive và kiểu khung thấp của FX 2. Chưa gắn ảnh theo màu hoặc SKU. Không đổi dữ liệu biến thể, showroom hay frontend.

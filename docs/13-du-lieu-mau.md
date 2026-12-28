@@ -37,6 +37,29 @@ Chạy seeder một lần, sau này chạy lại khi nhóm thêm mẫu mới. N�
 - Có thể dùng cùng `ProductDemoSeeder` cũ trên DB thử riêng. Bộ cũ thêm xe giả và liên kết ảnh. Bộ mới chừa mã sản phẩm 11 và biến thể 101, 102 cho các bài thử cũ. Đừng nạp SQL đầy đủ vào DB chạy PHPUnit vì các bài thử cần dữ liệu ban đầu riêng.
 - Cấu trúc MySQL cần cả hai SQL nền và migration Laravel. Hai file nền trong `database/mysql` tự chạy khi Docker có volume mới. Tệp khôi phục được đặt riêng ở `database/snapshots` để tránh Docker nhập chồng.
 
+### Ảnh catalog cho K06 và A08
+
+Chạy trên Docker development sau khi kiểm tra `php artisan env` trong container trả về `local`. Nếu đã có đủ sản phẩm, chỉ chạy dòng thứ hai. Đây cũng là bước bổ sung ảnh sau khi khôi phục bản SQL ngày 27/12.
+
+```powershell
+docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
+docker compose exec api php artisan db:seed --class=ProductImageSeeder
+```
+
+[ProductImageSeeder](../api/database/seeders/ProductImageSeeder.php) đọc [thư mục catalog](../api/public/catalog), đối chiếu slug và tên trong catalog.php với MySQL. Nếu khác, kiểm tra dữ liệu trước khi chạy lại. Các thư mục chưa có ảnh được bỏ qua. Lần nạp đầu có 140 ảnh chung cho 27 mẫu. [Bảng kiểm kê](bao-cao/truong-duc-huy.md#anh-catalog) ghi rõ 9 mẫu đang chờ xác nhận.
+
+- Để thêm ảnh, đối chiếu đúng mẫu, phiên bản và quyền sử dụng. Sao chép vào `api/public/catalog/{slug}/{slug}_imgN.ext` với đuôi đúng định dạng jpg, png, webp hoặc avif. Chọn ảnh toàn cảnh làm img1, sau đó đến góc khác và chi tiết. Đánh số liên tục từ 1, nối tiếp số cuối khi bổ sung. Giữ nguyên các đường dẫn đã chia sẻ. Cập nhật [ánh xạ và SHA-256](bao-cao/anh-san-pham.csv), chạy lại seeder ảnh và kiểm tra Git nhận diện tệp mới.
+- MySQL chỉ lưu đường dẫn `/catalog/...`. Laravel trả URL công khai theo yêu cầu HTTP hoặc APP_URL khi chạy CLI. Docker development dùng thư mục gắn trực tiếp. Bản đóng gói cần build lại sau khi thêm tệp. AVIF dùng cho ảnh tĩnh, quy tắc upload A08 giữ nguyên.
+- Seeder nhận diện theo sản phẩm và đường dẫn, giữ ảnh chính hiện có, thứ tự đã chỉnh và ảnh đã chuyển sang SKU. Khi thiếu ảnh chính chung, img1 còn ở phạm vi chung sẽ được chọn. A08 chỉ xóa liên kết của ảnh catalog. Nạp lại sẽ tạo lại liên kết đã xóa nếu tệp vẫn còn.
+- Kiểm tra `GET /api/v1/products/giant-contend-3` có 5 ảnh chung trên dữ liệu mới, mở URL đầu để kiểm tra ảnh AVIF. Chạy truy vấn dưới hai lần, trước và sau khi nạp lại. Số ảnh phải ổn định. Trên bộ mới, mỗi mẫu có đúng một ảnh chính chung.
+
+```sql
+SELECT s.duong_dan_tinh, COUNT(*) AS so_anh, SUM(h.la_anh_chinh) AS anh_chinh
+FROM hinh_anh_san_pham h JOIN san_pham s USING (ma_san_pham)
+WHERE h.duong_dan_anh LIKE '/catalog/%' AND h.ma_bien_the IS NULL
+GROUP BY s.duong_dan_tinh ORDER BY s.duong_dan_tinh;
+```
+
 ## 2. Kiểm tra bằng Workbench và trình duyệt
 
 Kết nối theo [hướng dẫn MySQL](10-cai-dat-mysql.md) rồi nhấp đúp schema `shop_xe_dap` hoặc schema mà máy đang dùng. Chạy truy vấn sau.
@@ -76,7 +99,7 @@ Trang chi tiết React dùng API theo slug. Một số danh sách trên trang ch
 
 Tên mẫu dẫn đến trang hãng hoặc tài liệu sản phẩm. Sao chép tên ở cột thứ hai, thêm `side view` cho góc ngang hoặc `white background` cho ảnh nền trắng. Kiểm tra đúng phiên bản, màu và quyền sử dụng trước khi đưa ảnh lên website. Cột slug mở trang chi tiết trên máy bạn.
 
-**Giá VND, màu, cỡ, cấu hình bán và số tồn là dữ liệu mô phỏng.** Tên mẫu giúp tìm hình và tra cứu. Thông số có thể khác theo năm và thị trường. Gói mẫu không kèm ảnh, GLB, người dùng, đơn hàng, giao dịch, token hay dữ liệu chatbot cá nhân.
+**Giá VND, màu, cỡ, cấu hình bán và số tồn là dữ liệu mô phỏng.** Tên mẫu giúp tìm hình và tra cứu. Thông số có thể khác theo năm và thị trường. Bản SQL 27/12 không kèm ảnh, GLB, người dùng, đơn hàng, giao dịch, token hay dữ liệu chatbot cá nhân.
 
 | Nhóm | Tên mẫu và nguồn tham khảo | Slug mở FE | Giá cơ bản | SKU ví dụ |
 | --- | --- | --- | ---: | --- |
