@@ -37,6 +37,12 @@ docker compose exec api php artisan migrate
 docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
 ```
 
+**Thêm 5 xe phòng 3D.** Nếu đã có bộ 36 sản phẩm, chỉ cần chạy lệnh sau một lần. [Hướng dẫn và danh sách xe 3D](docs/13-du-lieu-mau.md#mo-hinh).
+
+```powershell
+docker compose exec api php artisan db:seed --class=ShowroomBikeSeeder
+```
+
 Thử [Giant Contend 3](http://localhost:8080/api/v1/products/giant-contend-3). Xem [danh sách sản phẩm, cách tìm ảnh, sao lưu và khôi phục](docs/13-du-lieu-mau.md). Chỉ nhập [bản SQL đầy đủ](database/snapshots/shop-xe-dap.sql) vào schema **trống** khi cần khôi phục.
 
 Sửa mã trong `api/app`, `api/routes`, `api/config`, `api/tests` rồi lưu. Gọi lại API hoặc chạy lại test để xem thay đổi. Tệp PHP tạo bằng Artisan trong container cũng xuất hiện trên máy. Thư viện Linux và cache trong Docker có volume riêng. Nếu có chạy queue worker thì cần khởi động lại worker sau khi sửa.
@@ -48,7 +54,7 @@ docker compose exec api php artisan test
 docker compose exec api php vendor/bin/pint --test
 ```
 
-Xem [cách thử EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) để chạy riêng các test RAG hoặc cấu hình một lần gọi OpenAI thật. Mặc định tính năng này tắt.
+Để thử [kho tri thức RAG](docs/chat/RAG_KNOWLEDGE_BASE.md), chạy `docker compose exec api php artisan rag:index` rồi `docker compose exec api php artisan rag:search "đi học trong thành phố" --preview`. Lệnh nhập chỉ tạo bản nháp. Quản trị viên duyệt riêng từng nguồn. Kho chạy cục bộ, không cần API key. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
 
 ## 3. Các lần tiếp theo
 

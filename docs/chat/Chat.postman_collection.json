@@ -1,0 +1,425 @@
+{
+  "info": {
+    "name": "VELO7 · Phiên chat và tin nhắn",
+    "description": "Chạy lần lượt bằng Collection Runner, bật Cookie Jar, chọn No Auth. Dùng máy thử với cookie mới. Mỗi lần chạy tạo một phiên và lưu một tin của khách. Chưa gọi AI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:5173"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const csrfHeader = pm.response.headers.all().find(h => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('XSRF-TOKEN='));",
+          "if (csrfHeader) pm.variables.set('xsrf', decodeURIComponent(csrfHeader.value.split(';')[0].slice('XSRF-TOKEN='.length)));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Khởi tạo cookie và CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/sanctum/csrf-cookie",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+              "pm.test('Đã nhận XSRF-TOKEN', () => pm.expect(pm.response.headers.all().some(h => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('XSRF-TOKEN='))).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Tạo phiên tư vấn",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/chat/sessions",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tieu_de_phien\": \"Mua xe đi học\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('request_id', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const record = pm.response.json().data;",
+              "pm.test('Phiên mới thuộc đúng kênh khách', () => { pm.expect(record.ma_phien_chat).to.be.a('string'); pm.expect(record.che_do).to.eql('bot'); pm.expect(record).not.to.have.property('ma_khach_vang_lai'); });",
+              "pm.collectionVariables.set('session_id', record.ma_phien_chat);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Danh sách phiên của chủ hiện tại",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/chat/sessions?page=1&per_page=12",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tìm thấy phiên vừa tạo', () => pm.expect(pm.response.json().data.map(p => p.ma_phien_chat)).to.include(pm.collectionVariables.get('session_id')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Chi tiết phiên",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/chat/sessions/{{session_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const record = pm.response.json().data;",
+              "pm.test('Đúng phiên, được ghi', () => { pm.expect(record.ma_phien_chat).to.eql(pm.collectionVariables.get('session_id')); pm.expect(record.chi_doc).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Gửi tin nhắn",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/chat/sessions/{{session_id}}/messages",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ma_yeu_cau\": \"{{request_id}}\",\n  \"noi_dung\": \"Mình cao 1m65, đi học, tối đa 7 triệu, có xe đen không?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const record = pm.response.json().data;",
+              "pm.test('Đã lưu tin của khách', () => { pm.expect(record.trang_thai).to.eql('da_luu'); pm.expect(record.nguoi_gui).to.eql('nguoi_dung'); pm.expect(record.ma_tin_nhan).to.be.a('string'); });",
+              "pm.collectionVariables.set('message_id', record.ma_tin_nhan);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Thử lại cùng mã và nội dung",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/chat/sessions/{{session_id}}/messages",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ma_yeu_cau\": \"{{request_id}}\",\n  \"noi_dung\": \"Mình cao 1m65, đi học, tối đa 7 triệu, có xe đen không?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const record = pm.response.json().data;",
+              "pm.test('Trả lại đúng tin', () => pm.expect(record.ma_tin_nhan).to.eql(pm.collectionVariables.get('message_id')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Cùng mã nhưng khác nội dung",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/chat/sessions/{{session_id}}/messages",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ma_yeu_cau\": \"{{request_id}}\",\n  \"noi_dung\": \"Đã thay nội dung\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Mã lỗi TRUNG_MA_KHAC_NOI_DUNG', () => pm.expect(pm.response.json().code).to.eql('TRUNG_MA_KHAC_NOI_DUNG'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · Không cho tự nhận là bot",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/chat/sessions/{{session_id}}/messages",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{xsrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ma_yeu_cau\": \"{{request_id}}\",\n  \"noi_dung\": \"Mình cao 1m65, đi học, tối đa 7 triệu, có xe đen không?\",\n  \"nguoi_gui\": \"bot\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('Mã lỗi DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().code).to.eql('DU_LIEU_KHONG_HOP_LE'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · Đọc lịch sử từ đầu",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/chat/sessions/{{session_id}}/messages?after_id=0&per_page=12",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('Đúng một tin, đúng con trỏ', () => { pm.expect(result.data.length).to.eql(1); pm.expect(result.meta.after_id).to.eql(pm.collectionVariables.get('message_id')); pm.expect(result.meta.has_more).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · Đọc sau tin cuối",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/chat/sessions/{{session_id}}/messages?after_id={{message_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Không có tin trùng', () => pm.expect(pm.response.json().data).to.have.lengthOf(0));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

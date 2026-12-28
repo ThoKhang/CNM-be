@@ -7,14 +7,36 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã ghép API sản phẩm và biến thể, có dịch vụ ghi biến động. Còn API ảnh, kho và tích hợp sổ kho vào luồng đơn. |
+| Trạng thái | Năm API ảnh đã ghép và chạy được trên image mới. Còn API kho, lịch sử và thay chỗ ghi sổ riêng của đơn hàng. |
 | Người duyệt đề xuất | Trần Công Huy (CH) |
 | Tên dùng trên nhánh | `duchuy` |
 | Nhánh BE mẫu | `featurebe/duchuy-sokho` |
 | Commit và tiêu đề PR mẫu | `featurebe/duchuy-sokho: Đối chiếu sổ kho khi giữ và trả hàng lặp` |
 | Giờ dự kiến | 17 giờ BE ở mức cơ sở, tổng hai repo 35–46 giờ |
-| Phối hợp trong buổi tới | Bàn giao 5 API biến thể cho FE. Cùng Công Huy dùng một nơi ghi sổ, nhờ Minh Huy sửa import của route chung, giữ riêng 10 câu kiểm định cho Khang. |
+| Phối hợp trong buổi tới | Bàn giao ảnh cho FE. Chốt hợp đồng ghi sổ với Công Huy. Gửi bảng cỡ có nguồn và bộ câu kiểm định giữ riêng cho Khang đúng mốc. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="hien-tai"></a>
+
+## Cập nhật ngày 28/12/2026
+
+[Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao)
+
+**Đã kiểm chứng.** 50 ca quản trị sản phẩm, 60 ca biến thể, 45 ca quản trị ảnh và 39 ca dịch vụ biến động đạt. Trên Docker thử mới đã tải PNG, đọc đúng tệp qua Apache, đổi ảnh chính và xóa. Năm GLB do Khang xuất được gắn riêng trong bảng mô hình.
+
+**Tách môi trường và chức năng.** 11 lỗi ảnh ở image cũ hết sau build có GD. Container phát triển được kiểm tra vẫn trả GD=0, giới hạn tải 2 MiB. [Kiểm tra ảnh](../../api/app/Http/Requests/Admin/ProductImageStoreRequest.php) cần GD. Chưa có API quản trị kho. [OrderInventory](../../api/app/Services/Orders/OrderInventory.php) vẫn tự ghi lịch sử ngoài dịch vụ dùng chung.
+
+### Thứ tự xử lý đề xuất
+
+1. **28–29/12 · BE-DH-1, 2, 3.** Kiểm `php -m` trong đúng container với Khang. Giao [API ảnh](../../api/app/Http/Controllers/Admin/ProductImageController.php) kèm ví dụ ảnh chung và ảnh riêng. T1 thử ảnh sai sản phẩm, đặt ảnh chính, chuyển phạm vi, xóa và xem lại trên trang khách. Giữ dữ liệu thử tách khỏi năm xe showroom.
+2. **29/12 · BE-DH-4.** Thống nhất hợp đồng quản trị kho trước khi FE nối. Cần danh sách SKU, lọc tồn, lịch sử, nhập và điều chỉnh có lý do. Kiểm quyền, khóa dòng SKU trong giao dịch, tính tồn trước và sau, từ chối tồn âm. Giao cả mẫu lỗi và quy ước phân trang.
+3. **29–30/12 · BE-DH-6.** Cùng Công Huy dùng [InventoryMovementService](../../api/app/Services/Inventory/InventoryMovementService.php) trong cùng giao dịch với thay đổi tồn. Thống nhất loại giữ, trả và mã liên kết đơn. Khi đã gọi dịch vụ, bỏ chỗ ghi cũ. T4 ép lỗi ghi lịch sử trên DB thử, xác nhận cả tồn, đơn và báo giá được hoàn tác.
+4. **30/12 · BE-DH-5.** T2–T3 cho hai khách tranh SKU còn một chiếc. Chỉ một đơn thành công. Hủy lặp chỉ trả một lần. Đối chiếu số tồn với lịch sử từ điểm nhập ban đầu và lưu kết quả cho Công Huy.
+
+**Bản làm việc đã kiểm.** BE `7fc40ba` với bộ nạp 3D cục bộ, ghép FE `cdebafb` kèm sửa build và điều hướng. Trên MySQL 8.4 riêng, PHPUnit đạt 594/594 ca với 6.528 lần xác nhận. Pint đạt 252 tệp. [Cấu hình kiểm thử](../../compose.cart-test.yaml). Phần cục bộ chưa có trong hai mã commit trên.
+
+<details>
+<summary>Lịch sử kiểm tra ngày 27/12 sau 6 PR · giữ để đối chiếu</summary>
 
 <a id="sau-6-pr"></a>
 
@@ -52,12 +74,14 @@ Bản `develop` ghép FE `c274890` với BE `d6ff801`. Lần kiểm tra chung tr
 
 Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-cao) theo đúng mã việc và ca đã chạy. Đính kèm lệnh thử, phản hồi và dữ liệu trước, sau trên môi trường thử. Ghi rõ phần còn chờ và che thông tin riêng.
 
+</details>
+
 <a id="sau-pr-18"></a>
 
 <details>
 <summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
 
-Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [tiến độ sau 6 PR](#sau-6-pr) để chọn việc tiếp theo.
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 28/12/2026](#hien-tai) để chọn việc tiếp theo.
 
 ## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
 
@@ -185,11 +209,11 @@ NH cung cấp hãng và danh mục, CH cung cấp FK đơn và transaction đặ
 
 ## Việc phải giao tại BE
 
-Ngày bên cạnh mã việc là mốc kế hoạch gốc. Phần in đậm cập nhật theo [bản ghép ngày 27/12/2026](#sau-6-pr). Giữ dấu tự kiểm của thành viên, chỉ đánh dấu thêm khi đủ minh chứng cho toàn bộ đầu việc.
+Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 28/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
 
 - [x] **BE-DH-1 · 21–23/12** — **Đã có chi tiết, liên quan và dữ liệu thử.** Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
 - [ ] **BE-DH-2 · 24–25/12** — **BE #14 và #24 đã có đủ API sản phẩm và biến thể.** CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
-- [ ] **BE-DH-3 · 26–28/12** — **Thiếu API quản trị ảnh.** Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
+- [ ] **BE-DH-3 · 26–28/12** — **BE #28 đã ghép 5 API ảnh, 45 ca đạt trên image có GD.** Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
 - [ ] **BE-DH-4 · 29/12** — **Thiếu API quản trị kho.** API kho, lọc, nhập và điều chỉnh có lý do. Khóa dòng, ghi biến động không âm, kiểm dấu thay đổi và số sau. Cấm ghi tồn qua endpoint chỉnh SKU.
 - [ ] **BE-DH-5 · 30/12** — **Có kiểm thử tranh chiếc cuối, còn thử sau khi ghép chung sổ kho.** Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
 - [ ] **BE-DH-6 · 24–25/12** — **Đã có dịch vụ, đơn đang ghi riêng.** Cung cấp hàm ghiBienDong dùng chung transaction với bên gọi, kiểm loại, dấu và số trước/sau. Với giữ/trả do CH thực hiện chỉ ghi sổ một lần. Riêng nhập và điều chỉnh do DH quản lý cả thay đổi số lượng lẫn lịch sử.
@@ -225,6 +249,8 @@ Các mã dưới đây là trách nhiệm tổng thể của Trương Đức Huy
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
+**Đọc báo cáo ngày 28/12.** Đã bổ sung phần đã ghép hoặc kiểm tra sau các dòng thành viên ghi trước đó. Các kết quả tích hợp do người rà soát tổng hợp. Giữ riêng phần tự kiểm và chữ ký duyệt. Các dòng “Chưa chạy” cũ chỉ phản ánh thời điểm ghi nhận, xem [kết quả mới](#hien-tai) và các dòng có ngày để đối chiếu.
+
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
 Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dòng Word tương ứng. Mỗi lần giao thêm một dòng mới, giữ lại lịch sử cũ. Nếu bị chặn, ghi việc đang chờ, người hỗ trợ và thời điểm kiểm tra lại. Không đưa khóa dịch vụ, dữ liệu riêng hay thông tin thẻ vào minh chứng.
@@ -237,6 +263,69 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 27/12/2026 · **Kiểm tra chung** | BE-DH-2, 6 · A06, H03-10 | Đối chiếu sau khi ghép ba PR backend | #14, #13 tại `14af319` | `41d2179` | Sản phẩm 50/50 và dịch vụ 39/39. Lỗi phiên ở AuthSessionTest | Đồng bộ ca locked với Minh Huy và ghép ghi kho với Công Huy |
 | 27/12/2026 10:28 UTC+7 | BE-DH-2 · A07-01 đến A07-10 | CRUD biến thể theo mẫu trên `featurebe/duchuy-bienthe`, nền develop `70239881c47c91b313e42446e41b6451eda4491b` sau pull fast-forward | Thay đổi cục bộ, chờ SHA sau khi commit | Chưa ghép FE | 60/60 ca A07 đạt, 718 assertions | Chờ CH duyệt, MH kiểm tra lỗi phiên, phối hợp FE-DH-2 |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-DH-1 đến BE-DH-6 · K06, A06, A07, A08, A09, H03-10 | [BE #14, #24 và nơi ghi lịch sử kho](#sau-6-pr) | `d6ff801` | `c274890` | 50 ca sản phẩm và 60 ca biến thể đạt. Luồng đơn còn ghi sổ riêng. | Chốt giao dịch với Công Huy, bổ sung ảnh và kho. |
+| 27/12/2026 22:41 UTC+7 | BE-DH-3 · A08 phần 1/5 | [Đọc danh sách và chi tiết ảnh theo sản phẩm](../../api/app/Http/Controllers/Admin/ProductImageController.php) | Cục bộ trên nền `c64a506` | Chưa ghép FE | [13/13 ca ảnh, 208 assertions](../../api/tests/Feature/AdminProductImageTest.php), K06 6/6, A06 50/50, A07 60/60. Pint đạt 6 tệp. | Chưa triển khai ghi ảnh A08-01 đến A08-06. |
+| 27/12/2026 22:55 UTC+7 | BE-DH-3 · A08 phần 2/5 | [Tải ảnh chung và ảnh SKU](../../api/app/Services/AdminProductImageService.php) | Cục bộ trên nền `eae548a` | Chưa ghép FE | [9/9 ca upload](../../api/tests/Feature/AdminProductImageUploadTest.php), tổng 138/138 ca liên quan | Chưa triển khai PATCH và DELETE. |
+| 27/12/2026 23:08 UTC+7 | BE-DH-3 · A08 phần 3/5 | [Cập nhật ảnh và phạm vi SKU](../../api/app/Services/AdminProductImageService.php) | Cục bộ trên nền `fda4663` | Chưa ghép FE | [10/10 ca PATCH](../../api/tests/Feature/AdminProductImageUpdateTest.php), tổng 148/148 ca liên quan | Chưa triển khai DELETE. |
+| 27/12/2026 23:15 UTC+7 | BE-DH-3 · A08 phần 4/5 | [Xóa ảnh theo sản phẩm](../../api/app/Services/AdminProductImageService.php) | Cục bộ trên nền `61cd6d8` | Chưa ghép FE | [12/12 ca DELETE](../../api/tests/Feature/AdminProductImageDeleteTest.php), tổng 160/160 ca liên quan | Dọn file lỗi cần đối soát theo log. |
+| 27/12/2026 · BE-DH-3 | A08-01–06 · phần 5/5 | [Tự kiểm qua HTTP và MySQL](#dh-a08-5) | `featurebe/duchuy-hinhanh` đến `c8d9d4e` và test mới cục bộ | Chờ FE-DH-3 | 527/527 ca, Pint đạt | Bàn giao hợp đồng ảnh cho FE và đối chiếu nguồn tư vấn với Khang. |
+| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-DH-3, 6 · A08, H03 | Đối chiếu sau BE #28 với FE #22. Xác nhận lỗi GD phụ thuộc image, API ảnh đã hoạt động trên bản dựng mới. | [#28](https://github.com/ThoKhang/CNM-be/pull/28) · `78d43c4` | FE `cdebafb` + sửa cục bộ | [Quản lý ảnh](../../api/app/Services/AdminProductImageService.php) qua 45 ca. Còn tích hợp sổ kho với đơn. | 29–30/12 bàn giao kho và kiểm hoàn tác. |
+
+<a id="dh-a08-5"></a>
+
+### BE-DH-3 · Tự kiểm phần 5/5 ngày 27/12/2026
+
+Nền `develop` tại `c64a506`. Các commit gồm `eae548a` đọc ảnh, `fda4663` tải ảnh, `61cd6d8` sửa và gán SKU, `c8d9d4e` xóa. Thêm [ca hồi quy](../../api/tests/Feature/AdminProductImageDeleteTest.php) theo cùng một ảnh từ upload chung qua PATCH sang SKU 102 tới K06, sau đó DELETE và kiểm tra cả tệp lẫn thông tin ảnh.
+
+**Môi trường.** Hai project Docker độc lập dùng cấu hình thử từ `compose.cart-test.yaml`, image development có GD và MySQL 8.4.11 trên tmpfs. Dùng `shop_xe_dap_test` riêng từng project. PHPUnit dùng cấu hình testing của repo. Apache thử HTTP dùng cổng 18138, phiên cookie Sanctum, `DatabaseSeeder` và `ProductDemoSeeder`.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `php artisan route:list -v --path=admin/products` | Đủ 5 route ảnh, xác thực Sanctum, tài khoản hoạt động và quyền quản trị. |
+| `php artisan test --log-junit /tmp/a08.xml` | 527/527 ca, 5.833 assertions. A08 đọc 13, tải 9, sửa 10, xóa và tích hợp 13, tổng 45 ca với 811 assertions. K06 6, A06 50, A07 60, dịch vụ kho 39 đều đạt. |
+| `php vendor/bin/pint --test` và `php -l` | Pint đạt 208 tệp, cú pháp đạt 13 tệp PHP của nhánh. |
+| Đối chiếu môi trường | Lần đầu gán cấu hình phiên và origin HTTP cho PHPUnit có 19 lỗi phiên. Chạy với cấu hình test chuẩn đạt 526/526 trước khi thêm ca mới, 527/527 sau khi thêm. |
+
+**BE-DH-T1 qua HTTP.** Các đường dẫn sau dùng tiền tố `/api/v1/admin/products/11`. ID chỉ áp dụng cho lần thử này.
+
+| Thao tác | Kết quả quan sát |
+| --- | --- |
+| GET và POST `/images` | Ban đầu 2 ảnh seed. Ba lô PNG chung, SKU 101 và SKU 102 trả 201 với mã 8–10, 11–12 và 13. GET từng ảnh trả 200, nội dung tải từ URL khớp từng byte. |
+| PATCH `/images/{id}` | Chọn lần lượt 8, 11, 13, 12 làm ảnh chính. Ba nhóm chung, 101, 102 còn đúng các ảnh chính 8, 12, 13. Ảnh 9 đổi thứ tự thành 17. Ảnh 10 gắn SKU 101 rồi gửi `{"ma_bien_the":null}` để trở lại nhóm chung. |
+| Kiểm tra từ chối | Tạo trùng SKU, POST/PATCH gắn SKU 103 của mẫu 12, PNG giả, tệp 5 MiB + 1 byte và lô 11 tệp đều trả 422. Đọc ảnh 10 từ mẫu 12 trả 404. Xóa mẫu 11 và SKU 101 đang liên kết trả 409. |
+| K06 và DELETE | K06 trả ảnh chung 8 trước, 9 cuối, SKU 101 và 102 có ảnh đầu 12 và 13. Giá, tồn và trạng thái SKU giữ nguyên. Xóa ảnh phụ 9 và ảnh chính 8 trả 204, hai URL trả 404, nhóm chung còn ảnh phụ. |
+| Hai phiên admin gửi song song | 5 cặp PATCH chọn ảnh 11 và 12, mỗi lượt SKU 101 còn một ảnh chính. Hai POST cùng SKU 102 trả 201, bốn ảnh mới có bốn thứ tự khác nhau. PATCH chọn 13 cùng lúc DELETE ảnh chính cũ, SKU 102 còn 13 làm ảnh chính. |
+| Khởi động lại container API | MySQL có 9 dòng cho mẫu 11 gồm 2 seed và 7 upload. Storage có 7 file, cả 7 URL trả đúng byte. Ảnh chính cuối cùng của SKU 101 và 102 là 11 và 13. Kiểm tra restart cùng container, chưa thử thay mới container dùng volume lâu dài. |
+
+**Bàn giao.** [Hợp đồng A08](../08-hop-dong-api.md#đọc-ảnh-quản-trị--be-dh-3--a08) hướng dẫn FE gửi `hinh_anh[]` từng phạm vi, chọn ảnh chính và sắp xếp bằng PATCH JSON, giữ URL seed của FE và URL upload do API trả. A08-02 sửa thông tin ảnh, thay tệp bằng thao tác tải mới và xóa cũ. Các thao tác ghi cùng khóa dòng sản phẩm trong giao dịch. Khi tải lỗi, dịch vụ dọn các tệp mới. Xóa tệp quản lý sau commit khi hết tham chiếu, cần đối soát cảnh báo nếu Storage không xóa được. PHPUnit đã thử lỗi ghi, lỗi xóa, rollback và tệp dùng chung. Cần phối hợp với Khang để rà lại URL hoặc ảnh đại diện đã đưa vào nguồn tư vấn sau khi đổi ảnh chính, gán lại SKU hoặc xóa ảnh.
+
+### Bằng chứng tự kiểm A08 phần 4 · 27/12/2026
+
+- [DELETE A08-03](../08-hop-dong-api.md#xóa-ảnh-quản-trị--be-dh-3--a08-03) trả 204 rỗng. Dùng cùng khóa sản phẩm với POST và PATCH, khóa ảnh thuộc sản phẩm rồi xóa bản ghi trong transaction. Tài liệu không bắt buộc luôn có ảnh chính nên giữ nguyên mọi cờ khác. K06 vẫn trả danh sách rỗng khi hết ảnh.
+- Chỉ xử lý đường dẫn gốc đúng dạng `/storage/products/{productId}/{uuid}.{jpg|png|webp}`. Sau commit, kiểm tra tên file trong toàn bảng trên kết nối ghi để giữ cả tham chiếu từ SKU, sản phẩm khác hoặc URL tuyệt đối. Bỏ qua đường dẫn lạ, seed, URL ngoài và không đi qua liên kết tượng trưng. Không xóa thư mục.
+- Nếu xử lý sau commit thất bại, ghi mã ảnh và file tương đối vào log Laravel, dự phòng bằng PHP error log. Khi đối soát cần kiểm tra lại tham chiếu trước khi dọn. Chưa có cơ chế thử lại tự động. Nếu tiến trình dừng ngay sau commit có thể còn file dư. Truy vấn theo tên file có thể quét bảng, ưu tiên giữ file khi gặp tên trùng.
+- 12 ca DELETE dùng Storage giả lập, gồm rollback sau SQL DELETE và rollback transaction bên ngoài. Cả bộ A08 phần 1–4, K06, A06 và A07 đạt 160/160 với 2256 assertions. Pint đạt 5 file PHP.
+- Kiểm tra thêm bằng hai phiên admin trên Apache, MySQL 8.4 và thư mục tạm có commit thật. Hai DELETE cùng ảnh trả 204 và 404. Khi chạy cùng thao tác đặt ảnh chính hoặc chuyển SKU, PATCH trả 200 nếu hoàn tất trước, 404 nếu ảnh đã xóa. GET bản ghi và file đã xóa trả 404, ảnh bên cạnh vẫn trả 200. Khi chặn xóa file, DELETE vẫn trả 204, bản ghi không còn, file còn và có cảnh báo. Đã thử cả trường hợp log Laravel mất quyền ghi.
+
+### Bằng chứng tự kiểm A08 phần 3 · 27/12/2026
+
+- A08-02, A08-04, A08-05 và A08-06 dùng [PATCH và JSON minh họa](../08-hop-dong-api.md#cập-nhật-ảnh-quản-trị--be-dh-3--a08-02-a08-04-a08-05-và-a08-06). A08-02 chưa quy định thay file. Chỉ cập nhật quan hệ SKU, cờ chính và thứ tự từng ảnh. Khi chuyển ảnh chính và bỏ qua cờ, giữ ảnh chính sẵn có ở đích, chỉ mang cờ theo nếu đích chưa có ảnh chính. Nguồn có thể không còn ảnh chính.
+- POST và PATCH dùng chung transaction khóa sản phẩm trước, sau đó khóa SKU được gửi nếu có. PATCH khóa ảnh theo sản phẩm, xác định phạm vi đích, bỏ cờ chính cũ trước khi lưu ảnh đích. Giữ cột sinh, khóa duy nhất và khóa ngoại ghép. Chỉ lỗi 1062 của khóa ảnh chính trả 409. Đã ép lỗi MySQL sau khi bỏ cờ để kiểm tra rollback.
+- Apache và MySQL 8.4 thử nghiệm độc lập. Hai phiên admin chạy 10 cặp PATCH cạnh tranh trên SKU 102 từ trạng thái chưa có ảnh chính, sau đó chạy PATCH cùng POST. Sau mỗi lượt có đúng một ảnh chính ở từng phạm vi chung, 101 và 102. Không gặp deadlock trong các lượt này.
+- Chạy chung 148 ca với 2107 assertions đạt, gồm K06, A06, A07 và cả ba phần A08. Pint đạt 6 tệp. Một lần chạy riêng bộ upload có 1 ca lỗi, chưa xác định nguyên nhân. Chạy lại riêng 7 lần và chạy chung đều đạt.
+
+### Bằng chứng tự kiểm A08 phần 2 · 27/12/2026
+
+- A08-01 và A08-06 dùng [hợp đồng POST, ví dụ Postman và phản hồi 201](../08-hop-dong-api.md#tải-ảnh-quản-trị--be-dh-3--a08-01-và-a08-06). Chọn `hinh_anh[]`, mã SKU tùy chọn, thứ tự mặc định nối cuối từ 0 và chỉ chọn ảnh đầu làm ảnh chính nếu có yêu cầu. Mỗi SKU và nhóm ảnh chung có phạm vi riêng.
+- [Form Request](../../api/app/Http/Requests/Admin/ProductImageStoreRequest.php) đối chiếu đuôi, MIME, kích thước, cấu trúc và giải mã bằng GD. Chọn 12 triệu pixel để hạn chế bộ nhớ khi giải mã từng ảnh. Docker bổ sung GD cho JPEG, PNG và WebP. Giới hạn PHP dùng chung trong image tăng từ 2 lên 5 MiB mỗi file và từ 8 lên 52 MiB mỗi POST, đủ 10 ảnh và phần đóng gói. Giữ `max_file_uploads=20` để API phát hiện vượt 10 ảnh.
+- Giữ volume `uploads`. Compose chuẩn bị quyền ghi thư mục public khi khởi động, kể cả volume cũ. Docker chưa có `public/storage`, dùng Apache Alias chỉ cho `/storage/products/`, không cần tạo liên kết trên máy phát triển. Cần build lại API để áp dụng. DB lưu `/storage/products/{productId}/{uuid}.{ext}`. Model tạo URL bằng disk public theo `APP_URL`. Ảnh seed vẫn dùng origin FE.
+- Validate cả lô rồi ghi file trước khi khóa. Transaction khóa dòng sản phẩm, kiểm tra lại SKU, tính thứ tự và đổi ảnh chính cùng lúc với việc thêm metadata. Giữ ràng buộc duy nhất của MySQL. Nếu ghi lỗi, chỉ xóa các đường dẫn mới đã theo dõi, gồm file ghi dở. Báo lỗi dọn dẹp riêng rồi chuyển lỗi ban đầu cho Laravel. Nếu tiến trình dừng đột ngột hoặc disk không cho xóa, file dư cần được đối soát.
+- Docker development, Apache, MySQL 8.4 tạm và hai phiên admin độc lập. Hai POST đồng thời tới SKU 102 đều trả 201, bốn ảnh có thứ tự 0–3 và đúng một ảnh chính. Gửi 10 PNG đúng 5 MiB mỗi ảnh trả 201. GET ảnh đầu của từng lô trả 200 và khớp byte. File vượt 1 byte trả 422 tại `hinh_anh.0`, request 53 MiB trả 413.
+- Chạy trên DB kiểm thử tách khỏi dữ liệu HTTP. Upload 9 ca với 166 assertions, đọc ảnh 13 ca, K06 6 ca, A06 50 ca và A07 60 ca đều đạt. Có kiểm tra Storage trả false, ném exception và lỗi khóa ngoại MySQL ở bản ghi thứ hai. Pint đạt 8 file PHP.
+
+### Bằng chứng tự kiểm A08 phần 1 · 27/12/2026
+
+- Đã gọi HTTP bằng phiên admin trên Laravel và MySQL 8.4 độc lập. Mẫu 11 có ảnh chung 688 và ảnh SKU 101 mã 689. Chi tiết 689 trả 200. Lọc SKU 102 trả danh sách rỗng. `per_page=51` trả 422, ảnh không tồn tại trả 404. Xem [hợp đồng và JSON](../08-hop-dong-api.md#đọc-ảnh-quản-trị--be-dh-3--a08).
+- Hai truy vấn đều giới hạn theo quan hệ sản phẩm. Danh sách xếp ảnh chính trước rồi theo thứ tự hiển thị và ID tăng dần trên tất cả phạm vi đã lọc. Giữ nguyên cách K06 tách ảnh chung và ảnh SKU. Đã kiểm tra quyền, truy cập chéo mẫu và số truy vấn khi đổi kích thước trang.
 
 ### Bằng chứng tự kiểm A07 · 27/12/2026
 
@@ -269,6 +358,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-DH-2 · 27/12/2026 | Admin thực hiện CRUD trên DB thử | Đúng mã HTTP, không còn mẫu sau xóa | 201, 200, 200, 204, 404. Bài tự động đạt 50/50 trên develop | Đạt ở API | [AdminProductTest](../../api/tests/Feature/AdminProductTest.php) |
 | BE-DH-6 · 27/12/2026 | Chạy InventoryMovementServiceTest trên MySQL riêng | Kiểm tra giao dịch và ghi lặp | Đạt 39/39 ở dịch vụ. Chưa kiểm đơn thật | Đạt ở dịch vụ | [Kiểm thử kho](../../api/tests/Feature/InventoryMovementServiceTest.php) |
 | BE-DH-2 · sau 6 PR · 27/12/2026 | Chạy AdminProductTest và AdminProductVariantTest trong bộ MySQL thử | Kiểm tra quan hệ, mã SKU, tổ hợp và điều kiện xóa | 50/50 sản phẩm, 60/60 biến thể | Đạt phần API, còn ghép UI biến thể | [Kiểm thử biến thể](../../api/tests/Feature/AdminProductVariantTest.php) |
+| BE-DH-T1 · ảnh · 28/12/2026 | Đăng ảnh PNG, tải qua Apache, đặt ảnh chính rồi xóa trên DB thử | Đọc lại đúng tệp và API công khai thay đổi theo thao tác | 201, đọc đúng byte, PATCH 200, DELETE 204. Ảnh từ 1 về 0 | Đạt khi có GD | [Kiểm thử tải ảnh](../../api/tests/Feature/AdminProductImageUploadTest.php) |
 
 ### BE-DH-1 · Kết quả tự kiểm
 

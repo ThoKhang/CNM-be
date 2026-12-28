@@ -18,7 +18,7 @@ class ShopCatalogSeeder extends Seeder
         'lezyne' => 'Lezyne',
     ];
 
-    private const CATEGORIES = [
+    protected const CATEGORIES = [
         'xe-dap' => ['Xe đạp', null],
         'duong-truong' => ['Đường trường', 'xe-dap'],
         'dia-hinh' => ['Địa hình', 'xe-dap'],
@@ -33,20 +33,24 @@ class ShopCatalogSeeder extends Seeder
 
     public function run(): void
     {
+        $this->seedCatalog(require __DIR__.'/data/catalog.php', self::BRANDS, self::CATEGORIES);
+    }
+
+    /** @return array<string, int> Mã sản phẩm theo slug trên máy đang nạp. */
+    protected function seedCatalog(array $catalog, array $brandNames, array $categoryTree): array
+    {
         if (! app()->environment('local', 'development', 'testing')) {
             throw new RuntimeException('Chỉ nạp danh mục mẫu vào môi trường phát triển hoặc kiểm thử.');
         }
 
-        $catalog = require __DIR__.'/data/catalog.php';
-
-        DB::transaction(function () use ($catalog): void {
-            $brands = $categories = [];
-            foreach (self::BRANDS as $slug => $name) {
+        return DB::transaction(function () use ($catalog, $brandNames, $categoryTree): array {
+            $brands = $categories = $products = [];
+            foreach ($brandNames as $slug => $name) {
                 $brands[$slug] = $this->findOrAdd('thuong_hieu', 'ma_thuong_hieu', $slug, [
                     'ten_thuong_hieu' => $name,
                 ]);
             }
-            foreach (self::CATEGORIES as $slug => [$name, $parent]) {
+            foreach ($categoryTree as $slug => [$name, $parent]) {
                 $categories[$slug] = $this->findOrAdd('danh_muc', 'ma_danh_muc', $slug, [
                     'ten_danh_muc' => $name,
                     'ma_danh_muc_cha' => $parent === null ? null : $categories[$parent],
@@ -69,6 +73,7 @@ class ShopCatalogSeeder extends Seeder
                     'gia_co_ban' => $item['gia'],
                     'noi_bat' => $item['noi_bat'],
                 ], $firstProduct);
+                $products[$slug] = $product;
 
                 foreach ($item['bien_the'] as $variant) {
                     [$sku, $color, $frame, $wheel, $stock] = $variant;
@@ -105,6 +110,8 @@ class ShopCatalogSeeder extends Seeder
                     }
                 }
             }
+
+            return $products;
         });
     }
 

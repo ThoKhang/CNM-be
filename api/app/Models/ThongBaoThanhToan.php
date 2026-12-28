@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Events\ThongBaoThanhToanDaGhi;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Outbox: ghi trong cùng transaction với thay đổi nghiệp vụ, phát event sau commit.
@@ -50,7 +51,15 @@ class ThongBaoThanhToan extends Model
         ]) === 1;
 
         if ($moi) {
-            DB::afterCommit(fn () => self::phat($loai, $maThamChieu));
+            DB::afterCommit(function () use ($loai, $maThamChieu): void {
+                // Nghiệp vụ đã commit. Lỗi ở người nhận (ví dụ đăng ký thư) không được làm hỏng
+                // phản hồi webhook hay hoàn tiền: thông báo giữ cho_phat để lệnh quét phát lại.
+                try {
+                    self::phat($loai, $maThamChieu);
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            });
         }
 
         return $moi;

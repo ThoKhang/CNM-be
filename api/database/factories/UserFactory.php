@@ -23,11 +23,15 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        // Thời điểm xác thực của tài khoản thử không được sớm hơn lúc tạo.
+        $createdAt = now();
+
         return [
             'ho_ten' => fake()->name(),
             'ten_dang_nhap' => 'test_'.fake()->unique()->uuid(),
             'email' => fake()->unique()->safeEmail(),
-            'thoi_gian_xac_thuc_email' => now(),
+            'ngay_tao' => $createdAt,
+            'thoi_gian_xac_thuc_email' => $createdAt,
             'mat_khau' => static::$password ??= Hash::make('password'),
         ];
     }

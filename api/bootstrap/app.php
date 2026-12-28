@@ -4,6 +4,7 @@ use App\Http\Middleware\ChiQuanTri;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Responses\AdminProductError;
 use App\Services\Cart\CartException;
+use App\Services\Chat\ChatConflict;
 use App\Services\Orders\OrderException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -84,7 +85,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => 500,
             };
-            if (! $request->routeIs('auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*') && ! in_array($status, [401, 403, 419], true)) {
+            if (! $request->is('api/v1/chat/*') && ! $request->routeIs('auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*') && ! in_array($status, [401, 403, 419], true)) {
                 return null;
             }
 
@@ -99,6 +100,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 419 => ['CSRF_KHONG_HOP_LE', 'Phiên xác thực đã hết hạn.'],
                 429 => ['QUA_NHIEU_YEU_CAU', 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau.'],
                 404 => ['KHONG_TIM_THAY', 'Không tìm thấy tài nguyên.'],
+                409 => $exception instanceof ChatConflict
+                    ? [$exception->errorCode, $exception->getMessage()]
+                    : ['XUNG_DOT', 'Yêu cầu bị xung đột.'],
                 default => ['LOI_HE_THONG', 'Không thể xử lý yêu cầu lúc này.'],
             };
 

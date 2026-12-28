@@ -192,6 +192,42 @@ Tạo schema trống mới bằng tài khoản có quyền tạo DB. Nhấp đú
 
 ## 6. Cách lưu mô hình 3D
 
+### Nạp xe có sẵn trong phòng 3D
+
+Trong `CNM-be` ở môi trường development, chạy sau migration. Máy đã nạp 36 sản phẩm hoặc khôi phục bản SQL ngày 27/12 cũng dùng lệnh này. [ShowroomBikeSeeder](../api/database/seeders/ShowroomBikeSeeder.php) chỉ bổ sung bộ xe 3D. Không cần chạy lại mỗi lần khởi động.
+
+```powershell
+docker compose exec api php artisan db:seed --class=ShowroomBikeSeeder
+```
+
+| Trang sản phẩm | SKU | Giá ban đầu | Tồn ban đầu |
+| --- | --- | ---: | ---: |
+| [Aero R1 Carbon](http://localhost:5173/san-pham/aero-r1) | AERO-R1-54 | 32.990.000 đ | 5 |
+| [Ridge X3 Trail](http://localhost:5173/san-pham/ridge-x3) | RIDGE-X3-M | 24.500.000 đ | 2 |
+| [Terra G2 Gravel](http://localhost:5173/san-pham/terra-g2) | TERRA-G2-L | 18.900.000 đ | 3 |
+| [City S1 Classic](http://localhost:5173/san-pham/city-s1) | CITY-S1-S | 6.490.000 đ | 4 |
+| [Đi Học 01](http://localhost:5173/san-pham/di-hoc-01) | DH01-DEN-M-275 | 6.400.000 đ | 1 |
+| Đi Học 01 · cỡ L | DH01-DEN-L-275 | 7.200.000 đ | 0 |
+
+Các xe minh họa dùng giá và tồn từ phòng xe của nhóm. Mỗi xe có một ảnh bìa từ FE và một mô hình GLB chung cho các cỡ. Nạp lại giữ nguyên giá, tồn, ảnh và mô hình đã chỉnh. Nếu SKU đã thuộc sản phẩm khác, Laravel hủy lần nạp. Trường hợp thường gặp là `ProductDemoSeeder` cũ đã gán hai SKU Đi Học 01 cho `xe-mau-di-hoc-01`. Giữ nguyên dữ liệu và kiểm tra quan hệ SKU trước khi chuyển bộ mẫu.
+
+Trong MySQL Workbench, chọn `shop_xe_dap` rồi chạy truy vấn này. Với bộ mẫu có 5 mô hình và 6 dòng biến thể.
+
+```sql
+SELECT s.ten_san_pham, b.ma_sku, b.gia_ban, b.so_luong_ton, m.duong_dan_glb, m.trang_thai_hien_thi
+FROM mo_hinh_3d_san_pham m
+JOIN san_pham s ON s.ma_san_pham = m.ma_san_pham
+JOIN bien_the_san_pham b ON b.ma_san_pham = s.ma_san_pham
+WHERE m.ma_bien_the IS NULL AND m.duong_dan_glb LIKE 'models/showroom/%'
+ORDER BY s.ma_san_pham, b.ma_bien_the;
+```
+
+React hiện dựng mô hình trực tiếp bằng Three.js theo slug và SKU trong `CNM/web/src/features/studio`. Mở trang chi tiết và bấm **Xem 3D**. BE phục vụ [tệp GLB của Aero R1](http://localhost:8080/models/showroom/aero-r1.glb) cùng bốn tệp khác tại `api/public/models/showroom/`. Trình xem hiện tại chưa đọc trạng thái hiển thị hoặc đường dẫn GLB từ API.
+
+Khi thay đổi thiết kế trong mã FE, dùng Node 24 với thư viện của `CNM/web` đã cài. Từ `CNM-be`, chạy `node tools/xuat-xe-3d.mjs ../CNM/web` để xuất lại [dữ liệu mẫu](../api/resources/showroom.json) và năm GLB. Chia sẻ các tệp này cùng seeder. Máy chỉ cần nạp MySQL không phải chạy bước xuất.
+
+### Gắn mô hình khác theo sản phẩm hoặc biến thể
+
 Bảng `mo_hinh_3d_san_pham` dành cho mô hình GLB có thật. Một mẫu có thể dùng chung khung xe cho mọi cỡ, hoặc có mô hình riêng cho một SKU khác màu. Tách bảng này giúp quản lý độc lập với ảnh và giữ được nhiều SKU không có mô hình riêng.
 
 | Trường | Quy tắc |
@@ -223,4 +259,4 @@ ORDER BY m.ma_bien_the IS NULL
 LIMIT 1;
 ```
 
-Hiện bảng trống. FE đang dựng hình bằng mã trong `features/studio`. API chi tiết chưa trả trường GLB và trình xem chưa tải GLB từ bảng mới. Khi tích hợp cần kiểm tra tệp tồn tại, đưa ra URL công khai hợp lệ và ẩn lựa chọn 3D khi không có mô hình phù hợp.
+Khi tích hợp GLB vào API chi tiết, kiểm tra tệp tồn tại, đưa ra URL công khai hợp lệ và ẩn lựa chọn 3D khi không có mô hình phù hợp.

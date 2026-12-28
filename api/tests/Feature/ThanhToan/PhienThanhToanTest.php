@@ -2,8 +2,13 @@
 
 namespace Tests\Feature\ThanhToan;
 
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\DonHang;
+use App\Models\Product;
 use App\Models\ThanhToan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /** BE-DQ-2 · H02-01, K09-05, H03-07 và BE-DQ-T3 (thử lại cùng khóa sau mất mạng). */
 class PhienThanhToanTest extends ThanhToanTestCase
@@ -28,6 +33,57 @@ class PhienThanhToanTest extends ThanhToanTestCase
         $this->assertLessThan($don->han_thanh_toan->getTimestamp(), $thamSo['expires_at']);
         $this->assertGreaterThanOrEqual(now()->addMinutes(30)->getTimestamp(), $thamSo['expires_at']);
         $this->assertStringContainsString('{CHECKOUT_SESSION_ID}', $thamSo['success_url']);
+    }
+
+    public function test_trang_stripe_hien_ten_xe_bien_the_so_luong_va_tieng_viet(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu, 15020000);
+        DB::table('don_hang')->where('ma_don_hang', $don->ma_don_hang)->update(['tam_tinh' => 14990000, 'phi_van_chuyen' => 30000]);
+        $slug = 'pt-'.Str::lower(Str::random(10));
+        $sp = Product::create([
+            'ma_danh_muc' => Category::create(['ten_danh_muc' => $slug, 'duong_dan_tinh' => $slug])->getKey(),
+            'ma_thuong_hieu' => Brand::create(['ten_thuong_hieu' => $slug, 'duong_dan_tinh' => $slug])->getKey(),
+            'ten_san_pham' => 'Giant Contend 3', 'duong_dan_tinh' => $slug, 'gia_co_ban' => 14990000,
+        ]);
+        $den = $sp->variants()->create(['ma_sku' => strtoupper($slug).'-D', 'mau_sac' => 'Đen', 'kich_thuoc_khung' => 'S', 'kich_thuoc_banh' => '700C', 'gia_ban' => 7000000]);
+        $xanh = $sp->variants()->create(['ma_sku' => strtoupper($slug).'-X', 'mau_sac' => 'Xanh', 'kich_thuoc_khung' => 'M', 'kich_thuoc_banh' => '700C', 'gia_ban' => 990000]);
+        DB::table('hinh_anh_san_pham')->insert([
+            ['ma_san_pham' => $sp->getKey(), 'ma_bien_the' => $den->getKey(), 'duong_dan_anh' => 'https://cdn.velo7.test/den.jpg', 'la_anh_chinh' => 1, 'thu_tu_hien_thi' => 0],
+            ['ma_san_pham' => $sp->getKey(), 'ma_bien_the' => $xanh->getKey(), 'duong_dan_anh' => 'http://localhost:8080/xanh.jpg', 'la_anh_chinh' => 1, 'thu_tu_hien_thi' => 0],
+        ]);
+        foreach ([[$den, 'Đen / S / 700C', 2, 7000000], [$xanh, 'Xanh / M / 700C', 1, 990000]] as [$bt, $thongTin, $sl, $gia]) {
+            DB::table('chi_tiet_don_hang')->insert([
+                'ma_don_hang' => $don->ma_don_hang, 'ma_bien_the' => $bt->getKey(), 'ma_sku_luc_mua' => $bt->ma_sku,
+                'ten_san_pham_luc_mua' => 'Giant Contend 3', 'thong_tin_bien_the_luc_mua' => $thongTin,
+                'so_luong' => $sl, 'don_gia_luc_mua' => $gia, 'thanh_tien' => $gia * $sl,
+            ]);
+        }
+
+        $this->moPhien($chu, $don->refresh(), 'tra-hien-thi-0001')->assertCreated();
+
+        $thamSo = array_values($this->stripe->theoKhoa)[0]['tham_so'];
+        $sanPham = $thamSo['line_items'][0]['price_data']['product_data'];
+        $this->assertCount(1, $thamSo['line_items'], 'Một dòng để tổng trên Stripe luôn bằng so_tien');
+        $this->assertSame(15020000, $thamSo['line_items'][0]['price_data']['unit_amount']);
+        $this->assertSame('Giant Contend 3 và 1 sản phẩm khác', $sanPham['name']);
+        $this->assertSame('Giant Contend 3 (Đen / S / 700C) × 2 · Giant Contend 3 (Xanh / M / 700C) × 1 · Gồm phí vận chuyển 30.000 ₫ · Mã đơn '.$don->ma_hien_thi_don_hang, $sanPham['description']);
+        $this->assertSame(['https://cdn.velo7.test/den.jpg'], $sanPham['images'], 'Bỏ ảnh localhost Stripe không tải được');
+        $this->assertSame('vi', $thamSo['locale']);
+        $this->assertSame('pay', $thamSo['submit_type']);
+        $this->assertSame($chu->email, $thamSo['customer_email']);
+        $this->assertStringContainsString('VELO7 giữ đơn đến '.$don->han_thanh_toan->copy()->setTimezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y'), $thamSo['custom_text']['submit']['message']);
+    }
+
+    public function test_don_khong_co_dong_san_pham_van_ghi_ma_don(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+
+        $this->moPhien($chu, $don, 'tra-khong-dong-01')->assertCreated();
+
+        $sanPham = array_values($this->stripe->theoKhoa)[0]['tham_so']['line_items'][0]['price_data']['product_data'];
+        $this->assertSame(['name' => 'Đơn hàng '.$don->ma_hien_thi_don_hang], $sanPham);
     }
 
     public function test_thu_lai_cung_khoa_sau_mat_mang_khong_sinh_phien_moi(): void
