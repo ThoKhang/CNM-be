@@ -32,6 +32,11 @@ class ProductImage extends Model
     protected function duongDanAnh(): Attribute
     {
         return Attribute::get(function (?string $path) {
+            if (str_starts_with($path ?? '', '/catalog/')) {
+                return preg_match('~^/catalog/([a-z0-9-]+)/\1_img[1-9][0-9]*\.(jpg|png|webp|avif)$~D', $path)
+                    ? url($path) : null;
+            }
+
             if (! str_starts_with($path ?? '', '/storage/products/')) {
                 return $path;
             }

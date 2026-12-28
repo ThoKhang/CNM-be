@@ -260,3 +260,17 @@ LIMIT 1;
 ```
 
 Khi tích hợp GLB vào API chi tiết, kiểm tra tệp tồn tại, đưa ra URL công khai hợp lệ và ẩn lựa chọn 3D khi không có mô hình phù hợp.
+
+
+## BE-DH-3 · Catalog JPG cho K06 và A08
+
+Trên Docker local, chạy từ CNM-be sau migration. Máy có đủ 36 mẫu chỉ chạy lệnh thứ hai.
+
+```powershell
+docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
+docker compose exec api php artisan db:seed --class=ProductImageSeeder
+```
+
+179 JPEG cho 36 mẫu trong `api/public/catalog/{slug}/{slug}_imgN.jpg`. img1 là toàn cảnh, sau đó là góc khác và chi tiết. Đánh số liên tục từ 1. Khi bổ sung hãy cập nhật [danh sách nguồn, thứ tự và SHA-256](../api/database/seeders/data/images.csv). Seeder đọc file trong repo, kiểm tra hash rồi đồng bộ trong transaction. Giữ bản sao bảng hinh_anh_san_pham trước khi chuyển bộ. Chỉ những đường dẫn thuộc danh sách legacy-images.txt mới được thay thế hoặc loại bỏ. Ảnh cũ gắn SKU thiếu ánh xạ sẽ khiến giao dịch dừng. Chạy lại phục hồi ảnh seed bị xóa nếu còn trong danh sách.
+
+Giới hạn khi chuyển bộ cũ: JPEG trùng đường dẫn được giữ theo vị trí, nên ID có thể đại diện nội dung mới. Ảnh bìa cũ ở vị trí mặc định được coi là lựa chọn của seed. Hai ảnh Domane số 2 và 5 trùng byte. Bộ ảnh dùng theo thư mục do người cung cấp phân loại.
