@@ -122,6 +122,10 @@ class ProductListingTest extends TestCase
                 ['q' => 'DH01-DEN-', 'con_hang' => true],
                 ['DH01-DEN-M-275'],
             ],
+            'Tìm tên tiếng Việt không dấu' => [
+                ['q' => 'di hoc 01', 'con_hang' => true],
+                ['DH01-DEN-M-275'],
+            ],
         ];
 
         $catalog = app(ProductCatalog::class);

@@ -232,8 +232,9 @@ Nạp `ShopCatalogSeeder` và `ShowroomBikeSeeder` trên MySQL thử (41 sản p
 | Phụ kiện trong danh mục con | `q=CPC21-B`, `danh_muc[]=phu-kien`, `thuong_hieu[]=camelbak`, `con_hang=1` | `CPC21-B` |
 | Hai biến thể Đi Học 01 | `q=DH01-DEN-`, `danh_muc[]=xe-dap` | `DH01-DEN-M-275`, `DH01-DEN-L-275` |
 | Đi Học 01 còn hàng | `q=DH01-DEN-`, `con_hang=1` | `DH01-DEN-M-275` |
+| Tìm tên tiếng Việt không dấu | `q=di hoc 01`, `con_hang=1` | `DH01-DEN-M-275` |
 
-Ca tự kiểm `ProductListingTest::test_rag_handoff_cases_match_product_listing_and_expected_shop_skus` dùng tám bộ lọc để so API danh sách và truy vấn ứng viên. Còn xác nhận cột kết quả của chatbot với Khang sau khi nối dịch vụ.
+Ca tự kiểm `ProductListingTest::test_rag_handoff_cases_match_product_listing_and_expected_shop_skus` dùng chín bộ lọc để so API danh sách và truy vấn ứng viên. Còn xác nhận cột kết quả của chatbot với Khang sau khi nối dịch vụ.
 
 ### Dữ liệu mẫu bàn giao cho Đức Huy
 
