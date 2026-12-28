@@ -18,7 +18,7 @@ class HomeCatalogTest extends TestCase
     public function test_home_uses_the_current_shop_and_showroom_seed(): void
     {
         $this->seed([ShopCatalogSeeder::class, ShowroomBikeSeeder::class]);
-        $this->getJson('/api/v1/home')->assertOk()
+        $home = $this->getJson('/api/v1/home')->assertOk()
             ->assertJsonCount(3, 'data.banner')
             ->assertJsonCount(4, 'data.moi')
             ->assertJsonCount(4, 'data.noi_bat')
@@ -28,6 +28,15 @@ class HomeCatalogTest extends TestCase
                 'thuong_hieu' => [['duong_dan_tinh']],
                 'theo_danh_muc' => [['danh_muc', 'san_pham']],
             ]]);
+        $types = ['duong-truong', 'dia-hinh', 'do-thi', 'gravel'];
+        $this->assertEqualsCanonicalizing($types, $home->json('data.danh_muc.*.duong_dan_tinh'));
+        $this->assertEqualsCanonicalizing($types, $home->json('data.theo_danh_muc.*.danh_muc.duong_dan_tinh'));
+        $this->assertEmpty(array_intersect($home->json('data.noi_bat.*.ma_san_pham'), $home->json('data.moi.*.ma_san_pham')));
+        foreach (['moi', 'noi_bat'] as $group) {
+            foreach ($home->json("data.$group.*.danh_muc.duong_dan_tinh") as $slug) {
+                $this->assertContains($slug, $types);
+            }
+        }
     }
 
     public function test_home_uses_public_catalog_and_counts_only_delivered_active_skus(): void

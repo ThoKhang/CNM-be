@@ -30,11 +30,12 @@ docker compose ps
 
 Docker tự cài thư viện, nạp [01-shop.sql](database/mysql/01-shop.sql) và [02-rag.sql](database/mysql/02-rag.sql) trên volume mới rồi chạy migration Laravel. Mỗi thành viên có MySQL riêng tại `127.0.0.1:3308`. Không cần nhập lại SQL.
 
-**Nạp 24 xe và 12 phụ kiện để lập trình.** Khi API development đã sẵn sàng, chạy hai lệnh dưới đây. Chạy lại sẽ giữ giá và tồn kho đã chỉnh. Không cần chạy cho mỗi lần mở máy.
+**Nạp 24 xe, 12 phụ kiện và 179 ảnh để lập trình.** Khi API development đã sẵn sàng, chạy lần lượt các lệnh dưới đây. Nếu đã có 36 sản phẩm nhưng thiếu ảnh, chỉ cần chạy lệnh cuối. Tệp ảnh trong `public/catalog` cần có bản ghi tương ứng trong MySQL.
 
 ```powershell
 docker compose exec api php artisan migrate
 docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
+docker compose exec api php artisan db:seed --class=ProductImageSeeder
 ```
 
 **Thêm 5 xe phòng 3D.** Nếu đã có bộ 36 sản phẩm, chỉ cần chạy lệnh sau một lần. [Hướng dẫn và danh sách xe 3D](docs/13-du-lieu-mau.md#mo-hinh).
