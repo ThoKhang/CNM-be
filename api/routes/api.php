@@ -19,6 +19,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KnowledgeController;
 use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SocialLinkManagementController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
@@ -41,6 +42,8 @@ Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/catalog-logos/{name}', [AdminTaxonomyController::class, 'logo'])
     ->where('name', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)')->name('catalog-logos.show');
+Route::get('/avatars/{name}', [ProfileController::class, 'avatar'])
+    ->where('name', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)')->name('avatars.show');
 
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
 Route::post('/auth/verify', [EmailVerificationController::class, 'verify'])->name('auth.verify');
@@ -101,6 +104,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         ->whereIn('provider', ['google', 'facebook'])->name('me.social.unlink');
     Route::patch('/me/password', [PasswordManagementController::class, 'change'])->name('me.password');
     Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
+    Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');
+    Route::post('/me/avatar', [ProfileController::class, 'uploadAvatar'])->name('me.avatar');
     Route::post('/auth/logout', [AuthSessionController::class, 'logout'])->name('auth.logout');
 
     Route::get('/me/addresses', [DiaChiController::class, 'index'])->name('me.addresses.index');
