@@ -1,1 +1,377 @@
-[]
+[
+  {
+    "ma_nguon": "sp-giant-contend-3",
+    "url": "https://www.giant-bicycles.com/us/contend-3-2025",
+    "nam_mau": 2025,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "9cfc17d8fbfafae6895664cbaed447ca8ca4f6fbcb94e274cbe711a069cfeab1",
+    "thong_so_hang": {
+      "Khung": "Nhôm ALUXX",
+      "Cỡ bánh": "700C",
+      "Tay đề": "Shimano Claris",
+      "Phanh": "Tektro TK-B177",
+      "Lốp": "CST Sprint 700×28C"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-contend-3",
+    "url": "https://www.giant-bicycles.com/us/contend-3-2025",
+    "nam_mau": 2025,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "3af9452c3c95dadcf80fc9d05757336da8999bf715b60d85bb01dd6cb183875d"
+  },
+  {
+    "ma_nguon": "sp-giant-defy-advanced-2",
+    "url": "https://www.giant-bicycles.com/us/defy-advanced-2-2026",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "e44e3dc1e4284d906f765919eef82ee948156080fb844a19fba95f40ed1ca43e",
+    "thong_so_hang": {
+      "Khung": "Carbon Advanced-grade Composite",
+      "Cỡ bánh": "700C",
+      "Cọc yên": "Giant D-Fuse composite",
+      "Phanh": "Đĩa dầu Shimano 105",
+      "Lốp": "Giant Gavia Fondo 1 700×32C"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-defy-advanced-2",
+    "url": "https://www.giant-bicycles.com/us/defy-advanced-2-2026",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "390b3fae0df50221c6fefb810fcd2145960174d9d3ec8dbc7847148c356cab42"
+  },
+  {
+    "ma_nguon": "sp-giant-tcr-advanced-2-kom",
+    "url": "https://www.giant-bicycles.com/ca/tcr-advanced-2--kom-",
+    "nam_mau": 2026,
+    "thi_truong": "CA",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "68cc1ff890a830cfdafbb8b43227885bed32e402ab3ef5a918ae5a2148f255d8",
+    "thong_so_hang": {
+      "Khung": "Carbon Advanced-grade Composite",
+      "Cỡ bánh": "700C",
+      "Líp": "Shimano 105, 12 tốc độ, 11–36 răng",
+      "Phanh": "Đĩa dầu Shimano 105",
+      "Lốp": "Giant Gavia Course 0 700×28C"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-tcr-advanced-2-kom",
+    "url": "https://www.giant-bicycles.com/ca/tcr-advanced-2--kom-",
+    "nam_mau": 2026,
+    "thi_truong": "CA",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "82d1b0f027b9c7229905daa6f55767a1dc50cdd91fdf7a0af2368b6c377a3a91"
+  },
+  {
+    "ma_nguon": "sp-specialized-allez-sport",
+    "url": "https://www.specialized.com/us/en/allez-sport/p/154238",
+    "nam_mau": 2019,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "387a32cc2ec53d3cae07bf6b4c795d72c54f3f031faa96607734eb0b01320f74",
+    "thong_so_hang": {
+      "Khung": "Nhôm E5 Premium",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Carbon FACT",
+      "Tay đề": "Shimano Sora, 9 tốc độ",
+      "Lốp": "Espoir Sport 700×25 mm"
+    }
+  },
+  {
+    "ma_nguon": "sp-specialized-tarmac-sl8-comp",
+    "url": "https://www.specialized.com/us/en/tarmac-sl8-comp-shimano-105-di2/p/4221578",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "3c98f764bda1a85fb68968da0d5b4cbc20107b0d0cb2635ca17bccf188dbbbc6",
+    "thong_so_hang": {
+      "Khung": "Carbon FACT 10r",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Carbon FACT 10r",
+      "Tay đề": "Shimano 105 Di2 R7170, 12 tốc độ",
+      "Lốp": "S-Works Turbo 700×26 mm"
+    }
+  },
+  {
+    "ma_nguon": "sp-giant-talon-2",
+    "url": "https://www.giant-bicycles.com/us/talon-2-2027",
+    "nam_mau": 2027,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "54e15b2378dd4ad6ff9c6aa03056210c07ea28887633d94cfb43a7b094866206",
+    "thong_so_hang": {
+      "Khung": "Nhôm ALUXX",
+      "Cỡ bánh": "29",
+      "Phuộc": "SXC32-3 RL, lò xo",
+      "Tay đề": "microSHIFT Advent 1×9",
+      "Lốp": "Maxxis Rekon Race 29×2.4 cho bản bánh 29 inch"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-talon-2",
+    "url": "https://www.giant-bicycles.com/us/talon-2-2027",
+    "nam_mau": 2027,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "b61b6e8b6f3b5904e46d78c690b07fca64ed8f7ff67b4655c090f64327fa0e1a"
+  },
+  {
+    "ma_nguon": "sp-giant-fathom-2",
+    "url": "https://www.giant-bicycles.com/us/fathom-2-2022",
+    "nam_mau": 2022,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "94ef8d8c93258c71d777abf98b0f6639392f60acd094faee10b6b9acad6933e1",
+    "thong_so_hang": {
+      "Khung": "Nhôm ALUXX SL",
+      "Cỡ bánh": "27.5",
+      "Phuộc": "Giant Crest 34 RCL, hành trình 130 mm",
+      "Tay đề": "Shimano Deore M-4100 1×10",
+      "Phanh": "Đĩa dầu Tektro HDM 275"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-fathom-2",
+    "url": "https://www.giant-bicycles.com/us/fathom-2-2022",
+    "nam_mau": 2022,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "b0c8a7f2f679db2da9d5ad7b6fb99c62c0405fb2077535bcc45b3b4e4de5fad7"
+  },
+  {
+    "ma_nguon": "sp-giant-stance",
+    "url": "https://www.giant-bicycles.com/us/stance",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "819bed26c65a89fc4bec3dbe68f2a39b8e5f3073ee0aeb90c5e76442c94832ec",
+    "thong_so_hang": {
+      "Khung": "Nhôm ALUXX, hệ thống FlexPoint 130 mm",
+      "Cỡ bánh": "29",
+      "Phuộc": "Giant STL 34, hành trình 140 mm",
+      "Giảm xóc sau": "Fox Rhythm",
+      "Lốp": "Maxxis Dissector 29×2.4"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-stance",
+    "url": "https://www.giant-bicycles.com/us/stance",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "270fa1f9a29964f37bbf62e1de3994c8cb97db612949dbe909b6bde028176ee8"
+  },
+  {
+    "ma_nguon": "sp-specialized-rockhopper-sport-29",
+    "url": "https://www.specialized.com/us/en/rockhopper-sport-29/p/199575",
+    "nam_mau": 2022,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "7206f905e1d80f274b0e7d902f347a807e594c7cc398649c2d20b329d2e56701",
+    "thong_so_hang": {
+      "Khung": "Nhôm A1 Premium",
+      "Cỡ bánh": "29",
+      "Phuộc": "SR Suntour XCM 29",
+      "Phanh": "Đĩa dầu Shimano BR-MT200, trước 180 mm, sau 160 mm"
+    }
+  },
+  {
+    "ma_nguon": "sp-giant-escape-3",
+    "url": "https://www.giant-bicycles.com/us/escape-3-2024",
+    "nam_mau": 2024,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+    "thong_so_hang": {
+      "Khung": "Nhôm ALUXX",
+      "Cỡ bánh": "700C",
+      "Tay đề": "Shimano ST-EF41 3×7",
+      "Lốp": "Giant S-X3 700×38C"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-escape-3",
+    "url": "https://www.giant-bicycles.com/us/escape-3-2024",
+    "nam_mau": 2024,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6"
+  },
+  {
+    "ma_nguon": "sp-giant-roam-2-disc",
+    "url": "https://www.giant-bicycles.com/us/roam-2-disc-2021",
+    "nam_mau": 2021,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "fc7cc9513f0f73999802be7825f12b3b16f6693886b4cd63be44c8afaca89d32",
+    "thong_so_hang": {
+      "Khung": "Nhôm ALUXX",
+      "Cỡ bánh": "700C",
+      "Phuộc": "SR Suntour NEX HLO, hành trình 63 mm",
+      "Phanh": "Đĩa dầu Tektro M275",
+      "Lốp": "Giant CrossCut 700×42C"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-roam-2-disc",
+    "url": "https://www.giant-bicycles.com/us/roam-2-disc-2021",
+    "nam_mau": 2021,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "cec1ec75cd43c3d9a6eaa1eb54adf8bb4d5efd18616d7792a6f480e2ace6c40e"
+  },
+  {
+    "ma_nguon": "sp-giant-fastroad-ar-2",
+    "url": "https://www.giant-bicycles.com/us/fastroad-ar-2-2027",
+    "nam_mau": 2027,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "3e8b6f0c689a9d3af4cbd6cdef6c55927a6db874ea2f89274ddc33956a6a45d9",
+    "thong_so_hang": {
+      "Khung": "Nhôm ALUXX",
+      "Cỡ bánh": "700C",
+      "Tay lái": "Sport Flat HL-MTB300BT",
+      "Tay đề": "Shimano CUES U4000, 9 tốc độ",
+      "Lốp": "Maxxis Re-Fuse 700×40C"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-fastroad-ar-2",
+    "url": "https://www.giant-bicycles.com/us/fastroad-ar-2-2027",
+    "nam_mau": 2027,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "77aa56a4e925c3257f1fa0747a56c4dacafc99460ffcb0f5ee1ffd6c3a8d415d"
+  },
+  {
+    "ma_nguon": "sp-specialized-sirrus-2-0",
+    "url": "https://www.specialized.com/us/en/sirrus-20/p/200206",
+    "nam_mau": 2022,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "0676935f216150214c6a9d69a85e3db4f929fdd62434589243756c0cb94a8239",
+    "thong_so_hang": {
+      "Khung": "Nhôm A1 Premium",
+      "Cỡ bánh": "700C",
+      "Tay đề": "microSHIFT SL-R758, hệ 2×8",
+      "Líp": "microSHIFT H081, 8 tốc độ, 11–32 răng"
+    }
+  },
+  {
+    "ma_nguon": "sp-giant-revolt-2",
+    "url": "https://www.giant-bicycles.com/us/revolt-2-2026",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "465d3293db49c709a5dbbac100961674e45dcada4720b692ee6f5c8af565e440",
+    "thong_so_hang": {
+      "Khung": "Nhôm ALUXX, trục sau 12×142 mm",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Advanced-grade Composite",
+      "Tay đề": "Shimano CUES U3030 2×9 hoặc Shimano Sora 2×9 tùy cấu hình"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-revolt-2",
+    "url": "https://www.giant-bicycles.com/us/revolt-2-2026",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "c054bfd09f35bf6bdee064de11b80cd6aa992b8e73688757350ce96cfec7422e"
+  },
+  {
+    "ma_nguon": "sp-giant-revolt-advanced-2",
+    "url": "https://www.giant-bicycles.com/us/revolt-advanced-2-2026",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "43316f8371ad832de2c0ff63c87742f66a11330766e089e2b35c9e60a546c45d",
+    "thong_so_hang": {
+      "Khung": "Carbon Advanced-grade Composite",
+      "Cỡ bánh": "700C",
+      "Tay đề": "Shimano GRX RX-610 2×12",
+      "Phanh": "Đĩa dầu Shimano GRX RX-610",
+      "Lốp": "Giant Crosscut Grip 700×45C"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-revolt-advanced-2",
+    "url": "https://www.giant-bicycles.com/us/revolt-advanced-2-2026",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "7cb2589e0068dc4cbb3c5dfb58248b616d18b41f0471d3c6b93a14cd3d420b64"
+  },
+  {
+    "ma_nguon": "sp-giant-revolt-x-advanced-pro-2",
+    "url": "https://www.giant-bicycles.com/gb/revolt-x-advanced-pro-2-2024",
+    "nam_mau": 2024,
+    "thi_truong": "GB",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "e3c08304a934383fa1aeb16bb2a40dada98c555801fb5a0977502db99f6e2074",
+    "thong_so_hang": {
+      "Khung": "Carbon Advanced-grade Composite",
+      "Cỡ bánh": "700C",
+      "Phuộc": "RockShox Rudy XPLR, hành trình 40 mm",
+      "Líp": "SRAM PG-1230, 12 tốc độ, 11–50 răng",
+      "Lốp": "Maxxis Rambler 700×45C"
+    }
+  },
+  {
+    "ma_nguon": "co-giant-revolt-x-advanced-pro-2",
+    "url": "https://www.giant-bicycles.com/gb/revolt-x-advanced-pro-2-2024",
+    "nam_mau": 2024,
+    "thi_truong": "GB",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "9d89f6b0c880eb6bb87cc69fe303f8b38ee55c9a057e5a31358797630adcc89c"
+  },
+  {
+    "ma_nguon": "sp-specialized-diverge-e5",
+    "url": "https://www.specialized.com/us/en/diverge-e5-shimano-claris/p/217060",
+    "nam_mau": 2023,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-28",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "a858062d99eb11bf5d884fceffdd8b01f1f321ca322a702fa0a149f1b6690485",
+    "thong_so_hang": {
+      "Khung": "Nhôm E5 Premium",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Carbon FACT",
+      "Tay đề": "Shimano Claris 2000, 8 tốc độ"
+    }
+  }
+]

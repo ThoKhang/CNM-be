@@ -4,6 +4,7 @@ namespace App\Services\Rag;
 
 use App\Models\Product;
 use App\Services\ProductCatalog;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -150,7 +151,7 @@ final class SourceLibrary
             return null;
         }
         $variants = $product->variants()->where('trang_thai_ban', true)->sharedLock()
-            ->get(['ma_bien_the', 'ma_san_pham', 'kich_thuoc_khung']);
+            ->get(['ma_bien_the', 'ma_san_pham', 'kich_thuoc_khung', 'kich_thuoc_banh']);
         if ($variants->isEmpty()) {
             return null;
         }
@@ -170,6 +171,17 @@ final class SourceLibrary
             }
         }
         $metadata = $this->metadata($code, $product, $lines, $allowed, $forEvidence);
+        $edition = $metadata['tai_lieu'];
+        if (isset($edition['thong_so_hang'])) {
+            $wheel = $edition['thong_so_hang']['Cỡ bánh'];
+            if (array_diff($this->variants($product)->pluck('kich_thuoc_banh')->all(), [$wheel])) {
+                throw new InvalidArgumentException('Cỡ bánh đang bán khác cấu hình hãng. Kiểm tra lại phiên bản xe.');
+            }
+            $lines[] = "Cấu hình tham khảo của hãng tại {$edition['thi_truong']}, đời {$edition['nam_mau']}. Cần đối chiếu phiên bản xe thực tế.";
+            foreach ($edition['thong_so_hang'] as $name => $value) {
+                $lines[] = $name.': '.$value.'.';
+            }
+        }
 
         return new KnowledgeDocument($code, 'san_pham', $product->ten_san_pham,
             implode("\n", $lines), $metadata['danh_muc'].' '.$metadata['thuong_hieu'], (string) $product->getKey(),
@@ -192,12 +204,21 @@ final class SourceLibrary
         ];
         // Dấu đối chiếu dùng được trên máy khác, không phụ thuộc ID tự tăng, giá hoặc tồn.
         $stamp = hash('sha256', json_encode([$code, KnowledgeDocument::canonical($meta), $lines], JSON_THROW_ON_ERROR));
-        $reference = $forEvidence ? null : $this->references->forProduct($code, $product->brand->duong_dan_tinh, $stamp, $demo);
+        $evidence = $this->references->resolve($code, $product->brand->duong_dan_tinh, $stamp, $demo, $forEvidence);
 
-        return $meta + [
-            'dau_tu_lieu' => $stamp, 'tai_lieu' => $reference,
-            'xac_minh' => $demo ? 'minh_hoa' : ($reference ? 'da_doi_chieu' : 'cho_doi_chieu'),
+        return $meta + $evidence + [
+            'xac_minh' => $demo ? 'minh_hoa' : ($evidence['tai_lieu'] ? 'da_doi_chieu' : 'cho_doi_chieu'),
         ];
+    }
+
+    private function variants(Product $product): Collection
+    {
+        if (! $product->relationLoaded('variants')) {
+            $product->setRelation('variants', $product->variants()->where('trang_thai_ban', true)
+                ->get(['ma_bien_the', 'ma_san_pham', 'kich_thuoc_khung', 'kich_thuoc_banh']));
+        }
+
+        return $product->variants;
     }
 
     private function chart(string $code, Product $product, mixed $ranges, ?string $expires, bool $forEvidence): KnowledgeDocument
@@ -205,9 +226,7 @@ final class SourceLibrary
         if (! is_array($ranges) || ! array_is_list($ranges) || count($ranges) < 1 || count($ranges) > 20) {
             throw new InvalidArgumentException('Bảng cỡ cần 1 đến 20 khoảng chiều cao.');
         }
-        $frames = $product->relationLoaded('variants')
-            ? $product->variants->pluck('kich_thuoc_khung')->all()
-            : $product->variants()->where('trang_thai_ban', true)->pluck('kich_thuoc_khung')->all();
+        $frames = $this->variants($product)->pluck('kich_thuoc_khung')->all();
         $sizes = [];
         $rows = ['Chiều cao người đi xe tính bằng cm, bao gồm cả hai đầu mỗi khoảng.'];
         foreach ($ranges as $range) {
@@ -235,11 +254,16 @@ final class SourceLibrary
         }
 
         // Đổi cấu hình mẫu xe cũng cần kiểm lại cỡ, kể cả khi tên và slug giữ nguyên.
-        $model = $this->product(KnowledgeCode::product($product->duong_dan_tinh), $product, true);
+        $model = $this->product(KnowledgeCode::product($product->duong_dan_tinh), $product, $forEvidence);
         $metadata = $this->metadata($code, $product, [...$rows, $model->metadata['dau_tu_lieu']], [], $forEvidence);
-        $referenceExpiry = $metadata['tai_lieu']['het_hieu_luc'] ?? null;
-        if ($referenceExpiry && (! $expires || $referenceExpiry < $expires)) {
-            $expires = $referenceExpiry;
+        $edition = $metadata['tai_lieu'];
+        foreach ([$edition['het_hieu_luc'] ?? null, $model->expires] as $referenceExpiry) {
+            if ($referenceExpiry && (! $expires || $referenceExpiry < $expires)) {
+                $expires = $referenceExpiry;
+            }
+        }
+        if ($edition && isset($model->metadata['tai_lieu']['thong_so_hang'])) {
+            $rows[] = "Chỉ tham khảo bản {$edition['thi_truong']} đời {$edition['nam_mau']}, các cỡ khung trong danh mục. Nếu giao hai cỡ, hãy thử cả hai.";
         }
 
         return new KnowledgeDocument($code, 'bang_co', 'Bảng cỡ '.$product->ten_san_pham,

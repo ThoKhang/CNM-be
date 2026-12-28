@@ -77,11 +77,14 @@ final class KnowledgeBaseTest extends TestCase
 
     public function test_bundled_sources_can_be_reimported_without_new_versions(): void
     {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 29));
+        $this->seed(ShopCatalogSeeder::class);
         $library = new SourceLibrary(app(ProductCatalog::class));
         $importer = new SourceImporter($library);
         $codes = array_filter($library->codes(), fn ($code) => ! str_starts_with($code, 'sp-'));
         $this->assertContains('faq-huy-don', $codes);
         $this->assertContains('hd-gravel', $codes);
+        $this->assertContains('co-giant-contend-3', $codes);
         foreach ($codes as $code) {
             $draft = $importer->stage($code);
             $this->assertSame($draft->id, $importer->stage($code)->id, $code);

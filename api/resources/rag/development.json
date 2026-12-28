@@ -83,7 +83,7 @@
     "slug": "giant-escape-3",
     "type": "san_pham",
     "code": "sp-giant-escape-3",
-    "version": 1
+    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce"
   },
   {
     "id": "DEV-15",
@@ -91,7 +91,7 @@
     "slug": "giant-contend-3",
     "type": "san_pham",
     "code": "sp-giant-contend-3",
-    "version": 1
+    "dau_tu_lieu": "9cfc17d8fbfafae6895664cbaed447ca8ca4f6fbcb94e274cbe711a069cfeab1"
   },
   {
     "id": "DEV-16",
@@ -118,12 +118,252 @@
     "question": "1m65 nên mua khung gì?",
     "slug": "giant-escape-3",
     "type": "bang_co",
-    "code": null,
-    "version": null
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6"
   },
   {
     "id": "DEV-20",
     "question": "Có bán vợt cầu lông không?",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-21",
+    "question": "Cọc yên D-Fuse",
+    "slug": "giant-defy-advanced-2",
+    "type": "san_pham",
+    "code": "sp-giant-defy-advanced-2",
+    "dau_tu_lieu": "e44e3dc1e4284d906f765919eef82ee948156080fb844a19fba95f40ed1ca43e"
+  },
+  {
+    "id": "DEV-22",
+    "question": "Líp Shimano 105",
+    "slug": "giant-tcr-advanced-2-kom",
+    "type": "san_pham",
+    "code": "sp-giant-tcr-advanced-2-kom",
+    "dau_tu_lieu": "68cc1ff890a830cfdafbb8b43227885bed32e402ab3ef5a918ae5a2148f255d8"
+  },
+  {
+    "id": "DEV-23",
+    "question": "Tay đề Shimano Sora",
+    "slug": "specialized-allez-sport",
+    "type": "san_pham",
+    "code": "sp-specialized-allez-sport",
+    "dau_tu_lieu": "387a32cc2ec53d3cae07bf6b4c795d72c54f3f031faa96607734eb0b01320f74"
+  },
+  {
+    "id": "DEV-24",
+    "question": "Khung carbon FACT",
+    "slug": "specialized-tarmac-sl8-comp",
+    "type": "san_pham",
+    "code": "sp-specialized-tarmac-sl8-comp",
+    "dau_tu_lieu": "3c98f764bda1a85fb68968da0d5b4cbc20107b0d0cb2635ca17bccf188dbbbc6"
+  },
+  {
+    "id": "DEV-25",
+    "question": "Tay đề microSHIFT",
+    "slug": "giant-talon-2",
+    "type": "san_pham",
+    "code": "sp-giant-talon-2",
+    "dau_tu_lieu": "54e15b2378dd4ad6ff9c6aa03056210c07ea28887633d94cfb43a7b094866206"
+  },
+  {
+    "id": "DEV-26",
+    "question": "Phuộc Giant Crest",
+    "slug": "giant-fathom-2",
+    "type": "san_pham",
+    "code": "sp-giant-fathom-2",
+    "dau_tu_lieu": "94ef8d8c93258c71d777abf98b0f6639392f60acd094faee10b6b9acad6933e1"
+  },
+  {
+    "id": "DEV-27",
+    "question": "Giảm xóc sau Fox",
+    "slug": "giant-stance",
+    "type": "san_pham",
+    "code": "sp-giant-stance",
+    "dau_tu_lieu": "819bed26c65a89fc4bec3dbe68f2a39b8e5f3073ee0aeb90c5e76442c94832ec"
+  },
+  {
+    "id": "DEV-28",
+    "question": "Phanh đĩa dầu Shimano",
+    "slug": "specialized-rockhopper-sport-29",
+    "type": "san_pham",
+    "code": "sp-specialized-rockhopper-sport-29",
+    "dau_tu_lieu": "7206f905e1d80f274b0e7d902f347a807e594c7cc398649c2d20b329d2e56701"
+  },
+  {
+    "id": "DEV-29",
+    "question": "Phuộc Suntour NEX",
+    "slug": "giant-roam-2-disc",
+    "type": "san_pham",
+    "code": "sp-giant-roam-2-disc",
+    "dau_tu_lieu": "fc7cc9513f0f73999802be7825f12b3b16f6693886b4cd63be44c8afaca89d32"
+  },
+  {
+    "id": "DEV-30",
+    "question": "Tay lái Sport Flat",
+    "slug": "giant-fastroad-ar-2",
+    "type": "san_pham",
+    "code": "sp-giant-fastroad-ar-2",
+    "dau_tu_lieu": "3e8b6f0c689a9d3af4cbd6cdef6c55927a6db874ea2f89274ddc33956a6a45d9"
+  },
+  {
+    "id": "DEV-31",
+    "question": "Tay đề microSHIFT",
+    "slug": "specialized-sirrus-2-0",
+    "type": "san_pham",
+    "code": "sp-specialized-sirrus-2-0",
+    "dau_tu_lieu": "0676935f216150214c6a9d69a85e3db4f929fdd62434589243756c0cb94a8239"
+  },
+  {
+    "id": "DEV-32",
+    "question": "Tay đề Shimano CUES",
+    "slug": "giant-revolt-2",
+    "type": "san_pham",
+    "code": "sp-giant-revolt-2",
+    "dau_tu_lieu": "465d3293db49c709a5dbbac100961674e45dcada4720b692ee6f5c8af565e440"
+  },
+  {
+    "id": "DEV-33",
+    "question": "Phanh Shimano GRX",
+    "slug": "giant-revolt-advanced-2",
+    "type": "san_pham",
+    "code": "sp-giant-revolt-advanced-2",
+    "dau_tu_lieu": "43316f8371ad832de2c0ff63c87742f66a11330766e089e2b35c9e60a546c45d"
+  },
+  {
+    "id": "DEV-34",
+    "question": "Phuộc RockShox Rudy",
+    "slug": "giant-revolt-x-advanced-pro-2",
+    "type": "san_pham",
+    "code": "sp-giant-revolt-x-advanced-pro-2",
+    "dau_tu_lieu": "e3c08304a934383fa1aeb16bb2a40dada98c555801fb5a0977502db99f6e2074"
+  },
+  {
+    "id": "DEV-35",
+    "question": "Tay đề Shimano Claris",
+    "slug": "specialized-diverge-e5",
+    "type": "san_pham",
+    "code": "sp-specialized-diverge-e5",
+    "dau_tu_lieu": "a858062d99eb11bf5d884fceffdd8b01f1f321ca322a702fa0a149f1b6690485"
+  },
+  {
+    "id": "DEV-36",
+    "question": "Tôi cao 171 cm nên chọn khung nào?",
+    "slug": "giant-contend-3",
+    "type": "bang_co",
+    "code": "co-giant-contend-3",
+    "dau_tu_lieu": "3af9452c3c95dadcf80fc9d05757336da8999bf715b60d85bb01dd6cb183875d"
+  },
+  {
+    "id": "DEV-37",
+    "question": "Tôi cao 172 cm nên chọn khung nào?",
+    "slug": "giant-defy-advanced-2",
+    "type": "bang_co",
+    "code": "co-giant-defy-advanced-2",
+    "dau_tu_lieu": "390b3fae0df50221c6fefb810fcd2145960174d9d3ec8dbc7847148c356cab42"
+  },
+  {
+    "id": "DEV-38",
+    "question": "Tôi cao 171 cm nên chọn khung nào?",
+    "slug": "giant-tcr-advanced-2-kom",
+    "type": "bang_co",
+    "code": "co-giant-tcr-advanced-2-kom",
+    "dau_tu_lieu": "82d1b0f027b9c7229905daa6f55767a1dc50cdd91fdf7a0af2368b6c377a3a91"
+  },
+  {
+    "id": "DEV-39",
+    "question": "Tôi cao 176 cm nên chọn khung nào?",
+    "slug": "giant-talon-2",
+    "type": "bang_co",
+    "code": "co-giant-talon-2",
+    "dau_tu_lieu": "b61b6e8b6f3b5904e46d78c690b07fca64ed8f7ff67b4655c090f64327fa0e1a"
+  },
+  {
+    "id": "DEV-40",
+    "question": "Tôi cao 171 cm nên chọn khung nào?",
+    "slug": "giant-fathom-2",
+    "type": "bang_co",
+    "code": "co-giant-fathom-2",
+    "dau_tu_lieu": "b0c8a7f2f679db2da9d5ad7b6fb99c62c0405fb2077535bcc45b3b4e4de5fad7"
+  },
+  {
+    "id": "DEV-41",
+    "question": "Tôi cao 179 cm nên chọn khung nào?",
+    "slug": "giant-stance",
+    "type": "bang_co",
+    "code": "co-giant-stance",
+    "dau_tu_lieu": "270fa1f9a29964f37bbf62e1de3994c8cb97db612949dbe909b6bde028176ee8"
+  },
+  {
+    "id": "DEV-42",
+    "question": "Tôi cao 170 cm nên chọn khung nào?",
+    "slug": "giant-roam-2-disc",
+    "type": "bang_co",
+    "code": "co-giant-roam-2-disc",
+    "dau_tu_lieu": "cec1ec75cd43c3d9a6eaa1eb54adf8bb4d5efd18616d7792a6f480e2ace6c40e"
+  },
+  {
+    "id": "DEV-43",
+    "question": "Tôi cao 170 cm nên chọn khung nào?",
+    "slug": "giant-fastroad-ar-2",
+    "type": "bang_co",
+    "code": "co-giant-fastroad-ar-2",
+    "dau_tu_lieu": "77aa56a4e925c3257f1fa0747a56c4dacafc99460ffcb0f5ee1ffd6c3a8d415d"
+  },
+  {
+    "id": "DEV-44",
+    "question": "Tôi cao 169 cm nên chọn khung nào?",
+    "slug": "giant-revolt-2",
+    "type": "bang_co",
+    "code": "co-giant-revolt-2",
+    "dau_tu_lieu": "c054bfd09f35bf6bdee064de11b80cd6aa992b8e73688757350ce96cfec7422e"
+  },
+  {
+    "id": "DEV-45",
+    "question": "Tôi cao 169 cm nên chọn khung nào?",
+    "slug": "giant-revolt-advanced-2",
+    "type": "bang_co",
+    "code": "co-giant-revolt-advanced-2",
+    "dau_tu_lieu": "7cb2589e0068dc4cbb3c5dfb58248b616d18b41f0471d3c6b93a14cd3d420b64"
+  },
+  {
+    "id": "DEV-46",
+    "question": "Tôi cao 169 cm nên chọn khung nào?",
+    "slug": "giant-revolt-x-advanced-pro-2",
+    "type": "bang_co",
+    "code": "co-giant-revolt-x-advanced-pro-2",
+    "dau_tu_lieu": "9d89f6b0c880eb6bb87cc69fe303f8b38ee55c9a057e5a31358797630adcc89c"
+  },
+  {
+    "id": "DEV-47",
+    "question": "Cao 1,70 m chọn cỡ xe nào?",
+    "slug": "trek-domane-al-2-gen-4",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-48",
+    "question": "Cao 1,70 m chọn cỡ xe nào?",
+    "slug": "specialized-allez-sport",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-49",
+    "question": "Cao 1,70 m chọn cỡ xe nào?",
+    "slug": "cannondale-topstone-4",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-50",
+    "question": "Cao 1,70 m chọn cỡ xe nào?",
+    "slug": "camelbak-podium-24oz",
+    "type": "bang_co",
     "code": null,
     "version": null
   }

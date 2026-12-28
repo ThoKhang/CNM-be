@@ -37,16 +37,19 @@ final class KnowledgeReader
     }
 
     /** Không suy ra khung từ văn bản. Nếu có hai khoảng giao nhau, giữ cả hai để hỏi thêm. */
-    public function sizeRanges(string $productId, float $heightCm): ?array
+    public function sizeRanges(string $productId, float $heightCm, bool $preview = false): ?array
     {
+        if ($preview && ! app()->runningInConsole()) {
+            throw new InvalidArgumentException('Chỉ xem trước bằng Artisan.');
+        }
         if (! preg_match('/\A[1-9][0-9]{0,19}\z/', $productId) || ! is_finite($heightCm) || $heightCm <= 0) {
             return null;
         }
         // Sau khi đổi slug, bản cũ trong DB có thể còn cùng ID sản phẩm với bảng mới.
-        $sources = NguonTriThuc::published()->where('loai', 'bang_co')->where('ma_san_pham', $productId)
+        $sources = NguonTriThuc::readable($preview)->where('loai', 'bang_co')->where('ma_san_pham', $productId)
             ->with('chunks')->latest('id')->get();
-        $source = $this->confirmed($sources)->first();
-        if (! $source) {
+        $source = $this->confirmed($sources, $preview)->first();
+        if (! $source || $source->needsChartReference()) {
             return null;
         }
         $ranges = array_filter($source->du_lieu_co['khoang'],

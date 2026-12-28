@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\NguonTriThuc;
 use App\Services\ProductCatalog;
 use App\Services\Rag\KnowledgeEvaluationSet;
 use App\Services\Rag\KnowledgeSearch;
@@ -24,6 +25,12 @@ final class EvaluateKnowledge extends Command
             return self::FAILURE;
         }
         $preview = $this->option('preview');
+        // Cùng tài liệu có thể là v1 trên máy mới và v2 khi nâng cấp. Chỉ so dấu
+        // của đúng phiên bản được truy hồi, không lấy phiên bản mới nhất làm đáp án.
+        $stamps = NguonTriThuc::query()->whereIn('ma_nguon', array_column(
+            array_filter($cases, fn ($case) => isset($case['dau_tu_lieu'])), 'code'
+        ))->get(['ma_nguon', 'phien_ban', 'metadata'])
+            ->mapWithKeys(fn ($row) => [$row->ma_nguon.'@'.$row->phien_ban => $row->metadata['dau_tu_lieu'] ?? null]);
         $this->info($preview ? 'Tập phát triển · gồm bản nháp' : 'Tập phát triển · chỉ nguồn đã duyệt');
         $positives = $hit = $first = $empty = 0;
         $times = [];
@@ -42,10 +49,13 @@ final class EvaluateKnowledge extends Command
             $refs = array_map(fn ($r) => $r['ma_nguon'].'@'.$r['phien_ban'], $results);
             if ($case['code'] !== null) {
                 $positives++;
-                $target = $case['code'].'@'.$case['version'];
-                $ok = in_array($target, $refs, true);
+                $target = $case['code'].'@'.($case['version'] ?? substr($case['dau_tu_lieu'], 0, 12));
+                $correct = static fn (string $ref) => isset($case['dau_tu_lieu'])
+                    ? str_starts_with($ref, $case['code'].'@') && $stamps->get($ref) === $case['dau_tu_lieu']
+                    : $ref === $target;
+                $ok = array_any($refs, $correct);
                 $hit += (int) $ok;
-                $first += (int) (($refs[0] ?? null) === $target);
+                $first += (int) (isset($refs[0]) && $correct($refs[0]));
             } else {
                 $target = '∅';
                 $ok = $refs === [];
