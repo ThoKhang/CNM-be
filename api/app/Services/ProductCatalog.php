@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DonHang;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -138,5 +139,39 @@ class ProductCatalog
             ->where('ma_danh_muc', $product->ma_danh_muc)
             ->whereKeyNot($product->getKey())
             ->orderByDesc('noi_bat')->orderBy('ma_san_pham')->limit(4)->get();
+    }
+
+    public function homeProducts(string $group, ?string $category = null): Collection
+    {
+        $query = $this->visible();
+        if ($category !== null) {
+            $query->where('ma_danh_muc', $category);
+        }
+        if ($group === 'featured') {
+            $query->where('noi_bat', true);
+        }
+        if ($group === 'best_sellers') {
+            $sold = DonHang::query()
+                ->join('chi_tiet_don_hang as item', 'don_hang.ma_don_hang', '=', 'item.ma_don_hang')
+                ->join('bien_the_san_pham as sku', 'sku.ma_bien_the', '=', 'item.ma_bien_the')
+                ->where('don_hang.trang_thai_don_hang', DonHang::DA_GIAO)
+                ->where('sku.trang_thai_ban', true)
+                ->groupBy('sku.ma_san_pham')
+                ->selectRaw('sku.ma_san_pham, SUM(item.so_luong) AS sold');
+            $query->joinSub($sold, 'sales', 'sales.ma_san_pham', '=', 'san_pham.ma_san_pham')
+                ->select('san_pham.*')->orderByDesc('sales.sold');
+        } else {
+            $query->orderByDesc('san_pham.ngay_tao');
+        }
+
+        return $this->details($query)->with([
+            'variants' => fn ($variants) => $variants->where('trang_thai_ban', true)
+                ->orderBy('gia_ban')->orderBy('ma_bien_the'),
+        ])->orderBy('san_pham.ma_san_pham')->limit(4)->get();
+    }
+
+    public function homeCategoryIds(): Builder
+    {
+        return $this->visible()->select('ma_danh_muc');
     }
 }

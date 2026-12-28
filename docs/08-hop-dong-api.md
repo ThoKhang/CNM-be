@@ -297,6 +297,10 @@ Các API quản trị người dùng yêu cầu admin đang hoạt động. Khá
 - Admin không được tự đổi vai trò, tự khóa hay tự vô hiệu hóa. Phải giữ ít nhất một admin hoạt động. Vi phạm quy tắc hoặc trùng định danh trả `422 DU_LIEU_KHONG_HOP_LE` kèm lỗi theo trường. Tài khoản không tồn tại trả `404 KHONG_TIM_THAY`.
 - Đổi mật khẩu, hạ quyền hoặc khóa sẽ thu hồi phiên lưu trong bảng `sessions` và token Sanctum của tài khoản đó. Mở khóa cần đăng nhập mới. Đổi email hủy mã xác thực và mã đặt lại chưa dùng của địa chỉ cũ. Đổi mật khẩu hủy mã đặt lại chưa dùng.
 
+### Trang chủ · K04
+
+`GET /api/v1/home` trả `data` gồm `banner`, `danh_muc`, `thuong_hieu`, `moi`, `noi_bat`, `ban_chay` và `theo_danh_muc`. Mỗi nhóm sản phẩm chứa tối đa 4 mẫu, dùng cùng cấu trúc chi tiết sản phẩm và quy tắc hiển thị công khai. Nhóm nổi bật dựa vào cờ `noi_bat`. Nhóm bán chạy cộng số lượng của SKU đang bán trong các đơn `da_giao`. Khi chưa có đơn đã giao, nhóm bán chạy trả mảng rỗng.
+
 ### Chi tiết và sản phẩm liên quan · BE-DH-1
 
 Giao diện dùng `/san-pham/{slug}`. Liên kết mẫu cũ `di-hoc-01` chuyển sang `xe-mau-di-hoc-01`, giữ tham số `khung`. Có thể chọn trực tiếp bằng `?ma_bien_the=102`. API không dùng tiền tố giao diện.
