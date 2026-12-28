@@ -7,14 +7,36 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã có 6 API địa chỉ. Worker thất bại trước khi nhận lượt vì Laravel chưa tạo được MailEventSender. Cần bổ sung bộ gửi, hồ sơ và đánh giá. |
+| Trạng thái | Ưu tiên triển khai MailEventSender. Địa chỉ đã hoạt động. Còn hồ sơ, đánh giá, nhật ký và gửi đủ tám loại thư. |
 | Người duyệt đề xuất | Phạm Minh Huy (MH) |
 | Tên dùng trên nhánh | `ngocchau` |
 | Nhánh BE mẫu | `featurebe/ngocchau-guimail` |
 | Commit và tiêu đề PR mẫu | `featurebe/ngocchau-guimail: Ghép bộ gửi một lượt và ghi lịch sử email` |
 | Giờ dự kiến | 17 giờ BE ở mức cơ sở, tổng hai repo 35–46 giờ |
-| Phối hợp trong buổi tới | Minh Huy cấp lượt, Châu gửi đúng một lần và ghi kết quả, Khang vận hành queue. Nhận trạng thái đơn của Công Huy, thu và hoàn của Quốc. |
+| Phối hợp trong buổi tới | Châu gửi email thật, kể cả thư báo thu và hoàn. Minh Huy lo điều phối và Mailtrap. Quốc xử lý Stripe. Công Huy giao sự kiện đơn. Khang quản lý worker. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="hien-tai"></a>
+
+## Cập nhật ngày 28/12/2026
+
+[Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao)
+
+**Đã kiểm chứng.** Sáu route địa chỉ có [controller](../../api/app/Http/Controllers/DiaChiController.php), kiểm chủ và xử lý mặc định. Đã thử tạo 201, đọc 200 và dùng ID thật để báo giá. 2 ca model và 7 ca API đạt. Hai mẫu xác thực và đặt lại mật khẩu đã có trong ứng dụng.
+
+**Lỗi có thể tái hiện.** [Job gửi](../../api/app/Jobs/SendMailEvent.php) cần [MailEventSender](../../api/app/Contracts/MailEventSender.php). Ứng dụng chưa đăng ký lớp triển khai. Worker dừng trước `claim`, để lại `cho_xu_ly` với 0 lượt. Hai lần chạy trên DB thử tạo hai dòng lỗi. Chưa có luồng ghi từng lượt hoàn chỉnh hoặc API hồ sơ, ảnh, đánh giá và quản trị thư theo phân công.
+
+### Thứ tự xử lý đề xuất
+
+1. **28–29/12 · BE-NC-6.** Viết lớp triển khai `guiMotLan(MailEvent $event): MailSendResult` và đăng ký interface trong [AppServiceProvider](../../api/app/Providers/AppServiceProvider.php). Lấy người nhận, đơn và nội dung từ ID nghiệp vụ. Gửi đúng một lượt đã nhận. Ghi lịch sử theo mã sự kiện và số lượt, không lưu mã xác thực hoặc nội dung nhạy cảm vào log. Trả `Success`, `TemporaryFailure`, `PermanentFailure` hoặc `Unknown`. Minh Huy quyết định lịch thử lại.
+2. **29/12 · BE-NC-1, 5, 6.** Thử với hộp Mailtrap do Minh Huy cấu hình và worker do Khang chạy trên DB thử. T3–T4 gồm lỗi tạm rồi thành công, lỗi vĩnh viễn, chưa rõ kết quả và phát lại. Một mã có hai lượt phải có hai kết quả lịch sử đúng thứ tự. Kiểm đủ xác thực, đặt lại mật khẩu, thu tiền, xác nhận đơn, đang giao, giao thành công, hủy, hoàn tiền. Tránh song song gửi trực tiếp và qua hàng đợi cho cùng sự kiện.
+3. **29–30/12 · BE-NC-2, 3.** Chốt với FE các trường hồ sơ được sửa và ảnh đại diện. T1 kiểm quyền địa chỉ và đổi mặc định đồng thời. T2 chỉ cho chủ dòng đã giao đánh giá một lần, 1–5 sao. Dùng ràng buộc DB chống gửi đồng thời và thử hai dòng trong một đơn.
+4. **Trước 02/01 · BE-NC-4, 5.** Bổ sung quản trị nhận xét và API lịch sử lọc theo mã, loại, kết quả, phân trang và giới hạn quyền. Lưu bảng đối chiếu mỗi loại thư với sự kiện và lần gửi, chỉ xác nhận khi quan sát được ở đích thử. Bàn giao FAQ đã duyệt cho Khang.
+
+**Bản làm việc đã kiểm.** BE `7fc40ba` với bộ nạp 3D cục bộ, ghép FE `cdebafb` kèm sửa build và điều hướng. Trên MySQL 8.4 riêng, PHPUnit đạt 594/594 ca với 6.528 lần xác nhận. Pint đạt 252 tệp. [Cấu hình kiểm thử](../../compose.cart-test.yaml). Phần cục bộ chưa có trong hai mã commit trên.
+
+<details>
+<summary>Lịch sử kiểm tra ngày 27/12 sau 6 PR · giữ để đối chiếu</summary>
 
 <a id="sau-6-pr"></a>
 
@@ -52,12 +74,14 @@ Bản `develop` ghép FE `c274890` với BE `d6ff801`. Lần kiểm tra chung tr
 
 Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-cao) theo đúng mã việc và ca đã chạy. Đính kèm lệnh thử, phản hồi và dữ liệu trước, sau trên môi trường thử. Ghi rõ phần còn chờ và che thông tin riêng.
 
+</details>
+
 <a id="sau-pr-18"></a>
 
 <details>
 <summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
 
-Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [tiến độ sau 6 PR](#sau-6-pr) để chọn việc tiếp theo.
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 28/12/2026](#hien-tai) để chọn việc tiếp theo.
 
 ## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
 
@@ -132,14 +156,14 @@ MH giao giao diện xác thực và loại mã. CH giao đơn, dòng và sự ki
 
 ## Việc phải giao tại BE
 
-Ngày bên cạnh mã việc là mốc kế hoạch gốc. Phần in đậm cập nhật theo [bản ghép ngày 27/12/2026](#sau-6-pr). Giữ dấu tự kiểm của thành viên, chỉ đánh dấu thêm khi đủ minh chứng cho toàn bộ đầu việc.
+Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 28/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
 
 - [ ] **BE-NC-1 · 20–23/12** — **Sổ địa chỉ đã qua kiểm thử, chưa có chứng cứ Mailtrap.** Ánh xạ dia_chi_nguoi_dung, kiểm khóa duy nhất cho địa chỉ mặc định, policy theo chủ, đổi mặc định trong transaction. Thử SMTP Mailtrap trước 22/12. Địa chỉ trả ID dùng được ngay khi checkout.
 - [ ] **BE-NC-2 · 24–26/12** — **Có mẫu thư tài khoản, thiếu API hồ sơ và ảnh.** Cập nhật hồ sơ allowlist, cấm sửa vai trò. Xác thực ảnh, lưu an toàn. Mở rộng lich_su_gui_mail chống gửi lặp, tạo mẫu xác thực, reset với MH. Bảo vệ bí mật trong payload queue và log.
 - [ ] **BE-NC-3 · 27–29/12** — **Thiếu đánh giá theo dòng đã mua và lịch sử.** Ánh xạ danh_gia và kiểm FK đến chi_tiet_don_hang. Nối đúng chủ, sản phẩm và trạng thái da_giao. API trung bình, lọc và lịch sử. API nhật ký thư chỉ admin, ghi loại, kết quả và lỗi an toàn.
 - [ ] **BE-NC-4 · 30/12** — **Thiếu quản trị đánh giá và nhật ký thư.** Kiểm 1–5 sao và unique theo dòng, lọc admin. Chốt sự kiện thư với CH, DQ, dùng mã sự kiện của MH, ghi nhận lỗi tạm thời hoặc mất phản hồi SMTP để MH kiểm soát retry.
 - [ ] **BE-NC-5 · 31/12–02/01** — **Chưa xác nhận 8 loại thư.** Kiểm đủ xác thực, reset, trả tiền, xác nhận đơn, đang giao, đã giao, hủy, hoàn. Đối chiếu nguồn phát, job, log và hộp thư. Kiểm chương DB trong PDF theo migration thật.
-- [ ] **BE-NC-6 · 25–29/12** — **Đã tái hiện lỗi thiếu lớp gửi và đăng ký với Laravel.** Viết guiMotLan nhận sự kiện đã được MH cấp lượt. Ghi một kết quả cho mỗi lần, trả mã loại lỗi để MH quyết định thử lại. Không tạo thêm vòng thử lại riêng. Đối chiếu log với Mailtrap và cung cấp FAQ đã kiểm cho TK.
+- [ ] **BE-NC-6 · 25–29/12** — **Đã tái hiện lỗi thiếu binding. Cần triển khai và đăng ký bộ gửi.** Viết guiMotLan nhận sự kiện đã được MH cấp lượt. Ghi một kết quả cho mỗi lần, trả mã loại lỗi để MH quyết định thử lại. Không tạo thêm vòng thử lại riêng. Đối chiếu log với Mailtrap và cung cấp FAQ đã kiểm cho TK.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -175,6 +199,8 @@ Các mã dưới đây là trách nhiệm tổng thể của Trương Ngọc Ch�
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
+**Đọc báo cáo ngày 28/12.** Đã bổ sung phần đã ghép hoặc kiểm tra sau các dòng thành viên ghi trước đó. Các kết quả tích hợp do người rà soát tổng hợp. Giữ riêng phần tự kiểm và chữ ký duyệt. Các dòng “Chưa chạy” cũ chỉ phản ánh thời điểm ghi nhận, xem [kết quả mới](#hien-tai) và các dòng có ngày để đối chiếu.
+
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
 Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dòng Word tương ứng. Mỗi lần giao thêm một dòng mới, giữ lại lịch sử cũ. Nếu bị chặn, ghi việc đang chờ, người hỗ trợ và thời điểm kiểm tra lại. Không đưa khóa dịch vụ, dữ liệu riêng hay thông tin thẻ vào minh chứng.
@@ -185,6 +211,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 20/12/2026 | `BE-NC-1` · `K03-01..05`, `K08-03` | Nhánh `featurebe/ngocchau-diachi`: thêm model `DiaChiNguoiDung`, quan hệ `User::diaChis()`, `DiaChiNguoiDungPolicy` (đăng ký trong `AppServiceProvider`), `StoreDiaChiRequest`, `UpdateDiaChiRequest`, `DiaChiNguoiDungResource`, `DiaChiService` (transaction + `lockForUpdate()` trên dòng `nguoi_dung`, bỏ mặc định cũ trước khi bật mới), `DiaChiController`, 6 route `/api/v1/me/addresses*` bảo vệ bởi `auth:sanctum`, lệnh `mail:test-smtp`, test `DiaChiNguoiDungTest` và `DiaChiTest`. | Chưa commit (working tree `featurebe/ngocchau-diachi`) | Đã ghép `FE-NC-1` cục bộ | Docker `db` (MySQL 8.4) + `api` đều **healthy** (`GET /api/v1/health` = 200, `GET /api/v1/me/addresses` chưa đăng nhập = 401). PHPUnit SQLite: **13/13 đạt (84 assertions)**. `DiaChiTest` trên **MySQL 8.4 thật (`shop_xe_dap`)**: **7/7 đạt (46 assertions)**, rollback sạch (0 dòng còn lại). Laravel Pint: **passed**. | Còn cần thử **SMTP Mailtrap** (hạn 22/12) và test cạnh tranh 2 phiên đồng thời + ghép phiên đăng nhập MH thật (hạn 23/12). |
 | 25/12/2026 · **Kiểm tra chung** | BE-NC-1 · K03, H04 | Đối chiếu `483a3c2`, policy và dữ liệu thử | `7dcdc53` | `7954182` | 3/9 bài địa chỉ đạt. 6 lỗi 1364. Token cũ vẫn đọc được địa chỉ | Sửa createUser và phối hợp MH chặn tài khoản khóa |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-NC-1 đến BE-NC-6 · K03, K11, A14, H01-01 đến H01-09 | [Đối chiếu địa chỉ và thử worker trên DB cách ly](#sau-6-pr) | `d6ff801` | `c274890` | 6 API địa chỉ đã có. Worker thiếu lớp gửi, sự kiện vẫn chờ. | Đăng ký bộ gửi, ghép nhật ký và kiểm chứng 8 loại thư. |
+| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-NC-1 · K03, K08-03 | Đối chiếu phần địa chỉ đã ghép sau báo cáo cũ. Tạo địa chỉ và sử dụng trong báo giá thử. | [#5](https://github.com/ThoKhang/CNM-be/pull/5) · `367fa8c` | FE `cdebafb` + sửa cục bộ | [DiaChiTest](../../api/tests/Feature/DiaChiTest.php) 7/7 và 2/2 ca model. API tạo và đọc được địa chỉ. | 29/12 cùng Công Huy kiểm trên FE. |
+| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-NC-5, 6 · H01-01 đến H01-09 | Khoanh vùng điểm dừng trước khi gửi. Xác nhận lớp cần kết nối và trách nhiệm bàn giao. | `7fc40ba` | FE `cdebafb` + sửa cục bộ | [Hợp đồng gửi](../../api/app/Contracts/MailEventSender.php) chưa có binding. Chưa xác nhận thư đã gửi. | Ưu tiên bộ gửi và lịch sử ngày 29/12, đủ tám loại trước 02/01. |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -198,6 +226,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-NC-T4 | — | — | — | Chưa chạy | — |
 | BE-NC-1 · kiểm tra lại · 25/12/2026 | Đối chiếu `DiaChiTest` trên MySQL đã có cột tên đăng nhập | Tạo đủ người dùng để thử địa chỉ | Thiếu ten_dang_nhap khi lưu người dùng | 6 lỗi dữ liệu thử | [Hàm tạo người dùng](../../api/tests/Feature/DiaChiTest.php#L70) |
 | BE-NC-6 · sau 6 PR · 27/12/2026 | Mailer array, một sự kiện thử và worker --once | Laravel khởi tạo được bộ gửi và ghi nhận lượt | BindingResolutionException trước claim, 1 failed_jobs | Đã tái hiện | [Tác vụ gửi](../../api/app/Jobs/SendMailEvent.php#L21) |
+| BE-NC-T3 · kiểm tra tích hợp · 28/12/2026 | Tạo sự kiện thử, gọi worker, khôi phục rồi gọi lại | Nhận lượt và ghi kết quả | Laravel báo `Target [App\Contracts\MailEventSender] is not instantiable`. Số lượt vẫn 0 | Lỗi trước bước SMTP | [Điểm gọi](../../api/app/Jobs/SendMailEvent.php#L21) |
 
 ### Chốt bàn giao
 

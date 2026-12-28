@@ -1,4 +1,4 @@
-# Nạp 36 sản phẩm mẫu vào MySQL của CNM-be
+# Nạp 36 sản phẩm mẫu và 5 xe phòng 3D vào MySQL của CNM-be
 
 Dành cho thành viên nhóm dùng **Docker Desktop và PowerShell**. Mỗi máy có một MySQL riêng. Sau khi lấy mã nguồn, mỗi người chạy lệnh nạp dữ liệu một lần trên máy mình. Không cần cài MySQL Server, PHP hoặc Composer riêng.
 
@@ -88,7 +88,8 @@ docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
 
 - `migrate` bổ sung các thay đổi cấu trúc còn thiếu, trong đó có bảng `mo_hinh_3d_san_pham`. Thông báo `Nothing to migrate` là bình thường.
 - `ShopCatalogSeeder` nạp 24 xe đạp và 12 phụ kiện. Khi thấy `DONE`, chuyển sang bước 4. Nạp lại giữ giá và tồn kho đã sửa của SKU có sẵn. Nếu mã sản phẩm hoặc SKU xung đột, cả lần nạp bị hủy.
-- **Không cần chạy `ProductDemoSeeder`**. Đó là bộ xe giả dùng cho các bài thử cũ. Bộ mới không kèm ảnh hoặc tệp 3D.
+- **Thêm 5 xe phòng 3D** bằng `docker compose exec api php artisan db:seed --class=ShowroomBikeSeeder`. Nếu đã có dữ liệu nền và bảng mô hình, chỉ cần lệnh này. Xem [cách kiểm tra xe 3D](docs/13-du-lieu-mau.md#mo-hinh).
+- Dành `ProductDemoSeeder` cho DB kiểm thử cũ. Bộ đó dùng lại hai SKU của xe Đi Học 01 cho một mã sản phẩm khác.
 - **Tùy chọn cho máy mới chưa có tài khoản thử** — chạy `docker compose exec api php artisan db:seed --class=DatabaseSeeder` để tạo `admin`, `khach01` và `khach02`. Bỏ qua nếu đã có tài khoản vì lệnh này có thể đặt lại mật khẩu và trạng thái tài khoản thử trùng email.
 
 ## 4. Kiểm tra đã nạp thành công
@@ -114,7 +115,7 @@ SELECT DATABASE() AS ten_database,
 FROM bien_the_san_pham;
 ```
 
-Trên DB mới chỉ có bộ mẫu, kết quả là **36 sản phẩm, 120 SKU, tổng tồn 720 và 16 SKU hết hàng**. SKU là mã của một biến thể. Nếu đã có sản phẩm khác hoặc từng đặt đơn, tổng có thể khác. Không xóa dữ liệu để ép số lượng khớp.
+Trên DB mới chỉ có bộ nền, kết quả là **36 sản phẩm, 120 SKU, tổng tồn 720 và 16 SKU hết hàng**. Sau khi thêm xe phòng 3D, dự kiến có **41 sản phẩm, 126 SKU, tổng tồn 735 và 17 SKU hết hàng**. SKU là mã của một biến thể. Nếu đã có sản phẩm khác hoặc từng đặt đơn, tổng có thể khác. Không xóa dữ liệu để ép số lượng khớp.
 
 ### Quay lại nhánh cá nhân nếu đã mượn nhánh ở bước 1
 

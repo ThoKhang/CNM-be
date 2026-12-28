@@ -7,14 +7,35 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Có tạo phiên, webhook, đối soát, hoàn và phục hồi tác vụ trong bộ thử cục bộ. Còn kiểm chứng Stripe Sandbox, lịch chạy và sự kiện gửi thư. |
+| Trạng thái | Đã có minh chứng Stripe Sandbox ngày 27/12 và listener thu, hoàn. Còn đối chiếu hết hạn, lịch quét và thư thực nhận. |
 | Người duyệt đề xuất | Trần Văn Thọ Khang (TK) |
 | Tên dùng trên nhánh | `duyquoc` |
 | Nhánh BE mẫu | `featurebe/duyquoc-thongbaotien` |
 | Commit và tiêu đề PR mẫu | `featurebe/duyquoc-thongbaotien: Ghép sự kiện thu và hoàn tiền với hàng đợi thư` |
 | Giờ dự kiến | 28 giờ BE ở mức cơ sở, tổng hai repo 45–59 giờ |
-| Phối hợp trong buổi tới | Dùng đơn của Công Huy, giao số liệu thu và hoàn cho Huỳnh, thông báo cho Châu. Cùng Khang thử lịch quét và khởi động lại tiến trình. |
+| Phối hợp trong buổi tới | Quốc xử lý Stripe và phát sự kiện. Châu gửi thư báo thu, hoàn. Minh Huy điều phối lượt. Cùng Công Huy kiểm quá hạn, cùng Huỳnh đối chiếu doanh thu. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="hien-tai"></a>
+
+## Cập nhật ngày 28/12/2026
+
+[Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao)
+
+**Đã kiểm chứng.** BE #25 thêm thông tin xe và biến thể trên Checkout, [đăng ký sự kiện thư](../../api/app/Listeners/DangKyThuThanhToan.php) sau thu và hoàn. Nhật ký cá nhân ngày 27/12 đã ghi thu thành công và hai yêu cầu hoàn đồng thời trên Sandbox. Các ca thanh toán cục bộ vừa chạy lại có 11 ca phiên, 10 ca webhook, 10 ca hoàn và 7 ca thông báo đạt.
+
+**Hai phụ thuộc còn mở.** Có sự kiện thư trong hàng đợi chưa có nghĩa khách nhận được thư. Bộ gửi của Châu chưa được đăng ký. Lệnh `thanh-toan:quet` đã có trong lịch, máy kiểm tra chưa có container scheduler chạy. Chưa thu tiền hoặc hoàn thêm trong lần rà soát 28/12.
+
+### Thứ tự xử lý đề xuất
+
+1. **29/12 · BE-DQ-1, 2.** Dùng một đơn do Công Huy tạo trên môi trường thử. So tên, biến thể, số lượng, tổng VND và hạn giữa [dịch vụ tạo phiên](../../api/app/Services/ThanhToan/PhienThanhToanService.php), Stripe Sandbox và FE. Thử cùng khóa khi mất phản hồi, xác nhận chỉ một phiên hợp lệ.
+2. **30/12 · BE-DQ-3, 6.** T1–T2, T4 phối hợp Công Huy cho sự kiện tới sát, trước và sau hết hạn, phát lại cùng sự kiện và đảo thứ tự. Chỉ chốt một lần, đưa trường hợp lệch vào đối soát. Không mở lại đơn hủy hoặc giữ kho lần hai. Kiểm một thông báo `da_thu` hoặc `hoan_tien_thanh_cong` cho mỗi kết quả.
+3. **Trước 02/01 · BE-DQ-4, 5.** Cùng Khang quan sát một chu kỳ quét thật trên dữ liệu thử. T3 thử hoàn đồng thời từ giao diện và so với bằng chứng Sandbox đã có. Đối chiếu số tiền hoàn khác ngày với Huỳnh, giao mã thông báo cho Châu để đối chiếu nhật ký. Chỉ ghi thêm kết quả mới, che mã phiên và dữ liệu riêng.
+
+**Bản làm việc đã kiểm.** BE `7fc40ba` với bộ nạp 3D cục bộ, ghép FE `cdebafb` kèm sửa build và điều hướng. Trên MySQL 8.4 riêng, PHPUnit đạt 594/594 ca với 6.528 lần xác nhận. Pint đạt 252 tệp. [Cấu hình kiểm thử](../../compose.cart-test.yaml). Phần cục bộ chưa có trong hai mã commit trên.
+
+<details>
+<summary>Lịch sử kiểm tra ngày 27/12 sau 6 PR · giữ để đối chiếu</summary>
 
 <a id="sau-6-pr"></a>
 
@@ -50,12 +71,14 @@ Bản `develop` ghép FE `c274890` với BE `d6ff801`. Lần kiểm tra chung tr
 
 Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-cao) theo đúng mã việc và ca đã chạy. Đính kèm lệnh thử, phản hồi và dữ liệu trước, sau trên môi trường thử. Ghi rõ phần còn chờ và che thông tin riêng.
 
+</details>
+
 <a id="sau-pr-18"></a>
 
 <details>
 <summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
 
-Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [tiến độ sau 6 PR](#sau-6-pr) để chọn việc tiếp theo.
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 28/12/2026](#hien-tai) để chọn việc tiếp theo.
 
 ## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
 
@@ -118,14 +141,14 @@ CH chốt thứ tự khóa, cách xác nhận thu, hủy và hết hạn. NC nh�
 
 ## Việc phải giao tại BE
 
-Ngày bên cạnh mã việc là mốc kế hoạch gốc. Phần in đậm cập nhật theo [bản ghép ngày 27/12/2026](#sau-6-pr). Giữ dấu tự kiểm của thành viên, chỉ đánh dấu thêm khi đủ minh chứng cho toàn bộ đầu việc.
+Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 28/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
 
 - [ ] **BE-DQ-1 · 21–22/12** — **Có SDK và bảng thanh toán. Đã chạy Checkout VND và webhook qua `stripe listen` trên Sandbox ngày 27/12.** Thử SDK Stripe, Checkout VND, URL quay về và webhook bằng CLI. Ánh xạ thanh_toan và su_kien_webhook_stripe. Kiểm khóa duy nhất theo phiên, lần mở và lần chốt. Viết migration bổ sung yeu_cau_hoan_tien và chống hoàn trùng.
 - [ ] **BE-DQ-2 · 25–27/12** — **Đã kiểm thử tạo phiên và xác thực webhook cục bộ.** Kiểm chủ đơn, thời hạn và tiền BE. Dùng khóa chống lặp tại DB và Stripe. Tái sử dụng phiên còn mở. Xác minh chữ ký raw body, lưu sự kiện trước 2xx. Khớp đơn, tiền, tiền tệ và kết quả trước khi báo CH.
 - [ ] **BE-DQ-3 · 28–30/12** — **Đã kiểm thử sự kiện trễ, lặp và sai thứ tự.** Xử lý thất bại, hết hạn, tiền đến muộn, lặp và đảo thứ tự. Không ghi đè trạng thái đã chốt. Đối soát theo mã thật trước khi mở lại hoặc báo CH trả kho. Ghi cảnh báo lệch.
 - [ ] **BE-DQ-4 · 31/12–02/01** — **Đã có đối soát và hoàn tiền. Đã hoàn trên Sandbox ngày 27/12, hai yêu cầu song song chỉ một hợp lệ.** API quản trị lịch sử lần thử, lọc và đối soát. Tạo hoàn toàn phần chống lặp, lưu ID, theo dõi trạng thái chờ hoặc lỗi, đồng bộ kết quả và thông báo NC sau commit.
 - [ ] **BE-DQ-5 · 02/01** — **Đã có quản trị webhook, cần kiểm tiến trình định kỳ.** Đặt quyền xử lý lại sự kiện đã xác minh, ghi ai yêu cầu và số lần. Quét sự kiện chờ bị bỏ sót. Giao NH dữ liệu tính thu trừ hoàn theo kỳ.
-- [ ] **BE-DQ-6 · 27/12–02/01** — **Đã có phục hồi. Đã ghép thư thu và hoàn vào hàng đợi ngày 27/12, còn kiểm Mailtrap và đơn hết hạn.** Dùng khóa sự kiện và điều kiện nghiệp vụ riêng. Phục hồi sự kiện đã lưu nhưng job chưa chạy. Tách trạng thái đối soát khi chưa biết kết quả. Đồng bộ tiền đến muộn, chuyển CH và NC đúng một lần sau chốt, lưu bằng chứng trước và sau.
+- [ ] **BE-DQ-6 · 27/12–02/01** — **Đã đăng ký sự kiện thu và hoàn. Còn kiểm thư thực nhận và lịch chạy.** Dùng khóa sự kiện và điều kiện nghiệp vụ riêng. Phục hồi sự kiện đã lưu nhưng job chưa chạy. Tách trạng thái đối soát khi chưa biết kết quả. Đồng bộ tiền đến muộn, chuyển CH và NC đúng một lần sau chốt, lưu bằng chứng trước và sau.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -155,6 +178,8 @@ Các mã dưới đây là trách nhiệm tổng thể của Lê Duy Quốc qua 
 <a id="bao-cao"></a>
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
+
+**Đọc báo cáo ngày 28/12.** Giữ nguyên báo cáo của Quốc. Chỉ bổ sung kết quả kiểm tra chung vào nhật ký kiểm thử. Các kết quả tích hợp do người rà soát tổng hợp. Giữ riêng phần tự kiểm và chữ ký duyệt. Các dòng “Chưa chạy” cũ chỉ phản ánh thời điểm ghi nhận, xem [kết quả mới](#hien-tai) và các dòng có ngày để đối chiếu.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -191,6 +216,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | Ghi chú Sandbox · 27/12/2026 | Phiên thử quyền khóa (không metadata, đã cho hết hạn) | Ghi cảnh báo, không gắn lần thu | 1 cảnh báo `khong_tim_thay_thanh_toan` cho `cs_test_a047…` | Đúng hành vi | — |
 | Mailtrap · 27/12/2026 | Cần SMTP Mailtrap trong `.env` và lớp `MailEventSender` của Châu | Thư tới hộp Mailtrap | Hai thư dừng ở `cho_xu_ly` trong hàng đợi, chưa có bộ gửi | Chưa chạy, chờ Châu | — |
 | Sau khi gộp `develop` `d6ff801` · 27/12/2026 | Gộp PR #20–#24 vào nhánh (không xung đột). Docker `compose.cart-test.yaml`, chạy nhóm thanh toán và thư, rồi `phpunit --order-by=random --random-order-seed=2712`, `pint --test` | Không lỗi mới | 84/84 nhóm `ThanhToan\|MailEventDispatcherTest\|CheckoutOrderTest`. Toàn repo 489/489 (5.091 assertion), 4 lỗi `View [mail.*]` trước đó đã hết. Pint chỉ báo `routes/api.php` ngoài phạm vi phiếu | Đạt (mô phỏng) | — |
+| H01-03, H01-08 · kiểm tra chung · 28/12/2026 | Chạy ThuThongBaoThanhToanTest và DashboardMailReplayTest trong bộ MySQL tạm | Đăng ký đúng sự kiện, phát lại không làm tăng tiền | 7/7 và 2/2 ca đạt. Giữ kết quả Sandbox 27/12 trong nhật ký gốc | Đạt phần kiểm thử cục bộ, chờ gửi thư | [Ca thông báo](../../api/tests/Feature/ThanhToan/ThuThongBaoThanhToanTest.php) |
 
 ### Chốt bàn giao
 

@@ -7,14 +7,35 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Giỏ hàng, báo giá, tạo, tra, hủy và quản trị đơn đã vào develop. BE #21 đã sửa hai lỗi phiên. Còn kiểm tra sổ kho, thời điểm thanh toán và sự kiện thư. |
+| Trạng thái | Đặt từ giỏ và mua ngay qua API đã chạy. Cần ghép sổ kho, sự kiện thư và kiểm tra đồng thời khi hết hạn. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
 | Nhánh BE mẫu | `featurebe/conghuy-phiendonhang` |
 | Commit và tiêu đề PR mẫu | `featurebe/conghuy-phiendonhang: Kết thúc phiên bị khóa trên API đơn hàng` |
 | Giờ dự kiến | 29 giờ BE ở mức cơ sở, tổng hai repo 47–61 giờ |
-| Phối hợp trong buổi tới | Giao FE ví dụ báo giá và khôi phục đơn. Thống nhất sổ kho với Đức Huy, đối soát với Quốc, chuyển sự kiện cho Châu và kiểm lịch với Khang. |
+| Phối hợp trong buổi tới | Bàn giao dữ liệu đơn cho FE và Quốc. Chốt dòng kho với Đức Huy, mã sự kiện với Châu và Minh Huy, lịch hết hạn với Khang. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
+
+<a id="hien-tai"></a>
+
+## Cập nhật ngày 28/12/2026
+
+[Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao)
+
+**Đã kiểm chứng.** [CheckoutService](../../api/app/Services/Orders/CheckoutService.php) đã tạo đơn 15.020.000 đ từ xe 14.990.000 đ và phí 30.000 đ. Gửi lại cùng khóa cho cùng mã đơn. Cả mua ngay và đặt giỏ đều giữ một xe, hủy trả đúng một xe. Đã có kiểm thử chủ đơn, chuyển bước và tranh chiếc cuối.
+
+**Còn hai điểm tích hợp.** [OrderInventory](../../api/app/Services/Orders/OrderInventory.php) ghi lịch sử riêng dù Đức Huy đã có dịch vụ dùng chung. [OrderHistory](../../api/app/Services/Orders/OrderHistory.php) phát `OrderStatusChanged` sau khi giao dịch hoàn tất, chưa thấy lớp nhận sự kiện này đăng ký thư. Trên máy kiểm tra chưa thấy scheduler trong Docker. Lỗi dừng ở trang xác nhận thuộc bước nối FE.
+
+### Thứ tự xử lý đề xuất
+
+1. **28–29/12 · BE-CH-1, 2, 6.** Giao cho FE hai mẫu dữ liệu giỏ và mua ngay, báo giá, mã đơn hiển thị và cách tra theo khóa từ [OrderController](../../api/app/Http/Controllers/Api/V1/OrderController.php). T1–T2 gửi lại cùng nội dung, đổi nội dung cùng khóa, hết tồn một trong hai dòng. Kỳ vọng lần lượt trả đơn cũ, 409 và không ghi dở giỏ, kho, đơn.
+2. **29/12 · BE-CH-3, 6.** Gọi dịch vụ sổ kho của Đức Huy ngay trong giao dịch thay đổi tồn, bỏ ghi trùng. Dùng ID lịch sử chuyển bước để đăng ký một sự kiện cho mỗi lần xác nhận, đang giao, đã giao hoặc hủy. Bàn giao chủ đơn và mã cho Châu, tránh phát lại thư thu hoặc hoàn của Quốc.
+3. **30/12 · BE-CH-4, 5.** Với T3–T4 chạy hai kết nối MySQL mua chiếc cuối, rồi cho webhook và `don-hang:het-han` đến gần nhau. Khóa và đọc lại trạng thái sau đối soát. Lưu kết quả cả hai thứ tự, kiểm một lần thu, tối đa một lần trả tồn, tài khoản khác không đọc được đơn. Chạy lại khi scheduler đã hoạt động.
+
+**Bản làm việc đã kiểm.** BE `7fc40ba` với bộ nạp 3D cục bộ, ghép FE `cdebafb` kèm sửa build và điều hướng. Trên MySQL 8.4 riêng, PHPUnit đạt 594/594 ca với 6.528 lần xác nhận. Pint đạt 252 tệp. [Cấu hình kiểm thử](../../compose.cart-test.yaml). Phần cục bộ chưa có trong hai mã commit trên.
+
+<details>
+<summary>Lịch sử kiểm tra ngày 27/12 sau 6 PR · giữ để đối chiếu</summary>
 
 <a id="sau-6-pr"></a>
 
@@ -50,12 +71,14 @@ Bản `develop` ghép FE `c274890` với BE `d6ff801`. Lần kiểm tra chung tr
 
 Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-cao) theo đúng mã việc và ca đã chạy. Đính kèm lệnh thử, phản hồi và dữ liệu trước, sau trên môi trường thử. Ghi rõ phần còn chờ và che thông tin riêng.
 
+</details>
+
 <a id="sau-pr-18"></a>
 
 <details>
 <summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
 
-Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [tiến độ sau 6 PR](#sau-6-pr) để chọn việc tiếp theo.
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 28/12/2026](#hien-tai) để chọn việc tiếp theo.
 
 ## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
 
@@ -156,9 +179,9 @@ MH giao chủ phiên, DH giao hàm ghi sổ, NC giao địa chỉ. DQ và CH ch�
 
 ## Việc phải giao tại BE
 
-Ngày bên cạnh mã việc là mốc kế hoạch gốc. Phần in đậm cập nhật theo [bản ghép ngày 27/12/2026](#sau-6-pr). Giữ dấu tự kiểm của thành viên, chỉ đánh dấu thêm khi đủ minh chứng cho toàn bộ đầu việc.
+Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 28/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
 
-- [ ] **BE-CH-1 · 21–24/12** — **API giỏ và đơn đã có, cần bàn giao đơn thử.** Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
+- [ ] **BE-CH-1 · 21–24/12** — **Giỏ và đơn qua HTTP đã kiểm. Còn bàn giao luồng từ FE.** Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
 - [ ] **BE-CH-2 · 25–26/12** — **Đã kiểm thử báo giá, tạo đơn và chống lặp.** Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
 - [ ] **BE-CH-3 · 27–28/12** — **Đã sửa lỗi phiên, còn ghép sự kiện thư.** Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
 - [ ] **BE-CH-4 · 29–30/12** — **Đã kiểm thử chuyển bước, quá hạn và hủy.** Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
@@ -196,6 +219,8 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Công Huy qu
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
+**Đọc báo cáo ngày 28/12.** Đã bổ sung các dòng công việc còn thiếu trong bảng dưới, kèm mã phiên bản có thể đối chiếu. Các kết quả tích hợp do người rà soát tổng hợp. Giữ riêng phần tự kiểm và chữ ký duyệt. Các dòng “Chưa chạy” cũ chỉ phản ánh thời điểm ghi nhận, xem [kết quả mới](#hien-tai) và các dòng có ngày để đối chiếu.
+
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
 Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dòng Word tương ứng. Mỗi lần giao thêm một dòng mới, giữ lại lịch sử cũ. Nếu bị chặn, ghi việc đang chờ, người hỗ trợ và thời điểm kiểm tra lại. Không đưa khóa dịch vụ, dữ liệu riêng hay thông tin thẻ vào minh chứng.
@@ -204,6 +229,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | --- | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 · **Kiểm tra chung** | BE-CH-1 · K07 | Giỏ `d0b21d9` đến `207356d`. Kiểm tra trên MySQL 8.4 | `7dcdc53` | `7954182` | 31/35 bài giỏ đạt. 4 lỗi 1062 | Sửa dữ liệu giỏ và cấu hình Compose thử |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-CH-1 đến BE-CH-6 · K07, K08, K10, A10, H03 | [Kiểm tra đơn, quyền và đường ghi sổ](#sau-6-pr) | `d6ff801` | `c274890` | Hai ca phiên đã qua, có kiểm thử giữ tồn và hoàn tác. | Ghép sự kiện, sổ kho và ca thanh toán đồng thời. |
+| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-CH-1, 2, 6 · K07, K08 | Giỏ, báo giá, lưu giá lúc mua, tạo đơn, tra bằng khóa sau mất phản hồi và giữ hàng. | [#8](https://github.com/ThoKhang/CNM-be/pull/8) · `5280a0f`, [#16](https://github.com/ThoKhang/CNM-be/pull/16) · `bbfc075` | FE `cdebafb` + sửa cục bộ | 35 ca giỏ gồm tính tổng, quyền, thao tác và đồng thời. [Tạo đơn](../../api/tests/Feature/CheckoutOrderTest.php) qua HTTP đạt. | 29/12 bàn giao mẫu cho FE và thống nhất sổ kho. |
+| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-CH-3, 4, 5 · K10, A10, H03 | Đã có vòng đời đơn, xác nhận thu, hết hạn, hủy và hoàn kho. Đã đối chiếu hai cách mua. | [#16](https://github.com/ThoKhang/CNM-be/pull/16) · `bbfc075`, kiểm tại `7fc40ba` | FE `cdebafb` + sửa cục bộ | 8 ca CheckoutOrderTest và 1 ca CheckoutConcurrencyTest đạt. | 30/12 ghép thư và thử cuộc đua với webhook. |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -217,6 +244,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-CH-T4 | — | — | — | Chưa chạy | — |
 | BE-CH-1 · K07 · 25/12/2026 | Bật `CART_MYSQL_TESTS=1`, lọc nhóm `Cart` trong kết quả PHPUnit | Nhiều SKU không gây trùng tên gốc | Lỗi ở xóa và sửa theo chủ, chọn một dòng, chọn hàng loạt, số truy vấn | 4 lỗi dữ liệu thử | [CartTest](../../api/tests/Feature/CartTest.php) |
 | BE-CH-3 · sau 6 PR · 27/12/2026 | Đối chiếu AuthSessionTest sau BE #21 với hai route đơn | Khóa tài khoản làm mất hiệu lực phiên cũ | Cả hai ca đạt trong 21/21 ca phiên | Đã đóng lỗi phiên | [Kiểm thử phiên](../../api/tests/Feature/AuthSessionTest.php#L143) |
+| BE-CH-T1 · 28/12/2026 | Tạo đơn, gửi lại cùng khóa rồi tra theo khóa | Một mã đơn, giữ một lần | 201 rồi 200, tra được đúng đơn. Tồn 4 → 3, hủy về 4 | Đạt qua HTTP | [Luồng đặt](../../api/tests/Feature/CheckoutOrderTest.php) |
+| BE-CH-T4 · phần tranh tồn · 28/12/2026 | Hai khách có báo giá hợp lệ cho chiếc cuối | Một người mua được | 1/1 ca đồng thời đạt. Chưa thử đồng thời webhook và quá hạn trong ca này | Đạt phần tồn | [Ca đồng thời](../../api/tests/Feature/CheckoutConcurrencyTest.php) |
 
 ### Chốt bàn giao
 
