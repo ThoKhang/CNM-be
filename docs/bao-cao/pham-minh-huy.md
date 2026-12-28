@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã ghép quản trị, kiểm quyền và khôi phục hàng đợi. Job gửi thư vẫn thiếu lớp triển khai do Châu phụ trách. |
+| Trạng thái | Đã ghép quản trị, kiểm quyền và khôi phục hàng đợi. Worker đã nhận lượt và ghi lịch sử với bộ gửi SMTP trên nhánh thử. Còn đối chiếu hộp thư Mailtrap. |
 | Người duyệt đề xuất | Trương Ngọc Châu (NC) |
 | Tên dùng trên nhánh | `minhhuy` |
 | Nhánh BE mẫu | `featurebe/minhhuy-khoiphucmail` |
@@ -22,17 +22,23 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 [Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao)
 
-**Đã kiểm chứng.** Các API phiên và quản trị đã qua 21 ca phiên, 23 ca đọc và 31 ca ghi tài khoản. Đã thử tạo, sửa, khóa, mở khóa và vô hiệu hóa tài khoản qua HTTP. BE #29 đã ngăn thêm job trùng khi worker dừng, khôi phục job bị mất và sửa thứ tự import. 22 ca [điều phối thư](../../api/tests/Feature/MailEventDispatcherTest.php) đạt.
+**Đã kiểm chứng.** Các API phiên và quản trị đã qua 21 ca phiên, 23 ca đọc và 31 ca ghi tài khoản. Đã thử tạo, sửa, khóa, mở khóa và vô hiệu hóa tài khoản qua HTTP. BE #29 đã ngăn thêm job trùng khi worker dừng, khôi phục job bị mất và sửa thứ tự import. 22 ca ban đầu của nhóm [điều phối thư](../../api/tests/Feature/MailEventDispatcherTest.php) đạt.
 
-**Vướng khi chạy worker thật.** [SendMailEvent](../../api/app/Jobs/SendMailEvent.php#L21) yêu cầu `MailEventSender` trước khi gọi `claim`. Laravel chưa tạo được lớp đó. Trên DB thử, chạy worker rồi khôi phục và chạy lại cho hai bản ghi lỗi, sự kiện vẫn `cho_xu_ly` với 0 lượt. Khác với lỗi tăng job đang chờ đã sửa ở #29. Chưa có bằng chứng mọi luồng thư tài khoản đều bị lỗi.
+**BE-MH-6 · H01-10 · Đã xử lý lỗi worker dừng trước khi nhận lượt.** Trước khi sửa, hai lần chạy đều lỗi khởi tạo `MailEventSender`, sự kiện vẫn `cho_xu_ly` với 0 lượt. Trên nhánh `featurebe/minhhuy-smtpmail`, [AppServiceProvider](../../api/app/Providers/AppServiceProvider.php) đã đăng ký `MailEventSender` với [SmtpMailEventSender](../../api/app/Services/SmtpMailEventSender.php). [SendMailEvent](../../api/app/Jobs/SendMailEvent.php) gọi `claim`, gửi một lần ngoài giao dịch rồi gọi `finish`. Chỉ bộ điều phối cấp lượt tiếp theo.
+
+**Kiểm thử tích hợp.** Với queue MySQL, binding ứng dụng và `Mail::fake()`, ba lần quét ở giây 61, 122 và 183 giữ nguyên một job. Chạy `queue:work database --once` gửi đúng một thư, ghi một dòng `lich_su_gui_mail` ở lượt 1 và chốt `thanh_cong`. Khi transport báo lỗi kết nối, lượt 1 ghi `that_bai`, sự kiện chuyển `cho_thu_lai` và lượt 2 thành công sau 60 giây. Người nhận bị xóa hoặc địa chỉ sai dừng ở lượt 1 với `that_bai_vinh_vien`.
+
+**H04-08 · Lịch sử gửi.** Khóa duy nhất `(ma_su_kien, lan_thu)` chặn gửi trùng. Khi thiếu email hợp lệ, lịch sử dùng `khong-xac-dinh@example.invalid` để đáp ứng ràng buộc MySQL. Bộ gửi chỉ lưu thông báo lỗi cố định. Mất phản hồi sau khi gửi dữ liệu đưa sự kiện vào `can_kiem_tra`. Lịch sử chỉ có hai trạng thái nên ghi `that_bai` kèm yêu cầu đối soát, chưa thể kết luận thư có đến hay không. Hai luồng cấp liên kết xác thực và đặt lại mật khẩu vẫn gửi trực tiếp, không đưa mã gốc vào hàng đợi.
 
 ### Thứ tự xử lý đề xuất
 
-1. **28–29/12 · BE-MH-6.** Cùng Châu kiểm binding và kết quả `guiMotLan`, cùng Khang dùng DB thử và Mailtrap. Đăng ký một mã, dừng worker qua ba lượt quét rồi chạy lại. Giữ đúng một job chờ, một lượt được nhận, một lịch sử cho lượt đó. Thêm ca tích hợp dùng binding ứng dụng thay cho mock ở ranh giới này.
+1. **28–29/12 · BE-MH-6.** Cùng Châu và Khang đối chiếu số thư đến Mailtrap Sandbox với mã sự kiện, số lượt và lịch sử trên DB thử. Che thông tin nhạy cảm khi lưu bằng chứng.
 2. **29–30/12 · BE-MH-2, 3.** Rà xác thực và đặt lại mật khẩu đang gửi trực tiếp. Trước khi chuyển đường gửi, chốt với Châu định danh sự kiện và cách lấy nội dung. Kiểm một lần cấp mã chỉ gửi một thư, mã cũ hết hiệu lực. Chỉ điều phối thử lại lỗi tạm thời, tối đa ba lượt kể cả lần đầu. Kết quả chưa rõ chuyển kiểm tra.
 3. **Trước 02/01 · BE-MH-1, 4, 5.** Chạy lại T1–T4 trên MySQL riêng. Ghi phản hồi đã che dữ liệu cho khách vãng lai, khách thường, admin và tài khoản đã khóa ở đơn, thanh toán, chat. Xác nhận phiên cũ không hoạt động trở lại sau mở khóa và quản trị viên cuối được bảo vệ. Gửi kết quả H04 cho nhóm.
 
-**Bản làm việc đã kiểm.** BE `7fc40ba` với bộ nạp 3D cục bộ, ghép FE `cdebafb` kèm sửa build và điều hướng. Trên MySQL 8.4 riêng, PHPUnit đạt 594/594 ca với 6.528 lần xác nhận. Pint đạt 252 tệp. [Cấu hình kiểm thử](../../compose.cart-test.yaml). Phần cục bộ chưa có trong hai mã commit trên.
+**Kết quả trên nhánh SMTP.** [Compose kiểm thử](../../compose.cart-test.yaml) chạy MySQL 8.4 với `shop_xe_dap_test` và `shop_test`. Pint đạt 254/254 tệp. [MailEventDispatcherTest](../../api/tests/Feature/MailEventDispatcherTest.php) đạt 31/31 ca, 358 lần xác nhận, gồm 22 ca cũ và 9 ca mới. Toàn bộ PHPUnit đạt 603/603 ca, 6.633 lần xác nhận. Thử thêm qua SMTP cục bộ trong container, máy chủ trả 250 thì sự kiện `thanh_cong`, ngắt kết nối sau khi nhận nội dung thì `can_kiem_tra`. Chưa xác minh thư đến Mailtrap Sandbox.
+
+**Lần kiểm tra trước khi bổ sung bộ gửi.** BE `7fc40ba` với bộ nạp 3D cục bộ, ghép FE `cdebafb` kèm sửa build và điều hướng. Trên MySQL 8.4 riêng, PHPUnit đạt 594/594 ca với 6.528 lần xác nhận. Pint đạt 252 tệp. [Cấu hình kiểm thử](../../compose.cart-test.yaml). Phần cục bộ chưa có trong hai mã commit trên.
 
 <details>
 <summary>Lịch sử kiểm tra ngày 27/12 sau 6 PR · giữ để đối chiếu</summary>
@@ -240,7 +246,7 @@ Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 28/12
 - [ ] **BE-MH-3 · 25–26/12** — **Đã có API và hai luồng thư trực tiếp, cần kiểm tra chuyển sang hàng đợi.** Làm xác thực, gửi lại, quên, reset token có hạn dùng một lần và đổi mật khẩu. Gắn provider chỉ khi chứng minh quyền, chặn liên kết trùng và gỡ phương thức cuối. Không lưu token gốc.
 - [x] **BE-MH-4 · 27–28/12** — **Đã ghép BE #23, 54 ca đọc và ghi đạt.** CRUD theo B02, chống tự nâng quyền và khóa quản trị viên cuối, thu hồi phiên và token. Dùng dữ liệu đơn của Công Huy, giữ lịch sử đơn và thanh toán khi vô hiệu hóa. Xem bằng chứng ở bước 2.
 - [ ] **BE-MH-5 · 02/01** — **Đã sửa hai ca phiên đơn hàng ở BE #21, tiếp tục rà H04 khi ghép API mới.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
-- [ ] **BE-MH-6 · 24–26/12 và 02/01** — **BE #29 đã ghép. 22 ca điều phối đạt, đang chờ kết nối bộ gửi.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Hàng đợi khóa theo sự kiện, chỉ thử lại lỗi tạm thời, tối đa 3 lượt tính cả lần đầu. Mỗi phút, `mail:recover-stuck` gọi `recoverStuckEvents()` trên bảng `su_kien_gui_mail` để phục hồi tác vụ chờ bị mất. Thư chưa rõ kết quả hoặc ở `dang_gui` đủ 180 giây chuyển sang `can_kiem_tra` để đối soát. Đã ghi [hợp đồng job cho NC](../08-hop-dong-api.md#loi-gui-mail) theo mốc bàn giao 26/12. Còn ghép bộ gửi của NC và đối chiếu đủ thư ngày 02/01.
+- [ ] **BE-MH-6 · 24–26/12 và 02/01** — **BE #29 đã ghép. Đã kiểm tra bộ gửi qua binding ứng dụng, 31 ca đạt.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Hàng đợi khóa theo sự kiện, chỉ thử lại lỗi tạm thời, tối đa 3 lượt tính cả lần đầu. Mỗi phút, `mail:recover-stuck` gọi `recoverStuckEvents()` trên bảng `su_kien_gui_mail` để phục hồi tác vụ chờ bị mất. Thư chưa rõ kết quả hoặc ở `dang_gui` đủ 180 giây chuyển sang `can_kiem_tra` để đối soát. Đã ghi [hợp đồng job cho NC](../08-hop-dong-api.md#loi-gui-mail) theo mốc bàn giao 26/12. Còn đối chiếu đủ tám loại thư trong Mailtrap ngày 02/01.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -287,6 +293,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-MH-1, 2, 3, 5 · K01, H04 | Nền Laravel, cookie phiên, đăng nhập, xác thực, khôi phục mật khẩu, liên kết xã hội và quyền trên route đơn. | [#12](https://github.com/ThoKhang/CNM-be/pull/12) · `14af319`, [#17](https://github.com/ThoKhang/CNM-be/pull/17) · `868e460`, [#21](https://github.com/ThoKhang/CNM-be/pull/21) · `d71f758` | FE `cdebafb` + sửa cục bộ | [Kiểm thử phiên](../../api/tests/Feature/AuthSessionTest.php) 21/21. Hai ca lỗi phiên đơn cũ đã qua. | 02/01 kiểm quyền các API mới và OAuth khi có cấu hình. |
 | 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-MH-4 · A03, B02 | Sáu API quản lý tài khoản, điều kiện bảo vệ và đơn gần nhất. Đã ghép FE #24. | [#23](https://github.com/ThoKhang/CNM-be/pull/23) · `e69e2bf` | FE `cdebafb` + sửa cục bộ | 54/54 ca quản trị đạt. HTTP tạo 201, sửa và đổi trạng thái 200. | Thử thêm khóa giữa hai tab với FE. |
 | 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-MH-6 · H01-10 | [Điều phối](../../api/app/Services/MailEventDispatcher.php) cấp lượt, xử lý thư bị kẹt và ngăn thêm job đang chờ hoặc đang được giữ. | [#18](https://github.com/ThoKhang/CNM-be/pull/18), [#20](https://github.com/ThoKhang/CNM-be/pull/20), [#29](https://github.com/ThoKhang/CNM-be/pull/29) · `a8c8b29` | FE `cdebafb` + sửa cục bộ | 22/22 ca điều phối và Pint đạt. Worker thật dừng trước claim khi chưa có binding. | 29/12 phối hợp Châu và Khang thử Mailtrap. |
+| 28/12/2026 · 14h08 | BE-MH-6 · H01-10, H04-08 | [Bộ gửi SMTP](../../api/app/Services/SmtpMailEventSender.php), [binding](../../api/app/Providers/AppServiceProvider.php), [mẫu thư](../../api/app/Mail/EventNotification.php) và lịch sử từng lượt | `featurebe/minhhuy-smtpmail` trên nền `1d4da6f` | Kiểm thử riêng BE | 31/31 ca điều phối, 603/603 ca toàn bộ, Pint 254/254 tệp. [Kết quả tích hợp](#hien-tai) | Đối chiếu Mailtrap với Châu và Khang ngày 29/12. |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -310,6 +317,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-MH-6 · BE-MH-T4 · H01-10 · 27/12/2026 | MySQL `shop_xe_dap_test`, queue `database` thật. Tạo một sự kiện, dừng worker, chạy `mail:recover-stuck` ở giây 61, 122, 183 rồi `queue:work database --once` trên hàng đợi thử | Chặn lỗi 1 → 2 → 3, vẫn phục hồi khi ghi queue thất bại ở `register()` và `finish()` | Sau ba lần quét vẫn 1 → 1 → 1 job cùng ID, `so_lan_thu = 0`. Worker gọi `guiMotLan` đúng một lần, sự kiện `thanh_cong` ở lượt 1. Cả hai ca lỗi MySQL 1146 đều đạt | `php artisan test --filter=MailEventDispatcherTest` đạt 22/22 ca, 253 kiểm tra. `php artisan test` đạt 485/485 ca, 5.065 kiểm tra. Bộ gửi mô phỏng | [Điều phối](../../api/app/Services/MailEventDispatcher.php) · [Kiểm thử](../../api/tests/Feature/MailEventDispatcherTest.php) |
 | BE-MH-T4 · điều phối · 28/12/2026 | Chạy MailEventDispatcherTest trên MySQL 8.4 | Không tạo hai lượt khi quét lại | 22/22, gồm worker dừng và job bị mất | Đạt phần điều phối | [Ca quét](../../api/tests/Feature/MailEventDispatcherTest.php#L292) |
 | H01-10 · tích hợp · 28/12/2026 | Một sự kiện thử, chạy worker, khôi phục rồi chạy lại | Có một lượt được nhận và ghi kết quả | Hai lần lỗi khởi tạo MailEventSender, số lượt vẫn 0 | Chờ BE-NC-6 | [Job](../../api/app/Jobs/SendMailEvent.php#L21) |
+| BE-MH-T4 · H01-10, H04-08 · 28/12/2026 | `php artisan test --filter=MailEventDispatcherTest` trên MySQL riêng với binding ứng dụng | Một job sau ba lần quét, mỗi lượt một dòng, chỉ thử lại khi lỗi tạm | Lượt 1 thành công hoặc dừng ngay nếu người nhận bị xóa. Lỗi kết nối hẹn lượt 2 sau 60 giây. SMTP 451 cho thử lại, 550 và 553 dừng, mất phản hồi sau DATA cần đối soát. Không lưu chuỗi bí mật trong lỗi | Đạt 31/31 ca, 358 lần xác nhận | [Kiểm thử tích hợp](../../api/tests/Feature/MailEventDispatcherTest.php) |
 
 ### Bước 3.2 · 26/12/2026
 

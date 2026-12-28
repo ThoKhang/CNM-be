@@ -5,16 +5,21 @@ namespace Tests\Feature;
 use App\Contracts\MailEventSender;
 use App\Contracts\MailSendResult;
 use App\Jobs\SendMailEvent;
+use App\Mail\EventNotification;
 use App\Models\MailEvent;
 use App\Models\User;
 use App\Services\MailEventDispatcher;
+use App\Services\SmtpMailEventSender;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -241,6 +246,156 @@ class MailEventDispatcherTest extends TestCase
         $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
         $this->assertDatabaseMissing('jobs', ['queue' => $this->key]);
         $this->assertDatabaseMissing('failed_jobs', ['queue' => $this->key]);
+    }
+
+    public function test_database_worker_uses_bound_sender_once_after_three_recovery_cycles(): void
+    {
+        $this->useDatabaseQueue();
+        Mail::fake();
+        $this->assertInstanceOf(SmtpMailEventSender::class, app(MailEventSender::class));
+        $this->assertTrue($this->register(['so_tien' => 450000, 'don_vi_tien_te' => 'VND']));
+        $jobs = DB::table('jobs')->where('queue', $this->key);
+        $id = $jobs->sole()->id;
+        $created = $this->eventRow()->ngay_tao;
+        foreach ([61, 122, 183] as $seconds) {
+            $this->travelTo($created->copy()->addSeconds($seconds));
+            $this->assertSame(0, $this->dispatcher->recoverStuckEvents());
+            $this->assertSame($id, $jobs->sole()->id);
+            $this->assertSame(0, $this->eventRow()->so_lan_thu);
+        }
+
+        $this->runOnceAndAssertSuccess(1);
+        Mail::assertSentCount(1);
+        Mail::assertSent(EventNotification::class, function (EventNotification $mail): bool {
+            $mail->assertHasSubject('[VELO7] Thanh toán thành công');
+            $mail->assertSeeInText('450.000 VND');
+
+            return $mail->hasTo($this->user->email);
+        });
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $this->key)->sole();
+        $this->assertSame(1, $history->lan_thu);
+        $this->assertSame($this->user->getKey(), $history->ma_nguoi_dung);
+        $this->assertSame($this->user->email, $history->email_nguoi_nhan);
+        $this->assertSame('da_thu', $history->loai_mau_mail);
+        $this->assertSame('[VELO7] Thanh toán thành công', $history->tieu_de);
+        $this->assertSame('thanh_cong', $history->trang_thai_gui);
+        $this->assertNull($history->thong_bao_loi);
+    }
+
+    private function failTransport(TransportException $error): void
+    {
+        // MailFake không gọi transport. Chỉ thay transport của Laravel ở lượt cần gây lỗi.
+        $transport = $this->createMock(TransportInterface::class);
+        $transport->expects($this->once())->method('send')->willThrowException($error);
+        Mail::mailer()->setSymfonyTransport($transport);
+    }
+
+    public function test_bound_sender_redacts_connection_error_and_retries_once_after_sixty_seconds(): void
+    {
+        $this->freezeSecond();
+        $secret = Str::random(36);
+        $this->failTransport(new TransportException("Connection refused smtp://user:$secret@host"));
+        $this->assertTrue($this->register(['token' => $secret]));
+        $this->app->call([Queue::pushed(SendMailEvent::class)->sole(), 'handle']);
+
+        $event = $this->eventRow();
+        $this->assertSame(MailEvent::CHO_THU_LAI, $event->trang_thai);
+        $this->assertSame(1, $event->so_lan_thu);
+        $this->assertTrue($event->thu_lai_luc->equalTo(now()->addSeconds(60)));
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $this->key);
+        $first = $history->sole();
+        $this->assertSame(1, $first->lan_thu);
+        $this->assertSame('that_bai', $first->trang_thai_gui);
+        $this->assertSame('Lỗi gửi thư tạm thời.', $first->thong_bao_loi);
+        $this->assertStringNotContainsString($secret, json_encode([$first, $event], JSON_THROW_ON_ERROR));
+        Queue::assertPushed(SendMailEvent::class, 2);
+        $retry = Queue::pushed(SendMailEvent::class)->last();
+        $this->assertSame(2, $retry->lanThu);
+        $this->assertTrue($retry->delay->equalTo($event->thu_lai_luc));
+
+        Mail::fake();
+        $this->travelTo($event->thu_lai_luc);
+        $this->app->call([$retry, 'handle']);
+        Mail::assertSentCount(1);
+        $this->assertSame(MailEvent::THANH_CONG, $this->eventRow()->trang_thai);
+        $this->assertSame([1 => 'that_bai', 2 => 'thanh_cong'], $history->orderBy('lan_thu')->pluck('trang_thai_gui', 'lan_thu')->all());
+    }
+
+    public function test_bound_sender_records_deleted_recipient_as_permanent_failure_on_first_attempt(): void
+    {
+        Mail::fake();
+        $this->assertTrue($this->register());
+        $this->user->delete(); // ON DELETE SET NULL trên ma_nguoi_nhan.
+        $this->app->call([Queue::pushed(SendMailEvent::class)->sole(), 'handle']);
+
+        $event = $this->eventRow();
+        $this->assertSame(MailEvent::THAT_BAI_VINH_VIEN, $event->trang_thai);
+        $this->assertSame(1, $event->so_lan_thu);
+        $this->assertNull($event->thu_lai_luc);
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $this->key)->sole();
+        $this->assertSame(1, $history->lan_thu);
+        $this->assertNull($history->ma_nguoi_dung);
+        $this->assertSame('khong-xac-dinh@example.invalid', $history->email_nguoi_nhan);
+        $this->assertSame('that_bai', $history->trang_thai_gui);
+        $this->assertSame('Người nhận không còn tồn tại.', $history->thong_bao_loi);
+        Queue::assertPushed(SendMailEvent::class, 1);
+        Mail::assertNothingSent();
+    }
+
+    public function test_invalid_recipient_is_not_sent_or_copied_to_history(): void
+    {
+        Mail::fake();
+        $this->user->update(['email' => 'invalid..address@example.test']);
+        $this->register();
+        $this->app->call([Queue::pushed(SendMailEvent::class)->sole(), 'handle']);
+
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $this->key)->sole();
+        $this->assertSame('khong-xac-dinh@example.invalid', $history->email_nguoi_nhan);
+        $this->assertSame('Địa chỉ email không hợp lệ.', $history->thong_bao_loi);
+        $this->assertSame(MailEvent::THAT_BAI_VINH_VIEN, $this->eventRow()->trang_thai);
+        Queue::assertPushed(SendMailEvent::class, 1);
+        Mail::assertNothingSent();
+    }
+
+    public function test_bound_sender_does_not_resend_the_same_claim(): void
+    {
+        Mail::fake();
+        $this->register();
+        $event = $this->dispatcher->claim($this->key);
+        $sender = app(MailEventSender::class);
+        $this->assertSame(MailSendResult::Success, $sender->guiMotLan($event, 1));
+        $this->assertSame(MailSendResult::Success, $sender->guiMotLan($event));
+        $this->assertSame(1, DB::table('lich_su_gui_mail')->where('ma_su_kien', $this->key)->count());
+        Mail::assertSentCount(1);
+    }
+
+    public static function smtpResponses(): array
+    {
+        return [
+            'busy' => [451, 'Try again later', '', MailEvent::CHO_THU_LAI],
+            'rejected' => [550, 'Mailbox unavailable', '', MailEvent::THAT_BAI_VINH_VIEN],
+            'bad address' => [0, '553 Invalid address', '', MailEvent::THAT_BAI_VINH_VIEN],
+            'lost reply' => [0, 'Connection timed out', "> DATA\n< 354 Go ahead\n> .\n", MailEvent::CAN_KIEM_TRA],
+        ];
+    }
+
+    #[DataProvider('smtpResponses')]
+    public function test_bound_sender_classifies_smtp_reply_without_leaking_debug_data(int $code, string $message, string $debug, string $status): void
+    {
+        $secret = Str::random(36);
+        $error = new TransportException($message.' '.$secret, $code);
+        $error->appendDebug($debug.'AUTH '.$secret);
+        $this->failTransport($error);
+        $this->register();
+        $this->app->call([Queue::pushed(SendMailEvent::class)->sole(), 'handle']);
+
+        $event = $this->eventRow();
+        $this->assertSame($status, $event->trang_thai);
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $this->key)->sole();
+        $this->assertSame('that_bai', $history->trang_thai_gui);
+        $this->assertNotEmpty($history->thong_bao_loi);
+        $this->assertStringNotContainsString($secret, json_encode([$event, $history], JSON_THROW_ON_ERROR));
+        Queue::assertPushed(SendMailEvent::class, $status === MailEvent::CHO_THU_LAI ? 2 : 1);
     }
 
     public function test_database_queue_recovers_first_job_when_register_cannot_enqueue_after_commit(): void

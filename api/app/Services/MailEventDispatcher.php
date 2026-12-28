@@ -65,14 +65,7 @@ final class MailEventDispatcher
 
             $event->thu_lai_luc = null;
             $event->dispatch_lai_sau = null;
-            if ($event->ma_nguoi_nhan === null) {
-                $event->trang_thai = MailEvent::THAT_BAI_VINH_VIEN;
-                $event->loi_cuoi = 'Người nhận không còn tồn tại.';
-                $event->save();
-
-                return null;
-            }
-
+            // Người nhận bị xóa vẫn cần một lượt để bộ gửi ghi lịch sử và báo lỗi vĩnh viễn.
             $event->trang_thai = MailEvent::DANG_GUI;
             $event->so_lan_thu = $lanThu;
             $event->lan_gui_cuoi_luc = now();
