@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
@@ -10,15 +11,19 @@ use Tests\TestCase;
 
 class ProfileTest extends TestCase
 {
+    use DatabaseTransactions;
+
     public function test_guest_and_inactive_user_cannot_update_profile_or_avatar(): void
     {
         $this->patchJson('/api/v1/me', ['ho_ten' => 'Khách'])->assertUnauthorized();
         $this->postJson('/api/v1/me/avatar', [])->assertUnauthorized();
 
-        $locked = User::factory()->create(['trang_thai_hoat_dong' => false]);
+        $locked = User::factory()->create(['trang_thai_hoat_dong' => false])->refresh();
         Sanctum::actingAs($locked);
 
         $this->patchJson('/api/v1/me', ['ho_ten' => 'Bị Khóa'])->assertForbidden();
+
+        Sanctum::actingAs($locked);
         $this->postJson('/api/v1/me/avatar', [
             'anh_dai_dien' => UploadedFile::fake()->image('avatar.png', 100, 100),
         ])->assertForbidden();
@@ -30,7 +35,7 @@ class ProfileTest extends TestCase
             'ho_ten' => 'Người Dùng Cũ',
             'so_dien_thoai' => '0900000001',
             'vai_tro' => 'user',
-        ]);
+        ])->refresh();
 
         Sanctum::actingAs($user);
 
@@ -60,7 +65,7 @@ class ProfileTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['so_dien_thoai']);
 
-        $admin = User::factory()->create(['vai_tro' => 'admin']);
+        $admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
         Sanctum::actingAs($admin);
 
         $this->patchJson('/api/v1/me', ['ho_ten' => 'Quản Trị Mới'])
@@ -73,10 +78,10 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create([
             'ho_ten' => 'Châu',
-            'email' => 'chau@example.test',
             'vai_tro' => 'user',
             'trang_thai_hoat_dong' => true,
-        ]);
+        ])->refresh();
+        $originalEmail = $user->email;
 
         Sanctum::actingAs($user);
 
@@ -97,13 +102,13 @@ class ProfileTest extends TestCase
         $fresh = $user->fresh();
         $this->assertSame('user', $fresh->vai_tro);
         $this->assertTrue($fresh->trang_thai_hoat_dong);
-        $this->assertSame('chau@example.test', $fresh->email);
+        $this->assertSame($originalEmail, $fresh->email);
     }
 
     public function test_user_can_upload_and_replace_avatar_and_validates_type_and_size(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = User::factory()->create()->refresh();
         Sanctum::actingAs($user);
 
         $this->postJson('/api/v1/me/avatar', [
