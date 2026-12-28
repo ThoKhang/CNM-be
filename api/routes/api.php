@@ -1,12 +1,15 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AdminTaxonomyController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\AuthSessionController;
+use App\Http\Controllers\CatalogTaxonomyController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
@@ -25,6 +28,12 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::get('/health', HealthController::class)->name('health');
+Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
+Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/catalog-logos/{name}', [AdminTaxonomyController::class, 'logo'])
+    ->where('name', '[A-Za-z0-9]{40}\.(?:jpg|jpeg|png|webp)')->name('catalog-logos.show');
+
 Route::post('/auth/register', RegisterController::class)->name('auth.register');
 Route::post('/auth/verify', [EmailVerificationController::class, 'verify'])->name('auth.verify');
 Route::post('/auth/resend', [EmailVerificationController::class, 'resend'])->name('auth.resend');
@@ -79,6 +88,18 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/orders/{ma}/payments', [ThanhToanController::class, 'danhSach'])->name('orders.payments');
 
     Route::middleware('quan_tri')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])
+            ->where('id', '[1-9][0-9]{0,19}');
+        Route::controller(AdminTaxonomyController::class)
+            ->where(['kind' => 'categories|brands', 'id' => '[1-9][0-9]{0,19}'])->group(function () {
+                Route::get('/{kind}', 'index');
+                Route::post('/{kind}', 'store');
+                Route::get('/{kind}/{id}', 'show');
+                Route::patch('/{kind}/{id}', 'update');
+                Route::delete('/{kind}/{id}', 'destroy');
+            });
+
         Route::middleware(EnsureOrderAccess::class.':admin')->group(function (): void {
             Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
