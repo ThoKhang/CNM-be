@@ -27,7 +27,7 @@ class SendMailEvent implements ShouldQueue
 
         // Gọi nhà cung cấp ngoài transaction. Mất phản hồi không có nghĩa là thư chưa gửi.
         try {
-            $result = $sender->guiMotLan($event);
+            $result = $sender->guiMotLan($event, $this->lanThu);
         } catch (Throwable) {
             $result = MailSendResult::Unknown;
         }
