@@ -14,15 +14,25 @@
 | [Lê Duy Quốc](#dq) | Thanh toán Stripe, đối soát và hoàn tiền | 28 | 45–59 | Trần Văn Thọ Khang |
 | [Trần Văn Thọ Khang](#tk) | Chatbot RAG, tích hợp và đóng gói | 16 | 47–62 | Nguyễn Huỳnh |
 
-## Tình trạng tích hợp ngày 27/12/2026 sau PR #18
+<a id="ra-soat-2912"></a>
 
-**Việc cần ưu tiên** là phục hồi lượt gửi thư bị mất, đóng phiên đã bị khóa ở hai nhóm đơn và sửa môi trường Docker kiểm thử. Xem [phân công sửa lỗi, thứ tự ghép và cách chạy lại](04-phan-cong.md#kiem-tra-lai). Mở phiếu FE và BE theo tên để lấy từng bước, lệnh và tiêu chí bàn giao.
+## Tình trạng tích hợp ngày 29/12/2026
 
-| Bản kiểm tra | Đã xác nhận | Còn mở |
+**Bản kiểm tra ngày 29/12/2026** · FE [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) và BE [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) trùng `develop` trên GitHub khi đối chiếu. Frontend build thành công, lint không cảnh báo và 139/139 test đạt. Backend đạt 644/644 test, 7.224 lần xác nhận và 268 tệp qua Pint trên cơ sở dữ liệu thử riêng.
+
+**Kết luận** · Có thể tiếp tục ghép và trình diễn luồng đặt đơn từ giỏ trên dữ liệu thử. Đề xuất giữ ở `develop` đến khi xử lý xong đổi tài khoản lúc đặt đơn, nút thanh toán mặc định, đối soát thu và hoàn, dữ liệu quản trị cùng hàng đợi thư. Tư vấn thật còn thiếu câu trả lời có nguồn.
+
+**Cách đọc kết quả** · Các ca trình duyệt về tài khoản, đơn và SMTP cục bộ được chạy sau 9 PR ở FE `aa4b193` và BE `bc2e99c`. Sau hai bản sửa, đã kiểm tra lại trang chủ, bộ lọc, ảnh và bộ test tự động. Các ca còn mở cần thử lại sau khi sửa. Chưa có giao dịch Stripe Sandbox mới, bộ tám thư Mailtrap hay kiểm định B04 độc lập trong đợt này.
+
+| Hạng mục | Đã kiểm tra | Còn phải làm |
 | --- | --- | --- |
-| CNM `0509d6d` | Lint, build và 73/73 bài đạt. Đã khôi phục giao diện và giỏ API | Checkout dừng ở kiểm tra giỏ. Đơn và nhật ký email còn dùng dữ liệu mẫu |
-| CNM-be `170ac29` | Điều phối thư 7/7 đạt. Bộ tích hợp đạt 342/346, đạt 346/346 sau khi bổ sung thư mục mẫu thư vào container thử | Chưa có bộ gửi một lượt và worker trong Compose. Hai ca mất lượt gửi và hai ca phiên được thử bổ sung ngoài bộ 346 |
-| Lịch sử ngày 25/12 | Các lỗi tạo dữ liệu giỏ, địa chỉ và thanh toán đã hết trên bản ghép | Giữ báo cáo 88/146 trong phiếu cũ để đối chiếu. Không giao lại 58 lỗi cũ |
+| Build giao diện | Hai lỗi TS6133 ở Account và cart đã hết. Lint, test và build đều qua. | Chạy lại ba lệnh sau khi sửa checkout. |
+| Trang chủ, danh sách xe | Bốn nhóm xe, không còn mục phụ kiện ở khối này. Tổ hợp Xanh dương, M, 700C trả GCT3-B-M và GES3-B-M ở 390 và 1280 px. | Kiểm tra lọc khi mạng chậm và số liệu thống kê khi hoàn tiền. |
+| Ảnh sản phẩm | Đã bổ sung hai tệp nạp ảnh vào bản server. Sau khi nạp liên kết trên DB thử, 184/184 ảnh đọc được và 41/41 sản phẩm có bìa. | Máy có DB cũ cần nạp riêng. Còn 0 ảnh gắn SKU trên 126 SKU. |
+| Tài khoản và đơn | Thu hồi phiên ở hai tab. Tạo đơn 201, gửi lại 200 cùng đơn. Thiếu lý do hủy trả 422, hủy đúng hai lần chỉ trả tồn một lần. | Sửa lời nhắc đơn A còn hiện cho B. BE đã chặn B với 404. Nối thao tác khách và quản trị đơn. |
+| Thanh toán và thư | Đã vào trang thanh toán khi cấu hình api. Worker chạy riêng gửi được một thư qua SMTP cục bộ. | Thiếu nút khi bỏ cấu hình. Cần kiểm tra thu, hoàn, đăng ký thư trạng thái, chạy worker thường trực và đối chiếu tám loại thư. |
+| Chatbot và 3D | Gửi trùng UUID chỉ lưu một tin khách. Xem trước 16/16 câu có nguồn, 4/4 câu trống. Năm tệp GLB truy cập được. | Công khai 0/16 câu có nguồn, 4/4 câu trống. Còn nối UI, phản hồi, tiếp quản và mô hình theo xe. |
+Xem [thứ tự sửa và cách chạy lại](04-phan-cong.md#kiem-tra-lai). Bảy người có 14 phiếu và 84 đầu việc FE, BE. Bảng 259 yêu cầu vẫn dùng để duyệt theo từng dòng. Các kết quả dưới đây là ghi nhận tích hợp, chưa quy đổi thành tỷ lệ nghiệm thu.
 
 Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua hạn mà chưa có đủ bằng chứng vẫn cần làm tiếp. Kết quả tự kiểm được giữ trong phiếu riêng để người duyệt đối chiếu.
 
@@ -34,11 +44,13 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 ## 1. Phạm Minh Huy · Tài khoản, đăng nhập và phân quyền
 
-[Phiếu FE MH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/pham-minh-huy.md) · [Phiếu BE MH](bao-cao/pham-minh-huy.md)
+[Phiếu FE MH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/pham-minh-huy.md#hien-tai) · [Phiếu BE MH](bao-cao/pham-minh-huy.md#hien-tai)
 
-- **FE** — Đã có đăng ký, xác minh, đổi mật khẩu và giữ đích đăng nhập. Cần thử thư nhận và đồng bộ phiên cũ.
-- **BE** — Hai lỗi quản trị cũ đã qua. Điều phối chống gửi trùng đã ghép. Còn mất lượt khi đẩy job lỗi và còn hai nhóm đơn cần áp dụng kiểm tra phiên.
-- **Buổi tới** — Viết hai ca phục hồi, chốt cơ chế lưu lượt với Châu và Khang. Kiểm tra bản sửa phiên của Công Huy. [Xem hướng dẫn sau PR #18](bao-cao/pham-minh-huy.md#sau-pr-18).
+- **FE** — Đăng nhập, quản trị và thu hồi phiên đã hoạt động. Cần kiểm tra đổi người dùng khi đang đặt đơn.
+- **BE** — Đã có phân quyền, thu hồi phiên và lớp gửi SMTP. Cần kiểm tra hàng đợi liên tục cùng Mailtrap.
+- **Buổi tới** — Cùng Công Huy thử đổi tài khoản khi đơn đang chờ. Bàn giao mã sự kiện mail và cách thử lại cho Châu, Khang.
+
+**Bằng chứng cần bổ sung** · Hai tab mất quyền khi khóa. Đổi tài khoản không còn dữ liệu riêng, gửi lặp chỉ có một thư thành công. **Mốc phối hợp dự kiến** · 30/12 · phiên, 02/01 · thư.
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -61,11 +73,13 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 ## 2. Nguyễn Huỳnh · Khung React, danh mục, tìm kiếm và thống kê
 
-[Phiếu FE NH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/nguyen-huynh.md) · [Phiếu BE NH](bao-cao/nguyen-huynh.md)
+[Phiếu FE NH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/nguyen-huynh.md#hien-tai) · [Phiếu BE NH](bao-cao/nguyen-huynh.md#hien-tai)
 
-- **FE** — Bộ lọc còn dùng dữ liệu mẫu. So kết quả dashboard với số liệu BE khi có nguồn thật.
-- **BE** — Đã có dữ liệu nền. Tiếp tục API danh sách, lọc đúng trên cùng SKU và tổng hợp số liệu.
-- **Buổi tới** — Kiểm tra độc lập bản Docker của Khang. Cùng Quốc chứng minh gửi lại thư không làm tăng số đơn, tiền thu hoặc tiền hoàn. [Xem hướng dẫn sau PR #18](bao-cao/nguyen-huynh.md#sau-pr-18).
+- **FE** — Trang chủ và bộ lọc đã sửa, đã thử trên màn hình nhỏ và lớn. Cần đối soát thống kê theo kỳ.
+- **BE** — Đã có API trang chủ, lọc cùng biến thể và thống kê. Còn kiểm tra ranh giới ngày và doanh thu hoàn.
+- **Buổi tới** — Chốt dữ liệu lọc với Đức Huy, đối chiếu doanh thu với Quốc và giao bộ lọc SKU cho Khang.
+
+**Bằng chứng cần bổ sung** · Từng kết quả khớp một SKU. Kỳ thu và kỳ hoàn khớp dữ liệu gốc, không tăng khi nhận lặp. **Mốc phối hợp dự kiến** · 30/12 · lọc, 31/12 · số liệu.
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -74,7 +88,7 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 | **20–21/12** · `FE-NH-1`<br>Tạo dự án, khóa phiên bản thư viện, định tuyến trang khách và quản trị, menu, bộ gọi API, biểu mẫu, hộp thoại và trạng thái đang tải, rỗng, lỗi. | **20–21/12** · `BE-NH-1`<br>Ánh xạ `danh_muc`, `thuong_hieu`, xử lý trùng tên danh mục gốc. Tạo cây danh mục hai cấp, hãng thử và ID ổn định cho Đức Huy. |
 | **22–24/12** · `FE-NH-2`<br>Làm trang quản trị thêm, xem, sửa, ẩn, xóa danh mục và thương hiệu. Hiện logo và giải thích khi không thể xóa. | **22–24/12** · `BE-NH-2`<br>Cung cấp `/categories`, `/brands` và API quản trị. Kiểm quyền, chặn vòng cha con và tên trùng cùng cấp. Ẩn cả nhánh, chặn xóa bản ghi đã được dùng. |
 | **25–27/12** · `FE-NH-3`<br>Làm trang tìm kiếm theo từ khóa, hãng, danh mục, giá, màu, khung, bánh, còn hàng. Lưu bộ lọc, sắp xếp và số trang vào URL. | **25–27/12** · `BE-NH-3`<br>Làm `/products`. Mọi điều kiện phải cùng đúng trên một SKU. Trả giá thấp nhất trong các biến thể thỏa lọc, hỗ trợ tiếng Việt không dấu và phân trang ổn định. |
-| **25–27/12** · `FE-NH-6`<br>Đợi khoảng 250 ms sau khi gõ, hủy yêu cầu cũ, chỉ hiện kết quả mới nhất. Giữ trạng thái khi nhấn Quay lại. | **25–27/12 và 02/01** · `BE-NH-6`<br>Dùng chung `locBienThe` với Khang. Đo truy vấn trước và sau tối ưu. Ngày 02/01 kiểm doanh thu khi ngày hoàn khác ngày thu. |
+| **25–27/12** · `FE-NH-6`<br>Đợi khoảng 250 ms sau khi gõ, hủy yêu cầu cũ, chỉ hiện kết quả mới nhất. Giữ trạng thái khi nhấn Quay lại. | **25–27/12 và 02/01** · `BE-NH-6`<br>Dùng chung `ProductCatalog::candidateVariants` với Khang. Đo truy vấn trước và sau tối ưu. Ngày 02/01 kiểm doanh thu khi ngày hoàn khác ngày thu. |
 | **28/12** · `FE-NH-4`<br>Ghép banner, nhóm xe mới, nổi bật, bán chạy, hãng và danh mục. Nối trang chi tiết và chừa vị trí cho cửa sổ chat. | **28/12** · `BE-NH-4`<br>Cung cấp `/home`, loại biến thể dừng bán. Tính bán chạy theo số lượng đã giao. |
 | **31/12–02/01** · `FE-NH-5`<br>Làm thẻ số liệu, biểu đồ, bộ lọc ngày, danh sách đơn cần xử lý, xe bán chạy, tồn thấp và hết hàng. Hiển thị được kỳ không có đơn. | **31/12–02/01** · `BE-NH-5`<br>Làm `/admin/dashboard` đủ 13 yêu cầu A02 theo giờ Việt Nam. Tổng hợp thu và hoàn riêng trước khi ghép dòng hàng. Tồn kho tính tại lúc xem. |
 
@@ -88,11 +102,13 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 ## 3. Trương Đức Huy · Chi tiết xe, biến thể, ảnh và sổ kho
 
-[Phiếu FE DH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-duc-huy.md) · [Phiếu BE DH](bao-cao/truong-duc-huy.md)
+[Phiếu FE DH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-duc-huy.md#hien-tai) · [Phiếu BE DH](bao-cao/truong-duc-huy.md#hien-tai)
 
-- **FE** — Chi tiết và giá tồn lấy từ Laravel. Giữ biến thể khi đăng nhập, còn ghép mua ngay và quản trị kho.
-- **BE** — Đã có CRUD cấp mẫu, dịch vụ ghi sổ và bài thử tranh chiếc cuối. Phần đơn vẫn ghi sổ trực tiếp.
-- **Buổi tới** — Cùng Công Huy thống nhất một nơi ghi biến động. Gửi SKU, tồn trước và sau, số lượt giữ và trả khi hủy lặp. [Xem hướng dẫn sau PR #18](bao-cao/truong-duc-huy.md#sau-pr-18).
+- **FE** — Chi tiết và thư viện ảnh đã tải được. Đổi màu còn dùng ảnh chung, quản trị ảnh và kho còn dùng mẫu.
+- **BE** — Đã có dữ liệu ảnh, seeder và API ảnh. Còn thiếu ánh xạ theo SKU, API quản lý tồn và ghép sổ kho.
+- **Buổi tới** — Giao hai SKU khác màu cho Huỳnh và Khang. Cùng Công Huy thống nhất một nơi ghi sổ kho và thử mua, hủy lặp.
+
+**Bằng chứng cần bổ sung** · Hai màu có ảnh đúng. Hai khách mua SKU cuối chỉ một bên giữ được. Hủy lặp trả đúng một lần. **Mốc phối hợp dự kiến** · 30/12 · ảnh và kho.
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -115,11 +131,13 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 ## 4. Trần Công Huy · Giỏ hàng, đặt hàng, đơn hàng và giữ tồn
 
-[Phiếu FE CH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-cong-huy.md) · [Phiếu BE CH](bao-cao/tran-cong-huy.md)
+[Phiếu FE CH](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-cong-huy.md#hien-tai) · [Phiếu BE CH](bao-cao/tran-cong-huy.md#hien-tai)
 
-- **FE** — Giỏ dùng API. Thiếu tạo đơn từ web, mua ngay thật và lịch sử đơn lấy từ máy chủ.
-- **BE** — Đã có báo giá, tạo và tra đơn, hủy, giữ và trả kho. Hai nhóm route đơn chưa kết thúc phiên bị khóa.
-- **Buổi tới** — Sửa phiên trước, giao bốn trạng thái đơn cho Châu, ghép checkout và chuyển mã đơn thật cho Quốc. [Xem hướng dẫn sau PR #18](bao-cao/tran-cong-huy.md#sau-pr-18).
+- **FE** — Đã đặt đơn từ giỏ. Còn lỗi khôi phục khi đổi tài khoản và nút thanh toán khi thiếu cấu hình.
+- **BE** — Đã tạo, tra, hủy và mua lại qua API. Cần thống nhất sổ kho và bổ sung thư chuyển trạng thái.
+- **Buổi tới** — Sửa khôi phục đơn cùng Minh Huy, nối nút thanh toán cùng Quốc. Đối soát kho với Đức Huy và sự kiện thư với Châu.
+
+**Bằng chứng cần bổ sung** · A lấy lại đúng một đơn, B không thấy gợi ý. Admin đọc cùng mã. Hủy lặp chỉ hoàn kho và phát thư một lần. **Mốc phối hợp dự kiến** · 30/12 · đơn, 02/01 · thư.
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -142,11 +160,13 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 ## 5. Trương Ngọc Châu · Hồ sơ, địa chỉ, đánh giá, thư và PDF
 
-[Phiếu FE NC](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-ngoc-chau.md) · [Phiếu BE NC](bao-cao/truong-ngoc-chau.md)
+[Phiếu FE NC](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/truong-ngoc-chau.md#hien-tai) · [Phiếu BE NC](bao-cao/truong-ngoc-chau.md#hien-tai)
 
-- **FE** — Sổ địa chỉ đã có. Trang quản trị email cần dữ liệu nhật ký thật và quyền truy cập.
-- **BE** — Bộ thử địa chỉ đã qua. Còn thiếu bộ gửi một lượt, ghi kết quả từng lượt và thử SMTP trong hộp thử.
-- **Buổi tới** — Đăng ký lớp gửi với Laravel. Cùng Minh Huy, Công Huy, Quốc đối chiếu tám loại thư và trường hợp chưa rõ kết quả. [Xem hướng dẫn sau PR #18](bao-cao/truong-ngoc-chau.md#sau-pr-18).
+- **FE** — Địa chỉ dùng được khi đặt hàng. Hồ sơ, đánh giá và lịch sử thư còn dữ liệu mẫu hoặc thiếu giao diện.
+- **BE** — Địa chỉ đã dùng trong đơn. Còn API hồ sơ, đánh giá và tra cứu từng lần gửi thư.
+- **Buổi tới** — Dùng địa chỉ thật với Công Huy. Nhận mã sự kiện từ Minh Huy, Công Huy và Quốc để kiểm tra nhật ký cùng Khang.
+
+**Bằng chứng cần bổ sung** · Mỗi dòng đã giao chỉ được đánh giá một lần. Có kết quả từng lần gửi và PDF mở được. **Mốc phối hợp dự kiến** · 31/12 · bản thảo, 02/01 · thư.
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -154,7 +174,7 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 | --- | --- |
 | **21–23/12** · `FE-NC-1`<br>Làm sổ địa chỉ thêm, sửa, xóa, đặt mặc định, hiển thị lỗi và chọn ngay địa chỉ vừa thêm tại bước đặt hàng. | **20–23/12** · `BE-NC-1`<br>Làm `/me/addresses`, kiểm đúng chủ, chỉ một địa chỉ mặc định. Trả ID cho bước đặt hàng. Thử gửi một thư qua Mailtrap trước 22/12. |
 | **24–26/12** · `FE-NC-2`<br>Làm hồ sơ khách và quản trị, xem trước ảnh đại diện, cập nhật menu. Gắn phần đổi mật khẩu, liên kết mạng xã hội của Minh Huy. | **24–26/12** · `BE-NC-2`<br>Làm `/me`, `/me/avatar`. Giới hạn trường cho sửa, chặn đổi vai trò, kiểm ảnh. Mở rộng nhật ký thư và soạn thư xác minh, đặt lại mật khẩu. |
-| **25–29/12** · `FE-NC-6`<br>Nhóm các lần gửi theo mã sự kiện, hiển thị đang chờ thử lại, đã dừng hay cần xác minh. | **25–29/12** · `BE-NC-6`<br>Viết `guiMotLan` theo lượt Minh Huy cấp. Ghi kết quả từng lần và loại lỗi, giao Minh Huy quyết định thử lại. Chuẩn bị câu hỏi thường gặp đã duyệt cho Khang. |
+| **25–29/12** · `FE-NC-6`<br>Nhóm các lần gửi theo mã sự kiện, hiển thị đang chờ thử lại, đã dừng hay cần xác minh. | **25–29/12** · `BE-NC-6`<br>Dùng lại `SmtpMailEventSender` đã ghép. Đối chiếu kết quả từng lần, loại lỗi và quyết định thử lại của bộ điều phối. Chuẩn bị câu hỏi thường gặp đã duyệt cho Khang. |
 | **27–28/12** · `FE-NC-3`<br>Giao khối đánh giá cho trang xe, hiển thị trung bình, số sao và lọc. Kiểm lại địa chỉ ở trang đặt hàng. | **27–29/12** · `BE-NC-3`<br>Liên kết đánh giá với đúng dòng mua, người mua và trạng thái đã giao. Làm API điểm trung bình, lọc và lịch sử. Giới hạn nhật ký thư cho quản trị. |
 | **29–30/12** · `FE-NC-4`<br>Cho khách đánh giá mỗi dòng đã giao một lần. Cho quản trị viên lọc đánh giá và xem lịch sử gửi thư, lỗi đã che dữ liệu. | **30/12** · `BE-NC-4`<br>Kiểm 1–5 sao và khóa duy nhất theo dòng mua. Hoàn thiện `/admin/reviews`, đối chiếu nhật ký `/admin/mail-logs` đã bàn giao ngày 29/12. Chốt sự kiện gửi thư đơn hàng và thanh toán. |
 | **31/12–02/01** · `FE-NC-5`<br>Đối chiếu thư với trạng thái trên màn hình. Gom ảnh, chú thích và phân biệt ảnh mô phỏng với kết quả chạy thử. | **31/12–02/01** · `BE-NC-5`<br>Kiểm tám loại thư trong Mailtrap gồm xác thực, đặt lại mật khẩu, thanh toán, xác nhận đơn, đang giao, đã giao, hủy và hoàn. Rà sơ đồ DB trong PDF theo migration thực tế. |
@@ -169,11 +189,13 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 ## 6. Lê Duy Quốc · Thanh toán Stripe, đối soát và hoàn tiền
 
-[Phiếu FE DQ](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/le-duy-quoc.md) · [Phiếu BE DQ](bao-cao/le-duy-quoc.md)
+[Phiếu FE DQ](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/le-duy-quoc.md#hien-tai) · [Phiếu BE DQ](bao-cao/le-duy-quoc.md#hien-tai)
 
-- **FE** — Đã có màn thanh toán và mô phỏng. Cần liên kết mã đơn Laravel và thử Stripe Sandbox.
-- **BE** — Các lỗi tạo người dùng thử đã hết. Có nguồn thông báo thu và hoàn. Cần nối vào điều phối thư.
-- **Buổi tới** — Bàn giao cho Châu hai thông báo, xác nhận đúng người nhận và phát lại không đếm lặp. Giao Huỳnh số tiền kỳ vọng. [Xem hướng dẫn sau PR #18](bao-cao/le-duy-quoc.md#sau-pr-18).
+- **FE** — Trang thanh toán và quản trị mở được. Cần thống nhất điều kiện hiện nút và thử lại luồng Stripe Sandbox.
+- **BE** — Có API thanh toán, đối soát và webhook. Cần kiểm tra lại thu, hoàn và phát lại sự kiện trên đơn mới.
+- **Buổi tới** — Cùng Công Huy thống nhất chế độ thanh toán. Giao một đơn thu và hoàn cho Huỳnh đối soát và Châu kiểm tra thư.
+
+**Bằng chứng cần bổ sung** · Mở thanh toán được khi bỏ biến cấu hình. Một thu, một hoàn, phát lại không đổi số tiền. **Mốc phối hợp dự kiến** · 30/12 · thu và hoàn.
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -196,11 +218,13 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 
 ## 7. Trần Văn Thọ Khang · Chatbot RAG, tích hợp và đóng gói
 
-[Phiếu FE TK](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-van-tho-khang.md) · [Phiếu BE TK](bao-cao/tran-van-tho-khang.md)
+[Phiếu FE TK](https://github.com/ThoKhang/CNM/blob/develop/docs/bao-cao/tran-van-tho-khang.md#hien-tai) · [Phiếu BE TK](bao-cao/tran-van-tho-khang.md#hien-tai)
 
-- **FE** — Đã khôi phục khung trang và huy hiệu giỏ. Cần chạy liên thông với đơn và nhật ký thật.
-- **BE** — Docker có API, DB và cấu hình scheduler. Thiếu mẫu thư ở môi trường thử và thiếu dịch vụ nhận job.
-- **Buổi tới** — Sửa Docker thử trước, ghép worker sau khi có bộ gửi, chạy lại các ca lỗi và tổng hợp SHA, bằng chứng cho Châu. [Xem hướng dẫn sau PR #18](bao-cao/tran-van-tho-khang.md#sau-pr-18).
+- **FE** — Đã có giao diện tư vấn mẫu. Chưa nối phiên, tin nhắn, trả lời có nguồn và tiếp quản thật.
+- **BE** — Đã lưu được tin khách và lập chỉ mục nháp. Chưa có nguồn công khai, câu trả lời thật, tiếp quản và worker thường trực.
+- **Buổi tới** — Chốt bộ lọc với Huỳnh, dữ liệu xe với Đức Huy, nguồn được duyệt với Châu và cách chạy hàng đợi với Minh Huy.
+
+**Bằng chứng cần bổ sung** · Hàng đợi chạy tự động, tư vấn có nguồn, nhân viên nhận được phiên, B04 có kết quả độc lập. **Mốc phối hợp dự kiến** · 31/12 · tích hợp, 04/01 · B04.
 
 **Kế hoạch và tiêu chí bàn giao**
 
@@ -208,7 +232,7 @@ Mốc trong các bảng bên dưới là lịch gốc. Những việc đã qua h
 | --- | --- |
 | **20–22/12** · `FE-TK-1`<br>Vẽ luồng hỏi xe, hỏi lại và chuyển cho nhân viên. Dựng cửa sổ chat dùng được bằng bàn phím, có nút đóng và trạng thái chờ. | **19–22/12** · `BE-TK-1`<br>Kiểm 23 bảng nền và migration, thử FULLTEXT và độ tương đồng cosine trên JSON. Dùng dữ liệu giả để thử tạo vector và sinh câu trả lời. Kiểm hạn mức và cách tắt dịch vụ. |
 | **25–28/12** · `FE-TK-2`<br>Tạo phiên, tải lịch sử theo trang, giữ thứ tự tin và dùng mã chống gửi lặp. Đổi người phải xóa dữ liệu phiên cũ. Ghép cửa sổ chat vào khung của Huỳnh. | **23–26/12** · `BE-TK-2`<br>Bổ sung trường cho phiên và tin nhắn. Ánh xạ hai bảng RAG, kiểm quyền chủ phiên. Duyệt và thay phiên bản nguồn, gắn bảng cỡ đúng mẫu xe. |
-| **27/12–04/01** · `FE-TK-6`<br>Hiển thị các tiêu chí đang hiểu, cho sửa từng tiêu chí. Bỏ phản hồi đến muộn khi đổi phiên. Đo từ lúc gửi đến thông tin hữu ích đầu tiên và kết quả đầy đủ. | **25/12–04/01** · `BE-TK-6`<br>Giữ tiêu chí qua nhiều lượt. Gọi `locBienThe` của Huỳnh. Kết hợp từ khóa và ngữ nghĩa, lọc nguồn, giới hạn thời gian từng bước. Ghi lại cấu hình, độ trễ, chi phí và số lần phải trả lời rút gọn. |
+| **27/12–04/01** · `FE-TK-6`<br>Hiển thị các tiêu chí đang hiểu, cho sửa từng tiêu chí. Bỏ phản hồi đến muộn khi đổi phiên. Đo từ lúc gửi đến thông tin hữu ích đầu tiên và kết quả đầy đủ. | **25/12–04/01** · `BE-TK-6`<br>Giữ tiêu chí qua nhiều lượt. Gọi `ProductCatalog::candidateVariants` của Huỳnh. Kết hợp từ khóa và ngữ nghĩa, lọc nguồn, giới hạn thời gian từng bước. Ghi lại cấu hình, độ trễ, chi phí và số lần phải trả lời rút gọn. |
 | **29–30/12** · `FE-TK-3`<br>Hiện thẻ đúng SKU, giá VND, liên kết xe và nguồn. Nếu thiếu bảng cỡ thì hỏi lại. Khi tra đơn, yêu cầu đăng nhập và dẫn tới đúng đơn. | **27–30/12** · `BE-TK-3`<br>Tra đơn, giá và tồn trực tiếp từ dữ liệu shop. Với câu tư vấn, chuẩn hóa ngân sách, chiều cao, tìm tài liệu đã duyệt rồi sinh câu trả lời. Xác minh nguồn, giá, tồn và mã xe trước khi trả. |
 | **31/12–02/01** · `FE-TK-4`<br>Làm yêu cầu nhân viên, danh sách phiên quản trị, nhận chat, trả lời, đóng phiên. Dừng bot khi người thật tiếp quản. Cho thử lại nếu quá thời gian. | **31/12–02/01** · `BE-TK-4`<br>Làm `/chat/sessions` và `/admin/chat/sessions`. Kiểm quyền, chặn lượt trùng, giới hạn tần suất và trả lời dự phòng nếu dịch vụ ngoài gặp lỗi. |
 | **03–06/01** · `FE-TK-5`<br>Thử toàn luồng với hai tài khoản và khách vãng lai trên máy mới. Lưu phiên bản FE ghép được với BE, video và giới hạn thực tế gửi Châu. | **25/12–07/01** · `BE-TK-5`<br>Ngày 25/12 chốt 20 câu phát triển. Đức Huy và Châu giữ riêng 20 câu kiểm định. 04/01 công bố kết quả. Cùng Châu kiểm hai mã commit, PDF, nguồn tài sản và cách dựng trước khi bàn giao. |

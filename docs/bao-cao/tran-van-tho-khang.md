@@ -8,16 +8,51 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | Đã ghép 5 API phiên, tin và 4 route kho tri thức. Giai đoạn 2.1A đã chạy trên máy phát triển với 55 nguồn nháp. Tiếp theo đối chiếu hãng, bảng cỡ và tra cứu SKU. Chưa nghiệm thu B04. |
+| Trạng thái | **29/12** · Đã lưu được tin khách và lập chỉ mục nháp. Chưa có nguồn công khai, câu trả lời thật, tiếp quản và worker thường trực. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-khotrithuc` |
 | Commit và tiêu đề PR mẫu | `featurebe/thokhang-khotrithuc: Thêm kho tri thức, duyệt nguồn và tìm kiếm cục bộ` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
-| Phối hợp trong buổi tới | Huỳnh giao bộ lọc. Công Huy giao tra đơn theo chủ. Đức Huy và Châu giữ tập kiểm định riêng. Minh Huy và Châu cùng thử worker sau khi có binding. |
+| Phối hợp trong buổi tới | Chốt bộ lọc với Huỳnh, dữ liệu xe với Đức Huy, nguồn được duyệt với Châu và cách chạy hàng đợi với Minh Huy. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Cập nhật ngày 29/12/2026
+
+<a id="ra-soat-2912"></a>
+
+[Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao) · [Cách chạy lại](../04-phan-cong.md#chay-lai)
+
+**Việc tiếp theo** · Bổ sung worker, duyệt dữ liệu, nối phản hồi và chuẩn bị kiểm định B04. **Mốc phối hợp dự kiến** · 31/12 · tích hợp, 04/01 · B04.
+
+| Phần rà soát | Kết quả |
+| --- | --- |
+| Đã thực hiện và kiểm tra | Năm API phiên và tin đã hoạt động. Gửi lặp một mã yêu cầu trả 201 rồi 200 và chỉ lưu một tin khách. Chỉ mục có 55 nguồn nháp, không trùng. Bản server đã đóng gói đủ hai tệp phục vụ nạp ảnh. |
+| Lỗi hoặc phần chưa đủ bằng chứng | ChatMessageService mới lưu tin khách. Tìm trên nguồn công khai đạt 0/16 vì chưa có nguồn công bố. Đã ghi nhận 36 nguồn chờ, 5 xe demo và 24 trường hợp thiếu bảng cỡ. Compose có scheduler nhưng chưa có dịch vụ chạy hàng đợi thường trực. |
+| Phiên bản kiểm tra | FE [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) · BE [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac). PR trong đợt này [#33](https://github.com/ThoKhang/CNM-be/pull/33). |
+
+### Hướng dẫn sửa và kiểm tra lại
+
+[ChatMessageService.php](../../api/app/Services/Chat/ChatMessageService.php) · [ChatSessionController.php](../../api/app/Http/Controllers/ChatSessionController.php) · [ChatMessageController.php](../../api/app/Http/Controllers/ChatMessageController.php) · [ProductCatalog.php](../../api/app/Services/ProductCatalog.php) · [compose.yaml](../../compose.yaml) · [compose.dev.yaml](../../compose.dev.yaml) · [06-chatbot-rag.md](../06-chatbot-rag.md)
+
+1. Trong Compose thêm worker dùng chung ảnh ứng dụng, cấu hình DB và volume phát triển của API. Khởi động sau khi DB sẵn sàng, chạy `php artisan queue:work` và kiểm tra log. Với Minh Huy chỉ thử thư trên môi trường cô lập trước khi bật gửi ngoài.
+2. Chạy `php artisan rag:index`, `php artisan rag:audit` và `php artisan rag:evaluate --preview` trên bản thử. Đối chiếu nguồn với Đức Huy và Châu, bổ sung bảng cỡ còn thiếu. Chỉ công bố bản đã duyệt rồi chạy `php artisan rag:evaluate` ở chế độ công khai.
+3. Sau khi nhận tin, chỉ xử lý một lần cho cùng phiên và ma_yeu_cau. Tra đơn thuộc người đang đăng nhập bằng dữ liệu nội bộ. Với tư vấn xe, gọi `ProductCatalog::candidateVariants` để lọc đồng thời giá, màu, cỡ và tồn. Tạo câu trả lời có nguồn, lưu kết quả hoặc lý do thiếu dữ liệu.
+4. Triển khai `POST /chat/sessions/{id}/handoff` và API quản trị theo hợp đồng. Chỉ cho một nhân viên nhận phiên, tạm dừng bot trong lúc nhân viên trả lời và kiểm tra quyền đọc từng phiên.
+5. Khóa cấu hình trước khi nhận 20 câu kiểm định độc lập từ Đức Huy và Châu. Ngày 04/01 báo cáo riêng Hit@4, đúng mục đích, căn cứ, độ trễ p95, chi phí và lỗi. Thử đóng gói trên máy mới, gồm nạp ảnh và khởi động hàng đợi.
+
+**Điều kiện bàn giao** · B04 yêu cầu Hit@4 và đúng mục đích ≥ 90%, nhận định có căn cứ ≥ 95%, dữ kiện quan trọng và quyền đạt 100%. p95 tra trực tiếp ≤ 1 giây và tư vấn ≤ 5 giây. Tách kết quả xem trước khỏi kiểm định độc lập.
+
+**Kiểm tra chung ngày 29/12** · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. Đường dẫn API nghiệp vụ dùng tiền tố `/api/v1`.
+
+**Phạm vi [nhật ký](#bao-cao)** · Các ca tích hợp tài khoản, đơn, thư và chat ghi theo lượt sau 9 PR (`aa4b193` và `bc2e99c`). Lượt sau hai bản sửa kiểm tra lại trang chủ, bộ lọc, ảnh và bộ test tự động. Các bước còn thiếu ở trên là hướng dẫn cho lần chạy tiếp theo.
+
+<a id="moc-2812"></a>
+
+<details>
+<summary>Lịch sử ngày 28/12 · dùng để so sánh với kết quả mới</summary>
 
 ## Cập nhật ngày 28/12/2026
 
@@ -36,6 +71,8 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 5. **04–07/01 · BE-TK-5, 6.** T4 chạy 20 câu kiểm định độc lập theo [B04](../06-chatbot-rag.md). Đo p95 tra trực tiếp ≤ 1 giây, tư vấn ≤ 5 giây, Hit@4 và đúng mục đích ≥ 90%, nhận định có căn cứ ≥ 95%, dữ kiện quan trọng và quyền đạt 100%. Ghi cả lỗi, tỷ lệ dự phòng và chi phí. Kiểm bộ bàn giao với Châu.
 
 **Bản làm việc đã kiểm.** Trên nền BE `8b38dc1` kèm sửa đổi rà soát 2.1A lần hai, PHPUnit đạt 627/627 ca với 6.808 lần xác nhận. Pint đạt 261 tệp. [Cấu hình kiểm thử](../../compose.cart-test.yaml). Chạy `php artisan rag:audit --strict` để kiểm mức sẵn sàng của toàn bộ danh sách trước khi công bố. Kết quả hiện là chưa đạt do thiếu xác minh, bảng cỡ và phê duyệt. Giữ `faq-danh-gia` ở trạng thái nháp cho đến khi Châu đối chiếu được với chức năng thực tế. Không thay đổi hoặc kiểm thử lại FE trong đợt này.
+
+</details>
 
 <details>
 <summary>Lịch sử kiểm tra ngày 27/12 sau 6 PR · giữ để đối chiếu</summary>
@@ -90,7 +127,7 @@ Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-c
 <details>
 <summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
 
-Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 28/12/2026](#hien-tai) để chọn việc tiếp theo.
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 29/12/2026](#hien-tai) để chọn việc tiếp theo.
 
 ## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
 
@@ -176,14 +213,14 @@ MH cấp chính sách phiên. NH và DH giao phạm vi hiển thị, thông số
 
 ## Việc phải giao tại BE
 
-Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 28/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
+Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 29/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
 
-- [ ] **BE-TK-1 · 19–22/12** — **Docker, dữ liệu và EmbeddingService đã có, cần chốt B01 và B03.** Ghi trạng thái B01 và kế hoạch giờ. Dựng MySQL riêng theo [hướng dẫn](../10-cai-dat-mysql.md), cùng MH kiểm tra 23 bảng nền và các migration, kiểm FULLTEXT và truy vấn cosine trên JSON. Thử một lượt tạo vector và sinh bằng dữ liệu giả, kiểm hạn mức và cờ tắt.
-- [ ] **BE-TK-2 · 23–26/12** — **BE #26 đã ghép kho và duyệt phiên bản. Cần kiểm nguồn công khai và bảng cỡ.** Đã thử nạp lặp, chuyển bản, thu hồi và gắn đúng mẫu. Cần người duyệt xác nhận chất lượng nguồn và đối chiếu các cỡ với tài liệu chính thức.
-- [ ] **BE-TK-3 · 27–30/12** — **Có SQL tham khảo, chưa nối tra cứu và tư vấn.** Tách tra đơn cục bộ trước gọi AI, chuẩn hóa giá và chiều cao, lọc SQL cùng SKU, tìm từ khóa và cosine, hợp nhất hạng, sinh có cấu trúc. Kiểm nhãn và kiểm lại SKU trước trả.
-- [ ] **BE-TK-4 · 31/12–02/01** — **Đã ghép 5 API khách. Còn trả lời dự phòng và tiếp quản.** Khóa lượt trùng, giới hạn tốc độ, xử lý khi nhà cung cấp lỗi. Quản trị phiên và tiếp quản có phân quyền. Hoàn K12 và A13.
-- [ ] **BE-TK-5 · 25/12–07/01** — **Đã đo truy hồi trên tập phát triển, còn kiểm định B04, B05 và B06.** Chốt 20 câu phát triển ngày 25/12. DH/NC giữ riêng 20 câu kiểm định đến khi khóa cấu hình. Đo và gửi kết quả B04 ngày 04/01. Kiểm cặp commit, PDF, cách dựng, nguồn gốc và trạng thái nộp B05–06 cùng NC.
-- [ ] **BE-TK-6 · 25/12–04/01** — **Chưa tích hợp bộ lọc nhiều lượt và đo độ trễ.** Tách tra cứu cục bộ và RAG, giữ bộ lọc nhiều lượt, dùng locBienThe của NH, kết hợp tìm kiếm, xác minh nguồn và SKU, đặt giới hạn từng bước. Khóa dữ liệu đo trước điều chỉnh, ghi phiên bản, chi phí và tỷ lệ rút gọn. Làm theo tài liệu 06.
+- [ ] **BE-TK-1 · 19–22/12** — **Docker và DB thử chạy, còn worker thường trực.** Ghi trạng thái B01 và kế hoạch giờ. Dựng MySQL riêng theo [hướng dẫn](../10-cai-dat-mysql.md), cùng MH kiểm tra 23 bảng nền và các migration, kiểm FULLTEXT và truy vấn cosine trên JSON. Thử một lượt tạo vector và sinh bằng dữ liệu giả, kiểm hạn mức và cờ tắt.
+- [ ] **BE-TK-2 · 23–26/12** — **Phiên và chỉ mục nháp hoạt động, chưa duyệt nguồn.** Đã thử nạp lặp, chuyển bản, thu hồi và gắn đúng mẫu. Cần người duyệt xác nhận chất lượng nguồn và đối chiếu các cỡ với tài liệu chính thức.
+- [ ] **BE-TK-3 · 27–30/12** — **Chưa trả lời theo SKU và đơn thật.** Tách tra đơn cục bộ trước gọi AI, chuẩn hóa giá và chiều cao, lọc SQL cùng SKU, tìm từ khóa và cosine, hợp nhất hạng, sinh có cấu trúc. Kiểm nhãn và kiểm lại SKU trước trả.
+- [ ] **BE-TK-4 · 31/12–02/01** — **Chống lặp tin khách đã qua, còn phản hồi và tiếp quản.** Khóa lượt trùng, giới hạn tốc độ, xử lý khi nhà cung cấp lỗi. Quản trị phiên và tiếp quản có phân quyền. Hoàn K12 và A13.
+- [ ] **BE-TK-5 · 25/12–07/01** — **Chưa kiểm định độc lập và đóng gói cuối.** Chốt 20 câu phát triển ngày 25/12. DH/NC giữ riêng 20 câu kiểm định đến khi khóa cấu hình. Đo và gửi kết quả B04 ngày 04/01. Kiểm cặp commit, PDF, cách dựng, nguồn gốc và trạng thái nộp B05–06 cùng NC.
+- [ ] **BE-TK-6 · 25/12–04/01** — **Xem trước tìm được nguồn, công khai chưa đạt.** Tách tra cứu cục bộ và RAG, giữ bộ lọc nhiều lượt, gọi `ProductCatalog::candidateVariants` của Huỳnh, kết hợp tìm kiếm, xác minh nguồn và SKU, đặt giới hạn từng bước. Khóa dữ liệu đo trước điều chỉnh, ghi phiên bản, chi phí và tỷ lệ rút gọn. Làm theo tài liệu 06.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -212,7 +249,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Văn Thọ K
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Đọc báo cáo ngày 28/12.** Đã bổ sung phần đã ghép hoặc kiểm tra sau các dòng thành viên ghi trước đó. Các kết quả tích hợp do người rà soát tổng hợp. Giữ riêng phần tự kiểm và chữ ký duyệt. Các dòng “Chưa chạy” cũ chỉ phản ánh thời điểm ghi nhận, xem [kết quả mới](#hien-tai) và các dòng có ngày để đối chiếu.
+**Đọc báo cáo ngày 29/12.** Xem [kết quả và hướng dẫn hiện tại](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và PR sau khi hoàn thành.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -225,11 +262,12 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-TK-1 đến BE-TK-6 · K12, A13, B01, B03–B06 | [BE #22, kiểm tra phục hồi, migration và tiến trình nền](#sau-6-pr) | `d6ff801` | `c274890` | 3 ca dữ liệu đạt. 36 sản phẩm và 120 SKU, migration thư đã chạy. | Chạy worker và scheduler, ghép chat và đo B04. |
 | 27/12/2026 · Kiểm tra nhánh | BE-TK-2, BE-TK-4 · K12-09, K12-10, một phần K12-01 | [Phiên, tin nhắn và model nguồn](../chat/CHAT_IMPLEMENTATION_PLAN.md) | `featurebe/thokhang-phienchat` trên nền `c64a506`, chưa commit riêng | FE `035a7f0` chưa ghép | PHPUnit 495/495, Pint đạt, [Newman 20/20](../chat/CHAT_TEST_REPORT.md) | Nối FE, hoàn thiện nhập tri thức, RAG và A13 trước khi duyệt. |
 | 27/12/2026 · Giai đoạn 2 | BE-TK-2, một phần BE-TK-3 và BE-TK-5 | [Kho tri thức](../chat/RAG_KNOWLEDGE_BASE.md), nhập có phiên bản, duyệt, thu hồi, tìm kiếm và đo trên tập phát triển | `featurebe/thokhang-khotrithuc` từ `8a0195c`, chưa commit | Chưa nối FE | [526/526 ca BE, 16/16 câu đúng nguồn và 4/4 trả rỗng](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) | Cần duyệt bản nháp, bổ sung bảng cỡ chính thức, ghép SKU và đánh giá độc lập. |
-| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-TK-2, 4, 5 · K12, B04 | Ghi nhận mã ghép chính thức cho hai phần đã báo cáo ngày 27/12. Kiểm lại API và thử duyệt, thu hồi FAQ. | [#26](https://github.com/ThoKhang/CNM-be/pull/26) · `7fc40ba` | FE `cdebafb` + sửa cục bộ | 13 ca phiên, 19 ca văn bản và 12 ca kho đạt. Tập phát triển chưa thay cho kiểm định. | 29–30/12 nối SKU, nguồn và tra đơn. |
-| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#hien-tai) | BE-TK-1, 2 · dữ liệu showroom | Thêm [ShowroomBikeSeeder](../../api/database/seeders/ShowroomBikeSeeder.php), ảnh, năm GLB và sáu SKU. Giữ giá, tồn và trạng thái khi nạp lại. | `7fc40ba` + thay đổi cục bộ | FE `cdebafb` + sửa cục bộ | 41 sản phẩm, 126 SKU, 735 đơn vị tại lần nạp. 5/5 GLB đọc được qua HTTP. | Chia sẻ seeder cùng các tệp, nạp nháp và kiểm 5 nguồn còn thiếu. |
+| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#moc-2812) | BE-TK-2, 4, 5 · K12, B04 | Ghi nhận mã ghép chính thức cho hai phần đã báo cáo ngày 27/12. Kiểm lại API và thử duyệt, thu hồi FAQ. | [#26](https://github.com/ThoKhang/CNM-be/pull/26) · `7fc40ba` | FE `cdebafb` + sửa cục bộ | 13 ca phiên, 19 ca văn bản và 12 ca kho đạt. Tập phát triển chưa thay cho kiểm định. | 29–30/12 nối SKU, nguồn và tra đơn. |
+| 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#moc-2812) | BE-TK-1, 2 · dữ liệu showroom | Thêm [ShowroomBikeSeeder](../../api/database/seeders/ShowroomBikeSeeder.php), ảnh, năm GLB và sáu SKU. Giữ giá, tồn và trạng thái khi nạp lại. | `7fc40ba` + thay đổi cục bộ | FE `cdebafb` + sửa cục bộ | 41 sản phẩm, 126 SKU, 735 đơn vị tại lần nạp. 5/5 GLB đọc được qua HTTP. | Chia sẻ seeder cùng các tệp, nạp nháp và kiểm 5 nguồn còn thiếu. |
 | 28/12/2026 · Giai đoạn 2.1A | BE-TK-1, 2, 5 · K12 | Bổ sung metadata theo phiên bản, đối chiếu hồ sơ hãng, chặn bảng cỡ thiếu tài liệu, [kiểm tra kho](../../api/app/Console/Commands/AuditKnowledge.php) và lịch nhập nháp từ danh mục. | `featurebe/thokhang-khotrithuc` trên nền `1d4da6f`, chưa commit | Chưa nối FE | [41/41 bài kho, 604/604 bài BE](../chat/RAG_KNOWLEDGE_TEST_REPORT.md). Đã khắc phục thiếu 5 nguồn 3D. 55/55 nguồn có metadata và đều ở v1. | 29–30/12 kiểm thông số và cỡ xe, duyệt từng nguồn đủ căn cứ. |
 | 28/12/2026 · Rà soát 2.1A | BE-TK-2, 5 · K12 | Sửa đồng bộ khi lỗi FAQ, mã nguồn dài, tra cỡ sau đổi slug, kiểm tra khung và mã trích dẫn. Thêm `--strict` và `--redraft`. | Nền `7ea3510` kèm sửa đổi cục bộ | Không đổi FE | [51/51 bài RAG, 614/614 bài backend](../chat/RAG_KNOWLEDGE_TEST_REPORT.md). Không đổi cấu trúc DB. | 29–30/12 kiểm tài liệu hãng, rà lại từng phiên bản trước khi duyệt. |
 | 28/12/2026 · Rà soát 2.1A lần hai | BE-TK-2, 5 · K12 | Kiểm lại nguồn khi đọc và duyệt, loại nháp lệch, chặn trường JSON trùng, kiểm đáp án trước khi đo, cải thiện truy hồi khi nhiều đoạn bị lặp. | Nền `8b38dc1` kèm sửa đổi cục bộ | Không đổi FE | [64/64 ca RAG, 627/627 ca backend](../chat/RAG_KNOWLEDGE_TEST_REPORT.md). Hai kết nối MySQL xác nhận bỏ nội dung cũ khi xe vừa ẩn. | 29–30/12 đối chiếu nguồn hãng, phối hợp Châu kiểm các FAQ trước khi duyệt. |
+| 29/12/2026 · **Kiểm tra chung** | BE-TK-1 đến BE-TK-6 · rà soát | [ChatMessageService.php](../../api/app/Services/Chat/ChatMessageService.php) · Đã lưu được tin khách và lập chỉ mục nháp. Chưa có nguồn công khai, câu trả lời thật, tiếp quản và worker thường trực. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Bổ sung worker, duyệt dữ liệu, nối phản hồi và chuẩn bị kiểm định B04. 31/12 · tích hợp, 04/01 · B04 |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -253,6 +291,9 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-TK-2 · 2.1A · 28/12/2026 | Kiểm lịch, chạy lại `rag:index`, `rag:audit` và `rag:evaluate --preview`. Thử hai tiến trình đồng thời trên DB riêng. | Nạp đủ, không trùng hoặc tự công khai | 55 mã, 55 đoạn, 0 lỗi đồng bộ. Đúng 16/16 nguồn đầu và 4/4 câu cần rỗng. Chỉ dùng nguồn công khai đạt 0/16 do chưa duyệt. | Đạt khâu chuẩn hóa, còn 24 cảnh báo thiếu bảng cỡ. | [Báo cáo](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) |
 | BE-TK-2, 5 · Rà soát lại · 28/12/2026 | `rag:audit --strict --json`, chạy ngẫu nhiên 51 ca, duyệt đồng thời trong DB riêng | Từ chối duyệt kép và báo thiếu dữ liệu trước công bố | Một lần duyệt thành công, một lỗi 409. Hai mẫu khác nhau đều được duyệt. Máy phát triển giữ nguyên 55 bản nháp. | Đạt ca kỹ thuật. Toàn bộ dữ liệu phát triển chưa sẵn sàng công khai. | [Các ca mới](../../api/tests/Feature/KnowledgeReadinessTest.php) |
 | BE-TK-2, 5 · Đồng thời và toàn vẹn · 28/12/2026 | Hai tiến trình đọc và thu hồi, hai kết nối sửa danh mục lúc giao dịch mở, kiểm tệp đầu vào và bộ câu hỏi | Bỏ nguồn vừa thu hồi hoặc hết hạn. Từ chối đầu vào mơ hồ. | Tra đoạn trả `null`, tìm kiếm trả `[]` sau thu hồi. 8/8 tình huống danh mục đúng kỳ vọng. 13/13 bài kiểm thử mới đạt. | Kho phát triển còn 55 nháp, chưa thể nghiệm thu trả lời. | [Kiểm thử toàn vẹn](../../api/tests/Feature/KnowledgeIntegrityTest.php) |
+| Tin nhắn · 29/12 | Gửi hai lần cùng UUID trong một phiên | Lưu một tin khách | 201 rồi 200, một dòng tin khách | **Đạt phần lưu** | [ChatMessageService.php](../../api/app/Services/Chat/ChatMessageService.php) · [Mốc kiểm tra](#hien-tai) |
+| Tìm nguồn nháp · 29/12 | Chạy rag:evaluate --preview | Tìm đúng nguồn và xử lý câu không có đáp án | 16/16 có nguồn và 4/4 câu trống | **Đạt xem trước** | [06-chatbot-rag.md](../06-chatbot-rag.md) · [Mốc kiểm tra](#hien-tai) |
+| Tìm nguồn công khai · 29/12 | Chạy rag:evaluate | Trả đúng nguồn đã duyệt | 0/16 có nguồn, 4/4 câu trống, mã thoát 1 | **Chưa đạt** | [06-chatbot-rag.md](../06-chatbot-rag.md) · [Mốc kiểm tra](#hien-tai) |
 
 ### Chốt bàn giao
 
