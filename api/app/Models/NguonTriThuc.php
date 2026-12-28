@@ -16,6 +16,7 @@ class NguonTriThuc extends Model
         'cong_khai' => 'boolean',
         'dang_dung' => 'boolean',
         'du_lieu_co' => 'array',
+        'metadata' => 'array',
         'ngay_duyet' => 'datetime',
         'het_hieu_luc' => 'datetime',
     ];
@@ -23,6 +24,20 @@ class NguonTriThuc extends Model
     public function chunks(): HasMany
     {
         return $this->hasMany(DoanTriThuc::class, 'nguon_id')->orderBy('thu_tu');
+    }
+
+    public function publicMetadata(): ?array
+    {
+        if (! is_array($this->metadata)) {
+            return null;
+        }
+
+        return array_diff_key($this->metadata, ['dau_tu_lieu' => true, 'tu_khoa' => true]);
+    }
+
+    public function needsChartReference(): bool
+    {
+        return $this->loai === 'bang_co' && ($this->metadata['xac_minh'] ?? null) !== 'da_doi_chieu';
     }
 
     public function scopePublished(Builder $query): Builder

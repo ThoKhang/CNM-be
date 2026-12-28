@@ -22,6 +22,7 @@ final readonly class KnowledgeDocument
         public ?string $productPath = null,
         public ?array $sizes = null,
         public ?string $expires = null,
+        public array $metadata = [],
     ) {
         $this->title = KnowledgeText::clean($title, 255);
         $text = KnowledgeText::clean($body, 16000);
@@ -38,29 +39,51 @@ final readonly class KnowledgeDocument
             ];
         }
         $this->chunks = $chunks;
-        $this->digest = self::fingerprint($code, $type, $this->title, $productId, $productPath, $sizes, $expires, $chunks);
+        $this->digest = self::fingerprint($code, $type, $this->title, $productId, $productPath, $sizes, $expires, $chunks, $metadata);
+    }
+
+    /** MySQL JSON sắp xếp khóa đối tượng, nhưng thứ tự phần tử danh sách vẫn có ý nghĩa. */
+    public static function canonical(array $values): array
+    {
+        if (! array_is_list($values)) {
+            ksort($values);
+        }
+        foreach ($values as $key => $value) {
+            if (is_array($value)) {
+                $values[$key] = self::canonical($value);
+            }
+        }
+
+        return $values;
     }
 
     private static function fingerprint(string $code, string $type, string $title, ?string $productId,
-        ?string $path, ?array $sizes, ?string $expires, array $chunks): string
+        ?string $path, ?array $sizes, ?string $expires, array $chunks, ?array $metadata): string
     {
-        return hash('sha256', json_encode([
+        $values = [
             'split-v1', $code, $type, $title, $productId, $path, $sizes, $expires, $chunks,
-        ], JSON_THROW_ON_ERROR));
+        ];
+        if ($metadata !== null) {
+            $values[] = self::canonical($metadata);
+        }
+
+        return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR));
     }
 
     /** FAQ và hướng dẫn đã duyệt giữ nguyên trong lúc biên tập bản kế tiếp. */
     public static function intactArticle(NguonTriThuc $source): bool
     {
         if (! in_array($source->loai, ['faq', 'huong_dan'], true) || $source->du_lieu_co !== null
+            || ($source->metadata !== null && ! is_array($source->metadata))
             || $source->duong_dan !== "/api/v1/chat/knowledge/{$source->ma_nguon}/{$source->phien_ban}") {
             return false;
         }
         $chunks = $source->chunks->map(fn ($chunk) => $chunk->only(['thu_tu', 'noi_dung', 'van_ban_tim', 'mo_hinh']));
         $digest = self::fingerprint($source->ma_nguon, $source->loai, $source->tieu_de, null, null, null,
-            $source->het_hieu_luc?->toDateTimeString(), $chunks->all());
+            $source->het_hieu_luc?->toDateTimeString(), $chunks->all(), $source->metadata);
 
-        return hash_equals($source->dau_noi_dung, $digest);
+        return hash_equals($source->dau_noi_dung, $digest)
+            && $source->chunks->every(fn ($chunk) => LocalIndex::matches($chunk->vec, $chunk->van_ban_tim));
     }
 
     public function attributes(int $version): array
@@ -73,6 +96,7 @@ final readonly class KnowledgeDocument
             'tieu_de' => $this->title,
             'duong_dan' => $this->productPath ?? "/api/v1/chat/knowledge/{$this->code}/$version",
             'dau_noi_dung' => $this->digest,
+            'metadata' => $this->metadata,
             'du_lieu_co' => $this->sizes === null ? null : [
                 'ma_san_pham' => $this->productId,
                 'ma_nguon' => $this->code,
@@ -88,12 +112,31 @@ final readonly class KnowledgeDocument
     /** Kiểm cả số đoạn, nội dung và vector trước khi duyệt hoặc bỏ qua một lần nạp. */
     public function matches(NguonTriThuc $source): bool
     {
+        return is_array($source->metadata) && self::canonical($source->metadata) === self::canonical($this->metadata)
+            && $this->matchesContent($source, $this->digest);
+    }
+
+    /** Chỉ bổ sung tại chỗ cho bản nháp cũ khớp trọn vẹn, chưa từng công bố. */
+    public function canUpgrade(NguonTriThuc $source): bool
+    {
+        if ($source->metadata !== null || $source->ngay_duyet || $source->nguoi_duyet || $source->dang_dung || $source->cong_khai) {
+            return false;
+        }
+        $old = self::fingerprint($this->code, $this->type, $this->title, $this->productId,
+            $this->productPath, $this->sizes, $this->expires, $this->chunks, null);
+
+        return $this->matchesContent($source, $old);
+    }
+
+    private function matchesContent(NguonTriThuc $source, string $digest): bool
+    {
         $attrs = $this->attributes($source->phien_ban);
-        if ($source->dau_noi_dung !== $this->digest || $source->loai !== $this->type
+        if ($source->ma_nguon !== $this->code || $source->dau_noi_dung !== $digest || $source->loai !== $this->type
             || $source->tieu_de !== $this->title || $source->duong_dan !== $attrs['duong_dan']
             || (string) $source->ma_san_pham !== (string) $this->productId
             || $source->het_hieu_luc?->toDateTimeString() !== $this->expires
-            || $source->du_lieu_co != $attrs['du_lieu_co']
+            || ($source->du_lieu_co === null ? null : self::canonical($source->du_lieu_co))
+                !== ($attrs['du_lieu_co'] === null ? null : self::canonical($attrs['du_lieu_co']))
             || $source->chunks->count() !== count($this->chunks)) {
             return false;
         }

@@ -13,6 +13,7 @@ use App\Services\Rag\KnowledgeReview;
 use App\Services\Rag\KnowledgeSearch;
 use App\Services\Rag\SourceImporter;
 use App\Services\Rag\SourceLibrary;
+use App\Services\Rag\SourceReferences;
 use Database\Seeders\ShopCatalogSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
@@ -36,6 +37,8 @@ final class KnowledgeBaseTest extends TestCase
 
     private string $file;
 
+    private string $references;
+
     private SourceImporter $importer;
 
     protected function setUp(): void
@@ -43,8 +46,10 @@ final class KnowledgeBaseTest extends TestCase
         parent::setUp();
         Http::preventStrayRequests();
         $this->file = tempnam(sys_get_temp_dir(), 'rag');
+        $this->references = tempnam(sys_get_temp_dir(), 'rag-refs');
+        file_put_contents($this->references, '[]');
         $this->write([self::FAQ + ['noi_dung' => 'Hãy thử xe trên đường nhựa.']]);
-        $this->app->instance(SourceLibrary::class, new SourceLibrary(app(ProductCatalog::class), $this->file));
+        $this->app->instance(SourceLibrary::class, new SourceLibrary(app(ProductCatalog::class), $this->file, new SourceReferences($this->references)));
         $this->importer = app(SourceImporter::class);
         $this->admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
     }
@@ -53,6 +58,9 @@ final class KnowledgeBaseTest extends TestCase
     {
         if (isset($this->file)) {
             unlink($this->file);
+        }
+        if (isset($this->references)) {
+            unlink($this->references);
         }
         parent::tearDown();
     }
@@ -240,18 +248,37 @@ final class KnowledgeBaseTest extends TestCase
         $this->write([['ma_nguon' => $code, 'khoang' => [
             ['khung' => 'S', 'tu' => 155, 'den' => 165], ['khung' => 'M', 'tu' => 165, 'den' => 175],
         ]]]);
+        $unverified = $this->importer->stage($code);
+        $this->actingAs($this->admin)->postJson(self::ADMIN.'/'.$unverified->id.'/publish',
+            ['dau_noi_dung' => $unverified->dau_noi_dung])->assertConflict();
+        $this->assertNull(app(KnowledgeReader::class)->sizeRanges((string) $unverified->ma_san_pham, 165));
+        // Tài liệu giả lập chỉ nằm trong thư mục tạm của bài kiểm thử.
+        file_put_contents($this->references, json_encode([[
+            'ma_nguon' => $code, 'dau_tu_lieu' => $unverified->metadata['dau_tu_lieu'],
+            'url' => 'https://www.giant-bicycles.com/test/size-fixture', 'nam_mau' => 2024,
+            'thi_truong' => 'VN', 'ngay_xac_minh' => '2024-01-01',
+        ]], JSON_THROW_ON_ERROR));
         $source = $this->importer->stage($code);
+        $this->assertSame(2, $source->phien_ban);
         $this->assertSame($source->id, $this->importer->stage($code)->id);
         $this->decide($source);
         $this->getJson($source->duong_dan)->assertOk()->assertJsonPath('data.du_lieu_co.don_vi', 'cm')
             ->assertJsonPath('data.du_lieu_co.ma_san_pham', (string) $source->ma_san_pham)
-            ->assertJsonPath('data.du_lieu_co.phien_ban', 1)->assertJsonCount(2, 'data.du_lieu_co.khoang');
+            ->assertJsonPath('data.du_lieu_co.phien_ban', 2)->assertJsonCount(2, 'data.du_lieu_co.khoang')
+            ->assertJsonPath('data.metadata.xac_minh', 'da_doi_chieu')->assertJsonMissingPath('data.metadata.dau_tu_lieu');
         $reader = app(KnowledgeReader::class);
         $id = (string) $source->ma_san_pham;
         $this->assertCount(1, $reader->sizeRanges($id, 164.5)['khoang_phu_hop']);
         $this->assertCount(2, $reader->sizeRanges($id, 165)['khoang_phu_hop']);
         $this->assertCount(0, $reader->sizeRanges($id, 180)['khoang_phu_hop']);
         $this->assertNull($reader->sizeRanges((string) ((int) $id + 1), 165));
+        $product = Product::findOrFail($id);
+        $original = $product->mo_ta_chi_tiet;
+        $product->update(['mo_ta_chi_tiet' => 'Phiên bản xe có thông số mới.']);
+        $this->assertNull($reader->sizeRanges($id, 165));
+        $this->getJson($source->duong_dan)->assertNotFound();
+        $product->update(['mo_ta_chi_tiet' => $original]);
+        $this->assertCount(2, $reader->sizeRanges($id, 165)['khoang_phu_hop']);
         $this->decide($source, false);
         $this->assertNull($reader->sizeRanges($id, 165));
         $this->assertSame([], app(KnowledgeSearch::class)->search('cỡ khung', 'bang_co'));

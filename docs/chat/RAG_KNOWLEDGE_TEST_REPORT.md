@@ -1,8 +1,29 @@
-# Kiểm thử kho tri thức · 27/12/2026
+# Kiểm thử kho tri thức
+
+## Giai đoạn 2.1A · 28/12/2026
+
+Backend `featurebe/thokhang-khotrithuc` trên nền `1d4da6f`, PHP 8.4.29, PHPUnit 12.5.50, MySQL 8.4. Dùng project Compose riêng `cnm-rag21a` từ [compose.cart-test.yaml](../../compose.cart-test.yaml). [Hướng dẫn thao tác](RAG_KNOWLEDGE_BASE.md).
+
+| Phạm vi | Cách kiểm tra và kết quả |
+| --- | --- |
+| Migration | Thêm cột JSON, rollback riêng migration mới trên DB thử rồi áp dụng lại thành công. DB phát triển chỉ chạy chiều thêm cột. |
+| [Metadata](../../api/tests/Feature/KnowledgeMetadataTest.php), [kiểm soát kho](../../api/tests/Feature/KnowledgeBaseTest.php), [văn bản](../../api/tests/Unit/KnowledgeTextTest.php) | `php vendor/bin/phpunit --filter Knowledge` đạt 41/41 bài, 272 lần xác nhận. Gồm nâng cấp nháp cũ, chặn duyệt khi dấu thay đổi, thử sai hãng, tài liệu giả lập hết hạn, cỡ xe chưa có tài liệu, đổi cấu hình xe, trùng tiêu đề và dữ liệu minh họa. |
+| Toàn backend | `php vendor/bin/phpunit` đạt 604/604 bài, 6.660 lần xác nhận. `php vendor/bin/pint --test` đạt 256 tệp. |
+| Ghi đồng thời trên DB riêng | Nạp hai seeder rồi chạy hai tiến trình `rag:index --catalog` đồng thời. Một tiến trình tạo 41 nháp, tiến trình kia tạo 0, không có lỗi. Chạy `rag:index` bổ sung 14 nguồn nội bộ, tổng cộng 55 mã. |
+| Máy phát triển | Trước khi cập nhật, 50 bản nháp đủ điều kiện nâng cấp và 5 mã còn thiếu. Lịch Laravel lúc 12 giờ 20 phút giờ Việt Nam thêm 5 xe, cập nhật metadata 36 sản phẩm. Nạp thủ công bổ sung metadata 14 bài. Chạy lại thêm 0 bản và cập nhật 0 dòng. |
+| Đối chiếu MySQL | 55 mã, 55 phiên bản đều là v1, 55 đoạn, 55 bản có metadata, 0 nguồn công khai. Danh mục vẫn có 41 sản phẩm, 126 SKU, 735 đơn vị tồn. |
+| `rag:audit --json` | 0 lỗi đồng bộ. Có 5 xe minh họa, 36 sản phẩm chưa đối chiếu hãng, 24 cảnh báo thiếu bảng cỡ. Chưa nhập tài liệu hãng hoặc cỡ thử vào DB phát triển. |
+| HTTP và giới hạn đọc | Health 200, danh sách quản trị thiếu đăng nhập 401. Đọc công khai `sp-aero-r1/1` và `faq-huy-don/1` trả 404. Tìm Aero R1 Carbon theo slug trong chế độ xem thử có kết quả, tìm công khai trả rỗng. |
+| Truy hồi trên tập phát triển | Ba lượt `rag:evaluate --preview` liên tiếp đạt hạng đầu và Hit@4 là 16/16, trả rỗng đúng 4/4. p95 từng lượt trên máy phát triển là 24,97 ms, 24,67 ms và 25,77 ms. Máy thử riêng đo 9,91 ms một lượt. |
+| Truy hồi chỉ nguồn công khai | `rag:evaluate` đạt 0/16 câu cần nguồn và 4/4 câu cần trả rỗng. Lệnh trả mã lỗi đúng dự kiến khi quản trị viên chưa duyệt nguồn nào. |
+
+**Giới hạn.** Kết quả chỉ đo truy hồi trên 20 câu phát triển. Chưa có số đo từ lúc gửi tin đến khi thấy câu trả lời, kiểm định độc lập B04 hay đánh giá Gemini. Tài liệu giả lập chỉ dùng trong kiểm thử trên MySQL riêng. Việc xác nhận thông số và bảng cỡ chính thức thuộc giai đoạn 2.1B.
+
+## Giai đoạn 2 · 27/12/2026
 
 Nhánh `featurebe/thokhang-khotrithuc` phát triển từ `8a0195c` của `featurebe/thokhang-phienchat`. PHP 8.4.29, PHPUnit 12.5.50 và MySQL 8.4 trong Docker. [Cách chạy và duyệt nguồn](RAG_KNOWLEDGE_BASE.md)
 
-## Kết quả
+### Kết quả
 
 | Kiểm tra | Đã quan sát |
 | --- | --- |
@@ -34,16 +55,20 @@ $test = @('-p', $project, '-f', 'compose.cart-test.yaml')
 try {
     docker compose @test run --rm -T api php vendor/bin/phpunit --filter Knowledge
     if ($LASTEXITCODE) { throw 'Knowledge failed' }
-    docker compose @test run --rm -T api php vendor/bin/phpunit --order-by=random --random-order-seed=2712
+    docker compose @test run --rm -T api php vendor/bin/phpunit
     if ($LASTEXITCODE) { throw 'PHPUnit failed' }
     docker compose @test run --rm -T api php vendor/bin/pint --test
     if ($LASTEXITCODE) { throw 'Pint failed' }
     docker compose @test run --rm -T api php artisan db:seed --class=ShopCatalogSeeder
     if ($LASTEXITCODE) { throw 'ShopCatalogSeeder failed' }
+    docker compose @test run --rm -T api php artisan db:seed --class=ShowroomBikeSeeder
+    if ($LASTEXITCODE) { throw 'ShowroomBikeSeeder failed' }
     1..2 | ForEach-Object {
         docker compose @test run --rm -T api php artisan rag:index
         if ($LASTEXITCODE) { throw 'rag:index failed' }
     }
+    docker compose @test run --rm -T api php artisan rag:audit
+    if ($LASTEXITCODE) { throw 'rag:audit failed' }
     docker compose @test run --rm -T api php artisan rag:evaluate --preview
     if ($LASTEXITCODE) { throw 'rag:evaluate failed' }
 } finally {

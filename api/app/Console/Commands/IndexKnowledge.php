@@ -11,6 +11,7 @@ use InvalidArgumentException;
 final class IndexKnowledge extends Command
 {
     protected $signature = 'rag:index {--source= : Chỉ xử lý một mã nguồn}
+        {--catalog : Chỉ đồng bộ sản phẩm đang hiển thị và bảng cỡ tương ứng}
         {--dry-run : Kiểm tra đầu vào, không ghi dữ liệu}
         {--queue : Giao việc cho hàng đợi rag-index}';
 
@@ -18,15 +19,20 @@ final class IndexKnowledge extends Command
 
     public function handle(SourceLibrary $library, SourceImporter $importer): int
     {
+        if ($this->option('catalog') && $this->option('source') !== null) {
+            $this->error('Chọn --catalog hoặc --source.');
+
+            return self::FAILURE;
+        }
         try {
-            $codes = $this->option('source') === null ? $library->codes() : [$this->option('source')];
+            $codes = $this->option('source') === null ? $library->codes($this->option('catalog')) : [$this->option('source')];
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());
 
             return self::FAILURE;
         }
 
-        $failed = $created = 0;
+        $failed = $created = $upgraded = 0;
         foreach ($codes as $code) {
             try {
                 if ($this->option('dry-run') || $this->option('queue')) {
@@ -45,14 +51,16 @@ final class IndexKnowledge extends Command
                 }
                 $source = $importer->stage($code);
                 $created += (int) $source->wasRecentlyCreated;
-                $this->line("$code · #{$source->id} v{$source->phien_ban} · ".($source->wasRecentlyCreated ? 'nháp mới' : 'giữ nguyên'));
+                $upgraded += (int) $source->wasChanged('metadata');
+                $status = $source->wasRecentlyCreated ? 'nháp mới' : ($source->wasChanged('metadata') ? 'bổ sung metadata' : 'giữ nguyên');
+                $this->line("$code · #{$source->id} v{$source->phien_ban} · $status");
             } catch (InvalidArgumentException $e) {
                 $failed++;
                 $label = preg_match('/\A[a-z0-9-]{1,100}\z/', $code) ? $code : 'Mã không hợp lệ';
                 $this->error($label.' · '.$e->getMessage());
             }
         }
-        $this->info('Tổng '.count($codes)." nguồn · tạo trực tiếp $created bản nháp · lỗi $failed.");
+        $this->info('Tổng '.count($codes)." nguồn · tạo trực tiếp $created bản nháp · bổ sung metadata $upgraded · lỗi $failed.");
 
         return $failed ? self::FAILURE : self::SUCCESS;
     }

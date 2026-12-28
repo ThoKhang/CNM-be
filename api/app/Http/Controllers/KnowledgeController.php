@@ -52,6 +52,8 @@ final class KnowledgeController extends Controller
             'id' => (string) $source->id, 'ma_nguon' => $source->ma_nguon, 'phien_ban' => $source->phien_ban,
             'loai' => $source->loai, 'tieu_de' => $source->tieu_de, 'dang_dung' => $source->dang_dung,
             'ngay_duyet' => $source->ngay_duyet, 'het_hieu_luc' => $source->het_hieu_luc,
+            'metadata' => $source->metadata,
+            'thieu_nguon_bang_co' => $source->needsChartReference(),
         ];
     }
 
@@ -62,6 +64,7 @@ final class KnowledgeController extends Controller
             'tieu_de' => $source->tieu_de, 'loai' => $source->loai,
             'ma_san_pham' => $source->ma_san_pham === null ? null : (string) $source->ma_san_pham,
             'duong_dan' => $source->duong_dan, 'du_lieu_co' => $source->du_lieu_co,
+            'metadata' => $source->publicMetadata(),
             'doan' => $source->chunks->map(fn ($chunk) => [
                 'ma_doan' => (string) $chunk->id, 'noi_dung' => $chunk->noi_dung,
             ]),

@@ -58,12 +58,14 @@ final class KnowledgeReader
             'ma_san_pham' => $source->ma_san_pham === null ? null : (string) $source->ma_san_pham,
             'tieu_de' => $source->tieu_de, 'duong_dan' => $source->duong_dan,
             'noi_dung' => $body, 'du_lieu_co' => $source->du_lieu_co,
+            'metadata' => $source->publicMetadata(),
         ];
     }
 
     public function current(NguonTriThuc $source): bool
     {
-        if ($source->chunks->isEmpty() || $source->chunks->contains(fn ($chunk) => $chunk->mo_hinh !== LocalIndex::MODEL)) {
+        if (($source->dang_dung && $source->needsChartReference()) || $source->chunks->isEmpty()
+            || $source->chunks->contains(fn ($chunk) => $chunk->mo_hinh !== LocalIndex::MODEL)) {
             return false;
         }
         if ($source->ma_san_pham === null) {

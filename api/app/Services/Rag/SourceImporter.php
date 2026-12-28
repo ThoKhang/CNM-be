@@ -33,6 +33,11 @@ final class SourceImporter
             if ($latest && $document->matches($latest)) {
                 return $latest;
             }
+            if ($latest && $document->canUpgrade($latest)) {
+                $latest->forceFill(['metadata' => $document->metadata, 'dau_noi_dung' => $document->digest])->save();
+
+                return $latest;
+            }
 
             $version = ($latest?->phien_ban ?? 0) + 1;
             $draft = NguonTriThuc::forceCreate($document->attributes($version));

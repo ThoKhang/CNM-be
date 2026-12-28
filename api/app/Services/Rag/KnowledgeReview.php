@@ -39,6 +39,7 @@ final class KnowledgeReview
                 $matches = false;
             }
             abort_unless($matches, 409, 'Nguồn đã đổi hoặc chỉ mục thiếu. Kiểm tra và nạp lại.');
+            abort_if($source->needsChartReference(), 409, 'Bảng cỡ cần tài liệu hãng đã đối chiếu đúng mẫu.');
 
             NguonTriThuc::where('ma_nguon', $code)->where('dang_dung', true)
                 ->update(['dang_dung' => false, 'cong_khai' => false]);
