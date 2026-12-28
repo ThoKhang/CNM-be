@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\CatalogTaxonomySeeder;
 use Database\Seeders\ProductDemoSeeder;
+use Database\Seeders\ShopCatalogSeeder;
+use Database\Seeders\ShowroomBikeSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -12,6 +14,21 @@ use Tests\TestCase;
 class HomeCatalogTest extends TestCase
 {
     use DatabaseTransactions;
+
+    public function test_home_uses_the_current_shop_and_showroom_seed(): void
+    {
+        $this->seed([ShopCatalogSeeder::class, ShowroomBikeSeeder::class]);
+        $this->getJson('/api/v1/home')->assertOk()
+            ->assertJsonCount(3, 'data.banner')
+            ->assertJsonCount(4, 'data.moi')
+            ->assertJsonCount(4, 'data.noi_bat')
+            ->assertJsonPath('data.ban_chay', [])
+            ->assertJsonStructure(['data' => [
+                'danh_muc' => [['duong_dan_tinh']],
+                'thuong_hieu' => [['duong_dan_tinh']],
+                'theo_danh_muc' => [['danh_muc', 'san_pham']],
+            ]]);
+    }
 
     public function test_home_uses_public_catalog_and_counts_only_delivered_active_skus(): void
     {
