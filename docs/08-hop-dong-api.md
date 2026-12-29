@@ -115,7 +115,7 @@ Nếu tên đăng nhập đã tồn tại nhưng email chưa được sử dụn
 
 ### Xác thực email · BE-MH-3 · K01-06, K01-07
 
-Sau khi lưu tài khoản và bản băm SHA-256, BE gửi thư bằng mailer mặc định. Mã dùng một lần, có hạn 60 phút. FE đọc tham số `token` từ liên kết `FRONTEND_URL/xac-minh-email?token=...` và gửi mã trong JSON. Cả hai API đều cho phép khách. SPA vẫn dùng cookie và CSRF như mục bên dưới.
+Khi đăng ký hoặc gửi lại, BE lưu bản băm SHA-256 và đăng ký [sự kiện gửi thư](#loi-gui-mail) trong cùng giao dịch. Worker gửi sau commit. Mã dùng một lần, có hạn 60 phút kể từ khi cấp. FE đọc tham số `token` từ liên kết `FRONTEND_URL/xac-minh-email?token=...` và gửi mã trong JSON. Cả hai API đều cho phép khách. SPA vẫn dùng cookie và CSRF như mục bên dưới.
 
 - `POST /api/v1/auth/verify` nhận `{"token":"<mã trong email>"}`. Thành công trả `200` với `data` như đăng ký và `thoi_gian_xac_thuc_email` theo ISO 8601. Mã sai, sai mục đích, bị thay thế hoặc đã dùng trả `422 TOKEN_KHONG_HOP_LE_HOAC_DA_DUNG`. Mã hết hạn trả `422 TOKEN_DA_HET_HAN`.
 - `POST /api/v1/auth/resend` nhận `{"email":"huy@example.test"}` hoặc `{}` nếu đã có phiên. Chỉ tài khoản chưa xác thực được cấp mã mới và thu hồi mã email cũ. Phản hồi `200` giống nhau cho cả địa chỉ lạ và tài khoản đã xác thực.
@@ -126,11 +126,7 @@ Sau khi lưu tài khoản và bản băm SHA-256, BE gửi thư bằng mailer m�
 
 Chờ ít nhất 60 giây kể từ lúc đăng ký hoặc gửi lại. Giới hạn yêu cầu gửi lại áp dụng cho cả địa chỉ lạ và đã xác thực. Khi nhận `429 QUA_NHIEU_YEU_CAU`, chờ số giây trong header `Retry-After`. Dữ liệu đầu vào thiếu hoặc sai định dạng trả `422 DU_LIEU_KHONG_HOP_LE`.
 
-Khi thử cục bộ với `MAIL_MAILER=log`, chạy từ thư mục `CNM-be` để đọc mã mới nhất trong volume Docker. Giữ bí mật mã này.
-
-```powershell
-docker compose exec -T api grep '^Token: ' storage/logs/laravel.log | Select-Object -Last 1
-```
+Khi thử cục bộ, cấu hình `MAIL_MAILER=smtp` với hộp thư thử và chạy `php artisan queue:work database` trong môi trường API. Lấy liên kết từ hộp thư thử. Bộ gửi từ chối mailer `log` và `failover` để tránh ghi mã vào nhật ký.
 
 ### Quản lý mật khẩu · BE-MH-3 · K01-08, K01-09, K01-10, A01-05
 
@@ -148,7 +144,7 @@ Email được trim và viết thường. Với email đúng định dạng, m�
 {"message":"Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu."}
 ```
 
-Chỉ tài khoản hoạt động được gửi thư. Hai lần cấp mã cho cùng tài khoản cách nhau ít nhất 60 giây. Trong thời gian chờ, BE giữ mã hiện tại và không gửi thêm thư. Mã mới có mục đích `dat_lai_mat_khau`, hạn 15 phút, chỉ lưu SHA-256 và xóa mã đặt lại cũ chưa dùng. Mã xác thực email được giữ nguyên. Thư dùng mailer mặc định và gửi sau khi commit, khi xử lý kết thúc request. FE đọc tham số `token` từ liên kết `FRONTEND_URL/dat-lai-mat-khau?token=...` rồi gửi mã trong JSON.
+Chỉ tài khoản hoạt động được gửi thư. Hai lần cấp mã cho cùng tài khoản cách nhau ít nhất 60 giây. Trong thời gian chờ, BE giữ mã hiện tại và không gửi thêm thư. Mã mới có mục đích `dat_lai_mat_khau`, hạn 15 phút, chỉ lưu SHA-256 và xóa mã đặt lại cũ chưa dùng. Mã xác thực email được giữ nguyên. BE đăng ký sự kiện trong giao dịch cấp mã và worker gửi sau commit. FE đọc tham số `token` từ liên kết `FRONTEND_URL/dat-lai-mat-khau?token=...` rồi gửi mã trong JSON.
 
 **Đặt lại mật khẩu** dùng `POST /api/v1/auth/reset-password`.
 
@@ -628,7 +624,7 @@ $dispatcher->register(
 - MH khóa dòng `su_kien_gui_mail` và chỉ cấp đúng lượt kế tiếp. Sau khi nhả khóa, job gọi [MailEventSender::guiMotLan](../api/app/Contracts/MailEventSender.php). NC ghi một dòng `lich_su_gui_mail` cho mỗi cặp `ma_su_kien`, `lan_thu` tương ứng với `so_lan_thu` vừa cấp. Hai cột mới cho phép NULL để giữ lịch sử cũ.
 - NC trả [MailSendResult](../api/app/Contracts/MailSendResult.php). `Success` kết thúc thành công. `TemporaryFailure` cho thử lại sau một phút, tối đa ba lượt tính cả lượt đầu. `PermanentFailure` dừng ngay. `Unknown` hoặc ngoại lệ khi gửi chuyển sang `can_kiem_tra`. Khi worker dừng đột ngột ở `dang_gui`, cần đối soát trước khi xử lý tiếp.
 
-Bước 1 kiểm thử bằng bộ gửi mô phỏng. Trước khi chạy worker gửi thật, NC cần đăng ký lớp triển khai `MailEventSender` trong Laravel. Các luồng gửi email hiện có vẫn hoạt động độc lập.
+Hai loại thư tài khoản dùng khóa `xac_thuc_email:<ma_ban_ghi>` và `dat_lai_mat_khau:<ma_ban_ghi>`. Trường `du_lieu_an_toan` chỉ chứa `ma_ban_ghi` dạng số nguyên. API và worker cần dùng chung `APP_KEY`, DB và hàng đợi. Mã được dựng bằng HMAC-SHA-256 với khóa riêng dẫn xuất từ `APP_KEY`, gắn với lần cấp, người nhận, mục đích, hạn dùng và email. Trước mỗi lượt, worker kiểm tra lần cấp mới nhất cùng mục đích, trạng thái tài khoản, hạn dùng, việc sử dụng mã và bản băm. Thử lại giữ nguyên mã và hạn. Nếu khóa thay đổi làm bản băm không khớp, lượt gửi dừng vĩnh viễn và người dùng cần yêu cầu mã mới.
 
 **Điểm cần xử lý sau PR #18.** Nếu thao tác đẩy job sau commit thất bại, sự kiện vẫn tồn tại và đăng ký trùng sẽ trả `false`. Theo dõi cả lượt đầu và lượt thử lại ở [phiếu Minh Huy](bao-cao/pham-minh-huy.md#sau-pr-18). [Châu](bao-cao/truong-ngoc-chau.md#sau-pr-18) triển khai bộ gửi. [Công Huy](bao-cao/tran-cong-huy.md#sau-pr-18) đối chiếu mã lịch sử đơn. [Quốc](bao-cao/le-duy-quoc.md#sau-pr-18) xác định chủ đơn cho cả thông báo hoàn tiền. Ví dụ `da_thu` ở trên chỉ áp dụng khi dữ liệu có mã người dùng.
 

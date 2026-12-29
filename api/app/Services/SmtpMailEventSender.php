@@ -5,12 +5,16 @@ namespace App\Services;
 use App\Contracts\MailEventSender;
 use App\Contracts\MailSendResult;
 use App\Mail\EventNotification;
+use App\Mail\ResetPasswordMail;
+use App\Mail\VerifyEmail;
 use App\Models\DonHang;
 use App\Models\MailEvent;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use SensitiveParameter;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Exception\RfcComplianceException;
 use Throwable;
@@ -18,6 +22,8 @@ use Throwable;
 final class SmtpMailEventSender implements MailEventSender
 {
     private const UNKNOWN = 'Chưa rõ kết quả gửi thư. Cần đối soát trước khi gửi lại.';
+
+    public function __construct(private readonly VerificationTokenService $tokens) {}
 
     public function guiMotLan(MailEvent $event, ?int $lanThu = null): MailSendResult
     {
@@ -28,12 +34,16 @@ final class SmtpMailEventSender implements MailEventSender
 
         $user = $event->ma_nguoi_nhan === null
             ? null
-            : User::find($event->ma_nguoi_nhan, ['ma_nguoi_dung', 'email']);
+            : User::onWriteConnection()->find($event->ma_nguoi_nhan, [
+                'ma_nguoi_dung', 'email', 'trang_thai_hoat_dong', 'thoi_gian_xac_thuc_email',
+            ]);
         $email = filter_var($user?->email ?? '', FILTER_VALIDATE_EMAIL);
         $data = $event->du_lieu_an_toan;
         $orderId = $data['ma_don_hang'] ?? null;
         $order = $orderId === null ? null : DonHang::find($orderId, ['ma_don_hang', 'ma_nguoi_dung']);
-        $mail = new EventNotification($event->loai_su_kien, $data);
+        $type = $event->loai_su_kien;
+        $accountMail = in_array($type, [VerificationTokenService::EMAIL, VerificationTokenService::PASSWORD], true);
+        $mail = $accountMail ? null : new EventNotification($type, $data);
 
         // Giữ chỗ bằng khóa duy nhất trước SMTP. Nếu worker dừng, chưa thể xác nhận thành công.
         $key = ['ma_su_kien' => $event->ma_su_kien, 'lan_thu' => $lanThu];
@@ -44,7 +54,8 @@ final class SmtpMailEventSender implements MailEventSender
                 // CHECK bắt buộc đúng dạng email. Địa chỉ .invalid chỉ dùng cho lịch sử.
                 'email_nguoi_nhan' => $email ?: 'khong-xac-dinh@example.invalid',
                 'loai_mau_mail' => $event->loai_su_kien,
-                'tieu_de' => $mail->envelope()->subject,
+                'tieu_de' => $mail?->envelope()->subject
+                    ?? ($type === VerificationTokenService::EMAIL ? VerifyEmail::SUBJECT : ResetPasswordMail::SUBJECT),
                 'trang_thai_gui' => 'that_bai',
                 'thong_bao_loi' => self::UNKNOWN,
                 'thoi_gian_gui' => now(),
@@ -61,6 +72,12 @@ final class SmtpMailEventSender implements MailEventSender
         } elseif ($order && $order->ma_nguoi_dung !== $user->getKey()) {
             $result = MailSendResult::loiVinhVien();
             $error = 'Đơn hàng không thuộc người nhận.';
+        } elseif ($accountMail && ! $this->canSendAccountMail()) {
+            $result = MailSendResult::loiVinhVien();
+            $error = 'Cấu hình gửi thư tài khoản không phù hợp.';
+        } elseif ($accountMail && ! ($mail = $this->accountNotification($event, $user))) {
+            $result = MailSendResult::loiVinhVien();
+            $error = 'Mã xác thực không còn hợp lệ.';
         } else {
             $result = $this->send($email, $mail);
             // Chỉ lưu thông báo cố định. Nội dung ngoại lệ và hội thoại SMTP có thể chứa bí mật.
@@ -80,7 +97,36 @@ final class SmtpMailEventSender implements MailEventSender
         return $result;
     }
 
-    private function send(string $email, EventNotification $mail): MailSendResult
+    private function canSendAccountMail(): bool
+    {
+        // MAIL_URL có thể đổi transport. Không cho phép log hoặc failover ghi thư chứa mã.
+        $mailer = config('mail.mailers.'.config('mail.default'));
+        if (! empty($mailer['url'])) {
+            return in_array(parse_url($mailer['url'], PHP_URL_SCHEME), ['smtp', 'smtps'], true);
+        }
+
+        $transport = $mailer['transport'] ?? null;
+
+        return $transport === 'smtp' || ($transport === 'array' && app()->runningUnitTests());
+    }
+
+    private function accountNotification(MailEvent $event, User $user): ?Mailable
+    {
+        $type = $event->loai_su_kien;
+        $id = $event->du_lieu_an_toan['ma_ban_ghi'] ?? null;
+        if (! is_int($id) || $id <= 0 || $event->ma_su_kien !== $type.':'.$id) {
+            return null;
+        }
+
+        $token = $this->tokens->tokenForDelivery($user, $type, $id);
+        if ($token === null) {
+            return null;
+        }
+
+        return $type === VerificationTokenService::EMAIL ? new VerifyEmail($token) : new ResetPasswordMail($token);
+    }
+
+    private function send(string $email, #[SensitiveParameter] Mailable $mail): MailSendResult
     {
         try {
             Mail::to($email)->send($mail);

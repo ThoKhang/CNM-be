@@ -3,28 +3,24 @@
 namespace App\Services;
 
 use App\Exceptions\VerificationTokenException;
-use App\Mail\ResetPasswordMail;
-use App\Mail\VerifyEmail;
 use App\Models\User;
 use App\Models\VerificationToken;
 use Closure;
-use Illuminate\Mail\Mailable;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
+use RuntimeException;
+use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
-use Throwable;
-
-use function Illuminate\Support\defer;
 
 class VerificationTokenService
 {
     public const COOLDOWN_SECONDS = 60;
 
-    private const EMAIL = 'xac_thuc_email';
+    public const EMAIL = 'xac_thuc_email';
 
-    private const PASSWORD = 'dat_lai_mat_khau';
+    public const PASSWORD = 'dat_lai_mat_khau';
+
+    public function __construct(private readonly MailEventDispatcher $dispatcher) {}
 
     public function sendEmailVerification(string $email): void
     {
@@ -61,35 +57,60 @@ class VerificationTokenService
 
             // CHECK của MySQL cấm ghi thời gian sử dụng sau khi mã đã hết hạn.
             $tokens->whereNull('thoi_gian_su_dung')->delete();
-            $rawToken = Str::random(64);
             $token = new VerificationToken([
                 'loai_xac_thuc' => $purpose,
-                'ma_token_bam' => hash('sha256', $rawToken),
+                // Cột bắt buộc và duy nhất. Thay giá trị tạm ngay khi có ID tự tăng.
+                'ma_token_bam' => hash('sha256', random_bytes(32)),
                 'thoi_gian_het_han' => $now->copy()->addMinutes($minutes),
             ]);
             $token->ngay_tao = $now;
             $user->verificationTokens()->save($token);
 
-            // Để thời gian chờ SMTP không tiết lộ địa chỉ nào có tài khoản.
-            $mail = $purpose === self::EMAIL ? new VerifyEmail($rawToken) : new ResetPasswordMail($rawToken);
-            DB::afterCommit(fn () => defer(fn () => $this->sendMail($user, $mail)));
+            $token->ma_token_bam = hash('sha256', $this->deriveToken($token, $user->email));
+            $token->save();
+
+            if (! $this->dispatcher->register(
+                maSuKien: $purpose.':'.$token->getKey(),
+                loaiSuKien: $purpose,
+                maNguoiNhan: $user->getKey(),
+                duLieu: ['ma_ban_ghi' => $token->getKey()],
+            )) {
+                throw new RuntimeException('Sự kiện thư của lần cấp mã mới đã tồn tại.');
+            }
         });
     }
 
-    private function sendMail(User $user, Mailable $mail): void
+    // API và worker dùng chung APP_KEY. Mỗi lần thử dựng lại đúng mã, không gia hạn.
+    private function deriveToken(VerificationToken $token, string $email): string
     {
-        try {
-            Mail::to($user->email)->send($mail);
-        } catch (Throwable $error) {
-            // Nội dung lỗi SMTP có thể chứa mã.
-            Log::error('Không gửi được email xác thực.', [
-                'ma_nguoi_dung' => $user->getKey(),
-                'exception_class' => $error::class,
-            ]);
-        }
+        $key = hash_hkdf('sha256', Crypt::getKey(), 32, 'velo7:verification-mail:v1');
+
+        return hash_hmac('sha256', implode(':', [
+            $token->getKey(), $token->ma_nguoi_dung, $token->loai_xac_thuc,
+            $token->thoi_gian_het_han->timestamp, $email,
+        ]), $key);
     }
 
-    public function verifyEmail(string $rawToken): User
+    public function tokenForDelivery(User $user, string $purpose, int $id): ?string
+    {
+        if (! $user->trang_thai_hoat_dong || ($purpose === self::EMAIL && $user->thoi_gian_xac_thuc_email !== null)) {
+            return null;
+        }
+
+        // Xét cả mã đã dùng để không gửi lại mã cũ khi có lần cấp mới hơn.
+        $token = $user->verificationTokens()->useWritePdo()
+            ->where('loai_xac_thuc', $purpose)->latest('ma_ban_ghi')->first();
+        if (! $token || $token->getKey() !== $id || $token->thoi_gian_su_dung !== null
+            || $token->thoi_gian_het_han->lte(now())) {
+            return null;
+        }
+
+        $raw = $this->deriveToken($token, $user->email);
+
+        return hash_equals($token->ma_token_bam, hash('sha256', $raw)) ? $raw : null;
+    }
+
+    public function verifyEmail(#[SensitiveParameter] string $rawToken): User
     {
         return $this->consume($rawToken, self::EMAIL, function (User $user): void {
             if ($user->thoi_gian_xac_thuc_email === null) {
@@ -99,7 +120,7 @@ class VerificationTokenService
         });
     }
 
-    public function resetPassword(string $rawToken, string $password): User
+    public function resetPassword(#[SensitiveParameter] string $rawToken, #[SensitiveParameter] string $password): User
     {
         return $this->consume($rawToken, self::PASSWORD, function (User $user) use ($password): void {
             abort_unless($user->trang_thai_hoat_dong, 403);
@@ -109,7 +130,7 @@ class VerificationTokenService
         });
     }
 
-    private function consume(string $rawToken, string $purpose, Closure $action): User
+    private function consume(#[SensitiveParameter] string $rawToken, string $purpose, Closure $action): User
     {
         return DB::transaction(function () use ($rawToken, $purpose, $action): User {
             $query = VerificationToken::where('ma_token_bam', hash('sha256', $rawToken))
