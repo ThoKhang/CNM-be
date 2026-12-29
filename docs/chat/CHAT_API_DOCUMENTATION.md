@@ -96,6 +96,8 @@ Kết quả `data` gồm thông tin tin nhắn với `nguoi_gui=bot` và các tr
 
 Từ 3.1A và 3.1B, thẻ tư vấn mới có `xep_hang` gồm điểm thô, điểm tối đa, điểm từng tiêu chí, lý do, sở thích chưa đạt. Hiển thị `ly_do` và `uu_tien_chua_dat`. Thiếu trường này khi tra SKU hoặc đọc lại lịch sử là bình thường. Điểm chỉ so sánh được trong cùng lượt. Nếu bot hỏi mốc giá, giữ đúng thứ tự thẻ gốc. Gửi “xe thứ hai” dưới dạng tin mới, giữ phiên bản trả về. Không gửi giá hay danh sách thẻ từ client. [Chi tiết chấm điểm và điều kiện loại](SHOPPING_ADVICE.md).
 
+Ở 3.1C, `xep_hang.can_cu_muc_dich` có thể là `san_pham`, `danh_muc` hoặc `null`. Với `danh_muc` chỉ gợi ý theo nhóm. [Phiếu nội bộ](RAG_CURATION.md) chỉ xuất hiện khi xem chi tiết bằng API admin. Không gửi phiếu này qua thẻ tư vấn công khai.
+
 ## Xử lý lỗi
 
 | HTTP | Mã | Cách xử lý |

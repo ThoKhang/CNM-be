@@ -149,6 +149,8 @@ final class ShoppingRankingTest extends TestCase
         $this->assertSame(['TERRA-G2-L', 'GRV2-A-S', 'CTS4-A-S'], array_column($result['san_pham'], 'ma_sku'));
         $this->assertStringContainsString('mặt đường', $result['noi_dung']);
         $this->assertSame(28.0, $result['san_pham'][0]['xep_hang']['chi_tiet']['muc_dich']);
+        $this->assertSame('danh_muc', $result['san_pham'][0]['xep_hang']['can_cu_muc_dich']);
+        $this->assertStringContainsString('cần xác nhận', $result['noi_dung']);
         $this->assertEmpty($this->skus($query.' dưới 10 triệu'));
         $this->assertEmpty($this->skus('xe đi học và đi đường mòn'));
         $bike = Product::where('duong_dan_tinh', 'giant-revolt-2')->sole();
@@ -162,6 +164,19 @@ final class ShoppingRankingTest extends TestCase
         $top = $this->ask($query)['san_pham'][0];
         $this->assertSame('GRV2-A-S', $top['ma_sku']);
         $this->assertSame(35.0, $top['xep_hang']['chi_tiet']['muc_dich']);
+        $this->assertSame('san_pham', $top['xep_hang']['can_cu_muc_dich']);
+    }
+
+    public function test_invalid_purpose_data_cannot_receive_full_points_or_fall_back_to_a_category(): void
+    {
+        $bike = Product::where('duong_dan_tinh', 'giant-escape-3')->sole();
+        $specs = (array) $bike->thong_so_ky_thuat;
+        foreach (['di_hoc', null, [], ['di_hoc', 'di_hoc'], [['di_hoc']], ['di_hoc', 'unknown'], ['di_hoc', 1]] as $bad) {
+            $bike->thong_so_ky_thuat = $specs + ['muc_dich' => $bad];
+            $bike->save();
+            $this->assertSame([], $this->skus('Giant Escape 3 đi học'));
+            $this->assertNotEmpty($this->skus('Giant Escape 3'));
+        }
     }
 
     public function test_ranking_evaluates_expensive_matches_before_limiting_to_three_and_respects_caps(): void

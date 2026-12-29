@@ -49,36 +49,42 @@
   },
   {
     "ma_nguon": "hd-do-thi",
+    "tham_khao": ["hybrid", "bike"],
     "tieu_de": "Chọn xe đi học hoặc đi làm trong thành phố",
     "tu_khoa": "đi học đi làm đô thị đường phố đi phố văn phòng hybrid tay lái thẳng",
     "noi_dung": "Nếu tuyến đi học hay đi làm chủ yếu là đường nhựa và thường dừng đèn đỏ, hãy xem nhóm xe đường phố. So sánh tư thế lái và kiểu ghi đông giữa các mẫu. Với đường lát gạch xen đất nén, hãy xem thêm mô tả loại mặt đường của từng xe hybrid. Khi chọn mẫu, hãy cho biết quãng đường mỗi ngày và đoạn đường khó đi nhất."
   },
   {
     "ma_nguon": "hd-dia-hinh",
+    "tham_khao": ["mtb"],
     "tieu_de": "Chọn xe địa hình cho đường mòn",
     "tu_khoa": "mtb mountain bike leo dốc đường rừng đất đá giảm xóc phuộc đuôi cứng",
     "noi_dung": "Với đường đất hoặc lối mòn nhẹ, có thể bắt đầu từ nhóm xe địa hình đuôi cứng. Nếu thường đi đường rừng gồ ghề, hãy so sánh mẫu có giảm xóc trước và sau với mẫu chỉ có phuộc trước. Mô tả địa hình và nhu cầu đổi hướng sẽ giúp thu hẹp lựa chọn."
   },
   {
     "ma_nguon": "hd-duong-truong",
+    "tham_khao": ["road", "fit"],
     "tieu_de": "Xe đường trường cho tập tốc độ và đạp dài",
     "tu_khoa": "road bike xe đua đường nhựa ghi đông cong leo đèo sức bền",
     "noi_dung": "Trên đường nhựa, hãy so sánh các mẫu đường trường theo mục tiêu tập luyện. Người ưu tiên chuyến đi dài có thể xem nhóm xe sức bền. Nếu thích tăng tốc hay leo đèo, hãy xem tư thế lái và công dụng ghi trong mô tả từng mẫu. Hãy cho biết bạn đã quen ghi đông cong hay thường dùng tay lái thẳng."
   },
   {
     "ma_nguon": "hd-gravel",
+    "tham_khao": ["gravel", "tour"],
     "tieu_de": "Chọn xe gravel cho đường hỗn hợp",
     "tu_khoa": "sỏi đá đường nhựa đường đất đạp tour du lịch ngoại ô gravel",
     "noi_dung": "Khi một chuyến đi thường xuyên chuyển từ đường nhựa sang đường sỏi hoặc đường đất, hãy xem nhóm gravel. Với tour mang hành lý gọn, so sánh các mẫu thiên về du lịch. Nếu tuyến có nhiều rãnh, xem mô tả giảm chấn ở từng mẫu. Hãy mô tả tỷ lệ đường nhựa và đường đất trên tuyến thường đi."
   },
   {
     "ma_nguon": "hd-khung",
+    "tham_khao": ["fit", "manual"],
     "tieu_de": "Cần gì để chọn đúng cỡ khung xe đạp?",
     "tu_khoa": "kích thước khung chiều cao size chọn cỡ S M L bảng cỡ",
     "noi_dung": "Hãy xác định đúng mẫu xe và phiên bản, sau đó đối chiếu chiều cao với bảng cỡ của chính mẫu đó. Kích thước bánh và cỡ khung là hai thông số khác nhau. Nếu chưa có bảng cỡ, nằm ngoài khoảng được công bố hoặc rơi vào hai khoảng, hãy nhờ nhân viên kiểm tra và thử xe trước khi chọn."
   },
   {
     "ma_nguon": "hd-phu-kien",
+    "tham_khao": ["pump", "lights", "helmet"],
     "tieu_de": "Chọn phụ kiện theo chuyến đi",
     "tu_khoa": "bơm tay bơm sàn đèn trước đèn sau bình nước mũ bảo hiểm phụ kiện",
     "noi_dung": "Bơm tay nhỏ gọn có thể mang theo xe. Bơm sàn phù hợp dùng ở nhà. Khi xem đèn xe, phân biệt đèn trước và đèn báo phía sau theo vị trí lắp. Với bình nước, đối chiếu dung tích từng mẫu. Với mũ, kiểm tra vòng đầu và thử độ ôm của mũ."

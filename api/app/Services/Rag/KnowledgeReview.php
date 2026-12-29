@@ -37,7 +37,8 @@ final class KnowledgeReview
                 return $source;
             }
 
-            abort_if(! $versions->first()->is($source) || $source->ngay_duyet || $source->het_hieu_luc?->lte(now()),
+            abort_if(! $versions->first()->is($source) || $source->ngay_duyet || $source->nguoi_duyet !== null
+                || $source->dang_dung || $source->cong_khai || $source->het_hieu_luc?->lte(now()),
                 409, 'Chỉ duyệt bản nháp mới nhất còn hiệu lực.');
             try {
                 $matches = $this->library->get($code)->matches($source);

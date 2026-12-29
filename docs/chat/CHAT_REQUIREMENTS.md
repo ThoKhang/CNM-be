@@ -13,6 +13,7 @@ Người thực hiện theo phân công là Trần Văn Thọ Khang. Đề xuấ
 | BE-TK-3, 6 · K12-02 đến 06 | [Lọc, so sánh, kiểm cỡ và đọc lại giá](SHOPPING_ADVICE.md) | Cùng một SKU thỏa mọi tiêu chí. Thiếu bảng cỡ đã duyệt phải dừng tư vấn theo chiều cao |
 | BE-TK-3 · K12-08 | Tra trạng thái đơn cá nhân | Dùng tài khoản của chủ phiên. Mã của người khác và mã không tồn tại cho cùng thông báo |
 | BE-TK-3, 6 · 3.1A, 3.1B | Nhận dạng cách nói tiếng Việt, chấm và giải thích lựa chọn, tìm xe rẻ hơn | Không chấm bù điều kiện sai. Giữ thứ tự thẻ, hỏi khi nhiều mốc giá. Kiểm giá lại trong đúng phiên. [Bài thử](../../api/tests/Feature/ShoppingRankingTest.php) |
+| BE-TK-2, 3, 5, 6 · 3.1C | Rà soát từng nguồn, phân biệt căn cứ theo SKU, thử với một phần kho đã duyệt | Dấu lệch phải rà lại. Không dùng bản nháp để trả lời khách. Câu thiếu bài phù hợp phải trả rỗng trong [kịch bản kiểm thử](../../api/tests/Feature/KnowledgeCurationTest.php). Xem [phạm vi kiểm duyệt](RAG_CURATION.md). |
 
 ## Giới hạn nghiệm thu
 

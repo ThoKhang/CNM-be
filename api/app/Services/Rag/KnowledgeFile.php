@@ -8,7 +8,7 @@ use JsonException;
 /** Tệp nội bộ. Đọc lại từng lần, chỉ tái sử dụng kết quả phân tích khi toàn bộ byte còn khớp. */
 final class KnowledgeFile
 {
-    private const MAX_BYTES = 1024 * 1024;
+    public const MAX_BYTES = 1024 * 1024;
 
     private ?string $previous = null;
 
@@ -27,10 +27,21 @@ final class KnowledgeFile
             return $this->data;
         }
 
+        $this->data = self::decode($bytes, $name, $this->list);
+        $this->previous = $bytes;
+
+        return $this->data;
+    }
+
+    public static function decode(string $bytes, string $name, bool $list): array
+    {
+        if (strlen($bytes) > self::MAX_BYTES) {
+            throw new InvalidArgumentException("$name vượt 1 MiB.");
+        }
         try {
             $data = json_decode($bytes, true, 12, JSON_THROW_ON_ERROR);
-            if (! is_array($data) || ! str_starts_with(ltrim($bytes), $this->list ? '[' : '{')
-                || array_is_list($data) !== $this->list) {
+            if (! is_array($data) || ! str_starts_with(ltrim($bytes), $list ? '[' : '{')
+                || array_is_list($data) !== $list) {
                 throw new InvalidArgumentException("Cấu trúc gốc của $name không hợp lệ.");
             }
             self::checkKeys($bytes, $name);
@@ -38,9 +49,7 @@ final class KnowledgeFile
             throw new InvalidArgumentException("JSON trong $name không hợp lệ.");
         }
 
-        $this->previous = $bytes;
-
-        return $this->data = $data;
+        return $data;
     }
 
     /**

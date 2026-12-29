@@ -12,20 +12,33 @@ final class KnowledgeEvaluationSet
     public function cases(): array
     {
         $cases = (new KnowledgeFile($this->path ?? resource_path('rag/development.json')))->read();
+
+        return $this->validate($cases);
+    }
+
+    public function validate(array $cases): array
+    {
+        if (! array_is_list($cases)) {
+            throw new InvalidArgumentException('Cần một danh sách câu truy hồi.');
+        }
         $ids = [];
         $positives = 0;
         foreach ($cases as $index => $case) {
+            if (! is_array($case)) {
+                throw new InvalidArgumentException('Câu thử phải là đối tượng JSON.');
+            }
             $id = $case['id'] ?? null;
             $question = $case['question'] ?? null;
             $type = $case['type'] ?? null;
             $slug = $case['slug'] ?? null;
             $code = $case['code'] ?? null;
             $version = $case['version'] ?? null;
-            $pinned = array_key_exists('dau_tu_lieu', $case);
+            $pinned = array_key_exists('dau_tu_lieu', $case) || array_key_exists('dau_bai', $case);
+            $stamp = $slug === null ? 'dau_bai' : 'dau_tu_lieu';
             if (! is_string($id) || ! preg_match('/\A[a-zA-Z0-9_-]+\z/', $id) || isset($ids[$id])
                 || ! is_string($question) || mb_strlen($question) > 1000 || ! LocalIndex::terms(LocalIndex::normalize($question))
                 || ! array_key_exists('code', $case) || array_key_exists('version', $case) === $pinned
-                || array_diff(array_keys($case), ['id', 'question', 'type', 'slug', 'code', 'version', 'dau_tu_lieu',
+                || array_diff(array_keys($case), ['id', 'question', 'type', 'slug', 'code', 'version', $stamp,
                     'thong_so', 'khung', 'khung_hoi', 'ket_qua_khung_hoi'])
                 || ($slug !== null && (! is_string($slug) || strlen($slug) > 280 || ! preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug)))) {
                 throw new InvalidArgumentException('Dữ liệu câu thử không hợp lệ hoặc trùng ID tại dòng dữ liệu '.($index + 1).'.');
@@ -43,7 +56,7 @@ final class KnowledgeEvaluationSet
             }
             $allowed = $type === null ? array_values($targets) : [$targets[$type]];
             $validTarget = $pinned
-                ? $slug !== null && is_string($case['dau_tu_lieu']) && preg_match('/\A[a-f0-9]{64}\z/', $case['dau_tu_lieu'])
+                ? is_string($case[$stamp]) && preg_match('/\A[a-f0-9]{64}\z/', $case[$stamp])
                 : is_int($version) && $version > 0;
             if (! is_string($code) || ! KnowledgeCode::valid($code) || ! $validTarget
                 || ! array_any($allowed, fn ($target) => $slug === null ? str_starts_with($code, $target) : $code === $target)) {

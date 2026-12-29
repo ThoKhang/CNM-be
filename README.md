@@ -68,7 +68,22 @@ docker compose exec api php artisan rag:evaluate --preview --top1
 
 Với đủ 41 sản phẩm, kỳ vọng 155 mã gồm 41 hồ sơ, 24 bảng cỡ, 50 FAQ và 40 hướng dẫn. Một cảnh báo còn thiếu khung 50 của Trek Domane. Lịch mỗi 5 phút chỉ cập nhật danh mục và bảng cỡ. Sau khi đổi FAQ hoặc hướng dẫn phải chạy `rag:index` đầy đủ. Chạy lại cùng dữ liệu không thêm bản. Kho dùng MySQL cục bộ, quản trị viên [duyệt từng nguồn](docs/chat/RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi). Không cần khóa Gemini. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
 
-### Tư vấn xe từ MySQL · Giai đoạn 3 đến 3.1B
+Xem [rà soát 3.1C](docs/chat/RAG_CURATION.md) trước khi duyệt. Dùng `docker compose exec api php artisan rag:audit --review` để xem danh sách, thêm `--source=co-giant-escape-3` để xem chi tiết. Với bộ mẫu hiện tại có 81 mã đề nghị xem xét, 69 cần xác minh và 5 minh họa. Chỉ quản trị viên quyết định công bố.
+
+### Đánh giá chatbot · 3.1E
+
+[Hướng dẫn 3.1E](docs/chat/CHAT_RETRIEVAL_31E.md) · [Mốc cũ 3.1D](docs/chat/CHAT_BENCHMARK.md). Bộ mặc định có 100 câu truy hồi và 40 kịch bản tư vấn. Bộ `31e` có 60 câu bổ sung. Đề B04 của nhóm giữ riêng. Các lệnh dưới đây chỉ đọc dữ liệu.
+
+```powershell
+docker compose exec -T api php artisan chat:benchmark --check
+docker compose exec -T api php artisan chat:benchmark --preview
+docker compose exec -T api php artisan chat:benchmark --suite=31e --preview
+docker compose exec -T api php artisan chat:benchmark
+```
+
+Lệnh đầu kiểm đề. Hai lệnh `--preview` đo cả nháp. Lệnh cuối dùng nguồn công khai. Thêm `--suite=31e` để kiểm 60 câu mới ở chế độ công khai. Mã thoát `1` báo còn sai khác, `2` báo chưa đo được. Trên dữ liệu mẫu, hai bộ hồi quy xem trước đạt 100/100 và 60/60 câu, tư vấn đạt 40/40. Khi chưa duyệt nguồn, kết quả lần lượt là 20/100, 24/60 và 36/40.
+
+### Tư vấn xe từ MySQL · Giai đoạn 3 đến 3.1E
 
 Sau khi lấy code mới, chạy migration trên DB local nếu còn chờ. Có thể thử ngay khi chưa có khóa AI. [Hướng dẫn lọc xe, cỡ, 3D, so sánh, tra đơn và thử API](docs/chat/SHOPPING_ADVICE.md).
 

@@ -1,5 +1,31 @@
 # Kiểm thử kho tri thức
 
+## 3.1E · 29/12/2026
+
+[Phân tích và cách chạy](CHAT_RETRIEVAL_31E.md) · [Dữ liệu kết quả](benchmark-31e.json). Đã đo trên MySQL riêng và kiểm lại Docker development. Xem trước 155 mã đạt 400/400 câu phát triển, 100/100 câu 3.1D, 60/60 câu 3.1E. Bộ bổ sung 20 câu diễn đạt khác đạt 11/20 lần đầu rồi 20/20 khi kiểm lại sau sửa. Chưa nghiệm thu độc lập.
+
+Khi giả lập duyệt 81 mã, 3.1D đúng 70/100, 3.1E đúng 53/60. Cả 37 câu thiếu nguồn đều rỗng. Sau hoàn tác còn 0 mã công khai. Khi không có nguồn đã duyệt, hai bộ chỉ đúng 20/100 và 24/60 nhờ các ca âm. `rag:audit --review --json` trên Docker development còn `san_sang=false`.
+
+## 3.1D · 29/12/2026
+
+[Bộ chấm nội bộ](CHAT_BENCHMARK.md) tách khỏi 400 câu phát triển. Sau sửa, bản xem trước có 53/80 câu trúng hạng đầu và 20/20 câu trả rỗng đúng. Một câu trúng nguồn trả dư trường nên đúng đủ 72/100. Giả lập công bố 81 mã đạt 50/100 rồi hoàn tác. Khi chưa duyệt nguồn nào, đúng 20/100. Xem [dữ liệu lần đầu và lần đo lại](benchmark-31d.json). Chưa dùng B04 để chỉnh quy tắc.
+
+## 3.1C · Kết quả ngày 29/12/2026
+
+[Quy trình kiểm duyệt](RAG_CURATION.md) · [Phiếu theo mã](../../api/resources/rag/review.json) · [Kiểm thử](../../api/tests/Feature/KnowledgeCurationTest.php). Nhánh `featurebe/thokhang-rag`, nền `a97b766` với thay đổi cục bộ. Tập 400 câu phát triển, không sử dụng B04.
+
+| Chế độ | Nguồn được phép đọc | Đúng nguồn đầu trên 289 câu | Trả rỗng đúng trên 111 câu âm | p95 truy hồi một lượt |
+| --- | ---: | ---: | ---: | ---: |
+| Local, `--preview --top1` sau nâng cấp | 155 nháp mới nhất | 289 | 111 | 34,79 ms |
+| Local, công khai | 0 | 0 | 111 | 1,72 ms |
+| MySQL thử, chỉ duyệt danh sách đề nghị | 81 | 159 | 111 | 10,40 ms |
+
+- Ở lần xem trước, Hit@4 đạt 289/289, thông số 64/64, tập cỡ 52/52 và cỡ hỏi riêng 17/17. Bảy bài được nạp thành v2, chạy lại sinh 0 bản mới. Đáp án của 11 câu liên quan so `dau_bai` với dấu đúng phiên bản trả về. Bài thử kiểm cả trường hợp bản cũ vẫn công khai trong khi bản mới đang chờ.
+- Với 81 nguồn được duyệt trong giao dịch thử, có 159 câu có nguồn phù hợp. Cả 159 đúng hạng đầu. Cả 130 câu còn thiếu nguồn đều trả rỗng, không được tính là tìm đúng. Thông số 62/64, tập cỡ 48/52 và cỡ hỏi 15/17. Lệnh đánh giá toàn bộ vẫn báo thiếu đáp án. Sau hoàn tác còn 0 nguồn công khai trên MySQL thử.
+- Khi mô phỏng ban đầu với 82 nguồn, 32 câu về bài đang giữ nháp truy hồi nhầm bài khác. Đã kiểm cụm theo thao tác và triệu chứng, yêu cầu thêm bằng chứng từ từ khóa hoặc cụm đi liền. Giữ tìm nguyên văn với cụm ngắn tối đa hai từ có nghĩa. Sau khi kiểm lại, tách thêm bảng FX 2 Gen 4 khỏi danh sách đề nghị do thiếu bằng chứng trực tiếp. Số liệu trong bảng là lần chạy cuối.
+- Đã kiểm mốc đầu, cuối, khoảng giao và ngoài khoảng trên 21 bảng đề nghị, kiểm 404 sau thu hồi, chặn dùng nhầm dấu rà soát để duyệt, xử lý khai báo mục đích không hợp lệ và hỏi lại khi khách nêu thị trường chưa xác nhận. Bài thử người xem API và thu hồi dùng cùng dịch vụ `KnowledgeReview` như ứng dụng.
+- Trên máy phát triển `rag:audit --review` có 0 lỗi kỹ thuật, một cảnh báo Domane 50. `--strict` và `rag:evaluate --top1` công khai còn trả 1. Chưa có phê duyệt thật. Kết quả thời gian phụ thuộc dữ liệu, máy và tải nền. Chưa đo thời gian sinh câu trả lời hay độ chính xác trên bộ độc lập.
+
 ## 2.1C · FAQ, chọn xe và bảo dưỡng ngày 29/12/2026
 
 Nhánh `featurebe/thokhang-rag` trên nền `9a8eb26`, thay đổi cục bộ. [Hướng dẫn chạy](RAG_KNOWLEDGE_BASE.md) · [Đối chiếu từng chủ đề](RAG_ARTICLE_REVIEW.md) · [Bộ 400 câu](../../api/resources/rag/development.json) · [Ca hồi quy](../../api/tests/Feature/KnowledgeArticleTest.php).

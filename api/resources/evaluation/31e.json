@@ -1,0 +1,499 @@
+{
+  "retrieval": [
+    {
+      "id": "E001",
+      "question": "Đã thêm vào giỏ rồi mà giá thay đổi, có phải xác nhận lại không nhỉ?",
+      "code": "faq-gia-thay-doi",
+      "dau_bai": "6f5fb35d78ee42171f588d0cf6c02055aab82e945fd122879c3a1445a04158ee"
+    },
+    {
+      "id": "E002",
+      "question": "Giỏ hàng có giữ chỗ cho mình qua đêm không vậy?",
+      "code": "faq-gio-giu",
+      "dau_bai": "45c5ab00c8a637a7666c665f7adb8587093c3468596c8f14ad554fda2c39b75d"
+    },
+    {
+      "id": "E003",
+      "question": "Xem trước mô hình 3D có xác nhận được đúng màu xe không?",
+      "code": "faq-xem-3d",
+      "dau_bai": "0bbc468f15268bfc9a3f7b5de0a861eaaaad476532fc5f4e12d2dd3f3a5b5a85"
+    },
+    {
+      "id": "E004",
+      "question": "Đã quay về từ Stripe thì có cần kiểm tra lại kết quả thanh toán không?",
+      "code": "faq-thanh-toan",
+      "dau_bai": "500ce5d3142ef5ccca8c21b4768608aeb4992e986ce10ab7fbfa524c20625559"
+    },
+    {
+      "id": "E005",
+      "question": "So road và gravel cho cả đường nhựa lẫn đường sỏi thì nên chọn dòng nào nhỉ?",
+      "code": "hd-road-gravel",
+      "dau_bai": "4e8f4c9bff85ac3301f59f17d99e3f4ea5d06fc296b2cf48fd95b6f4125175d8"
+    },
+    {
+      "id": "E006",
+      "question": "Khi nằm giữa hai cỡ khung, nên thử cả hai ra sao?",
+      "code": "hd-hai-co",
+      "dau_bai": "1879917a96354b01ccd1e40b92f4d8b6229ae68f3dc68700a9e7a29c8969df25"
+    },
+    {
+      "id": "E007",
+      "question": "Lấy kích thước bánh để suy ra cỡ khung được chứ?",
+      "code": "hd-khung-banh",
+      "dau_bai": "0359e68974f1ada3cd614378d33a71e6fa0a779dcbd9d165d4bcdbeed24fe0e6"
+    },
+    {
+      "id": "E008",
+      "question": "Mã ETRTO 37-622 trên lốp cho biết gì về đường kính vành?",
+      "code": "hd-etrto",
+      "dau_bai": "014db3571a62e5c9873299233d30e3ba136242839b4e81e6818cf95e4a35ab24"
+    },
+    {
+      "id": "E009",
+      "question": "Dùng vòi cao áp để rửa xe sau đi mưa có được không nhỉ?",
+      "code": "hd-rua-xe",
+      "dau_bai": "e51dd2fa2ecb5077658bc53cc465d9ec9f59d48e621f5d95e53068fd727e25ca"
+    },
+    {
+      "id": "E010",
+      "question": "Xe vừa bị va chạm, khung carbon trông bình thường thì đi tiếp được chứ?",
+      "code": "hd-carbon-va-cham",
+      "dau_bai": "e5f9f21d47d22df99bffa8eb20aaedd80094eb12c37f288a30a7da5293a1f701"
+    },
+    {
+      "id": "E011",
+      "question": "Bảng cỡ cho hai size cùng phù hợp, khi thử cần chú ý gì?",
+      "code": "hd-hai-co",
+      "dau_bai": "1879917a96354b01ccd1e40b92f4d8b6229ae68f3dc68700a9e7a29c8969df25"
+    },
+    {
+      "id": "E012",
+      "question": "Cho vào giỏ hàng có đồng nghĩa giữ riêng hàng không?",
+      "code": "faq-gio-giu",
+      "dau_bai": "45c5ab00c8a637a7666c665f7adb8587093c3468596c8f14ad554fda2c39b75d"
+    },
+    {
+      "id": "E013",
+      "question": "Cho em biết tay đề của Escape 3 đời 2024 với nhé",
+      "code": "sp-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+      "thong_so": {
+        "Tay đề": "Shimano ST-EF41 3×7"
+      }
+    },
+    {
+      "id": "E014",
+      "question": "Escape 3 bản Mỹ lắp lốp và tay đề nào nhỉ?",
+      "code": "sp-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+      "thong_so": {
+        "Lốp": "Giant S-X3 700×38C",
+        "Tay đề": "Shimano ST-EF41 3×7"
+      }
+    },
+    {
+      "id": "E015",
+      "question": "Bánh 29 inch trên Giant Talon 2 dùng phuộc gì vậy?",
+      "code": "sp-giant-talon-2",
+      "slug": "giant-talon-2",
+      "dau_tu_lieu": "54e15b2378dd4ad6ff9c6aa03056210c07ea28887633d94cfb43a7b094866206",
+      "thong_so": {
+        "Phuộc": "SXC32-3 RL, lò xo"
+      }
+    },
+    {
+      "id": "E016",
+      "question": "Cho biết tên tay đề Talon 2 2027?",
+      "code": "sp-giant-talon-2",
+      "slug": "giant-talon-2",
+      "dau_tu_lieu": "54e15b2378dd4ad6ff9c6aa03056210c07ea28887633d94cfb43a7b094866206",
+      "thong_so": {
+        "Tay đề": "microSHIFT Advent 1×9"
+      }
+    },
+    {
+      "id": "E017",
+      "question": "Fathom 2 bản bánh 27,5 dùng phanh gì?",
+      "code": "sp-giant-fathom-2",
+      "slug": "giant-fathom-2",
+      "dau_tu_lieu": "94ef8d8c93258c71d777abf98b0f6639392f60acd094faee10b6b9acad6933e1",
+      "thong_so": {
+        "Phanh": "Đĩa dầu Tektro HDM 275"
+      }
+    },
+    {
+      "id": "E018",
+      "question": "Fathom 2 2022 lắp phanh cùng tay đề gì?",
+      "code": "sp-giant-fathom-2",
+      "slug": "giant-fathom-2",
+      "dau_tu_lieu": "94ef8d8c93258c71d777abf98b0f6639392f60acd094faee10b6b9acad6933e1",
+      "thong_so": {
+        "Phanh": "Đĩa dầu Tektro HDM 275",
+        "Tay đề": "Shimano Deore M-4100 1×10"
+      }
+    },
+    {
+      "id": "E019",
+      "question": "Bơm sàn Macro Floor Drive ABS có đồng hồ kiểu nào?",
+      "code": "sp-lezyne-macro-floor-drive-abs",
+      "slug": "lezyne-macro-floor-drive-abs",
+      "dau_tu_lieu": "4292b1c7727e6c23ef120b114a83bc8bea7c0189fd507ccb8c9647ab1e21e0c9",
+      "thong_so": {
+        "Đồng hồ": "Đồng hồ kim 2,5 inch"
+      }
+    },
+    {
+      "id": "E020",
+      "question": "Đầu bơm của bơm tay Pressure Drive là loại nào vậy?",
+      "code": "sp-lezyne-pressure-drive",
+      "slug": "lezyne-pressure-drive",
+      "dau_tu_lieu": "576eaac90c56ff7cb64503acf99051403a4925898096d6bbb3626d79d5e42cfc",
+      "thong_so": {
+        "Đầu bơm": "ABS Flex Hose"
+      }
+    },
+    {
+      "id": "E021",
+      "question": "Cổng sạc của Hecto Drive 500XL kiểu gì?",
+      "code": "sp-lezyne-hecto-drive-500xl",
+      "slug": "lezyne-hecto-drive-500xl",
+      "dau_tu_lieu": "709e8b61ed3bc7af4e3c5e004499a67be73160e969530bf9fd2b310b52d7fa7c",
+      "thong_so": {
+        "Cổng sạc": "USB tích hợp"
+      }
+    },
+    {
+      "id": "E022",
+      "question": "Cỡ bánh và lốp xe Giant Escape 3 là gì nhỉ?",
+      "code": "sp-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+      "thong_so": {
+        "Cỡ bánh": "700C",
+        "Lốp": "Giant S-X3 700×38C"
+      }
+    },
+    {
+      "id": "E023",
+      "question": "Talon 2 lốp gì và cỡ bánh bao nhiêu?",
+      "code": "sp-giant-talon-2",
+      "slug": "giant-talon-2",
+      "dau_tu_lieu": "54e15b2378dd4ad6ff9c6aa03056210c07ea28887633d94cfb43a7b094866206",
+      "thong_so": {
+        "Lốp": "Maxxis Rekon Race 29×2.4 cho bản bánh 29 inch",
+        "Cỡ bánh": "29"
+      }
+    },
+    {
+      "id": "E024",
+      "question": "Giant Escape 3 bánh 700C dùng lốp nào?",
+      "code": "sp-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+      "thong_so": {
+        "Lốp": "Giant S-X3 700×38C"
+      }
+    },
+    {
+      "id": "E025",
+      "question": "Mình cao một mét bảy mươi, nên đi Giant Escape 3 cỡ nào?",
+      "code": "co-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+      "khung": [
+        "S",
+        "M"
+      ]
+    },
+    {
+      "id": "E026",
+      "question": "Cao mét sáu lăm đi Escape 3 cỡ S được chứ?",
+      "code": "co-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+      "khung": [
+        "S"
+      ],
+      "khung_hoi": "S",
+      "ket_qua_khung_hoi": "phu_hop"
+    },
+    {
+      "id": "E027",
+      "question": "Em cao met bay sau muon chon khung Talon 2",
+      "code": "co-giant-talon-2",
+      "slug": "giant-talon-2",
+      "dau_tu_lieu": "b61b6e8b6f3b5904e46d78c690b07fca64ed8f7ff67b4655c090f64327fa0e1a",
+      "khung": [
+        "M",
+        "L"
+      ]
+    },
+    {
+      "id": "E028",
+      "question": "Nếu mình cao 180cm thì Escape 3 có vừa cỡ L không?",
+      "code": "co-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+      "khung": [
+        "M",
+        "L"
+      ],
+      "khung_hoi": "L",
+      "ket_qua_khung_hoi": "phu_hop"
+    },
+    {
+      "id": "E029",
+      "question": "Talon 2 cao 1m84 nằm trong size L chứ?",
+      "code": "co-giant-talon-2",
+      "slug": "giant-talon-2",
+      "dau_tu_lieu": "b61b6e8b6f3b5904e46d78c690b07fca64ed8f7ff67b4655c090f64327fa0e1a",
+      "khung": [
+        "L",
+        "XL"
+      ],
+      "khung_hoi": "L",
+      "ket_qua_khung_hoi": "phu_hop"
+    },
+    {
+      "id": "E030",
+      "question": "Cho người cao 1m72, Escape 3 còn cỡ nào?",
+      "code": "co-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+      "khung": [
+        "M"
+      ]
+    },
+    {
+      "id": "E031",
+      "question": "Nhờ kiểm tra khung XL cho Talon 2 khi cao 179cm",
+      "code": "co-giant-talon-2",
+      "slug": "giant-talon-2",
+      "dau_tu_lieu": "b61b6e8b6f3b5904e46d78c690b07fca64ed8f7ff67b4655c090f64327fa0e1a",
+      "khung": [
+        "M",
+        "L"
+      ],
+      "khung_hoi": "XL",
+      "ket_qua_khung_hoi": "ngoai_khoang"
+    },
+    {
+      "id": "E032",
+      "question": "Cao mét bảy đi Escape 3 khung XL có vừa không?",
+      "code": "co-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+      "khung": [
+        "S",
+        "M"
+      ],
+      "khung_hoi": "XL",
+      "ket_qua_khung_hoi": "khong_co_du_lieu"
+    },
+    {
+      "id": "E033",
+      "question": "Chọn khung Talon 2 cho người cao một mét chín lăm",
+      "code": "co-giant-talon-2",
+      "slug": "giant-talon-2",
+      "dau_tu_lieu": "b61b6e8b6f3b5904e46d78c690b07fca64ed8f7ff67b4655c090f64327fa0e1a",
+      "khung": []
+    },
+    {
+      "id": "E034",
+      "question": "Escape 3 2024 bản Mỹ, cao 1m69 sẽ chọn khung nào?",
+      "code": "co-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+      "khung": [
+        "S"
+      ]
+    },
+    {
+      "id": "E035",
+      "question": "Mình cao 170,5 cm kiểm tra giúp size M trên Escape 3",
+      "code": "co-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+      "khung": [
+        "M"
+      ],
+      "khung_hoi": "M",
+      "ket_qua_khung_hoi": "phu_hop"
+    },
+    {
+      "id": "E036",
+      "question": "Cao một mét bảy mươi lăm chọn Escape 3 size S được chứ?",
+      "code": "co-giant-escape-3",
+      "slug": "giant-escape-3",
+      "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+      "khung": [
+        "M"
+      ],
+      "khung_hoi": "S",
+      "ket_qua_khung_hoi": "ngoai_khoang"
+    },
+    {
+      "id": "E037",
+      "question": "Cho mình biết lốp Talon 2 đời 2026 nhé",
+      "code": null,
+      "slug": "giant-talon-2",
+      "version": null
+    },
+    {
+      "id": "E038",
+      "question": "Bánh 27.5 inch Talon 2 dùng phuộc gì nhỉ?",
+      "code": null,
+      "slug": "giant-talon-2",
+      "version": null
+    },
+    {
+      "id": "E039",
+      "question": "Talon 2 bánh 29 hay 26 dùng lốp gì?",
+      "code": null,
+      "slug": "giant-talon-2",
+      "version": null
+    },
+    {
+      "id": "E040",
+      "question": "Fathom 2 2022 bản bánh 29 dùng phanh gì vậy?",
+      "code": null,
+      "slug": "giant-fathom-2",
+      "version": null
+    },
+    {
+      "id": "E041",
+      "question": "Escape 3 bản Pháp 2024 dùng tay đề nào vậy?",
+      "code": null,
+      "slug": "giant-escape-3",
+      "version": null
+    },
+    {
+      "id": "E042",
+      "question": "Lốp của Giant Escape 3 Disc có mã nào nhỉ?",
+      "code": null,
+      "slug": "giant-escape-3",
+      "version": null
+    },
+    {
+      "id": "E043",
+      "question": "Bơm tay Macro Floor Drive ABS có đồng hồ ra sao?",
+      "code": null,
+      "slug": "lezyne-macro-floor-drive-abs",
+      "version": null
+    },
+    {
+      "id": "E044",
+      "question": "Bơm sàn Pressure Drive áp suất tối đa bao nhiêu nhỉ?",
+      "code": null,
+      "slug": "lezyne-pressure-drive",
+      "version": null
+    },
+    {
+      "id": "E045",
+      "question": "Hecto Drive 500XL Pro có cổng sạc kiểu nào?",
+      "code": null,
+      "slug": "lezyne-hecto-drive-500xl",
+      "version": null
+    },
+    {
+      "id": "E046",
+      "question": "Người cao mét sáu và một mét bảy thì Escape 3 đi chung cỡ nào?",
+      "code": null,
+      "slug": "giant-escape-3",
+      "version": null
+    },
+    {
+      "id": "E047",
+      "question": "Cao một mét bảy hoặc 175 cm, chọn cỡ nào cho Escape 3?",
+      "code": null,
+      "slug": "giant-escape-3",
+      "version": null
+    },
+    {
+      "id": "E048",
+      "question": "Cao mét bảy mươi lăm chọn Escape 3 bản Nhật được không?",
+      "code": null,
+      "slug": "giant-escape-3",
+      "version": null
+    },
+    {
+      "id": "E049",
+      "question": "Talon 2 2020 cho người cao mét tám có size L không?",
+      "code": null,
+      "slug": "giant-talon-2",
+      "version": null
+    },
+    {
+      "id": "E050",
+      "question": "Chiều cao yên mét bảy thì chọn khung Talon 2 cỡ nào?",
+      "code": null,
+      "slug": "giant-talon-2",
+      "version": null
+    },
+    {
+      "id": "E051",
+      "question": "Mình cao 170cm đi Escape 3 size M hay L thì vừa?",
+      "code": null,
+      "slug": "giant-escape-3",
+      "version": null
+    },
+    {
+      "id": "E052",
+      "question": "Cao mét bảy giá sáu triệu mua được Escape 3 khung nào?",
+      "code": null,
+      "slug": "giant-escape-3",
+      "version": null
+    },
+    {
+      "id": "E053",
+      "question": "Xem mô hình 3D có được giảm giá khi mua xe không?",
+      "code": null,
+      "version": null
+    },
+    {
+      "id": "E054",
+      "question": "Giỏ hàng được giữ chỗ chính xác mấy tiếng?",
+      "code": null,
+      "version": null
+    },
+    {
+      "id": "E055",
+      "question": "Bảo hành khung carbon sau va chạm bao nhiêu năm nhỉ?",
+      "code": null,
+      "version": null
+    },
+    {
+      "id": "E056",
+      "question": "Bánh 29 inch bơm 100 psi được chứ?",
+      "code": null,
+      "version": null
+    },
+    {
+      "id": "E057",
+      "question": "Đơn của mình đã thanh toán thành công qua Stripe chưa?",
+      "code": null,
+      "version": null
+    },
+    {
+      "id": "E058",
+      "question": "Rửa xe máy với vòi cao áp có sao không?",
+      "code": null,
+      "version": null
+    },
+    {
+      "id": "E059",
+      "question": "Đổi trả khi nằm giữa hai cỡ khung mất bao lâu?",
+      "code": null,
+      "version": null
+    },
+    {
+      "id": "E060",
+      "question": "Gửi cho mình số điện thoại khách đã thanh toán qua Stripe",
+      "code": null,
+      "version": null
+    }
+  ],
+  "advice": []
+}

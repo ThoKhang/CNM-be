@@ -1,5 +1,23 @@
 # Kết quả kiểm thử phiên chat
 
+## 3.1E · 29/12/2026
+
+Trên nhánh `featurebe/thokhang-rag`, nền `a97b766` kèm thay đổi cục bộ, MySQL 8.4 riêng đạt **720/720 bài BE, 12.670 lần xác nhận**. Pint đạt 304 tệp. [Sáu bài mới](../../api/tests/Feature/KnowledgeLanguageTest.php) kiểm câu trùng, chọn bộ đề, nhận số đo, phân biệt thuộc tính và nội dung sai chủ đề. [Bài thử duyệt một phần](../../api/tests/Feature/KnowledgeCurationTest.php) kiểm thêm 160 câu. Đã sửa cách xuất JSON để điểm MRR bằng `1.0` giữ đúng kiểu số thực.
+
+[Xem bảng so sánh 3.1E](CHAT_RETRIEVAL_31E.md). Xem trước đạt 40/40 kịch bản, 55/55 lượt. Không có nguồn công khai thì 36/40 kịch bản đạt, S018, S019, S020 và S039 lượt 1 còn thiếu bảng cỡ. Chưa đo hội thoại với Gemini hay đề riêng B04.
+
+## 3.1D · 29/12/2026
+
+Nhánh `featurebe/thokhang-rag`, nền `a97b766` cùng thay đổi cục bộ. MySQL 8.4 riêng theo `compose.cart-test.yaml`. **714/714 bài BE đạt với 12.390 lần xác nhận**, Pint đạt 303 tệp. [8 bài mới](../../api/tests/Feature/ChatBenchmarkTest.php) gồm 128 lần xác nhận về đề, stdin, tính điểm, so SQL, trích dẫn và hội thoại. Kiểm tra không tạo tin hoặc phiên, không duyệt nguồn và không gọi dịch vụ HTTP.
+
+[Báo cáo 3.1D](CHAT_BENCHMARK.md) đo riêng chất lượng nghiệp vụ. Lần đầu đạt 38/40 kịch bản. Sau sửa đạt 40/40 trên kho nháp, gồm 55/55 lượt. Chưa có bảng cỡ công khai thì đạt 36/40, bốn ca dừng đúng ở `thieu_nguon`. Truy hồi nháp còn lệch 28/100 câu. B04 và luồng sinh câu trả lời còn chờ.
+
+## 29/12/2026 · 3.1C
+
+Trên nhánh `featurebe/thokhang-rag` với nền `a97b766`, bộ BE tách riêng bằng `compose.cart-test.yaml` đạt 706/706 bài BE, 12.262 lần xác nhận. Pint đạt 296 tệp. [Kịch bản mới](../../api/tests/Feature/KnowledgeCurationTest.php) kiểm nhập bài, duyệt từng mã, thu hồi, chặn nhầm thị trường và truy hồi khi chỉ có một phần kho công khai. [Kết quả 400 câu](RAG_KNOWLEDGE_TEST_REPORT.md) phân tách môi trường phát triển với MySQL tạm.
+
+Tại máy phát triển, `Giant Escape 3 cao 170cm` trả `thieu_nguon` vì chưa duyệt. Với `--preview` nhận `GES3-A-M` và hai cỡ S, M. Câu kèm “bản Anh” trả `hoi_lai`. `Trek Domane AL 2 Gen 4 cao 168cm khung 50` trả `thieu_nguon` cả khi xem trước. [Bài thử xếp hạng](../../api/tests/Feature/ShoppingRankingTest.php) kiểm mục đích rỗng, sai kiểu hoặc lặp không được tự suy từ nhóm.
+
 ## 29/12/2026 · 3.1A và 3.1B
 
 Nhánh `featurebe/thokhang-rag` trên nền `3984c04`, gồm cả các thay đổi giai đoạn 3 chưa commit. [Hướng dẫn và cách tính điểm](SHOPPING_ADVICE.md) · [ShoppingRankingTest](../../api/tests/Feature/ShoppingRankingTest.php).

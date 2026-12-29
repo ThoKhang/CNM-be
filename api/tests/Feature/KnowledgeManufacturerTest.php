@@ -52,7 +52,7 @@ final class KnowledgeManufacturerTest extends TestCase
         $audit = json_decode(Artisan::output(), true, 16, JSON_THROW_ON_ERROR);
         $this->assertFalse($audit['san_sang']);
         foreach (['ban_nhap' => 155, 'da_doi_chieu' => 36, 'cho_doi_chieu' => 0, 'minh_hoa' => 5,
-            'faq' => 50, 'huong_dan' => 40, 'huong_dan_co_tham_khao' => 34,
+            'faq' => 50, 'huong_dan' => 40, 'huong_dan_co_tham_khao' => 40,
             'bang_co_da_doi_chieu' => 24, 'thieu_bang_co' => 0, 'bang_co_thieu_khung' => 1,
             'loi' => 0, 'canh_bao' => 1, 'cong_khai_hop_le' => 0] as $field => $expected) {
             $this->assertSame($expected, $audit['tong'][$field], $field);

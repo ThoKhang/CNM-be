@@ -45,37 +45,37 @@
     "id": "DEV-08",
     "question": "Xe đi học trong thành phố",
     "code": "hd-do-thi",
-    "version": 1
+    "dau_bai": "5dbd21d8194dbf30e90df6f0503a61ef7c3565884d02090c7c05e1ab06391619"
   },
   {
     "id": "DEV-09",
     "question": "MTB cho đường mòn",
     "code": "hd-dia-hinh",
-    "version": 1
+    "dau_bai": "6c91af0ab5869d262b848397e7da3eeaf10e710eeb2a89e025e54e64eff3ef0c"
   },
   {
     "id": "DEV-10",
     "question": "road bike tập tốc độ",
     "code": "hd-duong-truong",
-    "version": 1
+    "dau_bai": "86f272e0415f86904b3368765c6da2dc8d70cdc1f57b6daa6e7ed8dc165c1616"
   },
   {
     "id": "DEV-11",
     "question": "Đạp tour đường nhựa xen đường sỏi",
     "code": "hd-gravel",
-    "version": 1
+    "dau_bai": "ea0bd7bed74258e007a105f750c17be236e483fb28956fa91837faccac0d1228"
   },
   {
     "id": "DEV-12",
     "question": "Chọn kích thước khung xe như thế nào?",
     "code": "hd-khung",
-    "version": 1
+    "dau_bai": "3381d76b2a9268b473ef1e15730358f3129eba9886a345c267abe85cb85a5e7f"
   },
   {
     "id": "DEV-13",
     "question": "Phân biệt bơm tay và bơm sàn",
     "code": "hd-phu-kien",
-    "version": 1
+    "dau_bai": "68cbbb125e9bd74f8f2e0fd55ec549f158c13028b14c7480474155c15d1d1574"
   },
   {
     "id": "DEV-14",
@@ -2589,13 +2589,13 @@
     "id": "DEV-319",
     "question": "Cùng số cấp có trộn Shimano với SRAM không?",
     "code": "hd-shimano-sram",
-    "version": 1
+    "dau_bai": "237d01aa0202078a54dc059059d8d7c890b1afd1b97302eaccf9a0e2889b394f"
   },
   {
     "id": "DEV-320",
     "question": "nang cap bo so shimano sram can kiem tra gi",
     "code": "hd-shimano-sram",
-    "version": 1
+    "dau_bai": "237d01aa0202078a54dc059059d8d7c890b1afd1b97302eaccf9a0e2889b394f"
   },
   {
     "id": "DEV-321",
@@ -2823,19 +2823,19 @@
     "id": "DEV-358",
     "question": "Chon xe dap di lm trong thanh pho",
     "code": "hd-do-thi",
-    "version": 1
+    "dau_bai": "5dbd21d8194dbf30e90df6f0503a61ef7c3565884d02090c7c05e1ab06391619"
   },
   {
     "id": "DEV-359",
     "question": "chon mtb di duong mon",
     "code": "hd-dia-hinh",
-    "version": 1
+    "dau_bai": "6c91af0ab5869d262b848397e7da3eeaf10e710eeb2a89e025e54e64eff3ef0c"
   },
   {
     "id": "DEV-360",
     "question": "Bảng cỡ theo chieu cao chon khung",
     "code": "hd-khung",
-    "version": 1
+    "dau_bai": "3381d76b2a9268b473ef1e15730358f3129eba9886a345c267abe85cb85a5e7f"
   },
   {
     "id": "DEV-361",

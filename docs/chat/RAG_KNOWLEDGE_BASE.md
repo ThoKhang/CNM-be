@@ -1,8 +1,10 @@
 # Kho tri thức của trợ lý xe đạp
 
-**Giai đoạn 2.1C · BE-TK-2, 3, 5** · [50 FAQ và 40 hướng dẫn](RAG_ARTICLE_REVIEW.md) · [Đối chiếu 36 sản phẩm và 24 bảng cỡ](RAG_MANUFACTURER_REVIEW.md) · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
+[Đánh giá 3.1E](CHAT_RETRIEVAL_31E.md) cập nhật cách hiểu câu hỏi, đối chiếu thuộc tính và xếp hạng bài. Các bộ trong `resources/evaluation` nằm ngoài dữ liệu lập chỉ mục. Giai đoạn này giữ nguyên quy trình duyệt nguồn 3.1C bên dưới.
 
-Kho trả về đoạn văn kèm mã nguồn, phiên bản, mã đoạn và đường dẫn. Mọi thao tác bên dưới chạy cục bộ, kể cả khi `RAG_ENABLED=false`. Giữ nguyên khóa AI để trống. Năm API phiên và tin nhắn vẫn hoạt động như giai đoạn 1. Tin nhắn mới chưa tự kích hoạt tìm kiếm hay sinh câu trả lời.
+**Giai đoạn 3.1C · BE-TK-2, 3, 5** · [Phiếu duyệt theo nguồn](RAG_CURATION.md) · [50 FAQ và 40 hướng dẫn](RAG_ARTICLE_REVIEW.md) · [Đối chiếu 36 sản phẩm và 24 bảng cỡ](RAG_MANUFACTURER_REVIEW.md) · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
+
+Kho trả về đoạn văn kèm mã nguồn, phiên bản, mã đoạn và đường dẫn. Truy hồi cục bộ dùng được khi `RAG_ENABLED=false`. Tin nhắn có phiên bản bộ lọc có thể gọi [tư vấn theo SKU](SHOPPING_ADVICE.md). Chat chưa tự trả lời theo FAQ hoặc gọi Gemini.
 
 ## 1. Thử trong Docker
 
@@ -26,7 +28,7 @@ docker compose exec api php artisan rag:evaluate --preview
 - Lệnh đầu chỉ kiểm tra. Lệnh thứ hai ghi bản nháp. Dự kiến 150 mã khi có 36 sản phẩm ban đầu, 155 mã khi thêm 5 xe 3D. Trong đó có 50 FAQ và 40 hướng dẫn. Có 24 bảng cỡ, trong đó Trek Domane AL 2 Gen 4 chỉ có căn cứ cho cỡ 52 và 54. Từ 79 mã của 2.1B.3, có thêm 42 FAQ và 34 hướng dẫn. Chạy lại với cùng dữ liệu tạo thêm 0 bản. Mỗi nguồn có giao dịch riêng. `rag:audit` kiểm tra dữ liệu đã lưu và liệt kê các thiếu sót.
 - `--preview` dành cho người vận hành xem trước bản mới nhất, kể cả nháp. Bỏ cờ để chỉ lấy bản công khai. Nếu chưa duyệt, kết quả rỗng là đúng. Trong ví dụ trên, hai câu đầu cần tìm `hd-do-thi` và `sp-giant-escape-3`. Câu đổi trả cần trả rỗng vì nhóm chưa cung cấp chính sách.
 - `--product` nhận slug đang hiển thị. Thiếu slug thì chỉ tìm FAQ và hướng dẫn. Dùng `--type=faq`, `--type=huong_dan` hoặc khi đã chọn mẫu dùng `--type=san_pham`, `--type=bang_co`. Với nhu cầu so sánh, truy hồi riêng từng mẫu.
-- `rag:evaluate` đối chiếu 400 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 200 câu trước và thêm 200 câu. Có 289 câu cần tìm nguồn và 111 câu cần trả rỗng. Dùng thêm `--top1` để yêu cầu đúng nguồn đầu tiên cho mọi câu có đáp án. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án.
+- `rag:evaluate` đối chiếu 400 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 200 câu trước và thêm 200 câu. Có 289 câu cần tìm nguồn và 111 câu cần trả rỗng. Dùng thêm `--top1` để yêu cầu đúng nguồn đầu tiên cho mọi câu có đáp án. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án. Với FAQ và hướng dẫn, có thể dùng `dau_bai` là dấu nội dung của đúng bài đã kiểm thay cho `version`. Không dùng `dau_tu_lieu` của sản phẩm hoặc `dau_ra_soat` của phiếu thay thế. Bảy hướng dẫn sửa ở 3.1C dùng cách này để cùng kiểm được trên máy mới lẫn máy nâng cấp.
 - Trước khi đo, [KnowledgeEvaluationSet](../../api/app/Services/Rag/KnowledgeEvaluationSet.php) kiểm tra từng câu có ID riêng, câu hỏi có từ dùng để tìm, mã nguồn và phiên bản phù hợp với loại tài liệu và sản phẩm. Câu dự kiến không có đáp án phải ghi rõ `"code": null` và `"version": null`. Bộ phát triển phải có cả hai loại câu. Nếu dữ liệu thử không hợp lệ, lệnh thoát 1 trước khi tính điểm.
 - `--preview` chỉ dùng phiên bản có số `phien_ban` cao nhất và còn khớp đầu vào hiện tại. Nếu vừa sửa FAQ mà chưa nạp lại, bản nháp cũ không được dùng để đo. Khi đó chạy `rag:audit`, kiểm tra chênh lệch rồi nhập lại đúng mã. FAQ đã duyệt vẫn có thể phục vụ khách theo quy trình thu hồi bên dưới.
 
@@ -215,14 +217,14 @@ Nếu `sources.json` sai cấu trúc, `rag:index --catalog` tiếp tục xử l�
 
 ## 3. Duyệt và thu hồi
 
-Ví dụ sau dùng `faq-huy-don`. Sau khi chỉnh nội dung, chạy `docker compose exec api php artisan rag:index --source=faq-huy-don`. Ghi số ID sau dấu `#` để mở đúng bản. Lệnh không tự công bố.
+Trước khi duyệt, đọc [kết luận 3.1C](RAG_CURATION.md) qua `rag:audit --review`. Ví dụ thao tác bên dưới dùng `faq-huy-don` để minh họa, vẫn cần người phụ trách xác minh. Khi đổi bài, chạy `docker compose exec api php artisan rag:index --source=faq-huy-don` để nạp nháp và xem ID sau dấu `#`.
 
 Dùng Postman với phiên đăng nhập quản trị của shop, cùng cookie, `Origin`, `Accept: application/json` và `X-XSRF-TOKEN` theo [hướng dẫn đăng nhập](../08-hop-dong-api.md). Với token Sanctum, tài khoản admin cần quyền `knowledge:review`. URL gốc trên máy phát triển là `http://localhost:8080/api/v1`.
 
 | Phương thức và đường dẫn | Kết quả |
 | --- | --- |
 | `GET /admin/knowledge?page=1` | Danh sách mới nhất trước, 25 phiên bản mỗi trang |
-| `GET /admin/knowledge/{id}` | Xem đoạn gốc, từ khóa đã chuẩn hóa, mẫu, hạn, đường dẫn và `dau_noi_dung` |
+| `GET /admin/knowledge/{id}` | Xem đoạn gốc, từ khóa đã chuẩn hóa, mẫu, hạn, `dau_noi_dung` và khuyến nghị nội bộ `ra_soat` |
 | `POST /admin/knowledge/{id}/publish` | Duyệt đúng nháp mới nhất còn hạn. Ghi người duyệt từ phiên. Bản cũ ngừng dùng trong cùng giao dịch |
 | `GET /chat/knowledge/{ma_nguon}/{phien_ban}` | Khách đọc đúng phiên bản công khai. Nháp, hết hạn, ẩn, thu hồi hoặc thay phiên bản trả 404 |
 | `POST /admin/knowledge/{id}/revoke` | Ngừng công khai bản đang dùng. Các trích dẫn cũ phải được kiểm tra lại |

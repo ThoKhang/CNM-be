@@ -2,6 +2,9 @@
 
 namespace App\Services\Rag;
 
+use InvalidArgumentException;
+use Normalizer;
+
 /** Một chiều cao người lái. Giữ nguyên phần lẻ và nhãn khách hỏi để kiểm riêng với bảng của mẫu xe. */
 final readonly class RiderSize
 {
@@ -10,7 +13,12 @@ final readonly class RiderSize
         |(?<m>[12])(?:\s*(?:m|mét|met)\s*(?<tail>\d{1,2})|[.,](?<decimal>\d{1,2})\s*(?:mét|met|m))
     )(?![\pL\d]|[.,]\d)/iux';
 
-    private const FRAME = '~\b(?:size|co|khung|kich thuoc)\s+(ml|xxs|xs|s|m|l|xl|xxl|[3-7]\d)\b~';
+    // Chỉ nhận nhãn đứng riêng khi nó đi liền câu hỏi về độ vừa. Không lấy
+    // số hiệu của xe, như 29 trong Rockhopper Sport 29, làm cỡ khung.
+    private const FRAME = '~\b(?|(?:size|co|khung|kich thuoc)\s+(ml|xxs|xs|s|m|l|xl|xxl|[3-7]\d)|(ml|xxs|xs|s|m|l|xl|xxl)(?= (?:co )?(?:vua|phu hop|hop khong)\b))\b~';
+
+    private const DIGITS = ['khong' => 0, 'mot' => 1, 'hai' => 2, 'ba' => 3, 'bon' => 4,
+        'tu' => 4, 'nam' => 5, 'lam' => 5, 'sau' => 6, 'bay' => 7, 'tam' => 8, 'chin' => 9];
 
     private function __construct(
         public float $height,
@@ -21,6 +29,42 @@ final readonly class RiderSize
     public static function mentionsMeasurement(string $query): bool
     {
         return (bool) preg_match('/\d\s*(?:cm\b|m(?:\d|\b|ét|et))/iu', $query);
+    }
+
+    /** Dùng chung cho tra bảng cỡ và lọc SKU. Giữ dấu, dấu thập phân và M/L ở phần còn lại. */
+    public static function spokenHeight(string $query): string
+    {
+        $query = Normalizer::normalize($query);
+        if (! preg_match('/(?:\b|(?<=\d))m[eé]t/iu', $query)) {
+            return $query;
+        }
+        $digit = 'kh[oô]ng|m[oộ]t|hai|ba|b[oố]n|t[uư]|n[aă]m|l[aă]m|s[aá]u|b[aả]y|t[aá]m|ch[ií]n';
+        $prefix = '(?<![\pL\d.,+\-−–])(?:(?:m[oộ]t|1)\s*)?m[eé]t';
+        // “Tư vấn”, “từ 7 triệu” và “năm 2024” không phải hàng đơn vị của số đo.
+        $otherPhrase = 't[uư]\s+(?:v[aấ]n\b|\d)|n[aă]m\s+(?:(?:19|20)\d\d|nay)\b';
+        $pattern = '~'.$prefix.'\s+('.$digit.')(?:\s+m(?:uoi|ươi))?(?:\s+(?!'.$otherPhrase.')('.$digit.'))?\b~iu';
+        $invalid = 'Bạn ghi một chiều cao theo cm, ví dụ 165 cm nhé.';
+        $plain = LocalIndex::normalize($query);
+        if (preg_match('/\b(?:hai|ba|[2-9])\s*met (?:hai|ba|bon|nam|sau|bay|tam|chin)\b/', $plain)) {
+            throw new InvalidArgumentException($invalid);
+        }
+        $query = preg_replace_callback($pattern, static function ($parts) use ($invalid) {
+            $first = LocalIndex::normalize($parts[1]);
+            $tens = self::DIGITS[$first];
+            if ($tens < 2 || in_array($first, ['lam', 'tu'], true)) {
+                throw new InvalidArgumentException($invalid);
+            }
+            $cm = 100 + 10 * $tens + (isset($parts[2]) ? self::DIGITS[LocalIndex::normalize($parts[2])] : 0);
+
+            return "$cm cm";
+        }, $query);
+        $query = preg_replace('/\b2\s*m[eé]t\s*(\d{1,2})\b/iu', '2m$1', $query);
+        $query = preg_replace('~'.$prefix.'\s*(\d{1,2})\b~iu', '1m$1', $query);
+        if (preg_match('/\b(?:cm|1m\d{1,2})\s+(?:trieu|tr|dong|nghin|ngan(?! sach)|cu|vnd|muoi|mot|hai|ba|bon|nam(?! (?:(?:19|20)\d\d|nay))|sau|bay|tam|chin)\b/', LocalIndex::normalize($query))) {
+            throw new InvalidArgumentException($invalid);
+        }
+
+        return $query;
     }
 
     public static function extractHeight(string &$query): ?float

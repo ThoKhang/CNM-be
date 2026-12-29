@@ -1,8 +1,8 @@
-# Kiểm duyệt FAQ và hướng dẫn xe đạp · 2.1C
+# Kiểm duyệt FAQ và hướng dẫn xe đạp · 2.1C và 3.1C
 
 **Ngày đối chiếu 29/12/2026** · [Nguồn nhập](../../api/resources/rag/sources.json) · [Cách đồng bộ, duyệt và thu hồi](RAG_KNOWLEDGE_BASE.md) · [Báo cáo](RAG_KNOWLEDGE_TEST_REPORT.md)
 
-Kho có 50 FAQ và 40 bài tư vấn chung. Giữ nguyên 8 FAQ và 6 hướng dẫn gốc để bảo toàn lịch sử. Bổ sung 42 FAQ và 34 hướng dẫn. Mỗi bài hiện vừa một đoạn, gồm một câu hỏi chính và đủ nội dung để trích riêng. Quản trị viên xem toàn bộ đoạn, mã và phiên bản trước khi quyết định. Không duyệt tự động theo điểm truy hồi.
+Kho có 50 FAQ và 40 bài tư vấn chung. Mỗi bài hiện vừa một đoạn để trích riêng. Từ [3.1C](RAG_CURATION.md), cả 40 bài đều có liên kết. Sáu bài gốc có thêm nguồn và `hd-shimano-sram` chuyển từ PDF cũ trả 404 sang [mục tương thích của Shimano](https://productinfo.shimano.com/en/compatibility). Bản trước vẫn còn trong lịch sử khi nâng cấp. Quản trị viên xem nội dung từng bản trước khi quyết định.
 
 ## Kiểm tra trước khi công bố
 
@@ -59,6 +59,17 @@ Các mã dưới đây lược tiền tố `faq-`. Đối chiếu theo [các tuy
 
 Các câu cũ về giỏ, đổi giá, hủy, theo dõi, thanh toán, hoàn tiền, địa chỉ và đánh giá tiếp tục do nhóm kiểm lại trước khi duyệt. Hướng dẫn tìm dòng phí vận chuyển chỉ giải thích nơi xem phí. Số tiền, ngày giao, giao dịch của một người, tồn và giá của từng phiên bản cần tra đúng hệ thống. Chưa có căn cứ để hứa tặng quà, bảo hành, đổi trả, trả góp, COD hay giao miễn phí.
 
+## Sáu bài gốc đã gắn thêm tài liệu
+
+| Mã | Căn cứ |
+| --- | --- |
+| `hd-do-thi` | [Hybrid](https://www.rei.com/learn/expert-advice/hybrid-bikes--how-to-choose.html) và [chọn xe](https://www.rei.com/learn/expert-advice/bicycle.html) |
+| `hd-dia-hinh` | [Chọn xe địa hình](https://www.rei.com/learn/expert-advice/mountain-bike.html) |
+| `hd-duong-truong` | [Chọn road](https://www.rei.com/learn/expert-advice/how-to-choose-road-bikes.html) và [tư thế](https://www.rei.com/learn/expert-advice/bike-fit.html) |
+| `hd-gravel` | [Road và gravel](https://www.rei.com/learn/expert-advice/road-bikes-vs-gravel-bikes.html) và [đi tour](https://www.rei.com/learn/expert-advice/how-to-choose-a-bike-for-bike-touring.html) |
+| `hd-khung` | [Tư thế](https://www.rei.com/learn/expert-advice/bike-fit.html) và [sổ tay Trek](https://media.trekbikes.com/image/upload/v1777060271/TrekBicycleOwnersManual_EN-US_Rev6_Apr2026.pdf) |
+| `hd-phu-kien` | [Bơm](https://www.rei.com/learn/expert-advice/bike-pumps.html), [đèn](https://www.rei.com/learn/expert-advice/bike-lights.html), [mũ](https://www.rei.com/learn/expert-advice/bicycle-helmet.html) |
+
 ## 34 bài hướng dẫn mới
 
 Các mã bài dùng tiền tố `hd-`. Cột tài liệu dẫn tới những phần đọc tham khảo. Ví dụ phân bổ ngân sách và chọn xe theo quãng đường là gợi ý biên soạn của nhóm. Tên hãng trong một câu so sánh không khẳng định thương hiệu nào tốt hơn. Các số dùng để giải thích ký hiệu lốp hoặc minh họa nhu cầu không phải thông số của một SKU.
@@ -89,7 +100,7 @@ Các mã bài dùng tiền tố `hd-`. Cột tài liệu dẫn tới những ph�
 | `hd-giam-xoc` | MTB đuôi cứng hay hai giảm xóc? | [REI · MTB](https://www.rei.com/learn/expert-advice/mountain-bike.html) |
 | `hd-bo-truyen-dong` | Bộ truyền động xe đạp gồm những gì? | [REI · Đổi số](https://www.rei.com/learn/expert-advice/bike-gears-and-shifting.html) |
 | `hd-mot-dia` | Bộ số một đĩa và hai đĩa khác gì? | [REI · Đổi số](https://www.rei.com/learn/expert-advice/bike-gears-and-shifting.html) · [SRAM · Bộ truyền động Apex](https://www.sram.com/en/learn/apex-axs-d1-welcome-guide/dial-in-your-drivetrain) |
-| `hd-shimano-sram` | So sánh Shimano và SRAM khi chọn hoặc nâng cấp bộ số | [Shimano · Bảng tương thích](https://productinfo.shimano.com/pdfs/product/thisyear/2026-2027_Compatibility_v030_en.pdf) · [SRAM · Bộ truyền động Apex](https://www.sram.com/en/learn/apex-axs-d1-welcome-guide/dial-in-your-drivetrain) |
+| `hd-shimano-sram` | So sánh Shimano và SRAM khi chọn hoặc nâng cấp bộ số | [Shimano · Bảng tương thích](https://productinfo.shimano.com/en/compatibility) · [SRAM · Bộ truyền động Apex](https://www.sram.com/en/learn/apex-axs-d1-welcome-guide/dial-in-your-drivetrain) |
 | `hd-sang-so` | Lên dốc nên chuyển đĩa và líp thế nào? | [REI · Đổi số](https://www.rei.com/learn/expert-advice/bike-gears-and-shifting.html) |
 | `hd-banh-mtb` | Chọn bánh MTB 26, 27.5 hay 29 inch? | [REI · Bánh MTB](https://www.rei.com/learn/expert-advice/mountain-bike-wheel-size.html) · [REI · MTB](https://www.rei.com/learn/expert-advice/mountain-bike.html) · [Schwalbe · Bảng quy đổi cỡ lốp](https://www.schwalbe.com/media/32/85/58/1694006374/Schwalbe-TechInfo-2015_GB.pdf#page=5) |
 | `hd-etrto` | Đọc ký hiệu ETRTO của lốp 700C và 29 inch | [Schwalbe · Cách ghi cỡ lốp](https://www.schwalbe.com/en/technology-faq/tire-sizes/) · [Schwalbe · Bảng quy đổi cỡ lốp](https://www.schwalbe.com/media/32/85/58/1694006374/Schwalbe-TechInfo-2015_GB.pdf#page=5) · [Schwalbe · Kích thước thực](https://www.schwalbe.com/en/technology-faq/tire-dimensions/) |

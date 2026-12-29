@@ -36,6 +36,14 @@ final readonly class ShoppingNeeds
             throw new InvalidArgumentException('Bạn cần xe cho ai và loại xe nào? Mình chưa xác minh được cấu hình phù hợp cho nhu cầu này.');
         }
         $sku = $this->sku($text);
+        // Thị trường trong tài liệu tham khảo chưa xác nhận xuất xứ của từng SKU bán ra.
+        // Tách SKU trước để mã như ABC-US-M không bị coi là điều kiện thị trường.
+        if (preg_match('/\b(?:thi truong|xuat xu|nhap khau|ma hang san xuat|ban quoc te|ban noi dia|phien ban (?:nuoc|cho))\b/', $text)
+            || preg_match('/\b(?:us|usa|my|hoa ky|vn|viet nam|vietnam|uk|gb|vuong quoc anh|canada|pl|ba lan|eu|jp)\b/', $text)
+            || preg_match('/\bban (?:anh|ca|duc|phap|nhat|uc|han|thai|trung|dai loan|chau au|singapore)\b/', $text)
+            || preg_match('/\b[Bb]ản\s+(?!(?:XS|XL|XXL|ML|MTB)\b)[A-Z]{2,3}\b/u', $input)) {
+            throw new InvalidArgumentException('Mình chưa có dữ liệu thị trường của từng SKU. Bạn muốn xem các mẫu trong cửa hàng hay nhờ nhân viên xác nhận phiên bản?');
+        }
         if ($sku !== null) {
             if (preg_match('/\b(?:duoi|tren|trieu|toi da|size|khung|banh|mau|cao|so sanh|gia tu|black|red|xanh|trang|thong so|chat lieu|phu hop|thich|loai tru|tru|uu tien|re hon)\b|\d/', $text)) {
                 throw new InvalidArgumentException('Bạn muốn tra giá và tình trạng của một mã SKU hay lọc xe theo điều kiện?');

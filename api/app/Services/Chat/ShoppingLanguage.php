@@ -2,6 +2,7 @@
 
 namespace App\Services\Chat;
 
+use App\Services\Rag\RiderSize;
 use InvalidArgumentException;
 
 /** Chuẩn hóa có giới hạn. Không đoán lại tên hãng, tên xe, SKU hay con số bị gõ sai. */
@@ -52,7 +53,7 @@ final class ShoppingLanguage
         $text = preg_replace('/\b(?:cao khoang|chieu cao la|cao tam|cao co|cao la) (?=\d)/', 'cao ', $text);
         $text = preg_replace('/\b(?:toi da|khoang|tam|duoi|tren|co|gia|ngan sach)\s+\K(\d{1,3})\s*chai\b(?! nuoc)/', '$1 trieu', $text);
         $text = preg_replace('/\b(?:khong|ko) (?:can|muon) (?:gioi han|loc) gia\b/', 'bo gia', $text);
-        $text = self::spokenHeight($text);
+        $text = RiderSize::spokenHeight($text);
         $text = self::spokenBudget($text);
         $text = preg_replace('/\bcao\s+([12]\d{2})(?![.,]\d|\s*(?:tr|cu|nghin|ngan|k|vnd|dong|d\b|₫|cm|m))\b/u', 'cao $1 cm', $text);
         if (self::differentRider($text)
@@ -94,22 +95,5 @@ final class ShoppingLanguage
 
             return (string) ($number + $digit);
         }, $text);
-    }
-
-    private static function spokenHeight(string $text): string
-    {
-        $digit = 'khong|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin';
-        $pattern = '~\b(?:(?:mot|1)\s*)?met\s+('.$digit.')(?:\s+muoi)?(?:\s+('.$digit.'))?\b~';
-        $text = preg_replace_callback($pattern, static function ($parts) {
-            $tens = self::DIGITS[$parts[1]];
-            if ($tens < 2 || in_array($parts[1], ['lam', 'tu'], true)) {
-                throw new InvalidArgumentException('Bạn ghi chiều cao theo cm, ví dụ 165 cm nhé.');
-            }
-            $cm = 100 + 10 * $tens + (isset($parts[2]) ? self::DIGITS[$parts[2]] : 0);
-
-            return "$cm cm";
-        }, $text);
-
-        return preg_replace('/(?<![\w.,])(?:(?:mot|1)\s*)?met\s*(\d{1,2})\b/', '1m$1', $text);
     }
 }

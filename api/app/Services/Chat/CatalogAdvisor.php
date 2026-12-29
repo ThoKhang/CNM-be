@@ -6,6 +6,7 @@ use App\Models\DonHang;
 use App\Models\User;
 use App\Services\Orders\OrderException;
 use App\Services\Orders\OrderQueries;
+use App\Services\Rag\KnowledgeText;
 use InvalidArgumentException;
 
 final readonly class CatalogAdvisor
@@ -26,6 +27,9 @@ final readonly class CatalogAdvisor
             $previous = [];
         }
         $keep = ['bo_loc' => $previous];
+        if (KnowledgeText::asksForPersonalData($input)) {
+            return CatalogSearch::response('hoi_lai', 'Mình không thể cung cấp thông tin cá nhân của người khác. Bạn có thể xem thông tin của mình trong mục Tài khoản.') + $keep;
+        }
         if (preg_match('/\b(?:huy don|doi dia chi|hoan tien|chuyen tien|doi mat khau|dat ho|mua ho|dat don)\b/', $text)) {
             return CatalogSearch::response('huong_dan_thao_tac', 'Bạn vui lòng mở mục tài khoản hoặc đơn hàng để tự xác nhận thao tác. Chat chỉ hỗ trợ tra cứu.') + $keep;
         }

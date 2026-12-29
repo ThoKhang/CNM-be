@@ -13,8 +13,10 @@ final class CatalogRanking
     {
         $specs = (array) $sku->product->thong_so_ky_thuat;
         $scores = $reasons = $unmet = [];
+        $basis = null;
         if (isset($filters['muc_dich'])) {
             $declared = isset($specs['muc_dich']);
+            $basis = $declared ? 'san_pham' : 'danh_muc';
             $scores['muc_dich'] = $declared ? 1 : 0.8;
             $reasons[] = $declared ? 'Khớp mục đích do cửa hàng khai báo' : 'Gợi ý mục đích theo danh mục';
         }
@@ -75,6 +77,7 @@ final class CatalogRanking
 
         // Điểm thô chỉ so được trong cùng lượt. Không có tiêu chí chấm thì dùng giá và ID.
         return [
+            'can_cu_muc_dich' => $basis,
             'diem' => round(array_sum($parts), 4),
             'diem_toi_da' => array_sum(array_intersect_key(self::WEIGHTS, $parts)),
             'chi_tiet' => $parts, 'ly_do' => $reasons, 'uu_tien_chua_dat' => $unmet,

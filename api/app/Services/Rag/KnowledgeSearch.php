@@ -9,6 +9,9 @@ use InvalidArgumentException;
 
 final class KnowledgeSearch
 {
+    // Trùng từ trong thân bài chưa đủ. Cần thêm bằng chứng từ tiêu đề, từ khóa hoặc cụm liền nhau.
+    private const MIN_ARTICLE_RELEVANCE = 2.0;
+
     public function __construct(private readonly KnowledgeReader $reader) {}
 
     /** Truy hồi công khai. Phần tra SKU phải cung cấp ID mẫu trước khi tìm mô tả hoặc bảng cỡ. */
@@ -33,7 +36,7 @@ final class KnowledgeSearch
             throw new InvalidArgumentException('Câu hỏi hoặc mã sản phẩm không hợp lệ.');
         }
         $types = $productId === null ? ['faq', 'huong_dan'] : ['san_pham', 'bang_co'];
-        if ($type !== null && ! in_array($type, $types, true)) {
+        if (($type !== null && ! in_array($type, $types, true)) || KnowledgeText::asksForPersonalData($query)) {
             return [];
         }
         $question = null;
@@ -105,10 +108,15 @@ final class KnowledgeSearch
                 }
             }
             if ($cosine > 0 && is_finite($cosine)) {
-                $scores[$chunk->id] = $cosine;
                 if ($article) {
                     $relevance[$chunk->id] = $article->relevance($chunk->van_ban_tim, $chunk->noi_dung, $terms, $overlap);
+                    // Cụm tra cứu ngắn, nguyên văn ("đường nhựa", "gravel") có thể chỉ nằm trong thân bài.
+                    $exactPhrase = count($terms) <= 2 && str_contains(' '.$chunk->van_ban_tim.' ', ' '.$text.' ');
+                    if (! $exactPhrase && $relevance[$chunk->id] < self::MIN_ARTICLE_RELEVANCE) {
+                        continue;
+                    }
                 }
+                $scores[$chunk->id] = $cosine;
             }
         }
         $lexical = array_flip(array_keys($scores));

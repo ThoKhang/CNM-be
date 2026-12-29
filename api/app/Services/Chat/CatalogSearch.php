@@ -14,13 +14,6 @@ use InvalidArgumentException;
 
 final readonly class CatalogSearch
 {
-    /** Chỉ dùng cho sản phẩm chưa khai báo mục đích trong thông số. */
-    private const PURPOSES = [
-        'di_hoc' => ['do-thi'], 'di_lam' => ['do-thi'], 'duong_mon' => ['dia-hinh'],
-        'di_tour' => ['gravel'], 'toc_do' => ['duong-truong'],
-        'the_thao' => ['duong-truong', 'dia-hinh', 'gravel', 'do-thi'],
-    ];
-
     public function __construct(private ProductCatalog $catalog, private KnowledgeReader $reader) {}
 
     /** Dùng lại hợp đồng danh mục, mọi điều kiện bán nằm trên cùng một bản ghi biến thể. */
@@ -78,10 +71,7 @@ final readonly class CatalogSearch
             }
             $purposes = $filters['muc_dich'] ?? [];
             foreach ($purposes as $purpose) {
-                $groups = self::PURPOSES[$purpose];
-                if (in_array('di_tour', $purposes, true) && in_array($purpose, ['di_hoc', 'di_lam'], true)) {
-                    $groups[] = 'gravel';
-                }
+                $groups = CatalogPurpose::groups($purpose, $purposes);
                 $product->where(function (Builder $match) use ($purpose, $groups) {
                     $match->whereJsonContains('thong_so_ky_thuat->muc_dich', $purpose)
                         ->orWhere(fn (Builder $fallback) => $fallback->whereNull('thong_so_ky_thuat->muc_dich')
@@ -116,7 +106,7 @@ final readonly class CatalogSearch
         $ordered->orderBy('gia_ban', $towardLimit ? 'desc' : 'asc')->orderBy('ma_bien_the');
         foreach ($ordered->lazy(150) as $variant) {
             $id = $variant->ma_san_pham;
-            if (! $variant->product) {
+            if (! $variant->product || ! CatalogPurpose::matches($variant->product->thong_so_ky_thuat, $filters['muc_dich'] ?? [])) {
                 continue;
             }
             // Đây là điểm tối đa nếu khung hợp lệ. Bỏ qua lần đọc bảng cỡ
@@ -156,7 +146,8 @@ final readonly class CatalogSearch
                 ->whereKey(array_column($picked, 'sku'))->sharedLock()->get()->keyBy('ma_bien_the');
             foreach ($picked as $productId => $selection) {
                 $sku = $live->get($selection['sku']);
-                if (! $sku?->product || (string) $productId !== (string) $sku->ma_san_pham) {
+                if (! $sku?->product || (string) $productId !== (string) $sku->ma_san_pham
+                    || ! CatalogPurpose::matches($sku->product->thong_so_ky_thuat, $filters['muc_dich'] ?? [])) {
                     continue;
                 }
                 $card = $this->card($sku, $showroom);
@@ -221,6 +212,9 @@ final readonly class CatalogSearch
         }
         $purposes = $filters['muc_dich'] ?? [];
         if (in_array('di_tour', $purposes, true) && array_intersect($purposes, ['di_hoc', 'di_lam'])) {
+            if (array_any($cards, fn ($card) => $card['xep_hang']['can_cu_muc_dich'] === 'danh_muc')) {
+                $message .= ' Mẫu chỉ gợi ý theo danh mục vẫn cần xác nhận có đáp ứng cả hai nhu cầu.';
+            }
             $message .= ' Với nhu cầu đi lại và đi phượt, bạn cho biết thêm mặt đường và quãng đường để kiểm tra kỹ hơn nhé.';
         }
         if ($height !== null) {
@@ -238,7 +232,8 @@ final readonly class CatalogSearch
 
     private static function hasFrame(array $ranges, ?string $frame): bool
     {
-        return array_any($ranges, fn ($range) => str_replace('/', '', $range['khung']) === str_replace('/', '', (string) $frame));
+        // SourceLibrary chỉ chấp nhận nhãn thực của SKU. Không xóa dấu "/" ở cỡ số.
+        return array_any($ranges, fn ($range) => $range['khung'] === $frame);
     }
 
     private static function rankable(Builder $query, array $filters): Builder

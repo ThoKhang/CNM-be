@@ -1,4 +1,6 @@
-# Giai đoạn 3, 3.1A và 3.1B · Tư vấn theo danh mục VELO7
+# Giai đoạn 3 đến 3.1E · Tư vấn theo danh mục VELO7
+
+[3.1E](CHAT_RETRIEVAL_31E.md) dùng chung cách đọc chiều cao cho bộ lọc và tra bảng. “Cao mét bảy tư vấn xe đi học” giữ 170 cm, “cao mét bảy tư đi học” là 174 cm. Trường hợp nhiều chiều cao phải hỏi lại. Chỉ tra được cỡ khi bảng tương ứng đủ điều kiện đọc.
 
 Ngày 29/12/2026 · Trần Văn Thọ Khang · [Hợp đồng API](CHAT_API_DOCUMENTATION.md) · [Kiểm thử](../../api/tests/Feature/ShoppingAdviceTest.php) · [Kho tri thức](RAG_KNOWLEDGE_BASE.md)
 
@@ -45,6 +47,10 @@ Nếu chưa có bản nháp, làm theo [quy trình nhập và duyệt](RAG_KNOWL
 ### Mục đích và giới hạn
 
 Ưu tiên danh sách mã `thong_so_ky_thuat.muc_dich` trên sản phẩm. Khi thiếu trường này, dùng quy ước tạm theo danh mục bên dưới. Nhiều mục đích được kiểm đồng thời. Các quy ước cần Huỳnh và Đức Huy xác nhận trước khi dùng để tư vấn chính thức.
+
+Ở [3.1C](RAG_CURATION.md), `xep_hang.can_cu_muc_dich` trả `san_pham` khi khớp khai báo, `danh_muc` khi suy từ nhóm và `null` khi không hỏi mục đích. Cả 24 mẫu thật của bộ dữ liệu đang dùng nhóm. Không coi điểm suy từ danh mục là xác nhận xe phù hợp cả đi học lẫn đi tour. Hỏi thêm mặt đường và quãng đường. Muốn khai báo, dùng mảng mã riêng biệt, ví dụ `"muc_dich":["di_hoc","di_lam"]` khi đã có căn cứ. Trường có mặt nhưng rỗng, null, chuỗi đơn, lồng mảng, trùng hoặc lạ sẽ loại mẫu khỏi truy vấn có mục đích. Tra SKU không cần mục đích vẫn dùng được.
+
+Thông tin thị trường trong hồ sơ hãng là của cấu hình tham khảo. Luồng mua xe hỏi lại nếu phát hiện điều kiện thị trường chưa được xác nhận theo SKU, kể cả khi trùng với thị trường tham khảo. Ví dụ “Giant Escape 3 bản Anh cao 170 cm” hoặc “Giant Escape 3 UK” phải trả `hoi_lai`, giữ bộ lọc trước. “Anh cao 170 cm, muốn mua Giant Escape 3” vẫn được lọc bình thường. Mã khung khách gõ ML tìm cả ML và M/L. Khi kiểm bảng cỡ phải khớp nguyên nhãn của SKU. Không bỏ dấu phân cách tùy ý trong cỡ số.
 
 | Điều khách nói | Mã | Danh mục dự phòng |
 | --- | --- | --- |

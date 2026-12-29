@@ -19,6 +19,8 @@ final readonly class CatalogVocabulary
         $text = preg_replace('/\bđen\b/u', 'black', $text);
         $text = preg_replace('/\bđèn\b/u', 'lamp', $text);
         $text = preg_replace('/\bđỏ\b/u', 'red', $text);
+        // Đại từ chỉ lại lựa chọn trước, tránh đọc “khung đó” thành màu đỏ.
+        $text = preg_replace('/\bđó\b/u', 'ay', $text);
         $text = preg_replace('/\bmẫu\b/u', 'model', $text);
         $text = preg_replace('/\bnhóm\b/u', 'group', $text);
         $text = preg_replace('/\bđúng\b/u', 'exact', $text);
