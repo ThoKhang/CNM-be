@@ -38,6 +38,11 @@ class StripeGiaLap implements CongStripe
 
     private int $dem = 0;
 
+    public function daCauHinh(): bool
+    {
+        return true;
+    }
+
     public function taoPhien(array $thamSo, string $khoaChongLap): array
     {
         $this->truocKhiGoi();

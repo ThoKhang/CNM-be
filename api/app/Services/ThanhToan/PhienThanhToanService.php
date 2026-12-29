@@ -110,6 +110,11 @@ class PhienThanhToanService
             throw new LoiThanhToan(409, 'HAN_QUA_GAN', 'Thời gian giữ hàng còn quá ngắn để mở phiên Stripe mới. Hãy hủy đơn và đặt lại.');
         }
 
+        // Chưa gửi yêu cầu nào. Đừng tạo lần thu khiến hủy đơn phải chờ đối soát.
+        if (! $this->stripe->daCauHinh()) {
+            throw new LoiThanhToan(503, 'STRIPE_CHUA_SAN_SANG', 'Thanh toán qua Stripe tạm thời chưa sẵn sàng. Vui lòng thử lại sau.');
+        }
+
         $tt = ThanhToan::query()->create([
             'ma_don_hang' => $don->ma_don_hang,
             'so_tien' => $don->tong_tien,

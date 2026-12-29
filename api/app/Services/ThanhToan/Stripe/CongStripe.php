@@ -11,6 +11,9 @@ namespace App\Services\ThanhToan\Stripe;
  */
 interface CongStripe
 {
+    /** Chỉ kiểm tra cấu hình cục bộ, không gọi mạng khi đang khóa đơn. */
+    public function daCauHinh(): bool;
+
     /** POST /v1/checkout/sessions với Idempotency-Key. */
     public function taoPhien(array $thamSo, string $khoaChongLap): array;
 

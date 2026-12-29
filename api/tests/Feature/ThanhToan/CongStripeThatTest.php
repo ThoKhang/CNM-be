@@ -57,6 +57,25 @@ class CongStripeThatTest extends ThanhToanTestCase
         $this->stripeTraVe($http, $loi)->taoPhien([], 'phien-thanh-toan-1');
     }
 
+    public function test_cau_hinh_stripe_loi_khong_giu_khoa_va_khong_bo_qua_kiem_tra_chu_don(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        $khoa = 'tra-sau-cau-hinh';
+        $this->app->instance(CongStripe::class, new CongStripeThat('   '));
+        $this->moPhien($this->taoNguoiDung(), $don, $khoa)->assertNotFound();
+        $this->moPhien($chu, $this->taoDon($chu, han: '-10 seconds'), $khoa)
+            ->assertConflict()->assertJsonPath('code', 'DON_HET_HAN');
+        $this->moPhien($chu, $don, $khoa)->assertStatus(503)->assertJsonPath('code', 'STRIPE_CHUA_SAN_SANG');
+        $this->assertDatabaseMissing('thanh_toan', ['khoa_yeu_cau' => $khoa]);
+
+        $this->app->instance(CongStripe::class, $this->stripe);
+        $this->moPhien($chu, $don, $khoa)->assertCreated();
+        $this->moPhien($chu, $don, $khoa)->assertOk();
+        $this->assertSame(1, $this->stripe->soLanTaoPhienThat);
+        $this->assertSame(1, ThanhToan::query()->where('ma_don_hang', $don->getKey())->count());
+    }
+
     public function test_hai_tab_trung_khoa_dang_xu_ly_khong_lam_hong_lan_thu(): void
     {
         $chu = $this->taoNguoiDung();

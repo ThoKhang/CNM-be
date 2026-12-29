@@ -3,7 +3,6 @@
 namespace App\Services\ThanhToan\Stripe;
 
 use Closure;
-use RuntimeException;
 use Stripe\Exception\ApiConnectionException;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\RateLimitException;
@@ -15,6 +14,11 @@ class CongStripeThat implements CongStripe
     private ?StripeClient $client = null;
 
     public function __construct(private readonly ?string $secret) {}
+
+    public function daCauHinh(): bool
+    {
+        return ! empty($this->secret) && ! preg_match('/\s/', $this->secret);
+    }
 
     public function taoPhien(array $thamSo, string $khoaChongLap): array
     {
@@ -69,8 +73,9 @@ class CongStripeThat implements CongStripe
 
     private function client(): StripeClient
     {
-        if (! $this->secret) {
-            throw new RuntimeException('Chưa cấu hình STRIPE_SECRET.');
+        if (! $this->daCauHinh()) {
+            // Lần trước có thể đã tới Stripe. Thiếu khóa để tra cứu không chứng minh giao dịch thất bại.
+            throw new LoiKetNoiStripe('Chưa có cấu hình Stripe hợp lệ để đối soát.');
         }
 
         return $this->client ??= new StripeClient([

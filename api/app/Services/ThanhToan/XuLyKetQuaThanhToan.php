@@ -77,6 +77,12 @@ class XuLyKetQuaThanhToan
                 $tt->thong_bao_loi = 'Stripe báo thanh toán không thành công.';
             } elseif ($dich === ThanhToan::HET_HAN) {
                 $tt->thong_bao_loi = null;
+                // Sau khi mất phản hồi, chỉ gỡ chặn khi chính phiên đó đã hết hạn và chưa thu tiền.
+                if ($tt->trang_thai_doi_soat === 'chua_ro' && ($phien['payment_status'] ?? null) === 'unpaid'
+                    && $tt->ma_phien_stripe !== null && $tt->ma_phien_stripe === ($phien['id'] ?? null)) {
+                    $tt->trang_thai_doi_soat = 'khop';
+                    $tt->ngay_doi_soat = now();
+                }
             }
 
             $tt->save();
