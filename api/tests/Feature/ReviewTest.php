@@ -6,7 +6,6 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\DonHang;
 use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -42,10 +41,9 @@ class ReviewTest extends TestCase
             ]);
         }
 
-        $variant = ProductVariant::create([
-            'ma_san_pham' => $product->getKey(),
+        $variant = $product->variants()->create([
             'ma_sku' => 'SKU-'.Str::upper(Str::random(8)),
-            'mau_sac' => 'Đen',
+            'mau_sac' => 'Đen '.Str::random(4),
             'kich_thuoc_khung' => 'M',
             'kich_thuoc_banh' => '700c',
             'gia_ban' => 5000000,
@@ -55,14 +53,18 @@ class ReviewTest extends TestCase
         $orderId = DB::table('don_hang')->insertGetId([
             'ma_hien_thi_don_hang' => 'DH-'.Str::upper(Str::random(8)),
             'ma_nguoi_dung' => $user->getKey(),
+            'khoa_yeu_cau_dat_hang' => 'req-'.Str::uuid(),
             'ten_nguoi_nhan' => $user->ho_ten,
-            'sdt_nguoi_nhan' => '0912345678',
-            'dia_chi_giao_hang_snapshot' => '123 Đường Test, TP.HCM',
+            'so_dien_thoai_nhan' => '0912345678',
+            'dia_chi_giao_hang' => '123 Đường Test, TP.HCM',
             'tam_tinh' => 5000000,
             'phi_van_chuyen' => 0,
             'tong_tien' => 5000000,
             'trang_thai_don_hang' => $orderStatus,
             'ngay_dat' => now(),
+            'han_thanh_toan' => now()->addHour(),
+            'ngay_xac_nhan' => now(),
+            'ngay_giao_hang' => $orderStatus === DonHang::DA_GIAO ? now() : null,
             'ngay_cap_nhat' => now(),
         ]);
 
