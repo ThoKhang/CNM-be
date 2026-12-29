@@ -130,6 +130,7 @@ docker compose exec api php artisan test tests/Feature/ThanhToan
 
 ## 8. Giới hạn hiện tại
 
-- Chưa chạy với tài khoản Stripe sandbox thật. Cần khóa `sk_test_` và Stripe CLI để có bằng chứng Checkout VND.
-- `DonHang` và `DonHangThanhToanMacDinh` là bản tối thiểu cho tới khi có module đơn của CH. Middleware `quan_tri` sẽ thay bằng cơ chế quyền chung của MH nếu có.
-- Docker chưa có tiến trình scheduler riêng. Webhook vẫn được xử lý ngay sau phản hồi, còn phục hồi tự động cần `schedule:work` hoặc cron.
+- Đã chạy Checkout VND, webhook và hoàn tiền trên Stripe Sandbox ngày 27/12 và 29/12. Bằng chứng ở [phiếu Lê Duy Quốc](bao-cao/le-duy-quoc.md#bao-cao).
+- Ca tiền đến sau khi hủy trên Sandbox phải đặt tay lần thu về `het_han` trước khi hủy, vì luồng hủy bình thường đã đóng phiên trên Stripe.
+- `thuc_thu` trong `GET /admin/payments/summary` trừ cả khoản hoàn của tiền không chốt, trong khi `tong_thu` không gồm khoản đó (nằm ở `thu_chua_chot`). Kỳ có tiền đến muộn đã hoàn sẽ thấp hơn thực tế đúng bằng khoản hoàn. Chờ thống nhất với Huỳnh trước khi đổi công thức.
+- `compose.yaml` đã có dịch vụ `scheduler` chạy `thanh-toan:quet` mỗi phút. Khi không dùng Compose cần `schedule:work` hoặc cron.
