@@ -7,6 +7,7 @@ use App\Models\ThanhToan;
 use App\Services\ThanhToan\Stripe\CongStripe;
 use App\Services\ThanhToan\Stripe\LoiKetNoiStripe;
 use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Đối soát DB với Stripe theo mã thật (BE-DQ-3, A11-06) và hợp đồng CH → DQ doiSoatTruocHuy.
@@ -33,7 +34,11 @@ class DoiSoatService
         try {
             $phien = $this->stripe->layPhien($tt->ma_phien_stripe);
         } catch (LoiKetNoiStripe) {
-            ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update(['trang_thai_doi_soat' => 'chua_ro', 'ngay_doi_soat' => now()]);
+            // Giữ dấu lech đã xác định: ghi đè thành chua_ro sẽ làm mất khoản thu cần hoàn khỏi danh sách.
+            ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update([
+                'trang_thai_doi_soat' => DB::raw("CASE WHEN trang_thai_doi_soat = 'lech' THEN 'lech' ELSE 'chua_ro' END"),
+                'ngay_doi_soat' => now(),
+            ]);
 
             return ['truoc' => $truoc, 'stripe' => null, 'sau' => $this->anh($tt->refresh()), 'ket_qua' => 'chua_ro'];
         }
