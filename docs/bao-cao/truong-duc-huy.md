@@ -7,24 +7,57 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **29/12** · Đã có dữ liệu ảnh, seeder và API ảnh. Còn thiếu ánh xạ theo SKU, API quản lý tồn và ghép sổ kho. |
+| Trạng thái | **[Sau BE #44](#hien-tai) · 29/12/2026** · Sổ kho đã được #42 sử dụng. API ảnh đã có, còn thiếu API quản trị tồn và ánh xạ ảnh theo SKU. |
 | Người duyệt đề xuất | Trần Công Huy (CH) |
 | Tên dùng trên nhánh | `duchuy` |
 | Nhánh BE mẫu | `featurebe/duchuy-sokho` |
 | Commit và tiêu đề PR mẫu | `featurebe/duchuy-sokho: Đối chiếu sổ kho khi giữ và trả hàng lặp` |
 | Giờ dự kiến | 17 giờ BE ở mức cơ sở, tổng hai repo 35–46 giờ |
-| Phối hợp trong buổi tới | Giao hai SKU khác màu cho Huỳnh và Khang. Cùng Công Huy thống nhất một nơi ghi sổ kho và thử mua, hủy lặp. |
+| Phối hợp trong buổi tới | Chốt hợp đồng nhập và điều chỉnh với FE, kiểm số tồn cùng Công Huy, bàn giao nguồn cỡ cho Khang. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
-
-## Cập nhật ngày 29/12/2026
-
 <a id="ra-soat-2912"></a>
+
+## Sau khi ghép BE #44 · 29/12/2026
+
+**Bản develop** · FE [2c1e769](https://github.com/ThoKhang/CNM/commit/2c1e769) · BE [96a3c46](https://github.com/ThoKhang/CNM-be/commit/96a3c46) · [Sáu mã việc](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Nhật ký](#bao-cao)
+
+| Đã xong chức năng chính | Còn một phần hoặc chờ kiểm chứng | Chưa có bản tích hợp hoặc bằng chứng |
+|---|---|---|
+| `BE-DH-1`, `BE-DH-2`, `BE-DH-5`, `BE-DH-6` | `BE-DH-3` | `BE-DH-4` |
+
+**Đã làm và kiểm chứng.** Đã có mẫu xe, biến thể, CRUD, API ảnh và dịch vụ ghi sổ. [OrderInventory](../../api/app/Services/Orders/OrderInventory.php) đã gọi `ghiBienDong`. Có 39/39 ca InventoryMovementService và ca hai khách tranh chiếc cuối đạt. GD đã có ở máy phát triển.
+
+**Lỗi và phần chưa hoàn thành.** Trên bộ dữ liệu đã kiểm có 184 ảnh cho 41 sản phẩm, 0 ảnh gắn biến thể. Đây là thiếu dữ liệu theo màu. Chưa thấy các route quản trị tồn theo [hợp đồng](../08-hop-dong-api.md#L33). Có 5 mô hình 3D minh họa. Kho RAG báo thiếu khung 50 của Trek Domane AL 2 Gen 4.
+
+### Việc cần làm tiếp
+
+1. **30/12 · Hoàn thiện kho.** Trong [api.php](../../api/routes/api.php) bổ sung dưới nhóm quản trị `GET /admin/inventory`, `GET /admin/inventory/{id}/history` và `POST /admin/inventory/{id}/movements` theo hợp đồng. Giữ tiền tố `/api/v1`. Lọc SKU, phân trang, kiểm quyền, loại biến động, số thay đổi và lý do.
+2. Trong một giao dịch, khóa SKU, đọc tồn trước, tính tồn sau và chặn âm. Ghi thay đổi số lượng và gọi [InventoryMovementService.php](../../api/app/Services/Inventory/InventoryMovementService.php) một lần. Nếu ghi lịch sử lỗi, hoàn tác cả hai. Giữ và trả theo đơn do Công Huy kích hoạt. Không mở hai thao tác này để admin tùy ý gọi.
+3. **31/12 · Ảnh.** Đối chiếu SKU và ảnh theo màu có căn cứ. Qua [ProductImageController.php](../../api/app/Http/Controllers/Admin/ProductImageController.php) kiểm biến thể thuộc đúng sản phẩm, ảnh chung vẫn dùng khi chưa có ảnh màu. Thêm ca gắn SKU của mẫu khác phải bị từ chối. Thử nạp lại không làm mất ánh xạ đã xác minh.
+4. **Trước 04/01 · Tri thức.** Đối chiếu SKU cỡ 50 với đúng đời và thị trường, chuyển nguồn hoặc kết luận chưa đủ căn cứ cho Khang. Cùng Châu giữ riêng bộ B04, không đưa đáp án vào dữ liệu huấn luyện hay bộ phát triển.
+
+### Kiểm tra trước khi báo hoàn thành
+
+211/211 ca của các lớp kiểm thử bên dưới đạt trên MySQL thử. Chạy từ `CNM-be` với Docker. Lệnh dùng MySQL thử riêng.
+
+```powershell
+docker compose -p phieudh44 -f compose.cart-test.yaml run --rm -T --build api php artisan test --filter="AdminProduct|ProductImageSeederTest|InventoryMovementServiceTest|CheckoutConcurrencyTest|CheckoutOrderTest"
+docker compose -p phieudh44 -f compose.cart-test.yaml down
+```
+
+**Điều kiện đạt.** Bổ sung test HTTP cho ba route mới, gồm khách bị chặn, nhập hợp lệ, tồn âm, ghi sổ lỗi và tranh chấp. Đối chiếu tồn thật, lịch sử, ảnh và biến thể sau khi tải lại.
+
+Ghi kết quả thực tế vào [nhật ký](#bao-cao) kèm hai mã commit và bằng chứng đã che dữ liệu. Gửi bản thảo cho Châu ngày 31/12, hoàn tất tự kiểm trước 05/01/2027, duyệt chéo 06/01 và chốt nội bộ 07/01.
+
+> **Lịch sử trước BE #44.** Các nhận xét và việc dự kiến trong những lần rà soát bên dưới phản ánh phiên bản khi đó. Dùng [mục hiện tại](#hien-tai) và [sáu mã việc đã cập nhật](#pham-vi) để giao việc tiếp.
+
+## Lịch sử rà soát ngày 29/12/2026 trước BE #44
 
 [Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao) · [Cách chạy lại](../04-phan-cong.md#chay-lai)
 
-**Việc tiếp theo** · Gắn ảnh đã xác minh vào SKU, giao API kho và thống nhất sổ với Công Huy. **Mốc phối hợp dự kiến** · 30/12 · ảnh và kho.
+**Việc dự kiến ở mốc cũ** · Gắn ảnh đã xác minh vào SKU, giao API kho và thống nhất sổ với Công Huy. **Mốc phối hợp dự kiến** · 30/12 · ảnh và kho.
 
 | Phần rà soát | Kết quả |
 | --- | --- |
@@ -246,14 +279,14 @@ NH cung cấp hãng và danh mục, CH cung cấp FK đơn và transaction đặ
 
 ## Việc phải giao tại BE
 
-Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 29/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
+Ngày cạnh mã là lịch gốc. Phần in đậm ghi kết quả rà soát sau [BE #44](#hien-tai). Mỗi thành viên tự đánh dấu khi đủ minh chứng.
 
-- [x] **BE-DH-1 · 21–23/12** — **Đã có dữ liệu sản phẩm và SKU.** Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
-- [ ] **BE-DH-2 · 24–25/12** — **Đã có CRUD, cần đối chiếu đồng bộ biến thể.** CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
-- [ ] **BE-DH-3 · 26–28/12** — **Có API và ảnh chung, chưa gắn SKU.** Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
-- [ ] **BE-DH-4 · 29/12** — **Thiếu API kho và lịch sử quản trị.** API kho, lọc, nhập và điều chỉnh có lý do. Khóa dòng, ghi biến động không âm, kiểm dấu thay đổi và số sau. Cấm ghi tồn qua endpoint chỉnh SKU.
-- [ ] **BE-DH-5 · 30/12** — **Đã thử mua hủy tuần tự, còn tranh SKU cuối.** Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
-- [ ] **BE-DH-6 · 24–25/12** — **Đã có ghiBienDong, chờ thay chỗ ghi riêng trong đơn.** Cung cấp hàm ghiBienDong dùng chung transaction với bên gọi, kiểm loại, dấu và số trước/sau. Với giữ/trả do CH thực hiện chỉ ghi sổ một lần. Riêng nhập và điều chỉnh do DH quản lý cả thay đổi số lượng lẫn lịch sử.
+- [x] **BE-DH-1 · 21–23/12** — **Đã ánh xạ mẫu xe, SKU, thông số.** Ánh xạ san_pham, bien_the_san_pham và hinh_anh_san_pham. Viết migration thêm cờ nổi bật, kiểm cột JSON chứa thông số. Seed mẫu 11, hai SKU 101 và 102, mẫu khác và phụ kiện. API chi tiết và liên quan.
+- [ ] **BE-DH-2 · 24–25/12** — **Đã có CRUD và kiểm thử biến thể.** CRUD mẫu và biến thể, kiểm mã SKU và tổ hợp duy nhất, giá, kích thước và quan hệ. Tắt bán khi đã có lịch sử. Kiểm quan hệ lich_su_ton_kho với đơn và giao hàm ghi sổ cho CH.
+- [ ] **BE-DH-3 · 26–28/12** — **Đã có API ảnh, chưa ánh xạ theo SKU trong bộ đang dùng.** Xác thực loại, kích thước ảnh, đường dẫn do server cấp, FK kép, ràng buộc ảnh chính theo mẫu và theo SKU. Kiểm lại chọn cấu hình cho trang khách. Báo TK khi thay thông số.
+- [ ] **BE-DH-4 · 29/12** — **Chưa có ba API quản trị kho.** API kho, lọc, nhập và điều chỉnh có lý do. Khóa dòng, ghi biến động không âm, kiểm dấu thay đổi và số sau. Cấm ghi tồn qua endpoint chỉnh SKU.
+- [ ] **BE-DH-5 · 30/12** — **Đã thử cạnh tranh tự động, cần đối chiếu ở UI.** Cung cấp SKU thử và đối chiếu sổ kho khi CH kiểm tra hai giao dịch đồng thời. Đảm bảo rollback khi một dòng khác thiếu hàng. Đối chiếu số dư qua lịch sử.
+- [ ] **BE-DH-6 · 24–25/12** — **Đã ghép dịch vụ ghi sổ với đơn hàng.** Cung cấp hàm ghiBienDong dùng chung transaction với bên gọi, kiểm loại, dấu và số trước/sau. Với giữ/trả do CH thực hiện chỉ ghi sổ một lần. Riêng nhập và điều chỉnh do DH quản lý cả thay đổi số lượng lẫn lịch sử.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -286,7 +319,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trương Đức Huy
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Đọc báo cáo ngày 29/12.** Xem [kết quả và hướng dẫn hiện tại](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và PR sau khi hoàn thành.
+**Kết quả hiện tại** · [Xem hướng dẫn sau BE #44](#hien-tai). Dòng rà soát tích hợp do người kiểm tra ghi, thành viên tự bổ sung kết quả và PR khi hoàn thành.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -307,6 +340,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 27/12/2026 · BE-DH-3 | A08-01–06 · phần 5/5 | [Tự kiểm qua HTTP và MySQL](#dh-a08-5) | `featurebe/duchuy-hinhanh` đến `c8d9d4e` và test mới cục bộ | Chờ FE-DH-3 | 527/527 ca, Pint đạt | Bàn giao hợp đồng ảnh cho FE và đối chiếu nguồn tư vấn với Khang. |
 | 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#moc-2812) | BE-DH-3, 6 · A08, H03 | Đối chiếu sau BE #28 với FE #22. Xác nhận lỗi GD phụ thuộc image, API ảnh đã hoạt động trên bản dựng mới. | [#28](https://github.com/ThoKhang/CNM-be/pull/28) · `78d43c4` | FE `cdebafb` + sửa cục bộ | [Quản lý ảnh](../../api/app/Services/AdminProductImageService.php) qua 45 ca. Còn tích hợp sổ kho với đơn. | 29–30/12 bàn giao kho và kiểm hoàn tác. |
 | 29/12/2026 · **Kiểm tra chung** | BE-DH-1 đến BE-DH-6 · rà soát | [ProductImageController.php](../../api/app/Http/Controllers/Admin/ProductImageController.php) · Đã có dữ liệu ảnh, seeder và API ảnh. Còn thiếu ánh xạ theo SKU, API quản lý tồn và ghép sổ kho. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Gắn ảnh đã xác minh vào SKU, giao API kho và thống nhất sổ với Công Huy. 30/12 · ảnh và kho |
+| 29/12/2026 · **Rà soát sau BE #44** | BE-DH-1 đến BE-DH-6 | Sổ kho đã được #42 sử dụng. API ảnh đã có, còn thiếu API quản trị tồn và ánh xạ ảnh theo SKU. | [96a3c46](https://github.com/ThoKhang/CNM-be/commit/96a3c46) | [2c1e769](https://github.com/ThoKhang/CNM/commit/2c1e769) | 211/211 ca của các lớp kiểm thử bên dưới đạt trên MySQL thử. [Chi tiết và cách kiểm](#hien-tai) | Chốt hợp đồng nhập và điều chỉnh với FE, kiểm số tồn cùng Công Huy, bàn giao nguồn cỡ cho Khang. |
 
 <a id="dh-a08-5"></a>
 

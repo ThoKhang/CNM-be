@@ -7,20 +7,53 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **29/12 · BE #38 đã merge.** API hồ sơ và ảnh hoạt động. Còn kiểm tra đồng thời địa chỉ, API đánh giá theo dòng đơn, lịch sử gửi và minh chứng tám thư. |
+| Trạng thái | **[Sau BE #44](#hien-tai) · 29/12/2026** · Đã có hồ sơ và địa chỉ. Còn API đánh giá, lịch sử thư quản trị và đối chiếu tám loại thư. |
 | Người duyệt đề xuất | Phạm Minh Huy (MH) |
 | Tên dùng trên nhánh | `ngocchau` |
 | Nhánh BE mẫu | `featurebe/ngocchau-guimail` |
 | Commit và tiêu đề PR mẫu | `featurebe/ngocchau-guimail: Ghép bộ gửi một lượt và ghi lịch sử email` |
 | Giờ dự kiến | 17 giờ BE ở mức cơ sở, tổng hai repo 35–46 giờ |
-| Phối hợp trong buổi tới | Châu bàn giao hợp đồng hồ sơ cho FE, lấy ID dòng đơn từ Công Huy và đối chiếu lịch sử thư với Minh Huy, Quốc và Khang. |
+| Phối hợp trong buổi tới | Châu phụ trách đánh giá và kết quả gửi thư thực tế, gồm thư thu và hoàn. Minh Huy hỗ trợ Mailtrap, Quốc xử lý Stripe, Công Huy cung cấp sự kiện đơn. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
-
-## Cập nhật sau khi merge ngày 29/12/2026
-
 <a id="ra-soat-2912"></a>
+
+## Sau khi ghép BE #44 · 29/12/2026
+
+**Bản develop** · FE [2c1e769](https://github.com/ThoKhang/CNM/commit/2c1e769) · BE [96a3c46](https://github.com/ThoKhang/CNM-be/commit/96a3c46) · [Sáu mã việc](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Nhật ký](#bao-cao)
+
+| Đã xong chức năng chính | Còn một phần hoặc chờ kiểm chứng | Chưa có bản tích hợp hoặc bằng chứng |
+|---|---|---|
+| `BE-NC-2` | `BE-NC-1`, `BE-NC-5`, `BE-NC-6` | `BE-NC-3`, `BE-NC-4` |
+
+**Đã làm và kiểm chứng.** Đã có API địa chỉ, hồ sơ, tải và đọc ảnh. ProfileTest đạt 4/4 và DiaChiTest đạt 7/7. Khi khách xóa số, API đã trả `null`. Hạ tầng gửi đã lưu sự kiện và lịch sử từng lần. Có thư đặt lại được xác nhận qua SMTP cục bộ.
+
+**Lỗi và phần chưa hoàn thành.** Lỗi số quay lại đã xác định ở dữ liệu FE gửi lần kế tiếp. Chưa thấy API đánh giá và nhật ký thư quản trị trong [api.php](../../api/routes/api.php). Chưa có đủ bằng chứng tám thư đến hộp thử. Cần thử hai yêu cầu thay địa chỉ mặc định đồng thời.
+
+### Việc cần làm tiếp
+
+1. **30/12 · Hồ sơ.** Thêm ca cho [ProfileTest.php](../../api/tests/Feature/ProfileTest.php). Ghi số, gửi `null`, chỉ cập nhật tên rồi đọc lại `/me`. Với [DiaChiService.php](../../api/app/Services/DiaChiService.php), thử hai kết nối chọn mặc định cùng lúc và tài khoản B sửa địa chỉ A. Kiểm duy nhất một địa chỉ mặc định khi còn địa chỉ, không lộ dữ liệu chủ khác.
+2. **30–31/12 · Đánh giá.** Theo [hợp đồng](../08-hop-dong-api.md#L40), triển khai `POST /reviews`, `GET /me/reviews`, `GET /products/{slug}/reviews` và danh sách, chi tiết `/admin/reviews`. Lấy chủ và sản phẩm từ dòng đơn đã giao. Kiểm sao nguyên từ 1 đến 5 và xử lý hai POST trùng bằng [khóa duy nhất sẵn có](../../database/mysql/01-shop.sql#L305). Trả lỗi nghiệp vụ rõ ràng khi trùng.
+3. **Đến 02/01 · Lịch sử thư.** Bổ sung `GET /admin/mail-logs` và chi tiết theo ID, chỉ cho quản trị. Ghép `su_kien_gui_mail` với `lich_su_gui_mail` theo mã sự kiện và lần thử. Phân biệt chưa xử lý, đang thử lại, thành công, dừng và cần kiểm tra. Không trả mã xác thực, nội dung nhạy cảm hoặc thông tin SMTP.
+4. Cùng Minh Huy và Khang kiểm worker và hộp Mailtrap. Đối chiếu xác minh, đặt lại mật khẩu, thu tiền, hoàn tiền, xác nhận đơn, đang giao, đã giao và hủy. Dùng các đơn riêng cho nhánh giao và hủy. Với Quốc và Công Huy, kiểm mỗi sự kiện chỉ có một lần thành công. Cùng Đức Huy giữ bộ câu hỏi B04 độc lập đến 04/01.
+
+### Kiểm tra trước khi báo hoàn thành
+
+76/76 ca của các lớp kiểm thử bên dưới đạt trên MySQL thử. Chạy từ `CNM-be` với Docker. Lệnh dùng MySQL thử riêng.
+
+```powershell
+docker compose -p phieunc44 -f compose.cart-test.yaml run --rm -T --build api php artisan test --filter="DiaChiTest|DiaChiNguoiDungTest|ProfileTest|AccountMailEventTest|MailEventDispatcherTest|ThuThongBaoThanhToanTest"
+docker compose -p phieunc44 -f compose.cart-test.yaml down
+```
+
+**Điều kiện đạt.** Thêm test đơn chưa giao, sai chủ, sao 0 hoặc 6, gửi đồng thời, quyền quản trị và lọc thư. Bảng tám dòng cần mã đã che, trạng thái DB, thời điểm và bằng chứng nhận. Ghi rõ loại chưa kiểm.
+
+Ghi kết quả thực tế vào [nhật ký](#bao-cao) kèm hai mã commit và bằng chứng đã che dữ liệu. Gom bản thảo của nhóm ngày 31/12, hoàn tất tự kiểm trước 05/01/2027, duyệt chéo 06/01 và chốt nội bộ 07/01.
+
+> **Lịch sử trước BE #44.** Các nhận xét và việc dự kiến trong những lần rà soát bên dưới phản ánh phiên bản khi đó. Dùng [mục hiện tại](#hien-tai) và [sáu mã việc đã cập nhật](#pham-vi) để giao việc tiếp.
+
+## Lịch sử rà soát ngày 29/12/2026 trước BE #44
 
 [Việc được giao](#pham-vi) · [Ca tự kiểm](#tu-kiem) · [Báo cáo và kiểm thử](#bao-cao) · [Cách chạy lại](../04-phan-cong.md#chay-lai)
 
@@ -220,14 +253,14 @@ MH giao giao diện xác thực và loại mã. CH giao đơn, dòng và sự ki
 
 ## Việc phải giao tại BE
 
-Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 29/12](#hien-tai) để biết thứ tự xử lý. Dấu tự kiểm do thành viên xác nhận sau khi có đủ minh chứng.
+Ngày cạnh mã là lịch gốc. Phần in đậm ghi kết quả rà soát sau [BE #44](#hien-tai). Mỗi thành viên tự đánh dấu khi đủ minh chứng.
 
-- [ ] **BE-NC-1 · 20–23/12** — **Địa chỉ tạo và đọc được, cần thử đổi mặc định đồng thời.** Ánh xạ dia_chi_nguoi_dung, kiểm khóa duy nhất cho địa chỉ mặc định, policy theo chủ, đổi mặc định trong transaction. Thử SMTP Mailtrap trước 22/12. Địa chỉ trả ID dùng được ngay khi checkout.
-- [ ] **BE-NC-2 · 24–26/12** — **Đã ghép API hồ sơ và ảnh ở #38.** Giữ kiểm soát trường và quyền, thêm ca xóa số rồi chỉ sửa tên, kiểm tệp và quyền admin. Đối chiếu lịch sử gửi xác thực, đặt lại mật khẩu cùng MH, bảo vệ dữ liệu trong queue và log. [Hướng dẫn](#sau-merge-2912).
-- [ ] **BE-NC-3 · 27–29/12** — **Chưa ghép đánh giá với dòng đã giao.** Ánh xạ danh_gia và kiểm FK đến chi_tiet_don_hang. Nối đúng chủ, sản phẩm và trạng thái da_giao. API trung bình, lọc và lịch sử. API nhật ký thư chỉ admin, ghi loại, kết quả và lỗi an toàn.
-- [ ] **BE-NC-4 · 30/12** — **Thiếu kiểm tra sao và danh sách quản trị.** Kiểm 1–5 sao và unique theo dòng, lọc admin. Chốt sự kiện thư với CH, DQ, dùng mã sự kiện của MH, ghi nhận lỗi tạm thời hoặc mất phản hồi SMTP để MH kiểm soát retry.
-- [ ] **BE-NC-5 · 31/12–02/01** — **Đã có thư thử cục bộ, còn tám loại trên Mailtrap.** Kiểm đủ xác thực, reset, trả tiền, xác nhận đơn, đang giao, đã giao, hủy, hoàn. Đối chiếu nguồn phát, job, log và hộp thư. Kiểm chương DB trong PDF theo migration thật.
-- [ ] **BE-NC-6 · 25–29/12** — **Đã có lớp gửi thư của Minh Huy, còn tra cứu và đối soát lịch sử.** Dùng lại `SmtpMailEventSender` đã ghép. Kiểm tra mỗi lượt có một kết quả và bộ điều phối nhận đúng loại lỗi để quyết định thử lại. Không tạo thêm vòng thử lại riêng. Đối chiếu log với Mailtrap và cung cấp FAQ đã kiểm cho TK.
+- [ ] **BE-NC-1 · 20–23/12** — **Đã có CRUD địa chỉ, chờ kiểm đồng thời.** Ánh xạ dia_chi_nguoi_dung, kiểm khóa duy nhất cho địa chỉ mặc định, policy theo chủ, đổi mặc định trong transaction. Thử SMTP Mailtrap trước 22/12. Địa chỉ trả ID dùng được ngay khi checkout.
+- [ ] **BE-NC-2 · 24–26/12** — **Đã có API hồ sơ và ảnh, cần thêm ca xóa số.** Giữ kiểm soát trường và quyền, thêm ca xóa số rồi chỉ sửa tên, kiểm tệp và quyền admin. Đối chiếu lịch sử gửi xác thực, đặt lại mật khẩu cùng MH, bảo vệ dữ liệu trong queue và log. [Hướng dẫn](#sau-merge-2912).
+- [ ] **BE-NC-3 · 27–29/12** — **Chưa có API đánh giá theo dòng hàng đã giao.** Ánh xạ danh_gia và kiểm FK đến chi_tiet_don_hang. Nối đúng chủ, sản phẩm và trạng thái da_giao. API trung bình, lọc và lịch sử. API nhật ký thư chỉ admin, ghi loại, kết quả và lỗi an toàn.
+- [ ] **BE-NC-4 · 30/12** — **Chưa có API quản trị đánh giá và kiểm sao qua HTTP.** Kiểm 1–5 sao và unique theo dòng, lọc admin. Chốt sự kiện thư với CH, DQ, dùng mã sự kiện của MH, ghi nhận lỗi tạm thời hoặc mất phản hồi SMTP để MH kiểm soát retry.
+- [ ] **BE-NC-5 · 31/12–02/01** — **Đã có hạ tầng gửi, chờ xác minh đủ tám thư.** Kiểm đủ xác thực, reset, trả tiền, xác nhận đơn, đang giao, đã giao, hủy, hoàn. Đối chiếu nguồn phát, job, log và hộp thư. Kiểm chương DB trong PDF theo migration thật.
+- [ ] **BE-NC-6 · 25–29/12** — **Có dữ liệu lịch sử, chưa có API tra cứu quản trị.** Dùng lại `SmtpMailEventSender` đã ghép. Kiểm tra mỗi lượt có một kết quả và bộ điều phối nhận đúng loại lỗi để quyết định thử lại. Không tạo thêm vòng thử lại riêng. Đối chiếu log với Mailtrap và cung cấp FAQ đã kiểm cho TK.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -265,7 +298,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trương Ngọc Ch�
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Đọc báo cáo ngày 29/12.** Dòng “Kiểm tra chung” là kết quả đầu ngày. Đọc tiếp các dòng “Sau merge” tại FE `9e91b50` và BE `668fa96` cùng [hướng dẫn hiện tại](#hien-tai).
+**Kết quả hiện tại** · [Xem hướng dẫn sau BE #44](#hien-tai). Dòng rà soát tích hợp do người kiểm tra ghi, thành viên tự bổ sung kết quả và PR khi hoàn thành.
 
 Đã khôi phục hai dòng tự báo cáo và kiểm thử của Châu từ [f3b3909](https://github.com/ThoKhang/CNM-be/commit/f3b39095ef02717ead0cb29c46a29ceeb1fa30e1). Các ghi chú chờ PR hoặc chờ kiểm tra ở hai dòng đó thuộc thời điểm trước merge. Phần ký xác nhận cuối phiếu dành cho thành viên và người duyệt.
 
@@ -282,6 +315,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 29/12/2026 · **Kiểm tra chung** | BE-NC-1 đến BE-NC-6 · rà soát | [DiaChiController.php](../../api/app/Http/Controllers/DiaChiController.php) · Địa chỉ đã dùng trong đơn. Còn API hồ sơ, đánh giá và tra cứu từng lần gửi thư. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Bàn giao hợp đồng hồ sơ, đánh giá và nhật ký, đối chiếu tám loại thư. 31/12 · bản thảo, 02/01 · thư |
 | 29/12/2026 | `BE-NC-2` · `K02-01..03`, `A01-04` | Nhánh `featurebe/ngocchau-hoso`: thêm `ProfileController`, `UpdateProfileRequest`, `UploadAvatarRequest`, route `PATCH /api/v1/me`, `POST /api/v1/me/avatar`, `GET /api/v1/avatars/{name}` và `ProfileTest`. Allowlist `ho_ten`, `so_dien_thoai`, chặn `vai_tro` và các trường nhạy cảm; validate ảnh `jpg/jpeg/png/webp` ≤ 2MB, xóa ảnh cũ khi thay thế. | `8455186` (`featurebe/ngocchau-hoso`) | `featurefe/ngocchau-hoso` | Trong `compose.cart-test.yaml` (MySQL 8.4 `shop_xe_dap_test`): `ProfileTest` **4/4 đạt (55 assertions)**; Laravel Pint **5/5 tệp đạt**. | Chờ tạo và duyệt PR vào `develop`. |
 | 29/12/2026 · **Sau merge** | BE-NC-2 · K02, A01-04 | Đã ghép ba route hồ sơ và ảnh. Kiểm thử Chrome với MySQL riêng, kiểm lại ảnh trên hai image. | [#38](https://github.com/ThoKhang/CNM-be/pull/38) · `6ad0e00`, kiểm ở `668fa96` | [#29](https://github.com/ThoKhang/CNM/pull/29) · `9e91b50` | ProfileTest 4/4, toàn BE 653/653 và Pint 273 tệp trên image có GD. | [Phối hợp FE, làm đánh giá và nhật ký](#sau-merge-2912). |
+| 29/12/2026 · **Rà soát sau BE #44** | BE-NC-1 đến BE-NC-6 | Đã có hồ sơ và địa chỉ. Còn API đánh giá, lịch sử thư quản trị và đối chiếu tám loại thư. | [96a3c46](https://github.com/ThoKhang/CNM-be/commit/96a3c46) | [2c1e769](https://github.com/ThoKhang/CNM/commit/2c1e769) | 76/76 ca của các lớp kiểm thử bên dưới đạt trên MySQL thử. [Chi tiết và cách kiểm](#hien-tai) | Châu phụ trách đánh giá và kết quả gửi thư thực tế, gồm thư thu và hoàn. Minh Huy hỗ trợ Mailtrap, Quốc xử lý Stripe, Công Huy cung cấp sự kiện đơn. |
 
 ### Nhật ký kiểm thử trên BE
 
