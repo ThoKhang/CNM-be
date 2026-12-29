@@ -1,5 +1,35 @@
 # Kiểm thử kho tri thức
 
+## 2.1C · FAQ, chọn xe và bảo dưỡng ngày 29/12/2026
+
+Nhánh `featurebe/thokhang-rag` trên nền `9a8eb26`, thay đổi cục bộ. [Hướng dẫn chạy](RAG_KNOWLEDGE_BASE.md) · [Đối chiếu từng chủ đề](RAG_ARTICLE_REVIEW.md) · [Bộ 400 câu](../../api/resources/rag/development.json) · [Ca hồi quy](../../api/tests/Feature/KnowledgeArticleTest.php).
+
+**Đạt trên bộ phát triển, chưa đủ điều kiện công bố.** Đo truy hồi một lần. Với câu về một sản phẩm, bộ thử đã cung cấp mã mẫu. Chưa đo tự nhận diện mẫu, lọc SKU theo giá và tồn, tạo câu trả lời, hội thoại nhiều lượt hay độ trễ đầu cuối. Giữ nguyên bộ nghiệm thu B04 riêng.
+
+| Phép kiểm tra | Xem trước trên máy phát triển | Duyệt thử 150 mã ở MySQL riêng | Công khai trên máy phát triển |
+| --- | ---: | ---: | ---: |
+| Đúng nguồn hạng 1 | 289/289 | 289/289 | 0/289 |
+| Hit@4 | 289/289 | 289/289 | 0/289 |
+| Trả rỗng đúng | 111/111 | 111/111 | 111/111 |
+| Thông số đúng | 64/64 | 64/64 | 0/64 |
+| Tập cỡ đúng | 52/52 | 52/52 | 0/52 |
+| Kết luận cỡ cụ thể đúng | 17/17 | 17/17 | 0/17 |
+| p95 truy hồi một lượt | 49,60 ms | 19,53 ms | Kho trống |
+
+- Từ 79 mã của 2.1B.3, nạp qua `rag:index` thêm 76 bản nháp. Nạp lại thêm 0. Kiểm tra 155 mã trên máy có cả 5 xe minh họa. Có 50 FAQ, 40 hướng dẫn, 24 bảng cỡ và 41 hồ sơ sản phẩm. Không đổi bất kỳ dòng nguồn cũ, câu thử cũ, SKU hoặc bảng MySQL nào. Bài mới có 34 hướng dẫn kèm nguồn tham khảo. Còn 1 cảnh báo Domane cỡ 50 và lưu ý kiểm duyệt Diverge cỡ 49 như [báo cáo hãng](RAG_MANUFACTURER_REVIEW.md).
+- Thêm 160 câu cần nguồn và 40 câu cần rỗng. Trong 400 ca có 96 đáp án FAQ, 77 đáp án hướng dẫn và 116 đáp án theo sản phẩm hoặc bảng cỡ. Các phép kiểm thông số và khung là tập con. Các câu không có mã sản phẩm có 216 ca gồm 173 có đáp án và 43 cần trả rỗng. Các bài và ca mới được biên soạn cùng đợt, nên cần đánh giá thêm bằng câu hỏi độc lập.
+- Lần đầu đo 216 câu chung, có 14 ca sai hạng 1 hoặc thiếu kết quả và 24 ca nhận nguồn khi cần rỗng. Đã bổ sung lọc theo phạm vi chính sách, cụm chủ đề, cách viết tắt, độ phủ từ và cặp từ trong tiêu đề, từ khóa và nội dung. Khi nhiều điểm FULLTEXT bằng nhau, kiểm số từ khớp trước khi giới hạn 32 ứng viên. Thử các câu gõ nhầm, hai bài cùng nhắc dầu và phanh, truy cập trước duyệt, sau thu hồi, liên kết trùng hoặc không hợp lệ và kết quả chỉ khớp hạng 2.
+- `rag:evaluate --preview --top1` trả 0. Bản phát triển chưa duyệt nguồn nào, nên `rag:evaluate --top1` và `rag:audit --strict` trả 1 như dự kiến. Trên DB riêng, chọn 150 mã có đáp án, duyệt tạm bản mới nhất bằng `KnowledgeReview` trong một giao dịch, đánh giá đường đọc công khai và hoàn tác. Đã xác nhận còn 0 mã công khai. Thao tác này chỉ kiểm tra phần mềm.
+- Chạy cả BE trên MySQL 8.4 riêng bằng `compose.cart-test.yaml`. **674/674 ca đạt, 9.796 lần xác nhận, Pint đạt 280 tệp.** Ca dựng kho 2.1A giữ đúng 14 bài cũ cùng 41 hồ sơ. Mốc p95 trên máy phát triển là lượt chạy lại khi bộ test đã dừng. Lượt chạy đồng thời với test là 54,71 ms. Khác khối lượng dữ liệu và môi trường nên không dùng các mốc này để suy ra tốc độ trả lời khách.
+
+| Ví dụ đã thử | Điều cần bảo toàn |
+| --- | --- |
+| Đi làm 15km mỗi ngày chọn hybrid hay road? | Đứng đầu là `hd-hybrid-road`, kèm hai tài liệu tham khảo. |
+| Đĩa phanh dính dầu còn chạy tiếp được không? | `hd-phanh-dinh-dau` yêu cầu dừng sử dụng. Không trả bài vệ sinh xích để thay thế. |
+| Phí ship tới Huế bao nhiêu tiền? | Rỗng. Cần báo giá của lần mua thực tế. |
+| Khách hỏi hủy đơn đã giao | `faq-huy-don` nêu giới hạn trạng thái. Không suy ra hoàn tiền đã thành công. |
+| Người hỏi có 7 triệu để đi học | `hd-ngan-sach` hướng dẫn phân bổ. Cần bộ lọc giá, cỡ và tồn trên cùng SKU để đề xuất xe thực. |
+
 ## 2.1B.3 · Kiểm tra dữ liệu hãng, cỡ và phụ kiện ngày 29/12/2026
 
 Nhánh `featurebe/thokhang-rag` tại `a68fc6f` cùng thay đổi cục bộ. [Bảng đối chiếu và nguồn hãng](RAG_MANUFACTURER_REVIEW.md) · [Lệnh chạy](RAG_KNOWLEDGE_BASE.md) · [Ca kiểm thử phiên bản](../../api/tests/Feature/KnowledgeEditionTest.php)

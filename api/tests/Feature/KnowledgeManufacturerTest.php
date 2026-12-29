@@ -47,11 +47,12 @@ final class KnowledgeManufacturerTest extends TestCase
         $this->assertDatabaseCount('nguon_tri_thuc', 0);
         $this->artisan('rag:index')->assertSuccessful();
         $this->artisan('rag:index --catalog')->assertSuccessful();
-        $this->assertDatabaseCount('nguon_tri_thuc', 79);
+        $this->assertDatabaseCount('nguon_tri_thuc', 155);
         $this->assertSame(0, Artisan::call('rag:audit', ['--json' => true]));
         $audit = json_decode(Artisan::output(), true, 16, JSON_THROW_ON_ERROR);
         $this->assertFalse($audit['san_sang']);
-        foreach (['ban_nhap' => 79, 'da_doi_chieu' => 36, 'cho_doi_chieu' => 0, 'minh_hoa' => 5,
+        foreach (['ban_nhap' => 155, 'da_doi_chieu' => 36, 'cho_doi_chieu' => 0, 'minh_hoa' => 5,
+            'faq' => 50, 'huong_dan' => 40, 'huong_dan_co_tham_khao' => 34,
             'bang_co_da_doi_chieu' => 24, 'thieu_bang_co' => 0, 'bang_co_thieu_khung' => 1,
             'loi' => 0, 'canh_bao' => 1, 'cong_khai_hop_le' => 0] as $field => $expected) {
             $this->assertSame($expected, $audit['tong'][$field], $field);
@@ -78,9 +79,9 @@ final class KnowledgeManufacturerTest extends TestCase
         $this->assertArrayNotHasKey('nam_mau', $rows['sp-trek-domane-al-2-gen-4']['tai_lieu']);
         $this->assertArrayNotHasKey('tai_lieu', $rows['sp-aero-r1']);
         $this->assertSame('https://resources.specialized.com/image/sizeChartAllez', $rows['co-specialized-allez-sport']['tai_lieu']['url_bo_sung']);
-        $this->assertSame(0, Artisan::call('rag:evaluate', ['--preview' => true]));
+        $this->assertSame(0, Artisan::call('rag:evaluate', ['--preview' => true, '--top1' => true]));
         $output = Artisan::output();
-        $this->assertStringContainsString('Đúng hạng 1 129/129 · Hit@4 129/129 · Trả rỗng đúng 71/71', $output);
+        $this->assertStringContainsString('Đúng hạng 1 289/289 · Hit@4 289/289 · Trả rỗng đúng 111/111', $output);
         foreach (['Thông số đúng ở hạng 1 · 64/64', 'Tập cỡ khung đúng ở hạng 1 · 52/52', 'Cỡ được hỏi đúng ở hạng 1 · 17/17'] as $score) {
             $this->assertStringContainsString($score, $output);
         }

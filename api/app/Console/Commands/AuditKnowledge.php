@@ -25,6 +25,7 @@ final class AuditKnowledge extends Command
             'cho_doi_chieu' => 0, 'da_doi_chieu' => 0, 'bang_co' => 0, 'thieu_bang_co' => 0,
             'bang_co_da_doi_chieu' => 0, 'bang_co_thieu_khung' => 0, 'ngoai_danh_sach' => 0,
             'ban_nhap' => 0, 'da_thu_hoi' => 0, 'ban_moi_nhat_cong_khai' => 0,
+            'faq' => 0, 'huong_dan' => 0, 'huong_dan_co_tham_khao' => 0,
         ];
         $errors = $warnings = $rows = $seen = $live = $charts = $bikes = [];
         try {
@@ -106,6 +107,11 @@ final class AuditKnowledge extends Command
                 }
                 $seen[$signature] = $code;
                 if (in_array($document->type, ['faq', 'huong_dan'], true)) {
+                    $stats[$document->type]++;
+                    if (isset($meta['tham_khao'])) {
+                        $stats['huong_dan_co_tham_khao']++;
+                        $row['tham_khao'] = $meta['tham_khao'];
+                    }
                     $body = 'body:'.LocalIndex::normalize(implode(' ', array_column($document->chunks, 'noi_dung')));
                     if (isset($seen[$body])) {
                         $warnings[] = "$code · Trùng nội dung với {$seen[$body]}.";

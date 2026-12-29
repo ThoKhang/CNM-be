@@ -60,7 +60,11 @@ final class SourceLibrary
 
         $chart = str_starts_with($code, 'co-');
         $required = $chart ? ['khoang'] : ['tieu_de', 'tu_khoa', 'noi_dung'];
-        if (array_diff($required, array_keys($row)) || array_diff(array_keys($row), [...$required, 'ma_nguon', 'het_hieu_luc'])) {
+        $allowed = [...$required, 'ma_nguon', 'het_hieu_luc'];
+        if (str_starts_with($code, 'hd-')) {
+            $allowed[] = 'tham_khao';
+        }
+        if (array_diff($required, array_keys($row)) || array_diff(array_keys($row), $allowed)) {
             throw new InvalidArgumentException('Thiếu trường hoặc có trường ngoài danh sách cho phép.');
         }
         if ($chart) {
@@ -78,6 +82,7 @@ final class SourceLibrary
             $row['tieu_de'], $row['noi_dung'], $row['tu_khoa'], expires: $expires, metadata: [
                 'schema' => 1, 'ngon_ngu' => 'vi', 'nguon_goc' => $faq ? 'cua_hang' : 'bien_soan',
                 'tu_khoa' => KnowledgeText::clean($row['tu_khoa'], 255), 'tai_lieu' => null,
+                ...(array_key_exists('tham_khao', $row) ? ['tham_khao' => GuideReferences::resolve($row['tham_khao'])] : []),
             ]);
     }
 

@@ -55,7 +55,18 @@ docker compose exec api php artisan test
 docker compose exec api php vendor/bin/pint --test
 ```
 
-Để thử [kho tri thức RAG](docs/chat/RAG_KNOWLEDGE_BASE.md), sau khi nạp danh mục và chạy migration, dùng `docker compose exec api php artisan rag:index` rồi `docker compose exec api php artisan rag:audit`. Với đủ 41 sản phẩm có 55 nguồn. Chạy `docker compose exec api php artisan rag:search "đi học trong thành phố" --preview` để thử cả bản nháp. Scheduler đồng bộ danh mục mỗi 5 phút. Quản trị viên duyệt riêng từng nguồn. Kho chạy cục bộ, không cần API key. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
+### Đồng bộ kho tri thức RAG 2.1C
+
+Sau khi lấy code, hãy chắc chắn API chạy bản mới. Với Docker đóng gói dùng `docker compose up -d --build`. Với Docker development dùng lệnh ở [hướng dẫn RAG](docs/chat/RAG_KNOWLEDGE_BASE.md). Máy mới cần [nạp sản phẩm và xe showroom](docs/13-du-lieu-mau.md) và chạy migration trước. Máy đã có 79 mã không cần nhập lại SQL.
+
+```powershell
+docker compose exec api php artisan rag:index --dry-run
+docker compose exec api php artisan rag:index
+docker compose exec api php artisan rag:audit
+docker compose exec api php artisan rag:evaluate --preview --top1
+```
+
+Với đủ 41 sản phẩm, kỳ vọng 155 mã gồm 41 hồ sơ, 24 bảng cỡ, 50 FAQ và 40 hướng dẫn. Một cảnh báo còn thiếu khung 50 của Trek Domane. Lịch mỗi 5 phút chỉ cập nhật danh mục và bảng cỡ. Sau khi đổi FAQ hoặc hướng dẫn phải chạy `rag:index` đầy đủ. Chạy lại cùng dữ liệu không thêm bản. Kho dùng MySQL cục bộ, quản trị viên [duyệt từng nguồn](docs/chat/RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi). Không cần khóa Gemini. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
 
 ## 3. Các lần tiếp theo
 

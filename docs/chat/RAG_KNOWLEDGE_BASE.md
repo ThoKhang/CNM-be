@@ -1,6 +1,6 @@
 # Kho tri thức của trợ lý xe đạp
 
-**Giai đoạn 2.1B.3 · BE-TK-2** · [Đối chiếu 36 sản phẩm và 24 bảng cỡ](RAG_MANUFACTURER_REVIEW.md) · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
+**Giai đoạn 2.1C · BE-TK-2, 3, 5** · [50 FAQ và 40 hướng dẫn](RAG_ARTICLE_REVIEW.md) · [Đối chiếu 36 sản phẩm và 24 bảng cỡ](RAG_MANUFACTURER_REVIEW.md) · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
 
 Kho trả về đoạn văn kèm mã nguồn, phiên bản, mã đoạn và đường dẫn. Mọi thao tác bên dưới chạy cục bộ, kể cả khi `RAG_ENABLED=false`. Giữ nguyên khóa AI để trống. Năm API phiên và tin nhắn vẫn hoạt động như giai đoạn 1. Tin nhắn mới chưa tự kích hoạt tìm kiếm hay sinh câu trả lời.
 
@@ -23,14 +23,30 @@ docker compose exec api php artisan rag:search "Shop cho đổi trả trong mấ
 docker compose exec api php artisan rag:evaluate --preview
 ```
 
-- Lệnh đầu chỉ kiểm tra. Lệnh thứ hai ghi bản nháp. Dự kiến 74 mã khi chỉ có 36 sản phẩm ban đầu, 79 mã khi có thêm 5 xe 3D. Có 24 bảng cỡ, trong đó Trek Domane AL 2 Gen 4 chỉ có căn cứ cho cỡ 52 và 54. Từ 67 mã của 2.1B.2, có 19 phiên bản sản phẩm mới và 12 mã bảng cỡ mới. Chạy lại với cùng dữ liệu tạo thêm 0 bản. Mỗi nguồn có giao dịch riêng. `rag:audit` kiểm tra dữ liệu đã lưu và liệt kê các thiếu sót.
+- Lệnh đầu chỉ kiểm tra. Lệnh thứ hai ghi bản nháp. Dự kiến 150 mã khi có 36 sản phẩm ban đầu, 155 mã khi thêm 5 xe 3D. Trong đó có 50 FAQ và 40 hướng dẫn. Có 24 bảng cỡ, trong đó Trek Domane AL 2 Gen 4 chỉ có căn cứ cho cỡ 52 và 54. Từ 79 mã của 2.1B.3, có thêm 42 FAQ và 34 hướng dẫn. Chạy lại với cùng dữ liệu tạo thêm 0 bản. Mỗi nguồn có giao dịch riêng. `rag:audit` kiểm tra dữ liệu đã lưu và liệt kê các thiếu sót.
 - `--preview` dành cho người vận hành xem trước bản mới nhất, kể cả nháp. Bỏ cờ để chỉ lấy bản công khai. Nếu chưa duyệt, kết quả rỗng là đúng. Trong ví dụ trên, hai câu đầu cần tìm `hd-do-thi` và `sp-giant-escape-3`. Câu đổi trả cần trả rỗng vì nhóm chưa cung cấp chính sách.
 - `--product` nhận slug đang hiển thị. Thiếu slug thì chỉ tìm FAQ và hướng dẫn. Dùng `--type=faq`, `--type=huong_dan` hoặc khi đã chọn mẫu dùng `--type=san_pham`, `--type=bang_co`. Với nhu cầu so sánh, truy hồi riêng từng mẫu.
-- `rag:evaluate` đối chiếu 200 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 140 câu trước và thêm 60 câu. Có 129 câu cần tìm nguồn và 71 câu cần trả rỗng. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án.
+- `rag:evaluate` đối chiếu 400 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 200 câu trước và thêm 200 câu. Có 289 câu cần tìm nguồn và 111 câu cần trả rỗng. Dùng thêm `--top1` để yêu cầu đúng nguồn đầu tiên cho mọi câu có đáp án. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án.
 - Trước khi đo, [KnowledgeEvaluationSet](../../api/app/Services/Rag/KnowledgeEvaluationSet.php) kiểm tra từng câu có ID riêng, câu hỏi có từ dùng để tìm, mã nguồn và phiên bản phù hợp với loại tài liệu và sản phẩm. Câu dự kiến không có đáp án phải ghi rõ `"code": null` và `"version": null`. Bộ phát triển phải có cả hai loại câu. Nếu dữ liệu thử không hợp lệ, lệnh thoát 1 trước khi tính điểm.
 - `--preview` chỉ dùng phiên bản có số `phien_ban` cao nhất và còn khớp đầu vào hiện tại. Nếu vừa sửa FAQ mà chưa nạp lại, bản nháp cũ không được dùng để đo. Khi đó chạy `rag:audit`, kiểm tra chênh lệch rồi nhập lại đúng mã. FAQ đã duyệt vẫn có thể phục vụ khách theo quy trình thu hồi bên dưới.
 
-### Nâng từ 2.1B.2 lên 2.1B.3 khi máy đã có 67 mã
+### Nâng từ 2.1B.3 lên 2.1C khi đã có 79 mã
+
+FAQ và hướng dẫn nằm trong Git, còn mỗi máy có MySQL riêng. Khi API đã chạy mã mới, mở PowerShell tại `CNM-be`. Chạy lệnh kiểm tra đầu vào trước. Nếu có lỗi, kiểm lại dữ liệu trước khi nạp. Không chạy lại SQL hay seeder trên máy đã có đủ danh mục. Scheduler chỉ chạy `--catalog`, vì vậy phải nhập toàn kho một lần.
+
+```powershell
+docker compose exec api php artisan rag:index --dry-run
+docker compose exec api php artisan rag:index
+docker compose exec api php artisan rag:audit
+docker compose exec api php artisan rag:search "Đi làm 15km mỗi ngày chọn hybrid hay road?" --preview
+docker compose exec api php artisan rag:search "Đĩa phanh dính dầu còn chạy tiếp được không?" --preview
+docker compose exec api php artisan rag:search "Phí ship tới Huế bao nhiêu tiền?" --preview
+docker compose exec api php artisan rag:evaluate --preview --top1
+```
+
+Từ dữ liệu chuẩn có thêm 76 bản nháp. Chạy lại tạo thêm 0 bản. Ba ví dụ lần lượt cần `hd-hybrid-road`, `hd-phanh-dinh-dau` và kết quả rỗng. Chỉ có bài chỉ chỗ xem phí, chưa có bằng chứng về mức phí cụ thể. Không duyệt hàng loạt. Xem [bằng chứng theo nghiệp vụ và lưu ý kiểm duyệt](RAG_ARTICLE_REVIEW.md).
+
+### Đối chiếu riêng phần danh mục 2.1B.2 lên 2.1B.3
 
 Từ `CNM-be`, dùng API đang chạy đúng phiên bản mã nguồn. Không cần nhập lại SQL, chạy lại seeder hoặc tạo khóa Gemini. Nếu scheduler đã đồng bộ trước, số bản mới có thể bằng 0. `--catalog` chỉ cập nhật sản phẩm và bảng cỡ. Máy mới dùng các lệnh đầy đủ ở trên để có cả FAQ và hướng dẫn.
 
@@ -74,12 +90,14 @@ Kỳ vọng cỡ 50 thiếu bằng chứng, không tự đổi thành 49. Marlin
 
 | Nguồn | Nội dung được nhập | Người rà trước khi công bố |
 | --- | --- | --- |
-| 8 FAQ trong [sources.json](../../api/resources/rag/sources.json) | Giỏ, xác nhận giá, hủy, theo dõi đơn, thanh toán, hoàn, địa chỉ và đánh giá | Châu rà nội dung, Công Huy đối chiếu [giỏ](../cart/CART_BUSINESS_RULES.md) và [điều kiện hủy](../../api/app/Services/Orders/OrderLifecycle.php), Quốc kiểm [Stripe](../12-thanh-toan-stripe.md). Một số chức năng như đánh giá còn là yêu cầu trong [bảng kiểm](../07-bang-kiem-yeu-cau.md). Chỉ duyệt khi chức năng trên bản demo đã khớp. |
-| 6 hướng dẫn cũng trong `sources.json` | Đô thị, địa hình, đường trường, gravel, chọn cỡ và phụ kiện | Đức Huy rà với [dữ liệu mẫu](../../api/database/seeders/data/catalog.php). Các hướng dẫn do nhóm biên soạn cho demo. |
+| 50 FAQ trong [sources.json](../../api/resources/rag/sources.json) | Giỏ, xác nhận giá, hủy, theo dõi đơn, thanh toán, hoàn, địa chỉ và đánh giá | Châu rà nội dung, Công Huy đối chiếu [giỏ](../cart/CART_BUSINESS_RULES.md) và [điều kiện hủy](../../api/app/Services/Orders/OrderLifecycle.php), Quốc kiểm [Stripe](../12-thanh-toan-stripe.md). Một số chức năng như đánh giá còn là yêu cầu trong [bảng kiểm](../07-bang-kiem-yeu-cau.md). Chỉ duyệt khi chức năng trên bản demo đã khớp. |
+| 40 hướng dẫn cũng trong `sources.json` | Chọn xe, so sánh, linh kiện, tư thế, sử dụng và bảo dưỡng | Đức Huy rà với [dữ liệu mẫu](../../api/database/seeders/data/catalog.php). Các hướng dẫn do nhóm biên soạn cho demo. |
 | `sp-<slug>` từ Laravel | Tên, mô tả, danh mục, hãng và các trường thông số cho phép, một nguồn trên mỗi mẫu hiển thị | Huỳnh và Đức Huy đối chiếu trang sản phẩm. Có 24 mẫu xe, 12 phụ kiện và 5 xe minh họa. Tồn bằng 0 vẫn có thể có mô tả. |
 | `co-<slug>` trong `sources.json` | Bảng cỡ đúng mẫu, đơn vị cm, gồm cả hai đầu khoảng | Có 12 bảng Giant, 5 Specialized, 4 Trek và 3 Cannondale. Kiểm lại cỡ 50 của Domane và cỡ 49 của Diverge với Đức Huy trước khi duyệt. |
 
 ### Thêm FAQ hay hướng dẫn
+
+Bài `hd-` có thể khai báo thêm `"tham_khao": ["manual", "abc"]`. Dùng từ 1 đến 4 mã khác nhau trong [GuideReferences](../../api/app/Services/Rag/GuideReferences.php). Phải kiểm lại tài liệu khi thay đổi liên kết. URL được ghi vào `metadata.tham_khao`, tham gia dấu nội dung và đi cùng trích dẫn. Không nhập URL thô vào nội dung, từ khóa hay danh sách mã. Các hướng dẫn cũ giữ phiên bản nếu không khai báo trường này. FAQ của cửa hàng đối chiếu bằng [bảng nghiệp vụ](RAG_ARTICLE_REVIEW.md) và không nhận trường liên kết hãng.
 
 [KnowledgeFile](../../api/app/Services/Rag/KnowledgeFile.php) đọc tệp nguồn, tham chiếu, showroom và bộ câu hỏi. Từng tệp tối đa 1 MiB. Trường lặp trong cùng một đối tượng JSON, kể cả khi viết bằng escape Unicode, làm tệp bị từ chối. Cùng một tên trường trong hai đối tượng khác nhau vẫn hợp lệ. Tìm byte được báo lỗi và chỉ giữ giá trị đã đối chiếu. Nếu tệp bị hỏng, hệ thống không sử dụng lại nội dung từ lần đọc trước.
 
@@ -236,7 +254,7 @@ Khi nhiều đoạn lặp chiếm ưu thế, bộ xếp hạng xét tiếp các 
 
 [SourceImporter](../../api/app/Services/Rag/SourceImporter.php) khóa theo mã, kiểm dấu nội dung và toàn bộ đoạn trước khi ghi. FAQ giữ nguyên câu hỏi ở tiêu đề và câu trả lời trong một đoạn. Bảng cỡ luôn giữ nguyên. Hướng dẫn dài tách theo câu với tối đa 1.000 ký tự gồm tiêu đề, lặp câu cuối tối đa 160 ký tự nếu đủ chỗ. Lỗi giữa lượt ghi sẽ hoàn tác toàn bộ phiên bản của nguồn đó.
 
-Với câu hỏi có mẫu và trường thông số hoặc cỡ, [KnowledgeSearch](../../api/app/Services/Rag/KnowledgeSearch.php) tra trực tiếp nguồn của mẫu qua [KnowledgeReader](../../api/app/Services/Rag/KnowledgeReader.php). Nếu không đủ bằng chứng, dừng truy hồi để tránh lấy một đoạn chỉ giống từ khóa. Các câu còn lại dùng FULLTEXT MySQL để xếp tối đa 32 ứng viên trong phạm vi đã chọn. Sau khi chuẩn hóa tiếng Việt và bỏ từ đệm, cần khớp ít nhất 60% từ khác nhau, tối thiểu hai từ nếu câu còn từ hai từ trở lên. Các cụm dễ nhầm như “đổi trả” cần xuất hiện nguyên cụm. [LocalIndex](../../api/app/Services/Rag/LocalIndex.php) tạo vector đếm từ và cặp từ 1.536 chiều theo `vi-word-bigram-v1`. Thuật toán gộp thứ hạng FULLTEXT và cosine bằng RRF với hệ số 60. Sau khi đối chiếu lại nguồn, giữ tối đa 4 đoạn và tối đa 2 đoạn mỗi nguồn.
+Với câu hỏi có mẫu và trường thông số hoặc cỡ, [KnowledgeSearch](../../api/app/Services/Rag/KnowledgeSearch.php) tra trực tiếp nguồn của mẫu qua [KnowledgeReader](../../api/app/Services/Rag/KnowledgeReader.php). Nếu không đủ bằng chứng, dừng truy hồi để tránh lấy một đoạn chỉ giống từ khóa. Các câu còn lại dùng FULLTEXT MySQL để xếp tối đa 32 ứng viên trong phạm vi đã chọn. Sau khi chuẩn hóa tiếng Việt và bỏ từ đệm, cần khớp ít nhất 60% từ khác nhau, tối thiểu hai từ nếu câu còn từ hai từ trở lên. Khi chưa chọn mẫu, [ArticleQuestion](../../api/app/Services/Rag/ArticleQuestion.php) chuẩn hóa một số từ viết tắt và lỗi gõ, kiểm tra chủ đề và loại câu hỏi cần thông tin riêng hoặc chính sách chưa có. Nếu điểm FULLTEXT bằng nhau, truy vấn bài viết ưu tiên số từ khớp nguyên vẹn trong tối đa 16 từ đầu trước khi giới hạn 32 ứng viên. [LocalIndex](../../api/app/Services/Rag/LocalIndex.php) tạo vector đếm từ và cặp từ 1.536 chiều theo `vi-word-bigram-v1`. Thuật toán gộp thứ hạng FULLTEXT và cosine bằng RRF với hệ số 60. Riêng FAQ và hướng dẫn được cộng điểm theo độ phủ từ, số từ khớp ở tiêu đề và từ khóa, cùng số cặp từ liền nhau sau khi bỏ từ đệm. Sau khi đối chiếu lại nguồn, giữ tối đa 4 đoạn và tối đa 2 đoạn mỗi nguồn.
 
 Đây là truy hồi theo từ vựng. Câu diễn đạt khác xa từ ngữ trong tài liệu có thể bị bỏ sót. Khi ghép Gemini sau này, tạo chỉ mục riêng cho đúng model, kiểm số chiều, nạp lại và đánh giá trước khi đổi cách tìm. Tránh so sánh hai loại vector với nhau. Lệnh `rag:embed` cũ dùng dịch vụ riêng, không tham gia các bước ở đây.
 

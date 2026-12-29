@@ -66,6 +66,9 @@ final class SearchKnowledge extends Command
                     default => 'Nằm giữa các cỡ '.implode(', ', $frames).'. Hỏi thêm và thử xe trước khi chọn.',
                 });
             }
+            foreach ($row['metadata']['tham_khao'] ?? [] as $link) {
+                $this->line('Tham khảo của bài hướng dẫn · '.$link);
+            }
             if ($reference = $row['metadata']['tai_lieu'] ?? null) {
                 $this->line('Tài liệu hãng · '.SourceReferences::label($reference).' · '.$reference['url']);
                 if (isset($reference['ma_hang'])) {

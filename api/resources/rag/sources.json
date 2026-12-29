@@ -84,6 +84,496 @@
     "noi_dung": "Bơm tay nhỏ gọn có thể mang theo xe. Bơm sàn phù hợp dùng ở nhà. Khi xem đèn xe, phân biệt đèn trước và đèn báo phía sau theo vị trí lắp. Với bình nước, đối chiếu dung tích từng mẫu. Với mũ, kiểm tra vòng đầu và thử độ ôm của mũ."
   },
   {
+    "ma_nguon": "faq-dang-ky",
+    "tieu_de": "Cần chuẩn bị gì khi đăng ký tài khoản?",
+    "tu_khoa": "tạo tài khoản mới đăng ký thành viên họ tên email",
+    "noi_dung": "Nhập họ tên, tên đăng nhập, email và mật khẩu. Dùng email bạn có thể mở để nhận thư xác thực. Nếu đã có tài khoản với email đó, hãy thử đăng nhập hoặc dùng chức năng quên mật khẩu thay vì tạo thêm tài khoản."
+  },
+  {
+    "ma_nguon": "faq-ten-dang-nhap",
+    "tieu_de": "Tên đăng nhập được phép dùng ký tự nào?",
+    "tu_khoa": "quy tắc username dấu cách khoảng trắng trùng tên đặt tên tài khoản",
+    "noi_dung": "Chọn tên chưa ai dùng, dài từ 3 đến 50 ký tự. Dùng chữ a đến z không dấu, chữ số, dấu chấm hoặc gạch dưới. Bỏ khoảng trắng và dấu gạch ngang. Họ tên hiển thị có thể viết tiếng Việt có dấu."
+  },
+  {
+    "ma_nguon": "faq-dang-nhap",
+    "tieu_de": "Có thể đăng nhập bằng email thay cho tên đăng nhập không?",
+    "tu_khoa": "đăng nhập tài khoản bằng tên hoặc email quên username",
+    "noi_dung": "Với tài khoản đã đặt mật khẩu, bạn có thể dùng email hoặc tên đăng nhập cùng mật khẩu. Nếu đã quên tên đăng nhập, thử email của tài khoản. Nếu trước đây chỉ đăng nhập qua mạng xã hội, hãy dùng lại phương thức đã liên kết."
+  },
+  {
+    "ma_nguon": "faq-xac-thuc",
+    "tieu_de": "Chưa nhận được thư xác thực tài khoản thì làm gì?",
+    "tu_khoa": "gửi lại email xác minh đăng ký kích hoạt hộp thư thư rác",
+    "noi_dung": "Kiểm tra email đã nhập và cả thư mục thư rác. Yêu cầu gửi lại thư xác thực nếu cần, rồi làm theo hướng dẫn trong email. Thông báo tiếp nhận yêu cầu không xác nhận email đó đã có tài khoản. Nếu vẫn không nhận được, nhờ nhân viên kiểm tra."
+  },
+  {
+    "ma_nguon": "faq-quen-mat-khau",
+    "tieu_de": "Quên mật khẩu thì lấy lại bằng cách nào?",
+    "tu_khoa": "khôi phục tài khoản đặt lại mật khẩu quên mk email mới nhất",
+    "noi_dung": "Chọn Quên mật khẩu và nhập email đã dùng. Kiểm tra hộp thư và thư rác, mở liên kết đặt lại mới nhất rồi đặt mật khẩu mới. Đăng nhập lại sau khi hoàn tất. Nếu không yêu cầu đặt lại, đừng dùng liên kết đó."
+  },
+  {
+    "ma_nguon": "faq-doi-mat-khau",
+    "tieu_de": "Đang đăng nhập, làm sao đổi mật khẩu?",
+    "tu_khoa": "đổi mật khẩu hiện tại thay mật khẩu mới đổi mk",
+    "noi_dung": "Khi còn nhớ mật khẩu hiện tại, dùng chức năng đổi mật khẩu trong tài khoản. Nhập mật khẩu hiện tại và đặt mật khẩu mới theo yêu cầu của biểu mẫu. Nếu không nhớ mật khẩu hiện tại, dùng luồng quên mật khẩu qua email. Đừng gửi mật khẩu vào chat."
+  },
+  {
+    "ma_nguon": "faq-ho-so",
+    "tieu_de": "Có thể sửa gì trong hồ sơ cá nhân?",
+    "tu_khoa": "chỉnh sửa họ tên thông tin cá nhân cập nhật liên hệ hồ sơ",
+    "noi_dung": "Trong hồ sơ, bạn có thể sửa họ tên và thông tin điện thoại liên hệ. Lưu rồi mở lại để kiểm tra. Nếu cần đổi người nhận ở một lần mua, kiểm tra riêng địa chỉ và tên người nhận ở bước đặt hàng."
+  },
+  {
+    "ma_nguon": "faq-anh-dai-dien",
+    "tieu_de": "Vì sao tải ảnh đại diện thất bại?",
+    "tu_khoa": "avatar đổi ảnh hồ sơ định dạng dung lượng tệp tải lên",
+    "noi_dung": "Chọn ảnh JPG, JPEG, PNG hoặc WebP có dung lượng tối đa 2048 KB. Nếu ảnh quá lớn, hãy giảm kích thước hoặc xuất lại đúng định dạng rồi thử tải lên. Chỉ đổi đuôi tệp sẽ không chuyển được định dạng ảnh."
+  },
+  {
+    "ma_nguon": "faq-go-lien-ket",
+    "tieu_de": "Vì sao không thể gỡ liên kết đăng nhập mạng xã hội?",
+    "tu_khoa": "gỡ kết nối Google Facebook tài khoản liên kết phương thức cuối cùng",
+    "noi_dung": "Kiểm tra bạn còn cách nào khác để đăng nhập. Hệ thống chặn gỡ phương thức đăng nhập cuối cùng để tránh mất quyền truy cập. Hãy thiết lập và kiểm tra một cách đăng nhập khác trước khi gỡ liên kết Google hoặc Facebook."
+  },
+  {
+    "ma_nguon": "faq-dang-xuat",
+    "tieu_de": "Dùng máy chung thì đăng xuất tài khoản thế nào?",
+    "tu_khoa": "thoát phiên đăng nhập máy tính dùng chung kết thúc phiên",
+    "noi_dung": "Chọn Đăng xuất khi dùng xong rồi kiểm tra lại trang tài khoản đã yêu cầu đăng nhập. Trên máy dùng chung, tránh lưu thông tin đăng nhập và đóng các tab còn hiển thị chi tiết cá nhân."
+  },
+  {
+    "ma_nguon": "faq-dia-chi-dau",
+    "tieu_de": "Địa chỉ đầu tiên có tự làm mặc định không?",
+    "tu_khoa": "thêm địa chỉ nhận hàng đầu tiên tạo mới sổ địa chỉ tự chọn",
+    "noi_dung": "Khi thêm địa chỉ đầu tiên vào sổ trống, hệ thống chọn địa chỉ đó làm mặc định. Từ lần sau, nếu muốn thay đổi lựa chọn này, hãy đặt địa chỉ mới làm mặc định rồi kiểm tra trước khi đặt đơn."
+  },
+  {
+    "ma_nguon": "faq-xoa-dia-chi",
+    "tieu_de": "Xóa địa chỉ mặc định thì địa chỉ nào thay thế?",
+    "tu_khoa": "xóa bỏ địa chỉ mặc định thay thế mới nhất sổ trống",
+    "noi_dung": "Nếu còn địa chỉ khác, hệ thống chọn địa chỉ được tạo gần nhất trong số còn lại. Nếu vừa xóa địa chỉ cuối cùng, bạn cần thêm nơi nhận trước khi đặt đơn mới. Hãy kiểm tra lại lựa chọn khi thanh toán."
+  },
+  {
+    "ma_nguon": "faq-dia-chi-don-cu",
+    "tieu_de": "Sửa sổ địa chỉ có đổi nơi nhận của đơn đã đặt không?",
+    "tu_khoa": "đổi địa chỉ sau đặt hàng sửa thông tin người nhận đơn cũ đơn đã tạo",
+    "noi_dung": "Đơn đã tạo lưu riêng thông tin người nhận tại thời điểm đặt. Sửa sổ địa chỉ chỉ giúp chọn thông tin cho lần đặt sau. Nếu đơn vừa đặt ghi sai nơi nhận, kiểm tra trạng thái và liên hệ nhân viên sớm để xem có thể xử lý thế nào."
+  },
+  {
+    "ma_nguon": "faq-tim-kiem",
+    "tieu_de": "Tìm sản phẩm bằng tên hay mã SKU thế nào?",
+    "tu_khoa": "tìm kiếm mã SKU tên xe hãng danh mục từ khóa tra cứu",
+    "noi_dung": "Hãy nhập tên mẫu, thương hiệu, danh mục hoặc mã SKU của biến thể. Nếu kết quả trống, kiểm tra lại chính tả và bỏ bớt các bộ lọc. Khi có mã SKU, đối chiếu lại màu và cỡ ở kết quả để xác nhận đúng phiên bản."
+  },
+  {
+    "ma_nguon": "faq-loc-mau",
+    "tieu_de": "Vì sao lọc đồng thời màu và cỡ không thấy xe?",
+    "tu_khoa": "bộ lọc kết hợp cùng biến thể màu sắc khung bánh giá không có kết quả",
+    "noi_dung": "Màu, khung, cỡ bánh và khoảng giá phải cùng khớp trên một biến thể đang bán. Một mẫu có xe màu bạn thích và có cỡ bạn cần ở màu khác vẫn có thể bị loại. Thử bỏ bộ lọc màu trước để xem lựa chọn đúng cỡ."
+  },
+  {
+    "ma_nguon": "faq-bien-the",
+    "tieu_de": "SKU của xe khác tên mẫu ở điểm nào?",
+    "tu_khoa": "mã biến thể phân biệt SKU phiên bản cùng mẫu khác màu cỡ",
+    "noi_dung": "Tên mẫu dùng để nhận diện dòng sản phẩm. Mã SKU giúp phân biệt từng biến thể bán ra, chẳng hạn cùng mẫu xe nhưng khác màu hoặc cỡ khung. Khi đối chiếu báo giá, hãy so cùng mã và cùng cấu hình."
+  },
+  {
+    "ma_nguon": "faq-loc-gia",
+    "tieu_de": "Tìm xe trong khoảng ngân sách như thế nào?",
+    "tu_khoa": "bộ lọc giá tối thiểu tối đa khoảng tiền giới hạn ngân sách",
+    "noi_dung": "Đặt ngưỡng giá thấp nhất và cao nhất trong bộ lọc theo mức bạn muốn chi. Kiểm tra lại giá của đúng phiên bản định mua. Nếu ngân sách dành cho cả chuyến đi, chừa phần cho phụ kiện và xem tổng ở bước báo giá."
+  },
+  {
+    "ma_nguon": "faq-xem-3d",
+    "tieu_de": "Tại sao một số xe không có chế độ xem ba chiều?",
+    "tu_khoa": "mô hình xoay xe xem trước hình minh họa showroom ba chiều",
+    "noi_dung": "Chế độ xem ba chiều cần mô hình được gắn với sản phẩm. Với xe chưa có mô hình, hãy xem thông số và ảnh nếu có. Mô hình minh họa không xác nhận màu, cỡ hoặc trang bị của biến thể sẽ giao. Hãy đối chiếu cấu hình khi chọn mua."
+  },
+  {
+    "ma_nguon": "faq-gio-dang-nhap",
+    "tieu_de": "Cần đăng nhập để dùng giỏ hàng không?",
+    "tu_khoa": "khách chưa đăng nhập thêm giỏ mua hàng tài khoản khách hàng",
+    "noi_dung": "Bạn có thể xem danh mục khi chưa đăng nhập. Để lưu món trong giỏ của cửa hàng, hãy đăng nhập bằng tài khoản khách hàng rồi chọn đúng biến thể. Nếu giỏ khác lần trước, kiểm tra tài khoản đang dùng."
+  },
+  {
+    "ma_nguon": "faq-cong-so-luong",
+    "tieu_de": "Thêm cùng một biến thể hai lần thì giỏ tính thế nào?",
+    "tu_khoa": "thêm trùng cộng dồn số lượng cùng SKU cùng màu cùng cỡ",
+    "noi_dung": "Giỏ cộng số lượng vào dòng có cùng biến thể, sau đó kiểm tra số lượng có thể mua. Nếu bạn thêm hai màu hoặc hai cỡ khác nhau, hãy kiểm tra từng dòng riêng. Khi thêm nhầm, sửa lại số lượng trước khi đặt."
+  },
+  {
+    "ma_nguon": "faq-gio-chon",
+    "tieu_de": "Cách chọn hoặc bỏ chọn một dòng trong giỏ hàng?",
+    "tu_khoa": "tích chọn dòng mới thêm vào giỏ có tự chọn đánh dấu đặt từng món",
+    "noi_dung": "Dòng mới thêm vào giỏ ban đầu chưa được chọn. Đánh dấu các dòng muốn mua và kiểm tra tổng tiền đã chọn. Bạn có thể bỏ chọn một dòng để giữ lại cho lần sau mà không cần xóa khỏi giỏ."
+  },
+  {
+    "ma_nguon": "faq-gio-tong",
+    "tieu_de": "Vì sao tổng tiền cả giỏ khác tổng đã chọn?",
+    "tu_khoa": "tạm tính giỏ hàng chênh lệch tổng tiền đã chọn số dòng",
+    "noi_dung": "Tổng cả giỏ tính tất cả các dòng, còn tổng đã chọn chỉ cộng những dòng bạn đánh dấu. Mỗi dòng được tính theo đơn giá hiện tại nhân với số lượng. Xem lại báo giá đặt hàng để biết tổng cuối cùng bao gồm phí vận chuyển."
+  },
+  {
+    "ma_nguon": "faq-gio-so-luong",
+    "tieu_de": "Vì sao không tăng được số lượng trong giỏ?",
+    "tu_khoa": "vượt số lượng giới hạn số lượng thêm nhiều hơn không đủ hàng khả dụng giảm bớt",
+    "noi_dung": "Hệ thống kiểm tra tổng số lượng của đúng biến thể, kể cả phần đã có trong giỏ. Thử giảm số lượng và làm mới giỏ. Nếu biến thể đã ngừng bán, hãy bỏ chọn hoặc xóa dòng đó rồi xem lựa chọn khác."
+  },
+  {
+    "ma_nguon": "faq-gio-xoa",
+    "tieu_de": "Xóa một món và xóa toàn bộ giỏ khác nhau thế nào?",
+    "tu_khoa": "xóa sản phẩm khỏi giỏ làm trống giỏ hàng giữ lại bỏ chọn",
+    "noi_dung": "Xóa một dòng chỉ bỏ biến thể tương ứng. Làm trống giỏ sẽ bỏ tất cả các dòng, kể cả những món chưa chọn. Nếu chỉ muốn tạm hoãn mua, hãy bỏ chọn món đó để giữ lại trong giỏ."
+  },
+  {
+    "ma_nguon": "faq-gio-giu",
+    "tieu_de": "Thêm vào giỏ đã giữ xe cho tôi chưa?",
+    "tu_khoa": "giữ chỗ đặt trước giữ hàng giỏ hàng còn mua được khi đặt",
+    "noi_dung": "Việc thêm vào giỏ không giữ riêng xe cho bạn. Hệ thống kiểm tra lại biến thể khi đặt đơn và chỉ ghi nhận giữ hàng khi tạo đơn thành công. Nếu quay lại mua sau, hãy kiểm tra lại số lượng và giá trước khi xác nhận."
+  },
+  {
+    "ma_nguon": "faq-bao-gia",
+    "tieu_de": "Nhận báo giá đã tạo đơn hàng chưa?",
+    "tu_khoa": "báo giá đặt hàng xem trước xác nhận tạo đơn chốt đơn",
+    "noi_dung": "Báo giá cho bạn kiểm tra các dòng mua, nơi nhận, tạm tính, phí vận chuyển và tổng cộng. Bạn vẫn cần xác nhận đặt hàng khi báo giá còn hiệu lực. Nếu chưa chắc thao tác thành công, hãy xem danh sách đơn trước khi đặt lại."
+  },
+  {
+    "ma_nguon": "faq-bao-gia-het-han",
+    "tieu_de": "Báo giá hết hạn hoặc thông tin đã đổi thì làm gì?",
+    "tu_khoa": "lấy lại báo giá mới quá hạn không khớp thay đổi nơi nhận",
+    "noi_dung": "Quay lại bước kiểm tra đơn, chọn đúng biến thể, số lượng và nơi nhận rồi lấy báo giá mới. So lại tổng tiền trước khi xác nhận. Nếu vừa đổi nơi nhận hoặc nội dung giỏ, báo giá trước đó có thể không còn khớp."
+  },
+  {
+    "ma_nguon": "faq-phi-van-chuyen",
+    "tieu_de": "Xem phí vận chuyển ở bước nào?",
+    "tu_khoa": "phí giao hàng phí ship xem ở đâu tổng cộng tiền hàng cộng phí",
+    "noi_dung": "Xem dòng phí vận chuyển trong báo giá trước khi xác nhận. Tổng đặt hàng bằng tạm tính các dòng mua cộng phí vận chuyển. Với đơn đã tạo, dùng khoản phí ghi trong chi tiết của chính đơn đó. Cần đọc báo giá thực tế để biết số tiền."
+  },
+  {
+    "ma_nguon": "faq-gio-sau-dat",
+    "tieu_de": "Các món chưa chọn trong giỏ có mất sau khi đặt đơn không?",
+    "tu_khoa": "sau khi đặt hàng giỏ hàng giữ lại dòng chưa chọn biến mất",
+    "noi_dung": "Khi đặt thành công từ giỏ, các dòng được dùng cho đơn sẽ được gỡ khỏi giỏ. Những dòng còn lại được giữ nguyên. Nếu thấy món vừa mua biến mất, hãy kiểm tra danh sách đơn trước khi thêm lại."
+  },
+  {
+    "ma_nguon": "faq-dat-mat-mang",
+    "tieu_de": "Mất mạng lúc bấm đặt hàng thì có nên đặt lần nữa?",
+    "tu_khoa": "đặt hàng bị gián đoạn nhấn hai lần đơn trùng mất mạng chưa thấy kết quả",
+    "noi_dung": "Mở lại danh sách đơn trên cùng tài khoản và đối chiếu các món, thời điểm đặt và tổng tiền. Nếu đã có đơn, mở chi tiết để tiếp tục. Nếu chưa rõ kết quả, nhờ nhân viên kiểm tra trước khi gửi yêu cầu đặt mới để tránh đặt trùng."
+  },
+  {
+    "ma_nguon": "faq-tim-don",
+    "tieu_de": "Tìm đơn cũ theo mã hoặc ngày đặt bằng cách nào?",
+    "tu_khoa": "lọc đơn hàng lịch sử tìm theo ngày trạng thái mã hiển thị",
+    "noi_dung": "Đăng nhập đúng tài khoản mua hàng. Tìm theo mã hiển thị hoặc thu hẹp khoảng ngày đặt và trạng thái. Nếu không thấy đơn, bỏ bớt bộ lọc và kiểm tra lại tài khoản. Chỉ chủ đơn mới tra được đơn trong lịch sử cá nhân."
+  },
+  {
+    "ma_nguon": "faq-mua-lai",
+    "tieu_de": "Bấm mua lại có tạo đơn mới ngay không?",
+    "tu_khoa": "mua lại đơn cũ đưa sản phẩm vào giỏ hàng kiểm tra lại số lượng",
+    "noi_dung": "Mua lại đưa các biến thể và số lượng từ đơn cũ vào giỏ. Nếu giỏ đã có cùng biến thể, số lượng có thể cộng dồn. Hãy kiểm tra số lượng, giá hiện tại và nơi nhận rồi mới đặt. Nếu có dòng không thể thêm, kiểm tra lại biến thể đang bán."
+  },
+  {
+    "ma_nguon": "faq-cho-xac-nhan",
+    "tieu_de": "Chờ xác nhận khác chờ thanh toán như thế nào?",
+    "tu_khoa": "phân biệt trạng thái đơn chờ thanh toán chờ xác nhận đã thu tiền đang giao",
+    "noi_dung": "Đơn mới tạo bắt đầu ở bước chờ thanh toán. Trong luồng Stripe, khi hệ thống ghi nhận thu tiền hợp lệ cho đơn đang chờ, đơn chuyển sang chờ xác nhận. Bước này chưa có nghĩa là xe đã được giao đi. Mở chi tiết để xem cả trạng thái đơn và giao dịch."
+  },
+  {
+    "ma_nguon": "faq-don-da-giao",
+    "tieu_de": "Đơn hiện đã giao nhưng chưa nhận được thì làm gì?",
+    "tu_khoa": "báo đã giao chưa nhận được hàng kiểm tra người nhận liên hệ nhân viên",
+    "noi_dung": "Kiểm tra chi tiết đơn, nơi nhận và hỏi người có thể nhận thay. Nếu vẫn chưa tìm thấy, liên hệ nhân viên qua kênh hỗ trợ của cửa hàng để đối chiếu. Trạng thái hiển thị một mình chưa giải thích được ai đã nhận kiện hàng."
+  },
+  {
+    "ma_nguon": "faq-stripe-het-han",
+    "tieu_de": "Vì sao không mở được phiên thanh toán Stripe mới?",
+    "tu_khoa": "quá hạn thanh toán hết hạn giữ hàng không mở lại cổng Stripe thời gian còn quá ngắn",
+    "noi_dung": "Kiểm tra đơn còn chờ thanh toán và còn đủ thời gian giữ hàng hay không. Đơn quá hạn hoặc quá sát hạn có thể không mở được phiên mới. Nếu từng thử trả tiền, kiểm tra giao dịch trước. Khi còn vướng khoản thu chưa rõ, hãy nhờ nhân viên đối soát."
+  },
+  {
+    "ma_nguon": "faq-tru-tien",
+    "tieu_de": "Ngân hàng đã trừ tiền nhưng đơn vẫn chờ thanh toán thì sao?",
+    "tu_khoa": "trừ tiền thẻ chưa cập nhật thanh toán treo đã trả chưa xác nhận đối soát",
+    "noi_dung": "Đừng thanh toán thêm trong lúc chưa rõ kết quả. Mở giao dịch của đúng đơn và kiểm tra lại trạng thái. Nếu thông tin vẫn lệch, nhờ nhân viên đối soát qua kênh hỗ trợ riêng. Giữ chứng từ và che thông tin thẻ khi cần cung cấp minh chứng."
+  },
+  {
+    "ma_nguon": "faq-phien-dang-xu-ly",
+    "tieu_de": "Thanh toán đang xử lý có nên mở thêm phiên khác?",
+    "tu_khoa": "đang xử lý thanh toán mở phiên thứ hai Stripe thử lại giao dịch",
+    "noi_dung": "Khi giao dịch đang chờ xử lý, hệ thống có thể giữ phiên đang mở hoặc chờ kết quả trước khi cho thử lại. Hãy kiểm tra giao dịch trên cùng đơn. Nếu chưa có kết luận, đừng tạo đơn khác chỉ để trả lại cùng khoản tiền."
+  },
+  {
+    "ma_nguon": "faq-thong-tin-the",
+    "tieu_de": "Có cần gửi thông tin thẻ qua chat để thanh toán không?",
+    "tu_khoa": "bảo mật thẻ số thẻ mã bảo mật mã xác nhận thanh toán Stripe tin nhắn",
+    "noi_dung": "Chỉ nhập thông tin thanh toán trên trang Stripe mở từ luồng thanh toán của đơn. Đừng gửi số thẻ, mã bảo mật, mật khẩu hay mã xác nhận qua chat. Nếu có yêu cầu bất thường, hãy dừng thao tác và liên hệ cửa hàng qua kênh đã biết."
+  },
+  {
+    "ma_nguon": "faq-hoan-loi",
+    "tieu_de": "Hoàn tiền báo lỗi hoặc kết quả chưa rõ thì xử lý ra sao?",
+    "tu_khoa": "hoàn tiền thất bại lỗi chưa rõ trạng thái đối soát nhờ nhân viên hỗ trợ",
+    "noi_dung": "Kiểm tra kết quả hoàn của đúng giao dịch rồi liên hệ nhân viên để đối soát nếu hiển thị lỗi hoặc chưa rõ. Tránh tự suy ra tiền đã về tài khoản từ việc đơn bị hủy. Thời điểm tiền về cần kiểm tra với bên xử lý thanh toán."
+  },
+  {
+    "ma_nguon": "faq-chat-khach",
+    "tieu_de": "Khách chưa đăng nhập có thể chat không?",
+    "tu_khoa": "tạo cuộc trò chuyện khách vãng lai phiên trình duyệt xem lại lịch sử chat",
+    "noi_dung": "Khách có thể tạo cuộc trò chuyện. Lịch sử của khách gắn với phiên trình duyệt đang dùng. Khi chuyển trình duyệt, mất phiên hoặc đăng nhập vào tài khoản, bạn có thể không thấy cuộc trò chuyện lúc còn là khách."
+  },
+  {
+    "ma_nguon": "faq-chat-dong",
+    "tieu_de": "Vì sao không gửi được tin nhắn vào cuộc trò chuyện cũ?",
+    "tu_khoa": "phiên chat hết hạn đã đóng chỉ đọc tạo phiên mới gửi tiếp",
+    "noi_dung": "Cuộc trò chuyện đã đóng hoặc hết hạn chỉ để đọc lại khi bạn còn quyền truy cập. Hãy tạo phiên mới và tóm tắt nhu cầu, chẳng hạn loại đường thường đi và mẫu xe đang xem. Tránh chép thông tin riêng từ đơn hàng vào tin nhắn."
+  },
+  {
+    "ma_nguon": "faq-chat-da-luu",
+    "tieu_de": "Tin nhắn báo đã lưu có nghĩa là đã được trả lời chưa?",
+    "tu_khoa": "đã lưu tin nhắn gửi chat chưa phản hồi nhân viên đã đọc",
+    "noi_dung": "Đã lưu cho biết hệ thống ghi nhận tin của bạn. Trạng thái này chưa cho biết nhân viên đã đọc hay có câu trả lời. Hãy kiểm tra lịch sử trong đúng cuộc trò chuyện trước khi gửi lại cùng nội dung."
+  },
+  {
+    "ma_nguon": "hd-touring",
+    "tieu_de": "Chọn xe touring chở hành lý đi nhiều ngày",
+    "tu_khoa": "touring đạp xuyên tỉnh đường dài chở đồ túi baga xe du lịch tải nặng",
+    "noi_dung": "Nếu thường chở nhiều đồ qua nhiều ngày, hãy xem xe touring có tư thế phù hợp để ngồi lâu, bộ số nhẹ cho dốc và vị trí gắn baga. Chuyến đi ít đồ qua nhiều đường sỏi có thể hợp với gravel có điểm gắn túi. Trước khi lắp, đối chiếu giới hạn tải của xe, baga và túi theo tài liệu từng mẫu. Hãy cho biết đoạn đường xấu nhất và lượng đồ dự kiến.",
+    "tham_khao": ["tour", "gravel"]
+  },
+  {
+    "ma_nguon": "hd-road-gravel",
+    "tieu_de": "Nên chọn road hay gravel khi vừa chạy nhựa vừa đi sỏi?",
+    "tu_khoa": "so sánh road và gravel khác nhau đường nhựa đường sỏi tốc độ độ bám lốp rộng",
+    "noi_dung": "Road phù hợp khi bạn ưu tiên tốc độ trên đường nhựa đẹp. Gravel thường có chỗ cho lốp rộng hơn, thuận lợi khi tuyến đường hay có sỏi và bề mặt thay đổi. Nếu chỉ thỉnh thoảng gặp đoạn xấu, so khoảng hở lốp thực tế, tư thế và bộ số của từng mẫu trước khi chọn. Bạn đi đường sỏi bao thường xuyên?",
+    "tham_khao": ["gravel"]
+  },
+  {
+    "ma_nguon": "hd-gravel-mtb",
+    "tieu_de": "Đường đất nhiều rễ cây nên chọn gravel hay MTB?",
+    "tu_khoa": "so sánh gravel với mtb địa hình đất đá gồ ghề rễ cây lối mòn kỹ thuật",
+    "noi_dung": "Với đường đất nén xen nhựa và nhiều đoạn cần đạp đều, thử gravel. Nếu đoạn khó nhất có nhiều rễ cây, đá và bậc liên tiếp, ưu tiên xem MTB có lốp và hệ giảm xóc phù hợp địa hình. Kiểm tra phạm vi sử dụng do hãng công bố cho mẫu cụ thể. Nhãn gravel hay MTB chưa đủ để kết luận xe chịu được nhảy hoặc đổ dốc kỹ thuật.",
+    "tham_khao": ["gravel", "mtb"]
+  },
+  {
+    "ma_nguon": "hd-hybrid-road",
+    "tieu_de": "Đi làm 15 km mỗi ngày chọn hybrid hay road?",
+    "tu_khoa": "đi làm hằng ngày 15km hybrid road đi phố quãng đường giao thông",
+    "noi_dung": "Nếu phải dừng nhiều, thường mang túi và thích tay lái thẳng, thử hybrid trước. Với tuyến đường nhựa thoáng và ưu tiên duy trì tốc độ, hãy thử road có tư thế bạn giữ được suốt quãng đường. Kiểm tra chỗ lắp chắn bùn và baga nếu cần. Cho biết quãng đường là một chiều hay cả lượt về và tình trạng mặt đường.",
+    "tham_khao": ["hybrid", "road"]
+  },
+  {
+    "ma_nguon": "hd-ngan-sach",
+    "tieu_de": "Sinh viên mua xe đi học nên phân bổ ngân sách thế nào?",
+    "tu_khoa": "sinh viên ngân sách hạn chế giá rẻ tiết kiệm đi học chi phí khóa mũ đèn",
+    "noi_dung": "Tách ngân sách mua xe và phần dành cho khóa, mũ, đèn cùng bảo dưỡng. Với đường đi học bằng phẳng, thử xe đô thị hoặc hybrid vừa cỡ. Nếu thường gặp đường đất gồ ghề, mô tả thêm tuyến đường. Muốn chốt mẫu trong tầm tiền cần lọc danh mục hiện tại theo mức chi còn lại, màu, cỡ và khả năng cung ứng của cùng biến thể.",
+    "tham_khao": ["bike", "hybrid"]
+  },
+  {
+    "ma_nguon": "hd-moi-tap",
+    "tieu_de": "Người mới bắt đầu có nên mua xe road?",
+    "tu_khoa": "mới tập đạp xe đua ghi đông cong làm quen tay phanh đường trường",
+    "noi_dung": "Bạn có thể bắt đầu với road nếu chủ yếu tập trên đường nhựa và thấy thoải mái khi với tới tay phanh. Thử một mẫu thiên về sức bền trước khi chọn tư thế thấp của xe đua. Tập đổi số và dừng xe ở khu vực bằng phẳng, vắng xe. Nếu chưa quen tay lái cong, so cảm giác điều khiển với hybrid tay lái thẳng.",
+    "tham_khao": ["road", "fit", "manual"]
+  },
+  {
+    "ma_nguon": "hd-so-hang",
+    "tieu_de": "Giant hay Trek, so hai hãng xe từ đâu?",
+    "tu_khoa": "so sánh hãng Giant Trek Specialized Cannondale thương hiệu tốt hơn cùng phân khúc",
+    "noi_dung": "Hãy đưa tên hai mẫu, đời, phiên bản và loại đường thường đi. So cỡ phù hợp và tư thế trước, rồi đối chiếu vật liệu khung, bộ số, phanh và lốp của đúng cấu hình. Cuối cùng xem giá hiện tại của các biến thể cùng nhu cầu. Chưa có hai mẫu cụ thể thì chưa đủ căn cứ để chọn hãng tốt hơn.",
+    "tham_khao": ["bike", "fit"]
+  },
+  {
+    "ma_nguon": "hd-chieu-cao",
+    "tieu_de": "Chọn xe theo chiều cao và cân nặng cần thêm gì?",
+    "tu_khoa": "cao nặng bao nhiêu kg chọn size chiều cao cân nặng chiều dài chân tải trọng người lái",
+    "noi_dung": "Để tra cỡ, cần tên mẫu, phiên bản và chiều cao. Khi chỉ biết chiều cao và cân nặng, hãy cho biết loại đường và mẫu đang xem. Cân nặng còn liên quan đến giới hạn tải của xe. Đọc định nghĩa tải trong tài liệu hãng, tính cả hành lý và những thành phần hãng yêu cầu. Không suy cỡ khung hay tải an toàn từ một con số cân nặng.",
+    "tham_khao": ["fit", "manual"]
+  },
+  {
+    "ma_nguon": "hd-hai-co",
+    "tieu_de": "Nằm giữa hai cỡ khung nên thử gì?",
+    "tu_khoa": "hai size giao nhau phân vân cỡ lớn hay nhỏ thử cả hai tầm với tư thế",
+    "noi_dung": "Khi bảng của đúng phiên bản cho hai cỡ cùng phù hợp, giữ cả hai lựa chọn. So khoảng trống khi đứng qua khung, tầm với tay lái và khả năng bóp phanh thoải mái. Thử cả hai với giày thường dùng và vị trí yên được chỉnh phù hợp. Nếu phải rướn người hoặc thấy khó điều khiển, nhờ người có chuyên môn kiểm tra tư thế trước khi chốt.",
+    "tham_khao": ["fit"]
+  },
+  {
+    "ma_nguon": "hd-khung-banh",
+    "tieu_de": "Cỡ bánh có quyết định cỡ khung không?",
+    "tu_khoa": "phân biệt size bánh với size khung người thấp bánh lớn vành kích thước",
+    "noi_dung": "Số trên bánh mô tả hệ bánh và lốp. Cỡ khung mô tả kích thước xe liên quan đến tư thế của bạn. Cùng một cỡ bánh có thể xuất hiện trên nhiều khung khác nhau. Muốn chọn xe theo chiều cao, lấy bảng khung của đúng mẫu và đời xe rồi kiểm tra tầm với khi thử. Đừng đổi trực tiếp số inch của bánh thành chiều cao người lái.",
+    "tham_khao": ["fit", "tires"]
+  },
+  {
+    "ma_nguon": "hd-khung-vat-lieu",
+    "tieu_de": "Chọn khung nhôm, carbon hay thép?",
+    "tu_khoa": "so sánh nhôm carbon thép ưu nhược điểm khung xe trọng lượng nhẹ bền",
+    "noi_dung": "Nhôm thường dễ tiếp cận về chi phí và có khối lượng tương đối nhẹ. Carbon cho phép nhà sản xuất bố trí độ cứng theo từng vùng và thường đắt hơn. Thép thường nặng hơn nhôm và có nhiều lựa chọn cho xe chở hành lý. Với cùng ngân sách, so cả cấu hình, độ vừa vặn và khối lượng hoàn chỉnh. Tránh xếp hạng độ bền chỉ từ tên vật liệu.",
+    "tham_khao": ["hybrid", "tour"]
+  },
+  {
+    "ma_nguon": "hd-phanh-vanh",
+    "tieu_de": "Phanh vành và phanh đĩa khác nhau ra sao?",
+    "tu_khoa": "so sánh phanh niềng thắng vành thắng đĩa lực phanh trời mưa mặt vành",
+    "noi_dung": "Phanh vành ép má vào hai bên vành bánh. Phanh đĩa ép má vào đĩa gần tâm bánh, thường giữ hiệu quả ổn định hơn khi đường ướt. Phanh vành thường đơn giản và dễ quan sát má hơn. Nếu muốn đổi hệ phanh, phải kiểm tra điểm gắn trên khung, phuộc, bánh và tay phanh với kỹ thuật viên.",
+    "tham_khao": ["brake"]
+  },
+  {
+    "ma_nguon": "hd-phanh-dia",
+    "tieu_de": "Phanh đĩa cơ hay phanh đĩa thủy lực?",
+    "tu_khoa": "thắng dầu phanh dầu dây cáp cơ thủy lực khác nhau bảo trì",
+    "noi_dung": "Phanh đĩa cơ truyền lực bằng dây cáp. Phanh thủy lực truyền lực qua chất lỏng trong hệ kín, thường cần ít lực bóp hơn và dễ điều tiết lực phanh. So cảm giác tay phanh, điều kiện đi xe và nơi có thể bảo dưỡng. Khi tay phanh hụt hoặc có dấu rò rỉ, dừng dùng xe và nhờ kỹ thuật viên kiểm tra.",
+    "tham_khao": ["brake", "manual"]
+  },
+  {
+    "ma_nguon": "hd-phuoc",
+    "tieu_de": "Phuộc cứng và phuộc nhún khác nhau thế nào?",
+    "tu_khoa": "giảm xóc trước phuộc nhún phuộc cứng đường bằng ổ gà",
+    "noi_dung": "Phuộc cứng không có cơ cấu nhún, thường nhẹ và ít việc bảo trì hơn. Phuộc nhún giúp bánh trước theo mặt đường gồ ghề. Nếu đi phố đường bằng, cân nhắc sự đơn giản của phuộc cứng. Nếu thường qua đường mòn, xem loại phuộc và phạm vi sử dụng mà hãng cho phép.",
+    "tham_khao": ["mtb", "hybrid"]
+  },
+  {
+    "ma_nguon": "hd-giam-xoc",
+    "tieu_de": "MTB đuôi cứng hay hai giảm xóc?",
+    "tu_khoa": "hardtail full suspension phuộc trước sau xe hai phuộc đuôi mềm leo dốc",
+    "noi_dung": "Hardtail có giảm xóc trước và phần sau cứng. Xe full suspension có thêm hệ giảm xóc sau, giúp bám đường và kiểm soát qua đoạn gồ ghề nhưng có thêm bộ phận cần chăm sóc. Với đường mòn nhẹ và ưu tiên đơn giản, thử hardtail. Với nhiều đá và rễ cây, so thêm xe hai giảm xóc phù hợp tuyến.",
+    "tham_khao": ["mtb"]
+  },
+  {
+    "ma_nguon": "hd-bo-truyen-dong",
+    "tieu_de": "Bộ truyền động xe đạp gồm những gì?",
+    "tu_khoa": "groupset giò đĩa líp xích sên tay đề củ đề bộ số truyền lực",
+    "noi_dung": "Bàn đạp và giò đĩa truyền lực qua xích tới líp sau để dẫn động bánh. Trên xe dùng đề ngoài, tay đề điều khiển củ đề để chuyển xích giữa các bánh răng. Khi so cấu hình, đọc số đĩa trước, dải líp và mã từng bộ phận. Tên bộ số trong quảng cáo có thể chỉ mô tả một phần cấu hình.",
+    "tham_khao": ["gear"]
+  },
+  {
+    "ma_nguon": "hd-mot-dia",
+    "tieu_de": "Bộ số một đĩa và hai đĩa khác gì?",
+    "tu_khoa": "1x 2x một đĩa đôi đĩa trước dải số líp sau cấp số",
+    "noi_dung": "Ký hiệu 1x chỉ một đĩa trước, 2x là hai đĩa trước. Hệ một đĩa đơn giản khi thao tác vì chỉ đổi líp sau. Hệ hai đĩa có thể cho bước số sát nhau hơn với dải truyền rộng. So số răng đĩa và líp ở hai đầu dải, vì tổng số cấp không nói hết khả năng leo dốc.",
+    "tham_khao": ["gear", "sram"]
+  },
+  {
+    "ma_nguon": "hd-shimano-sram",
+    "tieu_de": "So sánh Shimano và SRAM khi chọn hoặc nâng cấp bộ số",
+    "tu_khoa": "tương thích Shimano SRAM trộn linh kiện tay đề líp củ đề nâng cấp cùng tốc độ",
+    "noi_dung": "So cách thao tác tay đề, dải số, khả năng tìm phụ tùng và cách bảo trì theo từng dòng. Cùng số cấp chưa đủ để lắp chung. Cần mã tay đề, củ đề, líp, xích và chuẩn thân líp để tra bảng tương thích của hãng. Với hệ điện tử, kiểm tra thêm thế hệ và hệ điều khiển. Nếu chưa xác nhận được tổ hợp, đừng lắp thử.",
+    "tham_khao": ["shimano", "sram"]
+  },
+  {
+    "ma_nguon": "hd-sang-so",
+    "tieu_de": "Lên dốc nên chuyển đĩa và líp thế nào?",
+    "tu_khoa": "leo dốc sang số nhẹ đạp nặng nhảy số chuyển số chéo xích đạp đều",
+    "noi_dung": "Với xe dùng đề ngoài, chuyển sang líp sau lớn hơn để đạp nhẹ hơn. Nếu có nhiều đĩa trước, đĩa trước nhỏ cũng giúp giảm lực đạp. Chuyển trước khi dốc gắt, vẫn quay bàn đạp nhẹ và giảm lực đạp lúc đổi số. Tránh ép chuyển dưới tải lớn. Nếu xích trượt liên tục, dừng và nhờ kiểm tra.",
+    "tham_khao": ["gear"]
+  },
+  {
+    "ma_nguon": "hd-banh-mtb",
+    "tieu_de": "Chọn bánh MTB 26, 27.5 hay 29 inch?",
+    "tu_khoa": "so sánh bánh địa hình 26 27.5 29 inch 27,5 tăng tốc vượt chướng ngại vật",
+    "noi_dung": "Bánh 26 inch vẫn gặp trên nhiều xe đời cũ. Khi so xe cùng mục đích, bánh 27.5 thường cho cảm giác đổi hướng nhanh, còn bánh 29 thường lăn qua chướng ngại dễ hơn. Thử xe vừa khung trước khi chọn. Nếu thay bánh cho xe đang có, cần kiểm chuẩn khung, phuộc, trục, phanh và khoảng hở lốp.",
+    "tham_khao": ["wheels", "mtb", "tiretable"]
+  },
+  {
+    "ma_nguon": "hd-etrto",
+    "tieu_de": "Đọc ký hiệu ETRTO của lốp 700C và 29 inch",
+    "tu_khoa": "cỡ lốp 700c 29 inch 622 đường kính vành mã 37-622 thay vỏ xe",
+    "noi_dung": "Ví dụ với 37-622, số đầu là bề rộng danh nghĩa của lốp theo mm, số sau là đường kính vị trí tựa tanh trên vành theo mm. Lốp 700C và nhiều lốp 29 inch cùng mang số 622. Chỉ trùng 622 chưa đủ để thay thế cho nhau. Cần kiểm bề rộng vành, loại vành và khoảng hở của khung cùng phuộc.",
+    "tham_khao": ["tires", "tiretable", "dims"]
+  },
+  {
+    "ma_nguon": "hd-lop-rong",
+    "tieu_de": "Có thể thay lốp rộng hơn cho xe hiện tại không?",
+    "tu_khoa": "lên lốp to thay vỏ lớn khe hở khung bề rộng vành độ rộng thực tế",
+    "noi_dung": "Tra giới hạn lốp của khung và phuộc, rồi kiểm cỡ lốp tương thích với vành. Đo cả khoảng trống ở phanh và chắn bùn nếu có. Bề rộng lốp sau khi lắp có thể khác số in trên hông do vành và cấu tạo lốp. Nếu chưa có thông số hoặc lốp cạ xe, đừng chạy thử.",
+    "tham_khao": ["dims", "tires", "manual"]
+  },
+  {
+    "ma_nguon": "hd-ap-suat",
+    "tieu_de": "Xác định áp suất bơm lốp theo xe và người lái",
+    "tu_khoa": "bơm lốp bao nhiêu psi bar áp suất khuyến nghị cân nặng đồng hồ giới hạn vành",
+    "noi_dung": "Đọc cỡ lốp, giới hạn áp suất trên hông lốp và hướng dẫn của vành. Chỉ dùng khoảng cả hai cho phép. Áp suất phù hợp còn tùy tải trên từng bánh, bề rộng lốp và loại đường. Dùng đồng hồ đo. Mức tối đa ghi trên bơm chỉ mô tả khả năng của bơm. Thiếu thông số lốp hoặc vành thì chưa thể đưa ra con số an toàn.",
+    "tham_khao": ["pressure", "manual"]
+  },
+  {
+    "ma_nguon": "hd-truoc-khi-di",
+    "tieu_de": "Kiểm tra xe trước mỗi chuyến đi",
+    "tu_khoa": "kiểm tra nhanh trước khi đạp bánh lốp phanh xích ABC trước khi chạy",
+    "noi_dung": "Trước khi đi, kiểm tra bánh được giữ chắc, lốp đủ áp suất theo hướng dẫn và không có vết rách hoặc phồng. Dắt xe chậm, thử riêng từng phanh. Quan sát xích và kiểm tra các bộ phận bị lỏng. Nếu bánh lỏng, phanh yếu hoặc phát hiện hư hỏng, dừng sử dụng đến khi được kiểm tra và sửa.",
+    "tham_khao": ["abc", "manual"]
+  },
+  {
+    "ma_nguon": "hd-rua-xe",
+    "tieu_de": "Rửa xe đạp sau khi đi mưa hoặc bám bùn",
+    "tu_khoa": "rửa xe vệ sinh nước áp lực cao vòi xịt bùn đất lau khô",
+    "noi_dung": "Dùng nước áp lực thấp, xà phòng dịu và bàn chải mềm để làm sạch bùn. Tránh vòi cao áp vì có thể đẩy nước qua phớt và vào ổ bi. Dùng khăn riêng cho bộ truyền động để tránh đưa dầu lên bề mặt phanh. Lau khô rồi kiểm tra xích và phanh trước lần đi tiếp theo.",
+    "tham_khao": ["manual", "abc"]
+  },
+  {
+    "ma_nguon": "hd-ve-sinh-xich",
+    "tieu_de": "Làm sạch xích bị bám cát và dầu cũ",
+    "tu_khoa": "vệ sinh xích sên bẩn tẩy dầu cũ bàn chải con lăn làm sạch",
+    "noi_dung": "Với xe đứng chắc và bộ truyền động dừng, lau chất bẩn bằng giẻ. Nếu cặn bám dày, dùng sản phẩm tẩy dành cho xích xe đạp theo hướng dẫn của sản phẩm. Chải sạch, loại phần dung dịch còn lại và để khô trước khi tra dầu phù hợp. Tách khăn dính dầu khỏi phanh, tránh để tay gần điểm kẹp của xích và đĩa.",
+    "tham_khao": ["chain", "manual"]
+  },
+  {
+    "ma_nguon": "hd-tra-dau",
+    "tieu_de": "Tra dầu xích thế nào để hạn chế bám bụi?",
+    "tu_khoa": "bôi trơn xích kêu sau khi rửa xe tra dầu sên khô ướt dầu thừa lau sạch",
+    "noi_dung": "Chọn chất bôi trơn cho xích xe đạp phù hợp điều kiện khô bụi hoặc ẩm ướt. Với dầu nhỏ giọt, tra vào các mắt xích đã sạch và khô, chờ theo hướng dẫn của loại dầu rồi lau phần dư ở mặt ngoài. Dầu thừa dễ giữ bụi. Tránh để dầu dính lên lốp, má phanh, đĩa phanh hay mặt phanh của vành. Nếu xích vẫn kêu hoặc trượt, dừng và nhờ kiểm tra.",
+    "tham_khao": ["chain", "manual"]
+  },
+  {
+    "ma_nguon": "hd-phanh-yeu",
+    "tieu_de": "Tay phanh bóp sát ghi đông hoặc phanh yếu",
+    "tu_khoa": "bóp phanh chạm tay lái phanh xe bị yếu phanh không ăn thắng yếu mất phanh rò dầu tiếp tục đi chạy",
+    "noi_dung": "Dừng sử dụng xe nếu tay phanh chạm ghi đông, phanh không giữ được bánh hoặc có dấu rò dầu. Không thử phanh trên dốc hay đạp tiếp đến tiệm. Dắt hoặc vận chuyển xe an toàn để kỹ thuật viên kiểm tra hệ phanh. Chỉ đi lại sau khi lỗi được xử lý và từng phanh hoạt động đúng.",
+    "tham_khao": ["manual", "abc"]
+  },
+  {
+    "ma_nguon": "hd-phanh-dinh-dau",
+    "tieu_de": "Làm gì khi dầu xích dính đĩa phanh?",
+    "tu_khoa": "nhiễm dầu má phanh thắng đĩa dầu bắn lên phanh kêu sau khi tra dầu",
+    "noi_dung": "Dừng sử dụng xe vì dầu trên bề mặt ma sát có thể làm giảm lực phanh. Không xịt thêm chất bôi trơn để xử lý tiếng kêu. Nhờ kỹ thuật viên kiểm tra cả đĩa hoặc vành lẫn má phanh và xử lý theo hướng dẫn của bộ phanh. Lau bên ngoài chưa đủ để xác nhận an toàn.",
+    "tham_khao": ["manual", "brake"]
+  },
+  {
+    "ma_nguon": "hd-carbon-va-cham",
+    "tieu_de": "Khung carbon sau va chạm có thể đi tiếp không?",
+    "tu_khoa": "ngã xe tai nạn carbon nứt va đập hư hỏng bên trong cần kiểm tra",
+    "noi_dung": "Sau va đập mạnh hoặc khi nghi ngờ hư hỏng carbon, dừng dùng xe kể cả khi bề ngoài còn nguyên. Hư hại có thể nằm bên trong. Đừng tự bẻ thử hoặc chạy thử để kiểm chứng. Đưa xe tới nơi có chuyên môn về carbon, mô tả vị trí va đập và chỉ sử dụng lại khi đã được xác nhận an toàn.",
+    "tham_khao": ["carbon", "manual"]
+  },
+  {
+    "ma_nguon": "hd-luu-kho",
+    "tieu_de": "Cất xe lâu ngày và kiểm tra khi dùng lại",
+    "tu_khoa": "bảo quản xe cất lâu không đi treo xe chỗ khô nắng ẩm dùng lại",
+    "noi_dung": "Lau sạch và để xe khô, cất ở nơi khô ráo, tránh nắng trực tiếp và nguồn nhiệt. Chọn giá đỡ phù hợp với vật liệu khung, trọng lượng và cách treo được hãng cho phép. Khi lấy xe ra, xem tình trạng lốp, đo áp suất, kiểm tra phanh và xích trước khi đi.",
+    "tham_khao": ["manual", "store", "abc"]
+  },
+  {
+    "ma_nguon": "hd-luc-siet",
+    "tieu_de": "Siết bu lông ghi đông và cọc yên cần lưu ý gì?",
+    "tu_khoa": "lực siết ốc mô men Nm cờ lê lực bu lông lỏng kỹ thuật viên",
+    "noi_dung": "Nếu ghi đông hoặc cọc yên bị lỏng, dừng dùng xe. Tra lực siết và thứ tự siết cho đúng linh kiện trong tài liệu hãng. Không dùng một giá trị chung cho mọi loại ốc. Siết quá mức có thể làm hỏng chi tiết. Nếu thiếu tài liệu, dụng cụ đo lực hoặc kinh nghiệm, nhờ kỹ thuật viên xử lý.",
+    "tham_khao": ["abc", "manual"]
+  },
+  {
+    "ma_nguon": "hd-mu-bao-hiem",
+    "tieu_de": "Đo vòng đầu và thử mũ bảo hiểm xe đạp",
+    "tu_khoa": "chọn mũ nón bảo hiểm đo vòng đầu thước dây độ ôm quai cằm",
+    "noi_dung": "Đo quanh phần rộng nhất của đầu bằng thước dây, đi ngang phía trên lông mày. So với bảng cỡ của đúng mẫu mũ. Đội mũ cân bằng, để phần trước che trán, chỉnh vòng ôm và quai theo hướng dẫn. Mũ cần ôm đều, không lắc tự do hay gây đau. Hãy thử trực tiếp nếu nằm giữa hai cỡ.",
+    "tham_khao": ["helmet"]
+  },
+  {
+    "ma_nguon": "hd-den-xe",
+    "tieu_de": "Kiểm tra đèn trước và đèn sau khi đi tối",
+    "tu_khoa": "đạp ban đêm thiếu sáng kiểm tra đèn xe pin nhìn thấy phản quang",
+    "noi_dung": "Kiểm tra đèn trước và đèn sau đã gắn chắc, còn đủ pin cho hành trình và không bị hành lý che. Kiểm tra cả phản quang. Chọn đèn trước theo nhu cầu soi đường và điều chỉnh hướng để tránh chói người đối diện. Nếu không đủ ánh sáng để quan sát và được nhận biết, hãy dừng ở nơi an toàn.",
+    "tham_khao": ["manual"]
+  },
+  {
     "ma_nguon": "co-giant-contend-3",
     "khoang": [
       {"khung": "S", "tu": 165, "den": 175},

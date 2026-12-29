@@ -49,28 +49,50 @@ final class KnowledgeSearch
             }
         }
         $text = LocalIndex::normalize($query);
+        $article = null;
+        if ($productId === null) {
+            $article = ArticleQuestion::parse($text);
+            if (! $article) {
+                return [];
+            }
+            $text = $article->text;
+        }
         $terms = array_unique(LocalIndex::terms($text));
         if (! $terms) {
             return [];
         }
-        // Tách riêng các cụm dễ nhầm như “đổi trả” và “đổi giá”.
-        preg_match_all('/\b(?:bao hanh|doi tra|tra hang|doi hang|phi giao hang|phi van chuyen|phi ship|thoi gian giao hang|tra gop|hoan tien|huy don|dia chi|danh gia|khung|kich thuoc khung|di hoc|di lam)\b/', $text, $phrases);
+        // Với câu không gắn mẫu, ArticleQuestion kiểm tra các cụm dễ nhầm.
+        $phrases = [];
+        if ($productId !== null) {
+            preg_match_all('/\b(?:bao hanh|doi tra|tra hang|doi hang|phi giao hang|phi van chuyen|phi ship|thoi gian giao hang|tra gop|hoan tien|huy don|dia chi|danh gia|khung|kich thuoc khung|di hoc|di lam)\b/', $text, $found);
+            $phrases = $found[0];
+        }
         $scope = static function (Builder $sources) use ($preview, $type, $types, $productId) {
             $sources->whereIn('loai', $type ? [$type] : $types)->where('ma_san_pham', $productId)->readable($preview);
         };
 
         // FULLTEXT giới hạn số vector cần đọc. Đối chiếu từ nguyên vẹn để loại va chạm của feature hashing.
-        $matches = DoanTriThuc::query()->whereHas('source', $scope)
+        $candidates = DoanTriThuc::query()->whereHas('source', $scope)
             ->where('mo_hinh', LocalIndex::MODEL)->select('doan_tri_thuc.*')
             ->selectRaw('MATCH(van_ban_tim) AGAINST (? IN NATURAL LANGUAGE MODE) AS score', [implode(' ', $terms)])
-            ->orderByDesc('score')->orderBy('id')->limit(32)->get();
+            ->orderByDesc('score');
+        if ($article) {
+            // Từ ngắn hoặc bản vừa nhập trong giao dịch có thể cùng điểm FULLTEXT bằng 0.
+            // Phân hạng theo số từ khớp trước khi lấy 32 vector, tránh chỉ đọc 32 bài cũ nhất.
+            $words = array_slice($terms, 0, 16);
+            $match = "LOCATE(?, CONCAT(' ', van_ban_tim, ' ')) > 0";
+            $sum = implode(' + ', array_fill(0, count($words), "($match)"));
+            $candidates->orderByRaw("($sum) DESC", array_map(fn ($word) => " $word ", $words));
+        }
+        $matches = $candidates->orderBy('id')->limit(32)->get();
 
         $vector = LocalIndex::vector($text);
-        $scores = [];
+        $scores = $relevance = [];
         foreach ($matches as $chunk) {
             $overlap = count(array_intersect($terms, explode(' ', $chunk->van_ban_tim)));
             if ($overlap < min(2, count($terms)) || $overlap / count($terms) < 0.6
-                || array_any($phrases[0], fn ($phrase) => ! str_contains(' '.$chunk->van_ban_tim.' ', ' '.$phrase.' '))) {
+                || ($article && ! $article->accepts($chunk->van_ban_tim))
+                || array_any($phrases, fn ($phrase) => ! str_contains(' '.$chunk->van_ban_tim.' ', ' '.$phrase.' '))) {
                 continue;
             }
             $cosine = 0;
@@ -84,13 +106,16 @@ final class KnowledgeSearch
             }
             if ($cosine > 0 && is_finite($cosine)) {
                 $scores[$chunk->id] = $cosine;
+                if ($article) {
+                    $relevance[$chunk->id] = $article->relevance($chunk->van_ban_tim, $chunk->noi_dung, $terms, $overlap);
+                }
             }
         }
         $lexical = array_flip(array_keys($scores));
         arsort($scores);
         $cosineRank = array_flip(array_keys($scores));
         foreach ($scores as $id => $value) {
-            $scores[$id] = 1 / (61 + $lexical[$id]) + 1 / (61 + $cosineRank[$id]);
+            $scores[$id] = 1 / (61 + $lexical[$id]) + 1 / (61 + $cosineRank[$id]) + ($relevance[$id] ?? 0) / 61;
         }
         arsort($scores);
         // Giữ toàn bộ tối đa 32 ứng viên đến khi kiểm nguồn và loại trùng. Một tài liệu

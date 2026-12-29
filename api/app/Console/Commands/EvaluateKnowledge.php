@@ -12,7 +12,8 @@ use InvalidArgumentException;
 
 final class EvaluateKnowledge extends Command
 {
-    protected $signature = 'rag:evaluate {--preview : Gồm cả bản nháp mới nhất}';
+    protected $signature = 'rag:evaluate {--preview : Gồm cả bản nháp mới nhất}
+        {--top1 : Yêu cầu đúng nguồn đầu tiên cho mọi câu có đáp án}';
 
     protected $description = 'Kiểm tra truy hồi trên bộ câu hỏi phát triển, không đo sinh câu trả lời.';
 
@@ -60,6 +61,10 @@ final class EvaluateKnowledge extends Command
                 $hit += (int) $ok;
                 $firstCorrect = isset($refs[0]) && $correct($refs[0]);
                 $first += (int) $firstCorrect;
+                if ($this->option('top1') && $ok && ! $firstCorrect) {
+                    $target .= ' · sai hạng 1';
+                    $ok = false;
+                }
                 // Chỉ tính thuộc tính ở kết quả đầu, không lấy cỡ hoặc thông số từ một nguồn khác.
                 foreach ($this->checks($case, $results[0] ?? []) as $metric => $matches) {
                     $totals[$metric]++;
@@ -89,7 +94,9 @@ final class EvaluateKnowledge extends Command
             }
         }
 
-        return $hit === $positives && $empty === $negative && $passed === $totals ? self::SUCCESS : self::FAILURE;
+        $ranked = $this->option('top1') ? $first : $hit;
+
+        return $ranked === $positives && $empty === $negative && $passed === $totals ? self::SUCCESS : self::FAILURE;
     }
 
     /** Đáp án là dữ liệu do người biên tập chốt, không suy ngược từ bảng hiện hành. */
