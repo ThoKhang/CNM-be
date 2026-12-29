@@ -7,6 +7,7 @@ use App\Models\ThanhToan;
 use App\Services\ThanhToan\Stripe\CongStripe;
 use App\Services\ThanhToan\Stripe\LoiKetNoiStripe;
 use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Đối soát DB với Stripe theo mã thật (BE-DQ-3, A11-06) và hợp đồng CH → DQ doiSoatTruocHuy.
@@ -33,9 +34,17 @@ class DoiSoatService
         try {
             $phien = $this->stripe->layPhien($tt->ma_phien_stripe);
         } catch (LoiKetNoiStripe) {
-            ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update(['trang_thai_doi_soat' => 'chua_ro', 'ngay_doi_soat' => now()]);
+            // Giữ dấu lech đã xác định: ghi đè thành chua_ro sẽ làm mất khoản thu cần hoàn khỏi danh sách.
+            ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update([
+                'trang_thai_doi_soat' => DB::raw("CASE WHEN trang_thai_doi_soat = 'lech' THEN 'lech' ELSE 'chua_ro' END"),
+                'ngay_doi_soat' => now(),
+            ]);
 
             return ['truoc' => $truoc, 'stripe' => null, 'sau' => $this->anh($tt->refresh()), 'ket_qua' => 'chua_ro'];
+        } catch (LoiYeuCauStripe $e) {
+            // Ghi thời điểm đã thử để lượt quét sau ưu tiên giao dịch khác.
+            ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update(['ngay_doi_soat' => now()]);
+            throw $e;
         }
 
         $kq = $this->ketQua->apDungPhien($phien);
@@ -142,6 +151,11 @@ class DoiSoatService
 
     private function khopVoiStripe(ThanhToan $tt, array $phien): bool
     {
+        // Tiền đã về nhưng không chốt được cho đơn thì chưa khớp cho tới khi hoàn đủ.
+        if ($tt->trang_thai_thanh_toan === ThanhToan::DA_THANH_TOAN && ! $tt->la_giao_dich_chot) {
+            return false;
+        }
+
         $mongDoi = $this->ketQua->trangThaiDich($phien) ?? ThanhToan::CHUA_THANH_TOAN;
         if ($tt->trang_thai_thanh_toan === ThanhToan::HOAN_TIEN) {
             return $mongDoi === ThanhToan::DA_THANH_TOAN;

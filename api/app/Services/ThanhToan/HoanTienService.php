@@ -170,7 +170,10 @@ class HoanTienService
             if ($dich === YeuCauHoanTien::THANH_CONG && $tt->trang_thai_thanh_toan === ThanhToan::DA_THANH_TOAN
                 && (int) $yc->so_tien >= (int) $tt->so_tien) {
                 $tt->trang_thai_thanh_toan = ThanhToan::HOAN_TIEN;
+                // Đã trả đủ tiền: khoản thu trùng hoặc đến muộn không còn chặn hủy đơn và rời danh sách bất thường.
+                $tt->trang_thai_doi_soat = 'khop';
                 $tt->save();
+                CanhBaoDoiSoat::dongSauHoan((int) $tt->ma_thanh_toan, $yc->ma_nguoi_yeu_cau !== null ? (int) $yc->ma_nguoi_yeu_cau : null);
                 ThongBaoThanhToan::ghiMotLan(ThongBaoThanhToan::HOAN_THANH_CONG, (int) $yc->ma_yeu_cau_hoan, (int) $tt->ma_don_hang, (int) $tt->ma_thanh_toan, $duLieu);
             }
 
@@ -178,6 +181,10 @@ class HoanTienService
                 if ($tt->trang_thai_thanh_toan === ThanhToan::HOAN_TIEN) {
                     // Stripe chuyển succeeded → failed: tiền chưa thực sự về khách.
                     $tt->trang_thai_thanh_toan = ThanhToan::DA_THANH_TOAN;
+                    if (! $tt->la_giao_dich_chot) {
+                        $tt->trang_thai_doi_soat = 'lech';
+                        CanhBaoDoiSoat::moLaiThuLech((int) $tt->ma_thanh_toan);
+                    }
                     $tt->save();
                 }
                 CanhBaoDoiSoat::ghi('hoan_that_bai', (string) $yc->ma_yeu_cau_hoan, 'Hoàn tiền thất bại, cần xử lý lại.',

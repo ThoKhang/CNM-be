@@ -49,7 +49,8 @@ class QuetThanhToan extends Command
                 ->orWhere(fn ($c) => $c->where('trang_thai_thanh_toan', ThanhToan::CHUA_THANH_TOAN)->whereNull('ma_phien_stripe')->where('ngay_tao', '<=', now()->subMinutes(2)))
                 ->orWhere(fn ($c) => $c->where('trang_thai_thanh_toan', ThanhToan::DANG_XU_LY)->where('ngay_cap_nhat', '<=', now()->subMinutes(10)))
                 ->orWhere('trang_thai_doi_soat', 'chua_ro'))
-            ->orderBy('ma_thanh_toan')->limit($gioiHan)->get();
+            // Giao dịch chưa đối soát hoặc đối soát lâu nhất đi trước, để dòng lỗi lặp lại không chiếm hết lượt quét.
+            ->orderBy('ngay_doi_soat')->orderBy('ma_thanh_toan')->limit($gioiHan)->get();
         foreach ($dsThanhToan as $tt) {
             $this->anToan(fn () => $doiSoat->doiSoat($tt));
             $dem['thanh_toan']++;

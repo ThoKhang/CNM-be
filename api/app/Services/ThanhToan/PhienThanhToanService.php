@@ -170,7 +170,13 @@ class PhienThanhToanService
         } catch (LoiYeuCauStripe $e) {
             ThanhToan::query()->whereKey($tt->ma_thanh_toan)
                 ->where('trang_thai_thanh_toan', ThanhToan::CHUA_THANH_TOAN)
+                ->whereNull('ma_phien_stripe')
                 ->update(['trang_thai_thanh_toan' => ThanhToan::THAT_BAI, 'thong_bao_loi' => mb_substr('Stripe từ chối tạo phiên: '.$e->getMessage(), 0, 1000)]);
+
+            // Yêu cầu song song của cùng lần thu đã lưu được phiên: dùng phiên đó, không đánh hỏng lần thu.
+            if ($tt->refresh()->ma_phien_stripe !== null) {
+                return [200, $tt];
+            }
 
             throw new LoiThanhToan(502, 'STRIPE_TU_CHOI', 'Stripe không tạo được phiên thanh toán. Vui lòng thử lại sau.');
         }
@@ -249,7 +255,7 @@ class PhienThanhToanService
 
         $ten = $dong[0]->ten_san_pham_luc_mua.($dong->count() > 1 ? ' và '.($dong->count() - 1).' sản phẩm khác' : '');
         $moTa = $dong->take(3)->map(fn ($d) => $d->ten_san_pham_luc_mua
-            .($d->thong_tin_bien_the_luc_mua ? ' ('.$d->thong_tin_bien_the_luc_mua.')' : '').' × '.(int) $d->so_luong)->all();
+            .$this->bienTheHienThi($d->thong_tin_bien_the_luc_mua).' × '.(int) $d->so_luong)->all();
         if ($dong->count() > 3) {
             $moTa[] = 'và '.($dong->count() - 3).' sản phẩm khác';
         }
@@ -261,6 +267,14 @@ class PhienThanhToanService
         $anh = $this->anhCongKhai($dong->pluck('ma_bien_the')->all());
 
         return $anh ? $sanPham + ['images' => $anh] : $sanPham;
+    }
+
+    /** Phụ kiện lưu 'khong_ap_dung' cho cỡ khung hoặc cỡ bánh: bỏ phần đó, không cho khách thấy mã nội bộ. */
+    private function bienTheHienThi(?string $thongTin): string
+    {
+        $phan = array_filter(explode(' / ', (string) $thongTin), fn ($p) => ! in_array(trim($p), ['', 'khong_ap_dung'], true));
+
+        return $phan === [] ? '' : ' ('.implode(' / ', $phan).')';
     }
 
     /**

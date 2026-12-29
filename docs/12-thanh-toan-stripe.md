@@ -38,7 +38,7 @@ Cần đăng nhập. `{ma}` là mã hiển thị của đơn. Body `{"khoa_yeu_c
 | --- | --- |
 | 201 | Tạo lần thử mới và phiên Stripe |
 | 200 | Trả lại lần thử cũ theo cùng khóa, hoặc phiên còn mở của đơn |
-| 202 | Chưa biết kết quả từ Stripe (`trang_thai_phien: dang_tao`) hoặc thanh toán bất đồng bộ đang chờ (`dang_xu_ly`). Gọi lại với cùng khóa |
+| 202 | Chưa biết kết quả từ Stripe (`trang_thai_phien: dang_tao`) hoặc thanh toán bất đồng bộ đang chờ (`dang_xu_ly`). Gọi lại với cùng khóa. Tab thứ hai mở cùng lúc cũng nhận 202 khi Stripe đang giữ khóa chống lặp (Stripe trả 409), gọi lại sẽ nhận đúng phiên của tab kia |
 | 404 `KHONG_TIM_THAY` | Đơn không có hoặc của người khác |
 | 409 `SAI_TRANG_THAI`, `DON_HET_HAN`, `HAN_QUA_GAN`, `KHOA_TRUNG_NOI_DUNG_KHAC` | Đơn không còn chờ trả, hết hạn, còn dưới khoảng 34 phút để mở phiên mới, khóa đã dùng cho đơn khác |
 | 502 `STRIPE_TU_CHOI` | Stripe từ chối tạo phiên. Lần thử chuyển `that_bai`, có thể bấm lại với khóa mới |
@@ -76,7 +76,7 @@ Cấu hình endpoint Stripe gồm đúng các loại trên.
 | --- | --- |
 | `GET /admin/payments` | Lọc `q` (mã phiên, payment intent, charge, mã hoàn, mã đơn hiển thị), `trang_thai_thanh_toan`, `trang_thai_doi_soat`, `bat_thuong=1`, `tu_ngay`, `den_ngay`, `page`, `per_page ≤ 50` |
 | `GET /admin/payments/{id}` | Kèm `hoan_tien`, `su_kien`, `canh_bao`, `cac_lan_thu_cua_don` |
-| `POST /admin/payments/{id}/reconcile` | Đọc Stripe theo mã thật, trả `{truoc, stripe, sau, ket_qua}` |
+| `POST /admin/payments/{id}/reconcile` | Đọc Stripe theo mã thật, trả `{truoc, stripe, sau, ket_qua}`. `502 STRIPE_TU_CHOI` khi Stripe từ chối tra cứu (sai khóa, không có phiên) |
 | `POST /admin/payments/{id}/refund` | Body `khoa_yeu_cau`, `ly_do`. Hoàn toàn phần. `202` khi Stripe chưa có kết quả cuối, `409 DA_CO_YEU_CAU_HOAN` hoặc `SAI_TRANG_THAI` |
 | `GET /admin/payments/summary?tu_ngay=&den_ngay=` | Thu trừ hoàn theo ngày cho NH |
 | `GET /admin/webhooks`, `GET /admin/webhooks/{id}` | Lọc `trang_thai_xu_ly`, `loai_su_kien`, `q`, `ma_thanh_toan`. Chi tiết chỉ trả tóm tắt đối tượng, không có email hay địa chỉ |
@@ -89,12 +89,12 @@ Người dùng thường nhận `403 KHONG_CO_QUYEN`, khách chưa đăng nhập
 | Bảng | Trạng thái | Chuyển hợp lệ |
 | --- | --- | --- |
 | `thanh_toan.trang_thai_thanh_toan` | `chua_thanh_toan → dang_xu_ly → da_thanh_toan → hoan_tien`, nhánh `that_bai`, `het_han` | Không lùi. `that_bai`/`het_han → da_thanh_toan` chỉ khi Stripe báo tiền thật đến muộn. `hoan_tien → da_thanh_toan` chỉ khi Stripe báo hoàn thất bại |
-| `thanh_toan.trang_thai_doi_soat` | `chua_doi_soat`, `khop`, `lech`, `chua_ro` | `chua_ro` khi Stripe không trả lời; lệnh quét thử lại |
+| `thanh_toan.trang_thai_doi_soat` | `chua_doi_soat`, `khop`, `lech`, `chua_ro` | `chua_ro` khi Stripe không trả lời; lệnh quét thử lại. `lech` không bị ghi đè bởi `chua_ro`, chỉ về `khop` khi hoàn đủ, và trở lại `lech` nếu Stripe báo lần hoàn đó thất bại |
 | `yeu_cau_hoan_tien.trang_thai_hoan` | `cho_gui → dang_xu_ly/can_kiem_tra → thanh_cong → that_bai` | Thứ bậc chỉ tăng |
 | `su_kien_webhook_stripe.trang_thai_xu_ly` | `cho_xu_ly`, `da_xu_ly`, `that_bai` | `da_xu_ly` là cuối |
 
 - **Chốt một lần**: chỉ chốt khi khớp đơn, số tiền, VND và CH nhận tiền. Cột sinh `ma_don_hang_chot` có UNIQUE.
-- **Tiền đến muộn**: đơn đã hủy hoặc đã chốt bằng lần khác thì khoản thu ghi `da_thanh_toan`, `la_giao_dich_chot = 0`, `trang_thai_doi_soat = lech` và cảnh báo `tien_den_muon` hoặc `thu_trung`. Không mở lại đơn, quản trị quyết định hoàn.
+- **Tiền đến muộn**: đơn đã hủy hoặc đã chốt bằng lần khác thì khoản thu ghi `da_thanh_toan`, `la_giao_dich_chot = 0`, `trang_thai_doi_soat = lech` và cảnh báo `tien_den_muon` hoặc `thu_trung`. Không mở lại đơn, quản trị quyết định hoàn. Hoàn đủ thì cảnh báo được khép (`da_xu_ly = 1`, `ma_nguoi_xu_ly`, `ngay_xu_ly`), giao dịch rời danh sách `bat_thuong` và không còn chặn hủy đơn.
 - **Chống hoàn trùng**: khóa yêu cầu UNIQUE, khóa dòng `thanh_toan`, và UNIQUE trên cột sinh `ma_thanh_toan_hieu_luc`. Gọi Stripe bằng `Idempotency-Key = hoan-tien-{ma_yeu_cau_hoan}`.
 - **Thông báo đúng một lần**: `thong_bao_thanh_toan` có UNIQUE `(loai_thong_bao, ma_tham_chieu)` ghi cùng transaction, phát event `App\Events\ThongBaoThanhToanDaGhi` sau commit.
 - **Thứ tự khóa**: `su_kien_webhook_stripe → don_hang → thanh_toan → yeu_cau_hoan_tien`. Không gọi Stripe khi đang giữ khóa.
@@ -130,6 +130,7 @@ docker compose exec api php artisan test tests/Feature/ThanhToan
 
 ## 8. Giới hạn hiện tại
 
-- Chưa chạy với tài khoản Stripe sandbox thật. Cần khóa `sk_test_` và Stripe CLI để có bằng chứng Checkout VND.
-- `DonHang` và `DonHangThanhToanMacDinh` là bản tối thiểu cho tới khi có module đơn của CH. Middleware `quan_tri` sẽ thay bằng cơ chế quyền chung của MH nếu có.
-- Docker chưa có tiến trình scheduler riêng. Webhook vẫn được xử lý ngay sau phản hồi, còn phục hồi tự động cần `schedule:work` hoặc cron.
+- Đã chạy Checkout VND, webhook và hoàn tiền trên Stripe Sandbox ngày 27/12 và 29/12. Bằng chứng ở [phiếu Lê Duy Quốc](bao-cao/le-duy-quoc.md#bao-cao).
+- Ca tiền đến sau khi hủy trên Sandbox phải đặt tay lần thu về `het_han` trước khi hủy, vì luồng hủy bình thường đã đóng phiên trên Stripe.
+- `thuc_thu` trong `GET /admin/payments/summary` trừ cả khoản hoàn của tiền không chốt, trong khi `tong_thu` không gồm khoản đó (nằm ở `thu_chua_chot`). Kỳ có tiền đến muộn đã hoàn sẽ thấp hơn thực tế đúng bằng khoản hoàn. Chờ thống nhất với Huỳnh trước khi đổi công thức.
+- `compose.yaml` đã có dịch vụ `scheduler` chạy `thanh-toan:quet` mỗi phút. Khi không dùng Compose cần `schedule:work` hoặc cron.

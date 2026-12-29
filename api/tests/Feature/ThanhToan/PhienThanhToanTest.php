@@ -7,8 +7,11 @@ use App\Models\Category;
 use App\Models\DonHang;
 use App\Models\Product;
 use App\Models\ThanhToan;
+use App\Services\ThanhToan\Stripe\CongStripe;
+use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\StripeGiaLap;
 
 /** BE-DQ-2 · H02-01, K09-05, H03-07 và BE-DQ-T3 (thử lại cùng khóa sau mất mạng). */
 class PhienThanhToanTest extends ThanhToanTestCase
@@ -73,6 +76,31 @@ class PhienThanhToanTest extends ThanhToanTestCase
         $this->assertSame('pay', $thamSo['submit_type']);
         $this->assertSame($chu->email, $thamSo['customer_email']);
         $this->assertStringContainsString('VELO7 giữ đơn đến '.$don->han_thanh_toan->copy()->setTimezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y'), $thamSo['custom_text']['submit']['message']);
+    }
+
+    public function test_trang_stripe_khong_lo_ma_khong_ap_dung_cua_phu_kien(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu, 500000);
+        $slug = 'pk-'.Str::lower(Str::random(10));
+        $sp = Product::create([
+            'ma_danh_muc' => Category::create(['ten_danh_muc' => $slug, 'duong_dan_tinh' => $slug])->getKey(),
+            'ma_thuong_hieu' => Brand::create(['ten_thuong_hieu' => $slug, 'duong_dan_tinh' => $slug])->getKey(),
+            'ten_san_pham' => 'Bình nước', 'duong_dan_tinh' => $slug, 'gia_co_ban' => 250000,
+        ]);
+        foreach (['Trắng', 'khong_ap_dung'] as $i => $mau) {
+            $bt = $sp->variants()->create(['ma_sku' => strtoupper($slug).'-'.$i, 'mau_sac' => $mau, 'kich_thuoc_khung' => 'khong_ap_dung', 'kich_thuoc_banh' => 'khong_ap_dung', 'gia_ban' => 250000]);
+            DB::table('chi_tiet_don_hang')->insert([
+                'ma_don_hang' => $don->ma_don_hang, 'ma_bien_the' => $bt->getKey(), 'ma_sku_luc_mua' => $bt->ma_sku,
+                'ten_san_pham_luc_mua' => 'Bình nước', 'thong_tin_bien_the_luc_mua' => $mau.' / khong_ap_dung / khong_ap_dung',
+                'so_luong' => 1, 'don_gia_luc_mua' => 250000, 'thanh_tien' => 250000,
+            ]);
+        }
+
+        $this->moPhien($chu, $don)->assertCreated();
+
+        $moTa = array_values($this->stripe->theoKhoa)[0]['tham_so']['line_items'][0]['price_data']['product_data']['description'];
+        $this->assertStringStartsWith('Bình nước (Trắng) × 1 · Bình nước × 1 · ', $moTa);
     }
 
     public function test_don_khong_co_dong_san_pham_van_ghi_ma_don(): void
@@ -179,6 +207,29 @@ class PhienThanhToanTest extends ThanhToanTestCase
         $this->assertSame('that_bai', ThanhToan::query()->where('khoa_yeu_cau', 'tra-bi-tu-choi-1')->value('trang_thai_thanh_toan'));
 
         $this->moPhien($chu, $don, 'tra-bi-tu-choi-2')->assertCreated();
+    }
+
+    public function test_bi_tu_choi_sau_khi_tab_kia_da_luu_phien_thi_dung_phien_do(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        $this->app->instance(CongStripe::class, new class extends StripeGiaLap
+        {
+            public function taoPhien(array $thamSo, string $khoaChongLap): array
+            {
+                // Tab kia nhận phiên và lưu xong đúng lúc yêu cầu này bị Stripe từ chối.
+                $phien = parent::taoPhien($thamSo, $khoaChongLap);
+                ThanhToan::query()->whereKey((int) $thamSo['metadata']['ma_thanh_toan'])
+                    ->update(['ma_phien_stripe' => $phien['id'], 'duong_dan_thanh_toan' => $phien['url']]);
+                throw new LoiYeuCauStripe('Khác tham số cùng khóa', 'idempotency_error');
+            }
+        });
+
+        $this->moPhien($chu, $don)->assertOk()->assertJsonPath('data.trang_thai_thanh_toan', 'chua_thanh_toan');
+
+        $tt = ThanhToan::query()->where('ma_don_hang', $don->ma_don_hang)->sole();
+        $this->assertNotNull($tt->ma_phien_stripe);
+        $this->assertNull($tt->thong_bao_loi);
     }
 
     public function test_khach_xem_cac_lan_thu_khong_lo_ma_noi_bo(): void
