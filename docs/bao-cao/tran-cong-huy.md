@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **29/12** · Đã tạo, tra, hủy và mua lại qua API. Cần thống nhất sổ kho và bổ sung thư chuyển trạng thái. |
+| Trạng thái | **29/12 · Bản làm việc** · Đã ghép sổ kho dùng chung và đăng ký thư chuyển trạng thái. Đã chạy PHPUnit trên MySQL thử nghiệm. Chờ duyệt và đối chiếu với dịch vụ ngoài. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
 | Nhánh BE mẫu | `featurebe/conghuy-phiendonhang` |
@@ -17,6 +17,16 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Kết quả triển khai và kiểm thử
+
+| Mã việc | Kết quả trên bản làm việc |
+| --- | --- |
+| BE-CH-1, BE-CH-2 | Đã kiểm tra đặt từ một phần giỏ, mua ngay, giá đổi, gửi lại cùng khóa, và quyền tra đơn theo chủ. |
+| BE-CH-3, BE-CH-4 | Đăng ký thư khi đơn được xác nhận, đang giao, đã giao hoặc hủy. Bản ghi thư cùng giao dịch với lịch sử đơn. Hàng đợi gửi sau khi giao dịch thành công. Gửi lặp chuyển trạng thái chỉ có một bản ghi thư cho bước đó. |
+| BE-CH-5, BE-CH-6 | Giữ và trả tồn qua `InventoryMovementService`, cùng giao dịch với đơn. Đã kiểm tra lỗi khi ghi sổ SKU thứ hai, hai khách tranh chiếc cuối, hủy lặp và hai thứ tự xử lý webhook với tác vụ hết hạn bằng Stripe giả lập. |
+
+**Kiểm thử tự động** · 654 bài PHPUnit đạt với 7.498 lượt xác nhận trên MySQL thử nghiệm. Pint đạt cả bốn tệp PHP thay đổi. Cần đối chiếu thu, hoàn và thư trên Stripe Sandbox và Mailtrap trong lượt bàn giao của nhóm.
 
 ## Cập nhật ngày 29/12/2026
 
