@@ -89,12 +89,12 @@ Người dùng thường nhận `403 KHONG_CO_QUYEN`, khách chưa đăng nhập
 | Bảng | Trạng thái | Chuyển hợp lệ |
 | --- | --- | --- |
 | `thanh_toan.trang_thai_thanh_toan` | `chua_thanh_toan → dang_xu_ly → da_thanh_toan → hoan_tien`, nhánh `that_bai`, `het_han` | Không lùi. `that_bai`/`het_han → da_thanh_toan` chỉ khi Stripe báo tiền thật đến muộn. `hoan_tien → da_thanh_toan` chỉ khi Stripe báo hoàn thất bại |
-| `thanh_toan.trang_thai_doi_soat` | `chua_doi_soat`, `khop`, `lech`, `chua_ro` | `chua_ro` khi Stripe không trả lời; lệnh quét thử lại |
+| `thanh_toan.trang_thai_doi_soat` | `chua_doi_soat`, `khop`, `lech`, `chua_ro` | `chua_ro` khi Stripe không trả lời; lệnh quét thử lại. `lech` không bị ghi đè bởi `chua_ro`, chỉ về `khop` khi hoàn đủ, và trở lại `lech` nếu Stripe báo lần hoàn đó thất bại |
 | `yeu_cau_hoan_tien.trang_thai_hoan` | `cho_gui → dang_xu_ly/can_kiem_tra → thanh_cong → that_bai` | Thứ bậc chỉ tăng |
 | `su_kien_webhook_stripe.trang_thai_xu_ly` | `cho_xu_ly`, `da_xu_ly`, `that_bai` | `da_xu_ly` là cuối |
 
 - **Chốt một lần**: chỉ chốt khi khớp đơn, số tiền, VND và CH nhận tiền. Cột sinh `ma_don_hang_chot` có UNIQUE.
-- **Tiền đến muộn**: đơn đã hủy hoặc đã chốt bằng lần khác thì khoản thu ghi `da_thanh_toan`, `la_giao_dich_chot = 0`, `trang_thai_doi_soat = lech` và cảnh báo `tien_den_muon` hoặc `thu_trung`. Không mở lại đơn, quản trị quyết định hoàn.
+- **Tiền đến muộn**: đơn đã hủy hoặc đã chốt bằng lần khác thì khoản thu ghi `da_thanh_toan`, `la_giao_dich_chot = 0`, `trang_thai_doi_soat = lech` và cảnh báo `tien_den_muon` hoặc `thu_trung`. Không mở lại đơn, quản trị quyết định hoàn. Hoàn đủ thì cảnh báo được khép (`da_xu_ly = 1`, `ma_nguoi_xu_ly`, `ngay_xu_ly`), giao dịch rời danh sách `bat_thuong` và không còn chặn hủy đơn.
 - **Chống hoàn trùng**: khóa yêu cầu UNIQUE, khóa dòng `thanh_toan`, và UNIQUE trên cột sinh `ma_thanh_toan_hieu_luc`. Gọi Stripe bằng `Idempotency-Key = hoan-tien-{ma_yeu_cau_hoan}`.
 - **Thông báo đúng một lần**: `thong_bao_thanh_toan` có UNIQUE `(loai_thong_bao, ma_tham_chieu)` ghi cùng transaction, phát event `App\Events\ThongBaoThanhToanDaGhi` sau commit.
 - **Thứ tự khóa**: `su_kien_webhook_stripe → don_hang → thanh_toan → yeu_cau_hoan_tien`. Không gọi Stripe khi đang giữ khóa.
