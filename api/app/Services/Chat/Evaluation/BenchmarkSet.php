@@ -15,6 +15,7 @@ final readonly class BenchmarkSet
 
     private const SUITES = [
         '31d' => self::BASELINE,
+        '32c' => 'ca3c2a00dd895b80472141ca02c077bcddc5570b9841d0480da1823304a617b9',
         '31e' => 'f72c55e716c635b3d420ef494f581605dffcc439bbb468f7f63c37fe0e994a36',
     ];
 
@@ -38,7 +39,7 @@ final readonly class BenchmarkSet
     public function __construct(?string $input = null, string $suite = '31d')
     {
         if (! isset(self::SUITES[$suite]) || ($input !== null && $suite !== '31d')) {
-            throw new InvalidArgumentException('Chọn bộ 31d, 31e hoặc truyền riêng bằng --stdin.');
+            throw new InvalidArgumentException('Chọn bộ 31d, 31e, 32c hoặc truyền riêng bằng --stdin.');
         }
         $raw = $input ?? @file_get_contents(resource_path("evaluation/$suite.json"), length: KnowledgeFile::MAX_BYTES + 1);
         if (! is_string($raw) || strlen($raw) > KnowledgeFile::MAX_BYTES) {

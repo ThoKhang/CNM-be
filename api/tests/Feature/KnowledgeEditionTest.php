@@ -109,7 +109,9 @@ final class KnowledgeEditionTest extends TestCase
         foreach (['sp-', 'co-'] as $prefix) {
             $row = app(SourceImporter::class)->stage($prefix.$slug);
             $id = (string) $row->ma_san_pham;
-            app(KnowledgeReview::class)->decide($admin, (string) $row->id, $row->dau_noi_dung, true);
+            // Tái hiện bản đã được duyệt trước khi chặn bảng thiếu cỡ. Kiểm bộ đọc với dữ liệu cũ.
+            $row->forceFill(['nguoi_duyet' => $admin->getKey(), 'ngay_duyet' => now(),
+                'cong_khai' => true, 'dang_dung' => true])->save();
         }
         $this->assertSame([], $search->search('Cao 168 cm đi xe đời 2024 size 52?', null, $id));
         $this->assertSame([], $search->search('Domane AL 2 Gen 4 đời nào?', null, $id));

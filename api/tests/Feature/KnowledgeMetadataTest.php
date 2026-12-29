@@ -18,11 +18,12 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
+use Tests\Support\ReviewsFixture;
 use Tests\TestCase;
 
 final class KnowledgeMetadataTest extends TestCase
 {
-    use DatabaseTransactions;
+    use DatabaseTransactions, ReviewsFixture;
 
     private const CODE = 'sp-giant-contend-3';
 
@@ -126,6 +127,7 @@ final class KnowledgeMetadataTest extends TestCase
         $product = Product::where('duong_dan_tinh', 'giant-contend-3')->sole();
         $one = NguonTriThuc::where('ma_nguon', self::CODE)->sole();
         $admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
+        $this->reviewFixture(self::CODE);
         app(KnowledgeReview::class)->decide($admin, (string) $one->id, $one->dau_noi_dung, true);
         $product->variants()->update(['gia_ban' => 888888, 'so_luong_ton' => 0]);
         $product->update(['thong_so_ky_thuat' => (object) ((array) $product->thong_so_ky_thuat + ['nội bộ' => 'riêng'])]);
@@ -205,6 +207,7 @@ final class KnowledgeMetadataTest extends TestCase
         $this->assertNotSame($draft->dau_noi_dung, $two->dau_noi_dung);
         $this->assertSame($two->id, $importer->stage(self::CODE)->id);
         $admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
+        $this->reviewFixture(self::CODE);
         app(KnowledgeReview::class)->decide($admin, (string) $two->id, $two->dau_noi_dung, true);
         $reader = app(KnowledgeReader::class);
         $hit = $reader->resolve(self::CODE, 2, (string) $two->chunks->sole()->id);
@@ -278,6 +281,7 @@ final class KnowledgeMetadataTest extends TestCase
         $this->write([$this->reference() + ['het_hieu_luc' => now('UTC')->addMinute()->toDateTimeString()]]);
         $source = app(SourceImporter::class)->stage(self::CODE);
         $admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
+        $this->reviewFixture(self::CODE);
         app(KnowledgeReview::class)->decide($admin, (string) $source->id, $source->dau_noi_dung, true);
         $reader = app(KnowledgeReader::class);
         $this->assertNotNull($reader->published(self::CODE, 1));

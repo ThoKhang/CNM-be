@@ -7,43 +7,22 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\TinNhanChat;
 use App\Models\User;
-use App\Services\Chat\CatalogAdvisor;
 use App\Services\Rag\KnowledgeReview;
 use App\Services\Rag\SourceImporter;
-use Database\Seeders\ShopCatalogSeeder;
-use Database\Seeders\ShowroomBikeSeeder;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\Support\DungDuLieuThanhToan;
-use Tests\TestCase;
+use Tests\Support\ShoppingTestCase;
 
-final class ShoppingAdviceTest extends TestCase
+final class ShoppingAdviceTest extends ShoppingTestCase
 {
-    use DatabaseTransactions, DungDuLieuThanhToan;
+    use DungDuLieuThanhToan;
 
     private const URL = '/api/v1/chat/sessions';
 
     private const STUDENT = 'Tôi là sinh viên, cao 1m70, có khoảng 10 triệu, muốn mua xe đi học và cuối tuần đạp thể thao, thích màu đen.';
-
-    private CatalogAdvisor $advisor;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        Http::preventStrayRequests();
-        $this->travelTo(now('UTC')->setDate(2026, 12, 29));
-        $this->seed(ShopCatalogSeeder::class);
-        $this->seed(ShowroomBikeSeeder::class);
-        $this->advisor = app(CatalogAdvisor::class);
-    }
-
-    private function ask(string $query, array $previous = []): array
-    {
-        return $this->advisor->advise($query, $previous);
-    }
 
     private function input(string $query, int $version = 0): array
     {
@@ -57,6 +36,22 @@ final class ShoppingAdviceTest extends TestCase
         $this->withCookie($cookie, $created->getCookie($cookie)->getValue());
 
         return self::URL.'/'.$created->json('data.ma_phien_chat').'/messages';
+    }
+
+    public function test_catalog_and_showroom_can_be_updated_at_the_reference_time(): void
+    {
+        $bike = Product::where('duong_dan_tinh', 'giant-escape-3')->sole();
+        $sku = ProductVariant::where('ma_sku', 'DH01-DEN-M-275')->sole();
+        foreach ([$bike, $sku] as $model) {
+            $this->assertSame(now()->toDateTimeString(), $model->getRawOriginal('ngay_tao'));
+        }
+
+        $this->travel(1)->minute();
+        $bike->update(['trang_thai_ban' => false]);
+        $sku->update(['gia_ban' => $sku->gia_ban + 100000]);
+        foreach ([$bike, $sku] as $model) {
+            $this->assertSame(now()->toDateTimeString(), $model->refresh()->getRawOriginal('ngay_cap_nhat'));
+        }
     }
 
     public function test_integer_money_units_and_open_or_closed_bounds(): void

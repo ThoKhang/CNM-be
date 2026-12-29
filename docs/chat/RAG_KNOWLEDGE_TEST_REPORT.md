@@ -1,5 +1,7 @@
 # Kiểm thử kho tri thức
 
+> **3.2C · 29/12/2026** · [Phạm vi hiện tại và cách chạy](RAG_REVIEW_32C.md). Local đã duyệt 137 nguồn, còn 13 mã chờ xác minh và 5 mã minh họa. Các số liệu bên dưới ghi nhận lần kiểm trước.
+
 ## 3.1E · 29/12/2026
 
 [Phân tích và cách chạy](CHAT_RETRIEVAL_31E.md) · [Dữ liệu kết quả](benchmark-31e.json). Đã đo trên MySQL riêng và kiểm lại Docker development. Xem trước 155 mã đạt 400/400 câu phát triển, 100/100 câu 3.1D, 60/60 câu 3.1E. Bộ bổ sung 20 câu diễn đạt khác đạt 11/20 lần đầu rồi 20/20 khi kiểm lại sau sửa. Chưa nghiệm thu độc lập.

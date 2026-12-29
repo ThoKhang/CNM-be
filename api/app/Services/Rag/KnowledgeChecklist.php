@@ -4,6 +4,7 @@ namespace App\Services\Rag;
 
 use App\Models\NguonTriThuc;
 use App\Services\ProductCatalog;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /** Phiếu biên tập dùng chung giữa các máy. Quyền công bố vẫn thuộc KnowledgeReview. */
@@ -37,6 +38,11 @@ final class KnowledgeChecklist
         return array_keys($this->entries);
     }
 
+    public function recommendedCodes(): array
+    {
+        return array_keys(array_filter($this->entries, fn ($entry) => $entry['ket_luan'] === 'de_nghi_duyet'));
+    }
+
     /** Dấu riêng cho biên tập. Không dùng ID MySQL, số phiên bản, giá hoặc lượng tồn. */
     public static function stamp(KnowledgeDocument $document, array $frames): string
     {
@@ -61,7 +67,38 @@ final class KnowledgeChecklist
             ];
         }
 
+        if ($entry['ket_luan'] === 'de_nghi_duyet') {
+            $reason = match (true) {
+                ! GuideEvidence::permits($document->code, $document->digest, now('UTC')) => 'Bài kỹ thuật ngoài hạn đối chiếu hoặc sai phiên bản. Kiểm tra lại tài liệu.',
+                ($document->metadata['nguon_goc'] ?? null) === 'minh_hoa' => 'Xe minh họa không phải tài liệu hãng.',
+                $document->sizes !== null && array_diff($frames, array_column($document->sizes, 'khung')) !== [] => 'Bảng cỡ thiếu khung đang bán.',
+                $document->type === 'bang_co' && ($document->metadata['xac_minh'] ?? null) !== 'da_doi_chieu' => 'Chưa đối chiếu bảng cỡ.',
+                default => null,
+            };
+            if ($reason !== null) {
+                return $result + ['ket_luan' => 'can_xac_minh', 'ghi_chu' => $reason] + $entry;
+            }
+            if ($evidence = GuideEvidence::details($document->code, $document->digest)) {
+                $result['doi_chieu_ky_thuat'] = $evidence;
+            }
+        }
+
         return $result + $entry;
+    }
+
+    public function assessCatalog(KnowledgeDocument $document, ProductCatalog $catalog): array
+    {
+        $frames = [];
+        if ($document->productId !== null) {
+            $query = $catalog->candidateVariants([])->where('ma_san_pham', $document->productId)
+                ->where('kich_thuoc_khung', '<>', 'khong_ap_dung');
+            if (DB::transactionLevel() > 0) {
+                $query->sharedLock();
+            }
+            $frames = $query->pluck('kich_thuoc_khung')->all();
+        }
+
+        return $this->assess($document, $frames);
     }
 
     /** Chỉ đưa khuyến nghị cho bản hiện tại còn nguyên vẹn, kể cả khi xem URL của bản cũ. */
@@ -80,10 +117,7 @@ final class KnowledgeChecklist
         if (! $document->matches($source)) {
             return $unavailable;
         }
-        $frames = $source->ma_san_pham === null ? [] : $catalog->candidateVariants([])
-            ->where('ma_san_pham', $source->ma_san_pham)->where('kich_thuoc_khung', '<>', 'khong_ap_dung')
-            ->distinct()->pluck('kich_thuoc_khung')->all();
 
-        return $this->assess($document, $frames);
+        return $this->assessCatalog($document, $catalog);
     }
 }

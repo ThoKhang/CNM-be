@@ -1,5 +1,7 @@
 # 3.1E · Hiểu câu hỏi tiếng Việt và kiểm chứng truy hồi
 
+> **3.2C · 29/12/2026** · [Phạm vi hiện tại và cách chạy](RAG_REVIEW_32C.md). Local đã duyệt 137 nguồn, còn 13 mã chờ xác minh và 5 mã minh họa. Các số liệu bên dưới ghi nhận lần kiểm trước.
+
 29/12/2026 · Trần Văn Thọ Khang · `CNM-be`, nhánh `featurebe/thokhang-rag`, nền `a97b766` cùng phần việc đang làm. [Kết quả theo bộ](benchmark-31e.json) · [Lần đo trước](CHAT_BENCHMARK.md) · [Kiểm thử 3.1E](../../api/tests/Feature/KnowledgeLanguageTest.php)
 
 **Đã xử lý 28 ca lệch trên bộ 3.1D khi xem trước.** Bốn kịch bản tư vấn cỡ vẫn thiếu nguồn ở môi trường chưa duyệt. Điểm tuyệt đối sau khi sửa trên các câu đã biết chỉ dùng để phát hiện lỗi tái diễn. Chưa thể suy ra độ chính xác trên khách hàng mới hoặc trên luồng sinh câu trả lời.

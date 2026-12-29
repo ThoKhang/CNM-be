@@ -22,6 +22,7 @@ final class KnowledgeArticleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo(now('UTC')->setDate(2026, 12, 29));
         Http::preventStrayRequests();
     }
 
@@ -119,18 +120,25 @@ final class KnowledgeArticleTest extends TestCase
         $admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
         $review = app(KnowledgeReview::class);
         $search = app(KnowledgeSearch::class);
-        $q = 'Má phanh dính dầu thì làm gì?';
-        foreach (['hd-ve-sinh-xich', 'hd-phanh-dinh-dau'] as $code) {
+        $queries = ['Má phanh dính dầu thì làm gì?', 'Dầu bám má phanh thì phải làm sao',
+            'Dầu văng vào má thắng', 'Phanh xe kêu sau khi tra dầu xích', 'Dầu dính lên má phanh'];
+        foreach (['hd-ve-sinh-xich', 'hd-tra-dau', 'hd-phanh-dia', 'hd-phanh-yeu', 'hd-phanh-dinh-dau'] as $code) {
             $row = app(SourceImporter::class)->stage($code);
-            $this->assertSame([], $search->search($q));
+            foreach ($queries as $q) {
+                $this->assertSame([], $search->search($q), $q);
+            }
             $review->decide($admin, (string) $row->id, $row->dau_noi_dung, true);
         }
-        $hits = $search->search($q);
-        $this->assertSame([$code], array_column($hits, 'ma_nguon'));
+        foreach ($queries as $q) {
+            $hits = $search->search($q);
+            $this->assertSame([$code], array_column($hits, 'ma_nguon'), $q);
+        }
         $this->assertStringContainsString('Dừng sử dụng xe', $hits[0]['noi_dung']);
         $this->getJson($row->duong_dan)->assertOk()->assertJsonPath('data.metadata.tham_khao.0', $hits[0]['metadata']['tham_khao'][0]);
         $review->decide($admin, (string) $row->id, $row->dau_noi_dung, false);
-        $this->assertSame([], $search->search($q));
+        foreach ($queries as $q) {
+            $this->assertSame([], $search->search($q), $q);
+        }
         $this->assertNull(app(KnowledgeReader::class)->resolve($code, 1, $hits[0]['ma_doan']));
         Http::assertNothingSent();
     }

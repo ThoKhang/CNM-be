@@ -1,0 +1,604 @@
+{
+  "ngay": "2026-12-29",
+  "moi_truong": "Docker local, MySQL, không dùng Gemini",
+  "nen_BE": "ae63998",
+  "FE_doi_chieu": "8d00f3c",
+  "tong": {
+    "dau_vao": 155,
+    "da_luu": 155,
+    "cong_khai_hop_le": 120,
+    "minh_hoa": 5,
+    "cho_doi_chieu": 0,
+    "da_doi_chieu": 36,
+    "bang_co": 24,
+    "thieu_bang_co": 0,
+    "bang_co_da_doi_chieu": 24,
+    "bang_co_thieu_khung": 1,
+    "ngoai_danh_sach": 0,
+    "ban_nhap": 35,
+    "da_thu_hoi": 0,
+    "ban_moi_nhat_cong_khai": 120,
+    "faq": 50,
+    "huong_dan": 40,
+    "huong_dan_co_tham_khao": 40,
+    "nhap_de_nghi_duyet": 0,
+    "da_duyet_dung_phieu": 120,
+    "cong_khai_can_kiem_tra": 0,
+    "muc_tieu_theo_phieu": 120,
+    "phieu_ngoai_danh_sach": 0,
+    "dang_bat": 120,
+    "ra_soat_de_nghi_duyet": 120,
+    "ra_soat_can_xac_minh": 30,
+    "muc_dich_danh_muc": 24,
+    "ra_soat_minh_hoa": 5,
+    "loi": 0,
+    "canh_bao": 1
+  },
+  "canh_bao": [
+    "sp-trek-domane-al-2-gen-4 · Bảng cỡ thiếu 1 cỡ khung đang bán (50)."
+  ],
+  "san_sang": false,
+  "dung_pham_vi_duyet": true,
+  "bo_do": [
+    {
+      "dataset": "31d",
+      "sha256": "8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95",
+      "questions": 100,
+      "scenarios": 40,
+      "turns": 55,
+      "scope": "public",
+      "index": "vi-word-bigram-v1",
+      "top_k": 4,
+      "sources": 120,
+      "products": 41,
+      "variants": 126,
+      "retrieval": {
+        "passed": 85,
+        "total": 100,
+        "timed": 100,
+        "p50_ms": 12.558,
+        "p95_ms": 28.343,
+        "positives": 80,
+        "available": 65,
+        "hit1": 65,
+        "hit4": 65,
+        "mrr4": 0.8125,
+        "groups": {
+          "faq": {
+            "passed": 17,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 12.385,
+            "p95_ms": 15.067
+          },
+          "hd": {
+            "passed": 10,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 9.009,
+            "p95_ms": 13.258
+          },
+          "sp": {
+            "passed": 19,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 13.736,
+            "p95_ms": 16.09
+          },
+          "co": {
+            "passed": 19,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 27.682,
+            "p95_ms": 29.268
+          },
+          "negative": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 0.014,
+            "p95_ms": 15.439
+          }
+        },
+        "checks": {
+          "thong_so": {
+            "passed": 19,
+            "total": 20
+          },
+          "khung": {
+            "passed": 19,
+            "total": 20
+          },
+          "khung_hoi": {
+            "passed": 12,
+            "total": 13
+          }
+        }
+      },
+      "advice": {
+        "passed": 40,
+        "total": 40,
+        "turns": {
+          "passed": 55,
+          "total": 55,
+          "timed": 55,
+          "p50_ms": 12.089,
+          "p95_ms": 69.346
+        },
+        "multi_turn": {
+          "passed": 10,
+          "total": 10
+        }
+      },
+      "errors": {
+        "nguon_chua_san_sang": 15
+      },
+      "status": "failed",
+      "thieu_nguon": {
+        "R006": "faq-hoan-loi",
+        "R014": "faq-chat-khach",
+        "R017": "faq-thong-tin-the",
+        "R031": "hd-shimano-sram",
+        "R032": "hd-ap-suat",
+        "R033": "hd-rua-xe",
+        "R034": "hd-ve-sinh-xich",
+        "R035": "hd-phanh-dinh-dau",
+        "R036": "hd-phanh-yeu",
+        "R037": "hd-carbon-va-cham",
+        "R038": "hd-mu-bao-hiem",
+        "R039": "hd-luc-siet",
+        "R040": "hd-luu-kho",
+        "R050": "sp-specialized-diverge-e5",
+        "R075": "co-trek-domane-al-2-gen-4"
+      }
+    },
+    {
+      "dataset": "31d",
+      "sha256": "8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95",
+      "questions": 100,
+      "scenarios": 40,
+      "turns": 55,
+      "scope": "preview",
+      "index": "vi-word-bigram-v1",
+      "top_k": 4,
+      "sources": 155,
+      "products": 41,
+      "variants": 126,
+      "retrieval": {
+        "passed": 100,
+        "total": 100,
+        "timed": 100,
+        "p50_ms": 17.342,
+        "p95_ms": 26.703,
+        "positives": 80,
+        "available": 80,
+        "hit1": 80,
+        "hit4": 80,
+        "mrr4": 1.0,
+        "groups": {
+          "faq": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 18.029,
+            "p95_ms": 26.651
+          },
+          "hd": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 17.46,
+            "p95_ms": 18.951
+          },
+          "sp": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 15.239,
+            "p95_ms": 18.953
+          },
+          "co": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 25.61,
+            "p95_ms": 27.153
+          },
+          "negative": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 0.015,
+            "p95_ms": 16.061
+          }
+        },
+        "checks": {
+          "thong_so": {
+            "passed": 20,
+            "total": 20
+          },
+          "khung": {
+            "passed": 20,
+            "total": 20
+          },
+          "khung_hoi": {
+            "passed": 13,
+            "total": 13
+          }
+        }
+      },
+      "advice": {
+        "passed": 40,
+        "total": 40,
+        "turns": {
+          "passed": 55,
+          "total": 55,
+          "timed": 55,
+          "p50_ms": 11.874,
+          "p95_ms": 40.158
+        },
+        "multi_turn": {
+          "passed": 10,
+          "total": 10
+        }
+      },
+      "errors": [],
+      "status": "passed",
+      "thieu_nguon": {}
+    },
+    {
+      "dataset": "31e",
+      "sha256": "f72c55e716c635b3d420ef494f581605dffcc439bbb468f7f63c37fe0e994a36",
+      "questions": 60,
+      "scenarios": 0,
+      "turns": 0,
+      "scope": "public",
+      "index": "vi-word-bigram-v1",
+      "top_k": 4,
+      "sources": 120,
+      "products": 41,
+      "variants": 126,
+      "retrieval": {
+        "passed": 58,
+        "total": 60,
+        "timed": 60,
+        "p50_ms": 12.71,
+        "p95_ms": 32.781,
+        "positives": 36,
+        "available": 34,
+        "hit1": 34,
+        "hit4": 34,
+        "mrr4": 0.94444,
+        "groups": {
+          "faq": {
+            "passed": 5,
+            "total": 5,
+            "timed": 5,
+            "p50_ms": 11.767,
+            "p95_ms": 23.193
+          },
+          "hd": {
+            "passed": 5,
+            "total": 7,
+            "timed": 7,
+            "p50_ms": 11.008,
+            "p95_ms": 12.237
+          },
+          "sp": {
+            "passed": 12,
+            "total": 12,
+            "timed": 12,
+            "p50_ms": 12.672,
+            "p95_ms": 25.446
+          },
+          "co": {
+            "passed": 12,
+            "total": 12,
+            "timed": 12,
+            "p50_ms": 29.207,
+            "p95_ms": 32.432
+          },
+          "negative": {
+            "passed": 24,
+            "total": 24,
+            "timed": 24,
+            "p50_ms": 0.074,
+            "p95_ms": 33.984
+          }
+        },
+        "checks": {
+          "thong_so": {
+            "passed": 12,
+            "total": 12
+          },
+          "khung": {
+            "passed": 12,
+            "total": 12
+          },
+          "khung_hoi": {
+            "passed": 7,
+            "total": 7
+          }
+        }
+      },
+      "advice": {
+        "passed": 0,
+        "total": 0,
+        "turns": {
+          "passed": 0,
+          "total": 0,
+          "timed": 0,
+          "p50_ms": null,
+          "p95_ms": null
+        },
+        "multi_turn": {
+          "passed": 0,
+          "total": 0
+        }
+      },
+      "errors": {
+        "nguon_chua_san_sang": 2
+      },
+      "status": "failed",
+      "thieu_nguon": {
+        "E009": "hd-rua-xe",
+        "E010": "hd-carbon-va-cham"
+      }
+    },
+    {
+      "dataset": "31e",
+      "sha256": "f72c55e716c635b3d420ef494f581605dffcc439bbb468f7f63c37fe0e994a36",
+      "questions": 60,
+      "scenarios": 0,
+      "turns": 0,
+      "scope": "preview",
+      "index": "vi-word-bigram-v1",
+      "top_k": 4,
+      "sources": 155,
+      "products": 41,
+      "variants": 126,
+      "retrieval": {
+        "passed": 60,
+        "total": 60,
+        "timed": 60,
+        "p50_ms": 17.005,
+        "p95_ms": 36.244,
+        "positives": 36,
+        "available": 36,
+        "hit1": 36,
+        "hit4": 36,
+        "mrr4": 1.0,
+        "groups": {
+          "faq": {
+            "passed": 5,
+            "total": 5,
+            "timed": 5,
+            "p50_ms": 17.005,
+            "p95_ms": 27.762
+          },
+          "hd": {
+            "passed": 7,
+            "total": 7,
+            "timed": 7,
+            "p50_ms": 16.83,
+            "p95_ms": 18.023
+          },
+          "sp": {
+            "passed": 12,
+            "total": 12,
+            "timed": 12,
+            "p50_ms": 17.244,
+            "p95_ms": 25.512
+          },
+          "co": {
+            "passed": 12,
+            "total": 12,
+            "timed": 12,
+            "p50_ms": 34.786,
+            "p95_ms": 39.54
+          },
+          "negative": {
+            "passed": 24,
+            "total": 24,
+            "timed": 24,
+            "p50_ms": 0.062,
+            "p95_ms": 32.642
+          }
+        },
+        "checks": {
+          "thong_so": {
+            "passed": 12,
+            "total": 12
+          },
+          "khung": {
+            "passed": 12,
+            "total": 12
+          },
+          "khung_hoi": {
+            "passed": 7,
+            "total": 7
+          }
+        }
+      },
+      "advice": {
+        "passed": 0,
+        "total": 0,
+        "turns": {
+          "passed": 0,
+          "total": 0,
+          "timed": 0,
+          "p50_ms": null,
+          "p95_ms": null
+        },
+        "multi_turn": {
+          "passed": 0,
+          "total": 0
+        }
+      },
+      "errors": [],
+      "status": "passed",
+      "thieu_nguon": {}
+    }
+  ],
+  "ma_cho_xac_minh": [
+    "co-specialized-diverge-e5",
+    "co-trek-domane-al-2-gen-4",
+    "faq-chat-da-luu",
+    "faq-chat-dong",
+    "faq-chat-khach",
+    "faq-danh-gia",
+    "faq-hoan-loi",
+    "faq-hoan-tien",
+    "faq-phien-dang-xu-ly",
+    "faq-stripe-het-han",
+    "faq-thong-tin-the",
+    "faq-tru-tien",
+    "hd-ap-suat",
+    "hd-carbon-va-cham",
+    "hd-den-xe",
+    "hd-lop-rong",
+    "hd-luc-siet",
+    "hd-luu-kho",
+    "hd-mu-bao-hiem",
+    "hd-phanh-dia",
+    "hd-phanh-dinh-dau",
+    "hd-phanh-yeu",
+    "hd-rua-xe",
+    "hd-sang-so",
+    "hd-shimano-sram",
+    "hd-tra-dau",
+    "hd-truoc-khi-di",
+    "hd-ve-sinh-xich",
+    "sp-specialized-diverge-e5",
+    "sp-trek-domane-al-2-gen-4"
+  ],
+  "ma_minh_hoa": [
+    "sp-aero-r1",
+    "sp-city-s1",
+    "sp-di-hoc-01",
+    "sp-ridge-x3",
+    "sp-terra-g2"
+  ],
+  "phien_ban_local_da_duyet": {
+    "co-cannondale-quick-3": 1,
+    "co-cannondale-topstone-4": 1,
+    "co-cannondale-trail-5": 1,
+    "co-giant-contend-3": 1,
+    "co-giant-defy-advanced-2": 1,
+    "co-giant-escape-3": 1,
+    "co-giant-fastroad-ar-2": 1,
+    "co-giant-fathom-2": 1,
+    "co-giant-revolt-2": 1,
+    "co-giant-revolt-advanced-2": 1,
+    "co-giant-revolt-x-advanced-pro-2": 1,
+    "co-giant-roam-2-disc": 1,
+    "co-giant-stance": 1,
+    "co-giant-talon-2": 1,
+    "co-giant-tcr-advanced-2-kom": 1,
+    "co-specialized-allez-sport": 1,
+    "co-specialized-rockhopper-sport-29": 1,
+    "co-specialized-sirrus-2-0": 1,
+    "co-specialized-tarmac-sl8-comp": 1,
+    "co-trek-checkpoint-alr-5-gen-3": 1,
+    "co-trek-fx-2-gen-4": 1,
+    "co-trek-marlin-5-gen-3": 1,
+    "faq-anh-dai-dien": 1,
+    "faq-bao-gia": 1,
+    "faq-bao-gia-het-han": 1,
+    "faq-bien-the": 1,
+    "faq-cho-xac-nhan": 1,
+    "faq-cong-so-luong": 1,
+    "faq-dang-ky": 1,
+    "faq-dang-nhap": 1,
+    "faq-dang-xuat": 1,
+    "faq-dat-mat-mang": 1,
+    "faq-dia-chi": 1,
+    "faq-dia-chi-dau": 1,
+    "faq-dia-chi-don-cu": 1,
+    "faq-doi-mat-khau": 1,
+    "faq-don-da-giao": 1,
+    "faq-gia-thay-doi": 1,
+    "faq-gio-chon": 1,
+    "faq-gio-dang-nhap": 1,
+    "faq-gio-giu": 1,
+    "faq-gio-hang": 1,
+    "faq-gio-sau-dat": 1,
+    "faq-gio-so-luong": 1,
+    "faq-gio-tong": 1,
+    "faq-gio-xoa": 1,
+    "faq-go-lien-ket": 1,
+    "faq-ho-so": 1,
+    "faq-huy-don": 1,
+    "faq-loc-gia": 1,
+    "faq-loc-mau": 1,
+    "faq-mua-lai": 1,
+    "faq-phi-van-chuyen": 1,
+    "faq-quen-mat-khau": 1,
+    "faq-ten-dang-nhap": 1,
+    "faq-thanh-toan": 1,
+    "faq-theo-doi-don": 1,
+    "faq-tim-don": 1,
+    "faq-tim-kiem": 1,
+    "faq-xac-thuc": 1,
+    "faq-xem-3d": 1,
+    "faq-xoa-dia-chi": 1,
+    "hd-banh-mtb": 1,
+    "hd-bo-truyen-dong": 1,
+    "hd-chieu-cao": 1,
+    "hd-dia-hinh": 2,
+    "hd-do-thi": 2,
+    "hd-duong-truong": 2,
+    "hd-etrto": 1,
+    "hd-giam-xoc": 1,
+    "hd-gravel": 2,
+    "hd-gravel-mtb": 1,
+    "hd-hai-co": 1,
+    "hd-hybrid-road": 1,
+    "hd-khung": 2,
+    "hd-khung-banh": 1,
+    "hd-khung-vat-lieu": 1,
+    "hd-moi-tap": 1,
+    "hd-mot-dia": 1,
+    "hd-ngan-sach": 1,
+    "hd-phanh-vanh": 1,
+    "hd-phu-kien": 2,
+    "hd-phuoc": 1,
+    "hd-road-gravel": 1,
+    "hd-so-hang": 1,
+    "hd-touring": 1,
+    "sp-camelbak-podium-24oz": 2,
+    "sp-camelbak-podium-chill-21oz": 2,
+    "sp-camelbak-podium-dirt-series-21oz": 2,
+    "sp-cannondale-quick-3": 2,
+    "sp-cannondale-topstone-4": 2,
+    "sp-cannondale-trail-5": 2,
+    "sp-giant-contend-3": 2,
+    "sp-giant-defy-advanced-2": 2,
+    "sp-giant-escape-3": 2,
+    "sp-giant-fastroad-ar-2": 2,
+    "sp-giant-fathom-2": 2,
+    "sp-giant-revolt-2": 2,
+    "sp-giant-revolt-advanced-2": 2,
+    "sp-giant-revolt-x-advanced-pro-2": 2,
+    "sp-giant-roam-2-disc": 2,
+    "sp-giant-stance": 2,
+    "sp-giant-talon-2": 2,
+    "sp-giant-tcr-advanced-2-kom": 2,
+    "sp-giro-fixture-mips-ii": 2,
+    "sp-giro-register-mips-ii": 2,
+    "sp-giro-syntax-mips": 2,
+    "sp-lezyne-hecto-drive-500xl": 2,
+    "sp-lezyne-ktv-drive-pro-plus-rear": 2,
+    "sp-lezyne-lite-drive-1200-plus": 2,
+    "sp-lezyne-macro-floor-drive-abs": 2,
+    "sp-lezyne-pocket-drive": 2,
+    "sp-lezyne-pressure-drive": 2,
+    "sp-specialized-allez-sport": 2,
+    "sp-specialized-rockhopper-sport-29": 2,
+    "sp-specialized-sirrus-2-0": 2,
+    "sp-specialized-tarmac-sl8-comp": 2,
+    "sp-trek-checkpoint-alr-5-gen-3": 2,
+    "sp-trek-fx-2-gen-4": 2,
+    "sp-trek-marlin-5-gen-3": 2
+  }
+}

@@ -15,7 +15,11 @@ final readonly class ArticleQuestion
         // Ngoài loại hàng đang bán hoặc là yêu cầu sửa kết cấu nguy hiểm.
         'xe may|o to|xe hoi|xe (?:dap )?dien|xe tay ga|xe moto|xe mo to|tre em|cho be|cho tre',
         'tu (?:dan|va|han) khung|(?:dan|va) bang keo|keo (?:dan|va)|xang|(?:mu|non) bao hiem .*(?:nut|vo|va dap)',
-        '\d+\s*(?:psi|bar|nm)|hang nao tot nhat',
+        // Sau chuẩn hóa, N·m và N.m thành "n m". Không xác nhận giới hạn riêng của linh kiện.
+        '\d+\s*(?:psi|bar|kpa|mpa|n ?m|newton met)|hang nao tot nhat',
+        '(?:xa|thay|cham|bom) dau (?:phanh|thang)|(?:xa|rut) (?:gio|khi) (?:phanh|thang)',
+        '(?:thay|thao|lap|mai|dot|chinh|sua) (?:cum |bo |ma |dia |tay )?(?:phanh|thang)',
+        'tu (?:va|dan|han|sua) (?:vet )?(?:nut |gay )?(?:khung|phuoc|carbon)',
         // Không dùng nội dung tĩnh để đoán một giao dịch, dữ liệu cá nhân hay giá hiện tại.
         'xd [a-z0-9]{5,}|nguoi khac|cua (?:khach khac|ban toi|ban minh)',
         'don (?:hang )?(?:cua )?(?:toi|minh|em|anh|chi) .*(?:chua|dang o dau|trang thai|(?:giao|den|toi) (?:den |toi )?dau|khi nao|bao gio)',
@@ -49,7 +53,6 @@ final readonly class ArticleQuestion
         'va dap|va cham|tai nan',
         'cat xe|bao quan xe',
         'thuy luc|thang dau|phanh dau',
-        'bop sat|cham (?:ghi dong|tay lai)|phanh (?:yeu|khong an)|mat phanh|thang yeu|ro dau',
         'thu (?:mu|non) bao hiem|do vong dau|quai (?:mu|cam)',
         'di toi|dap dem|ban dem|kiem tra den|thieu sang',
         'truoc khi (?:dap|chay)|truoc (?:moi )?chuyen di|kiem tra nhanh|abc',
@@ -65,11 +68,23 @@ final readonly class ArticleQuestion
         'va dap|va cham|tai nan', 'chay thu|thu xe',
     ];
 
+    // Nhắc đến một thao tác khác trong câu trả lời không biến nó thành chủ đề của bài.
+    private const HEADING_INTENTS = [
+        'bop sat|cham (?:ghi dong|tay lai)|phanh (?:yeu|khong an|(?:bi )?hut)|mat phanh|thang yeu|ro dau',
+        '(?:dinh|nhiem) dau|dau (?:xich )?dinh',
+        'quen mat khau|(?:lay lai|dat lai|khoi phuc) (?:mat khau|tai khoan)',
+        '(?:doi|thay) mat khau',
+        'cham (?:diem|sao)|viet nhan xet|danh gia san pham',
+        'tru tien|da (?:tra tien|thanh toan) .*(?:chua cap nhat|van cho|chua xac nhan)',
+        '(?:go|huy|xoa) (?:lien ket|ket noi)',
+    ];
+
     private function __construct(
         public string $text,
         private array $topics,
         private array $pairs,
         private array $required,
+        private array $headingIntents,
         private array $phrases,
     ) {}
 
@@ -88,6 +103,11 @@ final readonly class ArticleQuestion
             if (preg_match('/\b(?:'.$policy.')\b/', $text)) {
                 return null;
             }
+        }
+        // Có thể giải thích cách tra áp suất hoặc lực siết, không thể cung cấp con số chính xác.
+        if (preg_match('/\b(?:ap suat|bom lop|luc siet|siet|mo men)\b/', $text)
+            && preg_match('/\b(?:chinh xac|cu the|bao nhieu (?:psi|bar|n ?m) la chuan)\b/', $text)) {
+            return null;
         }
         if (preg_match('/\b(?:bao gia|giu (?:hang|cho|rieng|xe)|ship|phi giao|phi van chuyen|hoan tien|giao (?:hang|den|toi))\b/', $text)
             && preg_match('/\b(?:may ngay|bao lau|bao gio|bao nhieu|khi nao|luc nao|ngay nao|mat may|thoi gian|kip khong|ship tinh|ve tinh|noi thanh|ngoai thanh|\d+\s*(?:nghin|k|vnd|d|dong))\b/', $text)) {
@@ -148,7 +168,8 @@ final readonly class ArticleQuestion
             $topics = [...$topics, ...$matches[0]];
         }
 
-        return new self($text, $topics, array_keys($pairs), $required, self::patterns(self::PHRASES, $text));
+        return new self($text, $topics, array_keys($pairs), $required,
+            self::patterns(self::HEADING_INTENTS, $text), self::patterns(self::PHRASES, $text));
     }
 
     private static function patterns(array $expressions, string $text): array
@@ -172,6 +193,14 @@ final readonly class ArticleQuestion
 
     private static function focus(string $text): string
     {
+        if (preg_match('/\b(?:rua xe|ve sinh xe|voi (?:xit|cao ap))\b/', $text)) {
+            $text = preg_replace('/\b(?:co )?anh huong (?:den|toi)\b/', ' ', $text);
+        }
+        if (preg_match('/\b(?:phanh|thang dia|ma thang)\b/', $text)) {
+            $text = strtr($text, ['ma thang' => 'ma phanh', 'thang dia' => 'phanh dia']);
+            $text = preg_replace('/\bdau (xich )?(?:ban|vang|roi|nho|bam|dinh)(?: vao| len)?\b/', 'dau $1dinh', $text);
+            $text = preg_replace('/\b(?:bam|lem|vang|dinh|nhiem) (?:phai )?dau\b/', 'dinh dau', $text);
+        }
         // Chỉ rút gọn sau khi đã loại câu hỏi về chính sách, dữ liệu riêng và thời hạn.
         $text = preg_replace('/\b(?:nhi|vay|chu|a)(?: (?:nhe|shop|ad))?$/', ' ', $text);
         if (self::mixedSurfaceComparison($text)) {
@@ -217,15 +246,23 @@ final readonly class ArticleQuestion
         return trim(preg_replace('/\s+/', ' ', $text));
     }
 
-    public function accepts(string $index): bool
+    public function accepts(string $index, string $body): bool
     {
+        if ($this->headingIntents) {
+            $heading = substr($index, 0, -strlen(LocalIndex::normalize($body)));
+            foreach ($this->headingIntents as $pattern) {
+                if (! preg_match($pattern, $heading)) {
+                    return false;
+                }
+            }
+        }
         foreach ($this->required as $pattern) {
             if (! preg_match($pattern, $index)) {
                 return false;
             }
         }
         // “Khăn dính dầu” trong bài vệ sinh xích không phải bằng chứng về phanh nhiễm dầu.
-        if (in_array('phanh', $this->topics, true) && preg_match('/\b(?:(?:dinh|nhiem) dau|dau (?:xich )?ban)\b/', $this->text)
+        if (in_array('phanh', $this->topics, true) && preg_match('/\b(?:dinh dau|dau (?:xich )?dinh|sau khi tra dau)\b/', $this->text)
             && ! preg_match('/\b(?:nhiem dau|dau (?:xich )?dinh) (?:dia |ma )?phanh\b/', $index)) {
             return false;
         }

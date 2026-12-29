@@ -1,8 +1,8 @@
 [
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Công Huy",
-    "ghi_chu": "Thử giỏ hàng thật với hai SKU, một dòng chưa chọn, tăng số lượng, đổi giá, hết tồn và xóa dòng. Xác nhận hành vi ở bước báo giá.",
+    "ghi_chu": "CartTest và CheckoutOrderTest kiểm giá, chọn dòng, gộp SKU, tồn, xóa và đặt đơn. Cart.tsx dùng API giỏ và yêu cầu xác nhận giá mới.",
     "nguon": {
       "faq-gio-hang": "bbf3dac9ab87e536b2a2c9aa102b6eaa6e6a3ba2ed5dd57db29a593032eaa793",
       "faq-gia-thay-doi": "5a0b90ecd61d13653ed40ed2fa2db37db6a303712344a9d200a467248fdb3375",
@@ -16,9 +16,9 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Công Huy",
-    "ghi_chu": "Kiểm tra bằng tài khoản chủ đơn trên giao diện đang triển khai, nhất là lưu địa chỉ cũ, hạn báo giá, hủy và mua lại. Không cam kết kết quả xử lý.",
+    "ghi_chu": "CheckoutOrderTest, CheckoutService và OrderQueries đối chiếu quyền chủ đơn, báo giá, giữ kho, hủy và mua lại. CustomerOrders.tsx và OrderViews.tsx hiển thị lịch sử, lý do hủy, bộ lọc và gọi lại API. Không dự đoán kết quả một đơn cụ thể.",
     "nguon": {
       "faq-huy-don": "03aeb8effce9c01c8ef6c1cfda45cb25bb4de6c4b194ae552a7c28463b051220",
       "faq-theo-doi-don": "44b28e612a637a6f1659e223c10fedc71fe80c9c44a9b361a0fcebee5563e855",
@@ -34,13 +34,20 @@
     }
   },
   {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Duy Quốc",
+    "ghi_chu": "CheckoutService tạo đơn chờ thanh toán. WebhookStripeTest xác nhận trạng thái chờ xác nhận sau khi thu thành công. OrderPaymentPage.tsx đọc kết quả từ API, không suy từ URL. Chỉ giải thích trạng thái.",
+    "nguon": {
+      "faq-thanh-toan": "5f4fdd3a83f74ffafb2a30cc319c080788139b3543ba222b69bababf480b7b63",
+      "faq-cho-xac-nhan": "6fe09f75ee0539d3fd953e671b0d9e94ef62965f37cd8d428ddee78d98399888"
+    }
+  },
+  {
     "ket_luan": "can_xac_minh",
     "doi_chieu": "Duy Quốc",
     "ghi_chu": "Kiểm tra Stripe thử nghiệm, đối soát giao dịch, trạng thái thu và hoàn riêng trên màn hình khách. Không suy kết quả từ URL quay về hay hứa thời gian hoàn.",
     "nguon": {
-      "faq-thanh-toan": "5f4fdd3a83f74ffafb2a30cc319c080788139b3543ba222b69bababf480b7b63",
       "faq-hoan-tien": "99a57920d283e0df9a4d225e6e4ae377fd4f5f954c7b8844a5936eba27620689",
-      "faq-cho-xac-nhan": "6fe09f75ee0539d3fd953e671b0d9e94ef62965f37cd8d428ddee78d98399888",
       "faq-stripe-het-han": "807b25da1134a665768bed33888f9eca8cecbe4184c90000cc0ab1d725c1de91",
       "faq-tru-tien": "e6a2676dc4fdf4ce07060ad6234c8984945516367be29ea38e7798408da15443",
       "faq-phien-dang-xu-ly": "f998b01f90b205513a5a42c6c9d9b9102500a9ebc55835dde723c2da7a1f8f56",
@@ -49,9 +56,9 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Ngọc Châu",
-    "ghi_chu": "Đối chiếu sổ địa chỉ, mặc định đầu tiên và thứ tự chọn địa chỉ thay thế sau khi xóa trên bản đang chạy.",
+    "ghi_chu": "DiaChiTest và DiaChiService xác nhận mặc định duy nhất, địa chỉ đầu tiên và cách chọn mã mới nhất khi xóa mặc định. AddressBook.tsx hỗ trợ đặt mặc định.",
     "nguon": {
       "faq-dia-chi": "4197102732e911fc3c8b72e1100688d7d3813ef42ef4c05a8abbdc7be4ade10a",
       "faq-dia-chi-dau": "50be5cfa48be79cd0fe2cadb41c3450a5535b5e0b4ef372b3f1e803f28c81dd3",
@@ -67,17 +74,24 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Minh Huy",
-    "ghi_chu": "Xác nhận thao tác tài khoản trên giao diện thật, đăng nhập liên kết và đường dẫn email ở môi trường phù hợp. Không coi việc API tiếp nhận là thư đã tới.",
+    "ghi_chu": "Đối chiếu RegisterPage, LoginPage, ChangePasswordCard, LogoutButton và kiểm thử AuthSessionTest, PasswordManagementTest. Không cam kết gửi thư tới hộp thư.",
     "nguon": {
       "faq-dang-ky": "6e2e60e18a2565fb2986512f2885175c3f9db2c5cd22481bb1f75de1d7ea349a",
       "faq-dang-nhap": "9b3675b03f8f1522ea885204b4f142abb286ea1798cb5dfa9e93e5a1d5455f77",
+      "faq-doi-mat-khau": "bbb716860a66ea678425cd41b559f3e8cf506d2997e6fab2cb4678a29d5389ee",
+      "faq-dang-xuat": "1d5670c847d1ce484f85ae5cc8ef654f4610892ac99a11c6d1d25b8ec22a63d9"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Minh Huy",
+    "ghi_chu": "EmailVerificationTest, PasswordManagementTest, SocialLinkManagementTest và các màn VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage, SocialConnectionsCard xác nhận thao tác và giới hạn quyền. Chưa đo thời gian nhận thư hay xác nhận nhà cung cấp bên ngoài.",
+    "nguon": {
       "faq-xac-thuc": "e028110f8b072ab332d579fd39f0bb61da5806f1753b47d6ca5bca6fdbf96cef",
       "faq-quen-mat-khau": "41e56eecd295c721de54f1eb679d97375a83c78b4bbde76acd571f57d50dfaa4",
-      "faq-doi-mat-khau": "bbb716860a66ea678425cd41b559f3e8cf506d2997e6fab2cb4678a29d5389ee",
-      "faq-go-lien-ket": "143d70173bd3c5f9838d625d6e8ca7a4164720d05dd75d514eff550a1b19d5b2",
-      "faq-dang-xuat": "1d5670c847d1ce484f85ae5cc8ef654f4610892ac99a11c6d1d25b8ec22a63d9"
+      "faq-go-lien-ket": "143d70173bd3c5f9838d625d6e8ca7a4164720d05dd75d514eff550a1b19d5b2"
     }
   },
   {
@@ -89,9 +103,9 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Huỳnh và Đức Huy",
-    "ghi_chu": "Kiểm tra bộ lọc trên FE, đồng thời đối chiếu kết quả API khi cùng mẫu có nhiều biến thể khác giá, màu và khung.",
+    "ghi_chu": "ProductCatalog, ProductListingTest và Storefront.tsx đối chiếu tìm kiếm, khoảng giá và các thuộc tính phải khớp cùng SKU. Đối chiếu giá động trước khi đặt.",
     "nguon": {
       "faq-tim-kiem": "6a9ecce44387c855d7ca0f85c535b21657e91bd66890dd65149930d0e49af2c6",
       "faq-loc-mau": "d192ecb03716072de6bbd0536b763a6658cfeef1e4a43c6153af99f12c67a474",
@@ -162,23 +176,30 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Đức Huy",
-    "ghi_chu": "Cần kiểm kỹ thuật về tương thích, lắp đặt và giới hạn vận hành. Không tự tính thông số khi thiếu mã linh kiện.",
+    "ghi_chu": "Schwalbe Tire Sizes và Tire Dimensions xác nhận ý nghĩa hai số và yêu cầu kiểm cả bề rộng vành. Chỉ giải thích ký hiệu, không kết luận lắp vừa.",
+    "nguon": {
+      "hd-etrto": "911c96c30d055d9071d5ddd2e4eef271aa0dca2cd051dc2dd85f4d05e94da5b1"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Đối chiếu tài liệu hãng ngày 29/12/2026. Chỉ nêu nguyên lý và cách tra đúng linh kiện. Không cho trị số siết, áp suất hay khẳng định lắp vừa. Xem giới hạn từng bài trong GuideEvidence.",
     "nguon": {
       "hd-phanh-dia": "0f1fc666de4c20dbc55170525c8938a3b26b95e897017d8b6bc133bf53ca8b1e",
       "hd-shimano-sram": "02efa20e2da3531eb6757be67b0f34f6a7e529654debf4475582e7108f44250c",
       "hd-sang-so": "ab7c9adb4fa81da2fbc0652babe88de25d5693d3b0702ccaa838c9a8e1cdc943",
-      "hd-etrto": "911c96c30d055d9071d5ddd2e4eef271aa0dca2cd051dc2dd85f4d05e94da5b1",
       "hd-lop-rong": "2892deea4051400df5028007de5895e132916950d1e6ea5baae1f1b85e2f7398",
       "hd-ap-suat": "7a2acfe69fb02105fb073f96d6b9e16ca5efffb9b400480ab6a599b586edda23",
       "hd-luc-siet": "bb703e42e6eaf4796e9c861e7a088d67b3790988c8df3e0abbbc8bcf71a9b934"
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Đức Huy",
-    "ghi_chu": "Cần người có chuyên môn xem hướng dẫn an toàn và bảo dưỡng. Kiểm tra chỉ dẫn ngừng sử dụng và chuyển kỹ thuật viên khi có rủi ro.",
+    "ghi_chu": "Đối chiếu tài liệu hướng dẫn ngày 29/12/2026. Chỉ kiểm tra cơ bản và bảo dưỡng thông thường. Phanh yếu, dính dầu hoặc nghi hỏng carbon phải dừng sử dụng, chuyển kỹ thuật viên. Xem GuideEvidence.",
     "nguon": {
       "hd-truoc-khi-di": "fb05087ef4c3daade3283316fa65ee68eade35c0df97b65aa0a5fb3fccbdcf26",
       "hd-rua-xe": "ec3a0683fa23a9dfd74c3c258a76f3516136254fdab4ea64a863688d2b06d749",
@@ -317,9 +338,9 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Đức Huy",
-    "ghi_chu": "Trang US 5292983 có cấu hình và hình học S, M, L. Lần rà này chưa đọc lại được bảng chiều cao người lái của đúng bản. Cần lưu căn cứ trước khi duyệt cỡ.",
+    "ghi_chu": "Trek US 40815/5292983, mục Sizing, cột Rider Height. S 155–165, M 165–175, L 175–186 cm. Giữ hai nhãn khi giao cỡ, không thêm XL vào kho.",
     "nguon": {
       "co-trek-fx-2-gen-4": "f0b440ea97413ce1bb472e47fb342c67ef44fcf5417dc679d19ff53facfc6084"
     }
@@ -340,25 +361,32 @@
   {
     "ket_luan": "can_xac_minh",
     "doi_chieu": "Đức Huy",
-    "ghi_chu": "Mã PL 5301359 có 49, 52, 54 ở nhóm cỡ liên quan. Kho có 50, 52, 54. Cần kiểm nhãn và hồ sơ SKU 50. Không tự thay bằng 49.",
+    "ghi_chu": "Trek PL 5301359 liệt kê 49, 52, 54 nhưng SKU TDA2-A-50 ghi 50. Trang hãng nêu phuộc Domane SL, hồ sơ hiện ghi Domane AL. Cần nhãn khung và cấu hình đúng lô nhập trước khi duyệt cả hai nguồn.",
     "nguon": {
       "sp-trek-domane-al-2-gen-4": "bb0dd2dea50deb4a85ac502f5257c441fb21cfaf701de8ebf0f2292163eae060",
       "co-trek-domane-al-2-gen-4": "88db36d3e3e54ab9b7f160809cfe859e0976a7625bad94bfaf1c2e5237ed6bc9"
     }
   },
   {
-    "ket_luan": "can_xac_minh",
-    "doi_chieu": "Đức Huy",
-    "ghi_chu": "Xe Claris 2023 và hình Diverge có cỡ 49. Dữ liệu Metric 1322511375 có 48 và 50. Cần kiểm đời và cỡ 49 theo đúng xe nhập.",
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Đối chiếu lại Specialized US 217060 ngày 29/12/2026. Đời 2023 có khung E5 Premium, bánh 700C, phuộc FACT carbon và tay đề Claris 2000 8 tốc độ. Chỉ tham khảo cấu hình, không dùng để suy chiều cao hoặc xác nhận cỡ.",
     "nguon": {
-      "sp-specialized-diverge-e5": "d33f82b9ce544bbad2484d015bec979e2f39fcc36bfc8bd0e309ed98447ae881",
-      "co-specialized-diverge-e5": "b3651318c6123eac6eadde2feb1d886702a05e4536f371bbd74fe8a760392ce5"
+      "sp-specialized-diverge-e5": "d33f82b9ce544bbad2484d015bec979e2f39fcc36bfc8bd0e309ed98447ae881"
     }
   },
   {
     "ket_luan": "can_xac_minh",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Hình học Diverge E5 Claris US 2023 có khung 49. Bảng Metric 1322511375 có 48 và 50. Cần bảng chiều cao đúng đời cho 49, không nội suy từ 48 và 50.",
+    "nguon": {
+      "co-specialized-diverge-e5": "b3651318c6123eac6eadde2feb1d886702a05e4536f371bbd74fe8a760392ce5"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Ngọc Châu",
-    "ghi_chu": "Thử lưu lại hồ sơ, tệp sai định dạng, giới hạn dung lượng và đọc lại dữ liệu từ API trên giao diện khách.",
+    "ghi_chu": "ProfileTest, UploadAvatarRequest và Account.tsx có lưu tên, điện thoại và ảnh qua API. Tệp ảnh được kiểm tra theo loại và giới hạn 2048 KB.",
     "nguon": {
       "faq-ho-so": "e461ea8458c984cd270422b806991721ea90ea6c701ad09f655c2ece563c29de",
       "faq-anh-dai-dien": "72e18190738d41f9487479853863173c84365a81d110c99902f707319d0c46cb"

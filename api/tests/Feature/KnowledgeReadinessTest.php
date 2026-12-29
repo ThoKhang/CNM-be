@@ -16,11 +16,12 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\ReviewsFixture;
 use Tests\TestCase;
 
 final class KnowledgeReadinessTest extends TestCase
 {
-    use DatabaseTransactions;
+    use DatabaseTransactions, ReviewsFixture;
 
     private string $sources;
 
@@ -65,6 +66,8 @@ final class KnowledgeReadinessTest extends TestCase
     private function publish(string $code): NguonTriThuc
     {
         $source = app(SourceImporter::class)->stage($code);
+
+        $this->reviewFixture($code);
 
         return app(KnowledgeReview::class)->decide($this->admin, (string) $source->id, $source->dau_noi_dung, true);
     }
@@ -166,6 +169,9 @@ final class KnowledgeReadinessTest extends TestCase
     public function test_after_a_slug_change_the_current_chart_wins_and_the_previous_url_stays_inaccessible(): void
     {
         $this->seed(ShopCatalogSeeder::class);
+        // Danh mục thử của ca này chỉ bán hai cỡ S và M như bảng giả lập.
+        Product::where('duong_dan_tinh', 'giant-contend-3')->sole()
+            ->variants()->where('kich_thuoc_khung', 'L')->toBase()->update(['trang_thai_ban' => false]);
         $old = $this->publish($this->chart('giant-contend-3'));
         $product = Product::findOrFail($old->ma_san_pham);
         $product->update(['duong_dan_tinh' => 'contend-3-new']);
