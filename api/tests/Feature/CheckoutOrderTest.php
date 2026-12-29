@@ -4,9 +4,12 @@ namespace Tests\Feature;
 
 use App\Jobs\SendMailEvent;
 use App\Models\DonHang;
+use App\Models\ThanhToan;
 use App\Models\User;
 use App\Models\YeuCauHoanTien;
 use App\Services\ThanhToan\DoiSoatService;
+use App\Services\ThanhToan\Stripe\CongStripe;
+use App\Services\ThanhToan\Stripe\CongStripeThat;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -177,6 +180,99 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
         $this->assertSame(1, DB::table('lich_su_ton_kho')->where('ma_don_hang', $order['ma_don_hang'])->where('loai_bien_dong', 'tra_hang')->count());
         $this->assertSame(1, $this->orderMailCount($buyer, $order['ma_don_hang'], DonHang::DA_HUY));
+    }
+
+    public function test_missing_stripe_key_does_not_block_cancellation_or_expiration(): void
+    {
+        Queue::fake([SendMailEvent::class]);
+        $this->app->instance(CongStripe::class, new CongStripeThat(null));
+        $buyer = User::factory()->create()->refresh();
+        Sanctum::actingAs($buyer, ['orders']);
+        $sku = $this->sku($this->category(), stock: 2);
+        $manual = $this->createOrder($buyer, $sku['ma_bien_the']);
+        $automatic = $this->createOrder($buyer, $sku['ma_bien_the']);
+
+        foreach ([$manual, $automatic] as $order) {
+            $this->postJson(self::ORDERS.'/'.$order['ma_hien_thi_don_hang'].'/checkout-session', [
+                'khoa_yeu_cau' => (string) Str::uuid(),
+            ])->assertStatus(503)->assertJsonPath('code', 'STRIPE_CHUA_SAN_SANG')->assertDontSee('STRIPE_SECRET');
+            $this->assertDatabaseMissing('thanh_toan', ['ma_don_hang' => $order['ma_don_hang']]);
+        }
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 0]);
+
+        $url = self::ORDERS.'/'.$manual['ma_hien_thi_don_hang'].'/cancel';
+        $this->postJson($url, ['ly_do_huy' => 'Đổi ý'])->assertOk();
+        $this->postJson($url, ['ly_do_huy' => 'Đổi ý'])->assertOk();
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
+        $this->travel(65)->minutes();
+        $this->artisan('don-hang:het-han')->assertSuccessful();
+        $this->artisan('don-hang:het-han')->assertSuccessful();
+
+        foreach ([$manual, $automatic] as $order) {
+            $id = $order['ma_don_hang'];
+            $this->assertDatabaseHas('don_hang', ['ma_don_hang' => $id, 'trang_thai_don_hang' => DonHang::DA_HUY]);
+            $this->assertSame(1, DB::table('lich_su_ton_kho')->where('ma_don_hang', $id)->where('loai_bien_dong', 'tra_hang')->count());
+            $this->assertSame(1, $this->orderMailCount($buyer, $id, DonHang::DA_HUY));
+        }
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 2]);
+    }
+
+    public function test_lost_stripe_reply_keeps_stock_until_the_same_session_can_be_closed(): void
+    {
+        $this->setUpThanhToan();
+        $buyer = User::factory()->create()->refresh();
+        Sanctum::actingAs($buyer, ['orders']);
+        $sku = $this->sku($this->category(), stock: 1);
+        $order = $this->createOrder($buyer, $sku['ma_bien_the']);
+        $url = self::ORDERS.'/'.$order['ma_hien_thi_don_hang'];
+        $this->stripe->matPhanHoiLanToi = true;
+        $this->postJson($url.'/checkout-session', ['khoa_yeu_cau' => 'lost-response'])->assertStatus(202);
+        $payment = ThanhToan::query()->where('ma_don_hang', $order['ma_don_hang'])->sole();
+        $this->assertNull($payment->ma_phien_stripe);
+
+        // Sau khi Stripe đã tạo phiên, máy chủ mất cấu hình trước khi nhận lại mã.
+        $this->app->instance(CongStripe::class, new CongStripeThat(''));
+        $this->postJson($url.'/cancel', ['ly_do_huy' => 'Đổi ý'])
+            ->assertConflict()->assertJsonPath('code', 'THANH_TOAN_CHUA_RO');
+        $this->travel(65)->minutes();
+        $this->artisan('don-hang:het-han')->assertSuccessful();
+        $this->assertTrue($payment->refresh()->dangMo());
+        $this->assertSame('chua_ro', $payment->trang_thai_doi_soat);
+        $this->assertDatabaseHas('don_hang', ['ma_don_hang' => $order['ma_don_hang'], 'trang_thai_don_hang' => DonHang::CHO_THANH_TOAN]);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 0]);
+
+        $this->app->instance(CongStripe::class, $this->stripe);
+        $this->artisan('don-hang:het-han')->assertSuccessful();
+        $this->assertSame(1, $this->stripe->soLanTaoPhienThat);
+        $this->assertSame(ThanhToan::HET_HAN, $payment->refresh()->trang_thai_thanh_toan);
+        $this->assertSame('khop', $payment->trang_thai_doi_soat);
+        $this->assertSame(array_key_first($this->stripe->phien), $payment->ma_phien_stripe);
+        $this->assertDatabaseHas('don_hang', ['ma_don_hang' => $order['ma_don_hang'], 'trang_thai_don_hang' => DonHang::DA_HUY]);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
+    }
+
+    public function test_restoring_stripe_access_after_payment_does_not_expire_a_paid_order(): void
+    {
+        $this->setUpThanhToan();
+        $buyer = User::factory()->create()->refresh();
+        Sanctum::actingAs($buyer, ['orders']);
+        $sku = $this->sku($this->category(), stock: 1);
+        $order = $this->createOrder($buyer, $sku['ma_bien_the']);
+        $model = DonHang::query()->findOrFail($order['ma_don_hang']);
+        $payment = $this->thanhToanMoi($buyer, $model);
+        $this->stripe->traTien($payment->ma_phien_stripe);
+        $this->app->instance(CongStripe::class, new CongStripeThat(null));
+        $this->travel(65)->minutes();
+        $this->artisan('don-hang:het-han')->assertSuccessful();
+        $this->assertSame(DonHang::CHO_THANH_TOAN, $model->refresh()->trang_thai_don_hang);
+
+        $this->app->instance(CongStripe::class, $this->stripe);
+        $this->artisan('don-hang:het-han')->assertSuccessful();
+        $this->assertSame(DonHang::CHO_XAC_NHAN, $model->refresh()->trang_thai_don_hang);
+        $this->assertSame(ThanhToan::DA_THANH_TOAN, $payment->refresh()->trang_thai_thanh_toan);
+        $this->assertTrue($payment->la_giao_dich_chot);
+        $this->assertDatabaseMissing('lich_su_ton_kho', ['ma_don_hang' => $model->getKey(), 'loai_bien_dong' => 'tra_hang']);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 0]);
     }
 
     public function test_expiration_reconciles_paid_open_and_uncertain_stripe_sessions(): void

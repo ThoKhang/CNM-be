@@ -42,6 +42,11 @@ Cần đăng nhập. `{ma}` là mã hiển thị của đơn. Body `{"khoa_yeu_c
 | 404 `KHONG_TIM_THAY` | Đơn không có hoặc của người khác |
 | 409 `SAI_TRANG_THAI`, `DON_HET_HAN`, `HAN_QUA_GAN`, `KHOA_TRUNG_NOI_DUNG_KHAC` | Đơn không còn chờ trả, hết hạn, còn dưới khoảng 34 phút để mở phiên mới, khóa đã dùng cho đơn khác |
 | 502 `STRIPE_TU_CHOI` | Stripe từ chối tạo phiên. Lần thử chuyển `that_bai`, có thể bấm lại với khóa mới |
+| 503 `STRIPE_CHUA_SAN_SANG` | Chưa thể mở lần thanh toán mới vì thiếu khóa Stripe hoặc khóa có khoảng trắng. BE chưa tạo bản ghi thanh toán và chưa dùng khóa yêu cầu. Có thể thử lại sau khi sửa cấu hình. |
+
+**Hủy và hết hạn khi mất cấu hình.** Nếu lần mở đầu tiên trả 503, đơn vẫn giữ hàng theo hạn ban đầu. Khách có thể hủy ngay hoặc để lệnh `don-hang:het-han` trả kho. Hủy lặp chỉ ghi một lần trả kho và một sự kiện thư.
+
+Nếu đã có lần thanh toán trước đó, thiếu mã phiên có thể do mất phản hồi sau khi Stripe đã nhận yêu cầu. Khi chưa xác minh được kết quả, hủy trả 409 `THANH_TOAN_CHUA_RO` và lệnh hết hạn giữ nguyên tồn. Khôi phục đúng khóa của môi trường ban đầu cho API và scheduler, sau đó để hệ thống đối soát theo khóa chống lặp cũ. Kiểm tra trạng thái thực tế trước khi xử lý đơn. Không xóa giao dịch hoặc cộng tồn thủ công chỉ vì thiếu mã phiên.
 
 ```json
 {"data":{"ma_thanh_toan":"15","ma_don_hang":"42","so_tien":6430000,"don_vi_tien_te":"VND",

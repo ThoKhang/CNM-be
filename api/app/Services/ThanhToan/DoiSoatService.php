@@ -141,8 +141,11 @@ class DoiSoatService
 
         $tt->refresh();
         $ketQua = $tt->ma_phien_stripe ? 'da_lay_lai_phien' : 'chua_ro';
+        // Webhook hoặc một lượt hủy có thể vừa chốt kết quả trong lúc chờ Stripe.
         ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update([
-            'trang_thai_doi_soat' => $tt->ma_phien_stripe || ! $tt->dangMo() ? $tt->trang_thai_doi_soat : 'chua_ro',
+            'trang_thai_doi_soat' => DB::raw("CASE WHEN ma_phien_stripe IS NULL
+                AND trang_thai_thanh_toan IN ('chua_thanh_toan', 'dang_xu_ly')
+                AND trang_thai_doi_soat <> 'lech' THEN 'chua_ro' ELSE trang_thai_doi_soat END"),
             'ngay_doi_soat' => now(),
         ]);
 
