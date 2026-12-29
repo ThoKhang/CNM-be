@@ -21,9 +21,6 @@ final class EventNotification extends Mailable
             'dang_giao' => ['Đơn hàng đang được giao', 'Đơn hàng của bạn đã được bàn giao cho đơn vị vận chuyển.'],
             'da_giao' => ['Giao hàng thành công', 'Đơn hàng của bạn đã được giao. Cảm ơn bạn đã mua sắm tại VELO7.'],
             'huy_don', 'da_huy' => ['Đơn hàng đã hủy', 'Đơn hàng của bạn đã được hủy. Bạn có thể xem chi tiết trong mục Đơn hàng.'],
-            // Liên kết dùng một lần do VerificationTokenService gửi riêng.
-            'xac_thuc_email' => ['Xác thực email', 'Hãy mở liên kết trong thư xác thực mới nhất của VELO7. Nếu liên kết hết hạn, hãy yêu cầu gửi lại mã xác thực.'],
-            'dat_lai_mat_khau' => ['Yêu cầu đặt lại mật khẩu', 'Hãy dùng liên kết đặt lại mật khẩu mới nhất của VELO7. Nếu bạn không yêu cầu, hãy bỏ qua thư này.'],
             default => ['Thông báo từ VELO7', 'Bạn có cập nhật mới. Hãy đăng nhập vào VELO7 để xem chi tiết.'],
         };
     }

@@ -5,14 +5,17 @@ namespace App\Mail;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use SensitiveParameter;
 
 class VerifyEmail extends Mailable
 {
-    public function __construct(public readonly string $token) {}
+    public const SUBJECT = '[VELO7] Xác thực email';
+
+    public function __construct(#[SensitiveParameter] public readonly string $token) {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: '[VELO7] Xác thực email');
+        return new Envelope(subject: self::SUBJECT);
     }
 
     public function content(): Content
