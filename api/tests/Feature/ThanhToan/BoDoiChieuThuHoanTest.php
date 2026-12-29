@@ -125,4 +125,62 @@ class BoDoiChieuThuHoanTest extends CartDatabaseTestCase
         $this->assertSame($truoc, $this->anhDoiChieu($don));
         $this->assertSame(1, $this->suKienTheoMa('evt_bo_thu')->so_lan_xu_ly);
     }
+
+    public function test_bo_hoan_tien_den_sau_khi_het_han_khong_giu_kho_lai_va_chi_hoan_mot_lan(): void
+    {
+        $don = $this->datTuGio();
+        $tt = $this->thanhToanMoi($this->khach, $don);
+        $don->forceFill(['ngay_dat' => now()->subHours(2), 'han_thanh_toan' => now()->subHour()])->save();
+        $this->artisan('don-hang:het-han')->assertSuccessful();
+        $dau = $this->anhDoiChieu($don);
+        $this->assertSame([DonHang::DA_HUY, 4, 2], [$dau['don'], $dau['ton'], $dau['so_kho']]);
+
+        // Webhook mất: quản trị đối soát phát hiện tiền đã về cho đơn hủy.
+        $this->stripe->traTien($tt->ma_phien_stripe);
+        $this->quanTri('POST', "payments/{$tt->ma_thanh_toan}/reconcile")->assertOk()
+            ->assertJsonPath('data.ket_qua', 'tien_den_muon')
+            ->assertJsonPath('data.sau.trang_thai_doi_soat', 'lech')
+            ->assertJsonPath('data.sau.la_giao_dich_chot', false);
+        $giua = $this->anhDoiChieu($don);
+        $this->assertSame([DonHang::DA_HUY, 4, 2, []], [$giua['don'], $giua['ton'], $giua['so_kho'], $giua['thu_thanh_toan']]);
+
+        $hoan = fn (string $khoa) => $this->quanTri('POST', "payments/{$tt->ma_thanh_toan}/refund", ['khoa_yeu_cau' => $khoa, 'ly_do' => 'Tiền đến muộn']);
+        $lan1 = $hoan('hoan-bo-doi-chieu')->assertStatus(202)
+            ->assertJsonPath('data.so_tien', (int) $don->tong_tien)
+            ->assertJsonPath('data.ma_nguoi_yeu_cau', (string) $this->admin->getKey());
+        $this->assertSame($lan1->json('data.ma_hoan_stripe'), $hoan('hoan-bo-doi-chieu')->assertStatus(202)->json('data.ma_hoan_stripe'));
+        $hoan('hoan-khoa-khac')->assertConflict()->assertJsonPath('code', 'DA_CO_YEU_CAU_HOAN');
+
+        // Sự kiện hoàn lỗi giữa chừng rồi được quản trị xử lý lại.
+        $suKien = $this->suKien('refund.updated', $this->stripe->datTrangThaiHoan($lan1->json('data.ma_hoan_stripe'), 'succeeded'), 'evt_bo_hoan');
+        $loi = true;
+        DB::connection()->beforeExecuting(function (string $sql) use (&$loi): void {
+            if ($loi && str_starts_with($sql, 'update `yeu_cau_hoan_tien`')) {
+                $loi = false;
+                throw new \RuntimeException('Lỗi DB giả lập khi ghi kết quả hoàn.');
+            }
+        });
+        $this->guiWebhook($suKien)->assertOk();
+        $this->assertSame('that_bai', $this->suKienTheoMa('evt_bo_hoan')->trang_thai_xu_ly);
+        $this->quanTri('POST', 'webhooks/'.$this->suKienTheoMa('evt_bo_hoan')->ma_su_kien.'/retry')->assertOk()
+            ->assertJsonPath('data.trang_thai_xu_ly', 'da_xu_ly')
+            ->assertJsonPath('data.so_lan_xu_ly', 2)
+            ->assertJsonPath('data.so_lan_yeu_cau_xu_ly_lai', 1)
+            ->assertJsonPath('data.ma_nguoi_yeu_cau_xu_ly_lai', (string) $this->admin->getKey());
+
+        $truoc = $this->anhDoiChieu($don);
+        $this->assertSame(['hoan_tien_thanh_cong'], $truoc['thu_thanh_toan']);
+        $this->assertSame([DonHang::DA_HUY, 4, 2], [$truoc['don'], $truoc['ton'], $truoc['so_kho']]);
+        $this->assertSame($giua['bao_cao']['tong_hoan'] + (int) $don->tong_tien, $truoc['bao_cao']['tong_hoan']);
+        $this->assertSame($giua['bao_cao']['so_lan_hoan'] + 1, $truoc['bao_cao']['so_lan_hoan']);
+
+        $this->guiWebhook($suKien)->assertOk();
+        $this->guiWebhook($this->suKien('refund.updated', $this->stripe->hoan[$lan1->json('data.ma_hoan_stripe')]))->assertOk();
+        $hoan('hoan-khoa-khac')->assertConflict();
+        $this->quanTri('POST', "payments/{$tt->ma_thanh_toan}/reconcile")->assertOk()->assertJsonPath('data.sau.trang_thai_doi_soat', 'khop');
+        $this->artisan('thanh-toan:quet')->assertSuccessful();
+
+        $this->assertSame($truoc, $this->anhDoiChieu($don));
+        $this->assertSame(1, $this->stripe->soLanTaoHoanThat);
+    }
 }
