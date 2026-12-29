@@ -7,8 +7,11 @@ use App\Models\Category;
 use App\Models\DonHang;
 use App\Models\Product;
 use App\Models\ThanhToan;
+use App\Services\ThanhToan\Stripe\CongStripe;
+use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\StripeGiaLap;
 
 /** BE-DQ-2 · H02-01, K09-05, H03-07 và BE-DQ-T3 (thử lại cùng khóa sau mất mạng). */
 class PhienThanhToanTest extends ThanhToanTestCase
@@ -179,6 +182,29 @@ class PhienThanhToanTest extends ThanhToanTestCase
         $this->assertSame('that_bai', ThanhToan::query()->where('khoa_yeu_cau', 'tra-bi-tu-choi-1')->value('trang_thai_thanh_toan'));
 
         $this->moPhien($chu, $don, 'tra-bi-tu-choi-2')->assertCreated();
+    }
+
+    public function test_bi_tu_choi_sau_khi_tab_kia_da_luu_phien_thi_dung_phien_do(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        $this->app->instance(CongStripe::class, new class extends StripeGiaLap
+        {
+            public function taoPhien(array $thamSo, string $khoaChongLap): array
+            {
+                // Tab kia nhận phiên và lưu xong đúng lúc yêu cầu này bị Stripe từ chối.
+                $phien = parent::taoPhien($thamSo, $khoaChongLap);
+                ThanhToan::query()->whereKey((int) $thamSo['metadata']['ma_thanh_toan'])
+                    ->update(['ma_phien_stripe' => $phien['id'], 'duong_dan_thanh_toan' => $phien['url']]);
+                throw new LoiYeuCauStripe('Khác tham số cùng khóa', 'idempotency_error');
+            }
+        });
+
+        $this->moPhien($chu, $don)->assertOk()->assertJsonPath('data.trang_thai_thanh_toan', 'chua_thanh_toan');
+
+        $tt = ThanhToan::query()->where('ma_don_hang', $don->ma_don_hang)->sole();
+        $this->assertNotNull($tt->ma_phien_stripe);
+        $this->assertNull($tt->thong_bao_loi);
     }
 
     public function test_khach_xem_cac_lan_thu_khong_lo_ma_noi_bo(): void
