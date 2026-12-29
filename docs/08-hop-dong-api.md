@@ -583,6 +583,35 @@ Ví dụ `GET /api/v1/admin/inventory?q=den-m&trang_thai_ton=sap_het&page=1&per_
 
 Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403. Tham số lạ hoặc sai trả 422 với `code=DU_LIEU_KHONG_HOP_LE`, `message`, `request_id` và lỗi từng trường, ví dụ `errors.per_page=["Giá trị phải từ 1 đến 50."]`.
 
+### Lịch sử tồn kho theo SKU · BE-DH-4 · A09-04 và A09-08
+
+`GET /api/v1/admin/inventory/{id}/history` yêu cầu phiên Sanctum của admin đang hoạt động. Dùng `ma_bien_the` từ danh sách tồn kho làm `id`. Trả 200 theo `ngay_tao` giảm dần, sau đó `ma_lich_su_ton_kho` giảm dần. SKU chưa phát sinh biến động trả `data: []`. Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403, SKU không tồn tại trả 404, tham số sai trả 422.
+
+| Query tùy chọn | Quy tắc |
+| --- | --- |
+| `loai_bien_dong` | `nhap_hang` tăng, `dieu_chinh` tăng hoặc giảm, `giu_hang` giảm theo đơn, `tra_hang` tăng theo đơn. Bỏ qua để xem tất cả. |
+| `q` | Tối đa 40 ký tự, khớp một phần `ma_hien_thi_don_hang`. Nếu bỏ trống vẫn lấy biến động không có đơn. |
+| `tu_ngay`, `den_ngay` | Ngày phát sinh biến động theo Asia/Ho_Chi_Minh, định dạng YYYY-MM-DD, tính cả hai ngày. Có thể gửi từng mốc riêng. |
+| `page`, `per_page` | Như danh sách kho, mặc định trang 1, 12 dòng, tối đa 50 dòng mỗi trang. |
+
+Các bộ lọc kết hợp theo AND. Số lượng và ghi chú lấy từ sổ kho. Tên sản phẩm, SKU, trạng thái đơn và tên quản trị viên phản ánh dữ liệu hiện tại. Chỉ hiển thị tên người thực hiện nếu tài khoản là admin. Khi không có liên kết, các trường liên quan trả `null`. Thời điểm trả về theo UTC.
+
+Ví dụ HTTP 200 từ MySQL thử với `GET /api/v1/admin/inventory/101/history?q=ABC123&loai_bien_dong=tra_hang`.
+
+```json
+{
+  "data": [{
+    "ma_lich_su_ton_kho": "93", "ma_bien_the": "101", "loai_bien_dong": "tra_hang",
+    "so_luong_truoc": 0, "so_luong_thay_doi": 1, "so_luong_sau": 1, "ghi_chu": null,
+    "ma_don_hang": "53", "ma_nguoi_thuc_hien": null, "ma_sku": "DH01-DEN-M-275",
+    "ten_san_pham": "Xe mẫu Đi Học 01", "ma_hien_thi_don_hang": "XD-20261229-ABC123",
+    "trang_thai_don_hang": "da_huy", "ten_nguoi_thuc_hien": null,
+    "ngay_tao": "2026-12-29T15:06:58.000000Z"
+  }],
+  "meta": {"page": 1, "per_page": 12, "total": 1, "last_page": 1}
+}
+```
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.

@@ -342,6 +342,12 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 29/12/2026 · **Kiểm tra chung** | BE-DH-1 đến BE-DH-6 · rà soát | [ProductImageController.php](../../api/app/Http/Controllers/Admin/ProductImageController.php) · Đã có dữ liệu ảnh, seeder và API ảnh. Còn thiếu ánh xạ theo SKU, API quản lý tồn và ghép sổ kho. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Gắn ảnh đã xác minh vào SKU, giao API kho và thống nhất sổ với Công Huy. 30/12 · ảnh và kho |
 | 29/12/2026 · **Rà soát sau BE #44** | BE-DH-1 đến BE-DH-6 | Sổ kho đã được #42 sử dụng. API ảnh đã có, còn thiếu API quản trị tồn và ánh xạ ảnh theo SKU. | [96a3c46](https://github.com/ThoKhang/CNM-be/commit/96a3c46) | [2c1e769](https://github.com/ThoKhang/CNM/commit/2c1e769) | 211/211 ca của các lớp kiểm thử bên dưới đạt trên MySQL thử. [Chi tiết và cách kiểm](#hien-tai) | Chốt hợp đồng nhập và điều chỉnh với FE, kiểm số tồn cùng Công Huy, bàn giao nguồn cỡ cho Khang. |
 | 29/12/2026 · BE-DH-4 phần 1/4 | A09-01, A09-05, A09-06, A09-07 | [Danh sách tồn kho theo SKU](../../api/app/Http/Controllers/Admin/InventoryController.php) | Cục bộ trên nền `c412581` | Chưa ghép FE | [14 ca A09](../../api/tests/Feature/AdminInventoryTest.php), 202 ca hồi quy và Pint 8 tệp đạt | Còn lịch sử và thao tác ghi kho. |
+| 29/12/2026 · BE-DH-4 phần 2/4 | A09-04, A09-08 | [Lịch sử theo SKU](../../api/app/Http/Controllers/Admin/InventoryController.php) | Cục bộ trên nền `0bc4e12` | Chưa ghép FE | [10 ca lịch sử](../../api/tests/Feature/AdminInventoryHistoryTest.php), 66 ca hồi quy, Pint 6 tệp đạt | Còn nhập và điều chỉnh. |
+
+### Tự kiểm lịch sử tồn kho · BE-DH-4 phần 2/4
+
+- [Hợp đồng GET và mẫu JSON](../08-hop-dong-api.md#lịch-sử-tồn-kho-theo-sku--be-dh-4--a09-04-và-a09-08). Đọc sổ `lich_su_ton_kho` theo mã biến thể. Đã kiểm tra cả bốn loại, dấu số lượng, bản ghi không có đơn hoặc người thao tác, thứ tự cùng giây và hai biên ngày Việt Nam. Số truy vấn không tăng khi đổi kích thước trang từ 2 lên 50.
+- MySQL tạm và phiên admin HTTP. Tra mã hiển thị đơn hủy kết hợp `tra_hang` trả 200. Khoảng ngày đảo ngược trả 422. Tổng cộng 76 ca, 936 lần xác nhận, gồm 14 ca danh sách, 39 ca ghi sổ, 12 ca đặt đơn và 1 ca cạnh tranh mua chiếc cuối.
 
 ### Tự kiểm danh sách tồn kho · BE-DH-4 phần 1/4
 
