@@ -9,10 +9,13 @@ use App\Models\MailEvent;
 use App\Models\User;
 use App\Services\VerificationTokenService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Tests\TestCase;
@@ -21,13 +24,40 @@ class AccountMailEventTest extends TestCase
 {
     use DatabaseTransactions;
 
+    private string $queue;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->assertSame('shop_xe_dap_test', DB::scalar('SELECT DATABASE()'));
         $this->assertStringStartsWith('shop_test@', DB::scalar('SELECT CURRENT_USER()'));
         $this->freezeSecond();
-        Queue::fake();
+        $this->queue = 'account-mail-'.Str::uuid();
+        config(['queue.default' => 'database', 'queue.connections.database.queue' => $this->queue]);
+    }
+
+    private function pendingJob(string $key, int $attempt = 1): string
+    {
+        $payload = DB::table('jobs')->where('queue', $this->queue)->sole()->payload;
+        $data = json_decode($payload, true, flags: JSON_THROW_ON_ERROR)['data'];
+        $this->assertSame(SendMailEvent::class, $data['commandName']);
+        $this->assertTrue(str_contains($data['command'], serialize('maSuKien').serialize($key)));
+        $this->assertTrue(str_contains($data['command'], serialize('lanThu').serialize($attempt)));
+
+        return $payload;
+    }
+
+    private function workOnce(): void
+    {
+        $this->artisan('queue:work', [
+            'connection' => 'database', '--queue' => $this->queue, '--once' => true, '--sleep' => 0,
+        ])->assertSuccessful();
+    }
+
+    private function assertQueueEmpty(): void
+    {
+        $this->assertDatabaseMissing('jobs', ['queue' => $this->queue]);
+        $this->assertDatabaseMissing('failed_jobs', ['queue' => $this->queue]);
     }
 
     public function test_rollback_discards_token_event_and_job_together(): void
@@ -38,12 +68,12 @@ class AccountMailEventTest extends TestCase
         app(VerificationTokenService::class)->sendEmailVerification($user->email);
         $id = $user->verificationTokens()->sole()->getKey();
         $this->assertDatabaseHas('su_kien_gui_mail', ['ma_su_kien' => 'xac_thuc_email:'.$id]);
-        Queue::assertNothingPushed();
+        $this->assertQueueEmpty();
         DB::rollBack();
 
         $this->assertDatabaseMissing('ma_xac_thuc', ['ma_ban_ghi' => $id]);
         $this->assertDatabaseMissing('su_kien_gui_mail', ['ma_su_kien' => 'xac_thuc_email:'.$id]);
-        Queue::assertNothingPushed();
+        $this->assertQueueEmpty();
         Mail::assertNothingSent();
     }
 
@@ -56,8 +86,7 @@ class AccountMailEventTest extends TestCase
         ];
     }
 
-    #[DataProvider('accountFlows')]
-    public function test_one_job_per_issue_and_no_secrets_in_event_job_or_history(string $path, string $type, string $class): void
+    private function issueViaApi(string $path): User
     {
         Mail::fake();
         $email = 'account.mail@example.test';
@@ -67,29 +96,73 @@ class AccountMailEventTest extends TestCase
         } else {
             User::factory()->unverified()->create($body);
         }
-        $this->postJson('/api/v1/auth/'.$path, $body)->assertSuccessful();
-        $user = User::where('email', $email)->sole();
+        $this->postJson('/api/v1/auth/'.$path, $body)->assertStatus($path === 'register' ? 201 : 200);
+        Mail::assertNothingSent();
+
+        return User::where('email', $email)->sole();
+    }
+
+    #[DataProvider('accountFlows')]
+    public function test_one_job_per_issue_and_no_secrets_in_event_job_or_history(string $path, string $type, string $class): void
+    {
+        $user = $this->issueViaApi($path);
         $record = $user->verificationTokens()->sole();
         $event = MailEvent::where('ma_nguoi_nhan', $user->getKey())->sole();
         $this->assertSame($type.':'.$record->getKey(), $event->getKey());
         $this->assertSame($type, $event->loai_su_kien);
         $this->assertSame(['ma_ban_ghi' => $record->getKey()], $event->du_lieu_an_toan);
-        $job = Queue::pushed(SendMailEvent::class)->sole();
-        $this->assertSame($event->getKey(), $job->maSuKien);
-        $this->assertSame(1, $job->lanThu);
-        Mail::assertNothingSent();
+        $this->assertSame(MailEvent::CHO_XU_LY, $event->trang_thai);
+        $this->assertSame(0, $event->so_lan_thu);
+        $payload = $this->pendingJob($event->getKey());
+        $this->assertDatabaseMissing('lich_su_gui_mail', ['ma_su_kien' => $event->getKey()]);
+        $pending = $event->getRawOriginal();
 
-        $this->app->call([$job, 'handle']);
-        $this->app->call([$job, 'handle']);
+        $this->workOnce();
+        $this->assertQueueEmpty();
+        $this->assertSame(MailEvent::THANH_CONG, $event->refresh()->trang_thai);
+
+        // Phát lại đúng lượt đã thành công để kiểm tra chặn gửi trùng.
+        SendMailEvent::dispatch($event->getKey(), 1);
+        $this->pendingJob($event->getKey());
+        $this->workOnce();
+        $this->assertQueueEmpty();
         Mail::assertSentCount(1);
         $mail = Mail::sent($class)->sole();
-        $this->assertTrue($mail->hasTo($email));
+        $this->assertTrue($mail->hasTo($user->email));
         $this->assertSame(hash('sha256', $mail->token), $record->ma_token_bam);
         $this->assertSame(MailEvent::THANH_CONG, $event->refresh()->trang_thai);
-        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $job->maSuKien)->sole();
+        $this->assertSame(1, $event->so_lan_thu);
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $event->getKey())->sole();
+        $this->assertSame(1, $history->lan_thu);
+        $this->assertSame($type, $history->loai_mau_mail);
         $this->assertSame('thanh_cong', $history->trang_thai_gui);
-        $stored = serialize($job).json_encode([$event->getRawOriginal(), $history], JSON_THROW_ON_ERROR);
+        $stored = $payload.json_encode([$pending, $event->getRawOriginal(), $history], JSON_THROW_ON_ERROR);
         foreach ([$mail->token, '?token=', 'Example!123', $user->mat_khau] as $secret) {
+            $this->assertFalse(str_contains($stored, $secret));
+        }
+    }
+
+    #[DataProvider('accountFlows')]
+    public function test_failed_job_does_not_expose_the_link_or_token(string $path, string $type, string $class): void
+    {
+        $user = $this->issueViaApi($path);
+        $id = $user->verificationTokens()->sole()->getKey();
+        $raw = app(VerificationTokenService::class)->tokenForDelivery($user, $type, $id);
+        $this->assertNotNull($raw);
+        $payload = $this->pendingJob($type.':'.$id);
+
+        // Lỗi worker trước claim để kiểm tra cả payload và exception được Laravel lưu.
+        Queue::before(function (JobProcessing $event): void {
+            $event->job->fail(new RuntimeException('Worker dừng trước khi nhận lượt.'));
+        });
+        $this->workOnce();
+        Mail::assertNothingSent();
+        $failed = DB::table('failed_jobs')->where('queue', $this->queue)->sole();
+        $this->assertSame(json_decode($payload, flags: JSON_THROW_ON_ERROR)->uuid, $failed->uuid);
+        $command = json_decode($failed->payload, true, flags: JSON_THROW_ON_ERROR)['data']['command'];
+        $this->assertFalse(str_contains($command, $class));
+        $stored = $payload.$failed->payload.$failed->exception;
+        foreach ([$raw, '?token=', 'Example!123', $user->mat_khau] as $secret) {
             $this->assertFalse(str_contains($stored, $secret));
         }
     }
@@ -99,23 +172,32 @@ class AccountMailEventTest extends TestCase
         return [
             ['deleted'], ['used'], ['expired'], ['replaced'], ['wrong-owner'], ['wrong-purpose'],
             ['wrong-hash'], ['locked'], ['changed-email'], ['log'], ['failover'], ['log-url'],
+            ['verified', true], ['expired', true], ['replaced', true],
         ];
     }
 
     #[DataProvider('invalidDeliveries')]
-    public function test_invalid_delivery_stops_permanently_without_sending(string $case): void
+    public function test_invalid_delivery_stops_permanently_without_sending(string $case, bool $verification = false): void
     {
         Mail::fake();
-        $user = User::factory()->create();
+        $user = User::factory()->unverified()->create();
         $tokens = app(VerificationTokenService::class);
-        $tokens->sendPasswordReset($user->email);
+        $path = $verification ? '/api/v1/auth/resend' : '/api/v1/auth/forgot-password';
+        $this->postJson($path, ['email' => $user->email])->assertOk();
         $record = $user->verificationTokens()->sole();
-        $job = Queue::pushed(SendMailEvent::class)->sole();
+        $key = $record->loai_xac_thuc.':'.$record->getKey();
+        $this->pendingJob($key);
         match ($case) {
             'deleted' => $record->delete(),
-            'used' => $record->forceFill(['thoi_gian_su_dung' => now()])->save(),
-            'expired' => $this->travel(15)->minutes(),
-            'replaced' => $this->travel(60)->seconds(fn () => $tokens->sendPasswordReset($user->email)),
+            'used' => $this->postJson('/api/v1/auth/reset-password', [
+                'token' => $tokens->tokenForDelivery($user->refresh(), 'dat_lai_mat_khau', $record->getKey()),
+                'mat_khau' => 'Updated!123',
+            ])->assertOk(),
+            'verified' => $this->postJson('/api/v1/auth/verify', [
+                'token' => $tokens->tokenForDelivery($user->refresh(), 'xac_thuc_email', $record->getKey()),
+            ])->assertOk(),
+            'expired' => $this->travel($verification ? 60 : 15)->minutes(),
+            'replaced' => $this->travel(60)->seconds(),
             'wrong-owner' => $record->user()->associate(User::factory()->create())->save(),
             'wrong-purpose' => $record->update(['loai_xac_thuc' => 'xac_thuc_email']),
             'wrong-hash' => $record->update(['ma_token_bam' => hash('sha256', random_bytes(32))]),
@@ -124,15 +206,28 @@ class AccountMailEventTest extends TestCase
             'log', 'failover' => config(['mail.default' => $case]),
             'log-url' => config(['mail.default' => 'smtp', 'mail.mailers.smtp.url' => 'log://localhost']),
         };
-        $this->app->call([$job, 'handle']);
+        if ($case === 'replaced') {
+            $this->postJson($path, ['email' => $user->email])->assertOk();
+            $this->assertModelMissing($record);
+        }
+        $this->workOnce();
         Mail::assertNothingSent();
-        $event = MailEvent::findOrFail($job->maSuKien);
+        $event = MailEvent::findOrFail($key);
         $this->assertSame(MailEvent::THAT_BAI_VINH_VIEN, $event->trang_thai);
+        $this->assertSame(1, $event->so_lan_thu);
         $this->assertNull($event->thu_lai_luc);
-        $this->assertDatabaseHas('lich_su_gui_mail', [
-            'ma_su_kien' => $job->maSuKien, 'lan_thu' => 1, 'trang_thai_gui' => 'that_bai',
-        ]);
-        Queue::assertPushed(SendMailEvent::class, $case === 'replaced' ? 2 : 1);
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $key)->sole();
+        $this->assertSame(1, $history->lan_thu);
+        $this->assertSame('that_bai', $history->trang_thai_gui);
+        if ($case === 'replaced') {
+            $new = $user->verificationTokens()->sole();
+            $this->pendingJob($new->loai_xac_thuc.':'.$new->getKey());
+            $this->workOnce();
+            Mail::assertSentCount(1);
+            $mail = Mail::sent($verification ? VerifyEmail::class : ResetPasswordMail::class)->sole();
+            $this->assertSame($new->ma_token_bam, hash('sha256', $mail->token));
+        }
+        $this->assertQueueEmpty();
     }
 
     public function test_temporary_failure_retries_the_same_link_without_extending_expiry(): void
@@ -143,17 +238,68 @@ class AccountMailEventTest extends TestCase
         $transport = $this->createMock(TransportInterface::class);
         $transport->expects($this->once())->method('send')->willThrowException(new TransportException('SMTP 451', 451));
         Mail::mailer()->setSymfonyTransport($transport);
-        $this->app->call([Queue::pushed(SendMailEvent::class)->sole(), 'handle']);
-        Queue::assertPushed(SendMailEvent::class, 2);
-        $job = Queue::pushed(SendMailEvent::class)->last();
-        $this->assertSame(2, $job->lanThu);
+        $this->workOnce();
+        $this->pendingJob('xac_thuc_email:'.$record->getKey(), 2);
 
         Mail::fake();
         $this->travel(60)->seconds();
-        $this->app->call([$job, 'handle']);
+        $this->workOnce();
+        $this->assertQueueEmpty();
         $mail = Mail::sent(VerifyEmail::class)->sole();
         $this->assertSame($record->ma_token_bam, hash('sha256', $mail->token));
         $this->assertTrue($record->thoi_gian_het_han->equalTo($record->fresh()->thoi_gian_het_han));
         $this->postJson('/api/v1/auth/verify', ['token' => $mail->token])->assertOk();
+    }
+
+    public function test_smtp_451_stops_after_three_attempts_including_the_first(): void
+    {
+        $user = User::factory()->create();
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk();
+        $event = MailEvent::where('ma_nguoi_nhan', $user->getKey())->sole();
+        $transport = $this->createMock(TransportInterface::class);
+        $transport->expects($this->exactly(3))->method('send')->willThrowException(new TransportException('SMTP 451', 451));
+        Mail::mailer()->setSymfonyTransport($transport);
+
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            $this->pendingJob($event->getKey(), $attempt);
+            $this->workOnce();
+            $this->assertSame($attempt, $event->refresh()->so_lan_thu);
+            if ($attempt < 3) {
+                $this->assertSame(MailEvent::CHO_THU_LAI, $event->trang_thai);
+                $this->assertTrue($event->thu_lai_luc->equalTo(now()->addMinute()));
+                $this->travel(59)->seconds();
+                $this->workOnce();
+                $this->assertSame($attempt, $event->refresh()->so_lan_thu);
+                $this->travel(1)->second();
+            }
+        }
+
+        $this->assertSame(MailEvent::THAT_BAI_VINH_VIEN, $event->trang_thai);
+        $this->assertNull($event->thu_lai_luc);
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $event->getKey());
+        $this->assertSame([1 => 'that_bai', 2 => 'that_bai', 3 => 'that_bai'],
+            $history->orderBy('lan_thu')->pluck('trang_thai_gui', 'lan_thu')->all());
+        $this->assertQueueEmpty();
+    }
+
+    public function test_missing_smtp_reply_after_data_requires_review_without_retry(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $this->postJson('/api/v1/auth/resend', ['email' => $user->email])->assertOk();
+        $event = MailEvent::where('ma_nguoi_nhan', $user->getKey())->sole();
+        $error = new TransportException('Connection timed out');
+        $error->appendDebug("> DATA\n< 354 Go ahead\n> .\n");
+        $transport = $this->createMock(TransportInterface::class);
+        $transport->expects($this->once())->method('send')->willThrowException($error);
+        Mail::mailer()->setSymfonyTransport($transport);
+
+        $this->workOnce();
+        $this->assertSame(MailEvent::CAN_KIEM_TRA, $event->refresh()->trang_thai);
+        $this->assertSame(1, $event->so_lan_thu);
+        $this->assertNull($event->thu_lai_luc);
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $event->getKey())->sole();
+        $this->assertSame('that_bai', $history->trang_thai_gui);
+        $this->assertStringContainsString('đối soát', $history->thong_bao_loi);
+        $this->assertQueueEmpty();
     }
 }
