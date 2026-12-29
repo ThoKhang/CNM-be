@@ -9,6 +9,8 @@ use App\Models\ThanhToan;
 use App\Services\ThanhToan\BaoCaoThanhToan;
 use App\Services\ThanhToan\DoiSoatService;
 use App\Services\ThanhToan\HoanTienService;
+use App\Services\ThanhToan\LoiThanhToan;
+use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -96,7 +98,11 @@ class QuanTriThanhToanController extends Controller
     public function reconcile(int $id, DoiSoatService $doiSoat): JsonResponse
     {
         $tt = ThanhToan::query()->findOrFail($id);
-        $kq = $doiSoat->doiSoat($tt);
+        try {
+            $kq = $doiSoat->doiSoat($tt);
+        } catch (LoiYeuCauStripe) {
+            throw new LoiThanhToan(502, 'STRIPE_TU_CHOI', 'Stripe từ chối tra cứu giao dịch này. Kiểm tra khóa Stripe và mã phiên.');
+        }
 
         return response()->json(['data' => $kq]);
     }
