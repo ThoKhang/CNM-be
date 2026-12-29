@@ -53,6 +53,9 @@ class CheckoutOrderTest extends CartDatabaseTestCase
             ->assertConflict()->assertJsonPath('code', 'KHOA_TRUNG_NOI_DUNG_KHAC');
         $this->postJson(self::ORDERS.'/lookup', ['khoa_yeu_cau_dat_hang' => 'original-intention'])
             ->assertOk()->assertJsonPath('data.ma_don_hang', $order['ma_don_hang']);
+        Sanctum::actingAs(User::factory()->create()->refresh(), ['orders']);
+        $this->postJson(self::ORDERS.'/lookup', ['khoa_yeu_cau_dat_hang' => 'original-intention'])->assertNotFound();
+        Sanctum::actingAs($customer->refresh(), ['cart', 'orders']);
         $this->postJson(self::ORDERS, $input, ['Idempotency-Key' => 'new-intention'])
             ->assertConflict()->assertJsonPath('code', 'BAO_GIA_HET_HAN');
         DB::table('san_pham')->where('ma_san_pham', $sku['ma_san_pham'])->update(['ten_san_pham' => 'Tên mới']);
@@ -163,6 +166,7 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         Sanctum::actingAs($admin->refresh(), ['orders:admin']);
         $this->getJson('/api/v1/admin/orders?trang_thai_thanh_toan=chua_thanh_toan&ma_nguoi_dung='.$buyer->getKey())
             ->assertOk()->assertJsonPath('data.0.ma_don_hang', $order['ma_don_hang'])
+            ->assertJsonPath('data.0.ten_nguoi_nhan', 'Khách thử')
             ->assertJsonPath('data.0.trang_thai_thanh_toan', 'chua_thanh_toan');
         $this->postJson($adminUrl, ['trang_thai_don_hang' => DonHang::DANG_GIAO])->assertConflict()->assertJsonPath('code', 'SAI_TRANG_THAI');
         Sanctum::actingAs($buyer->refresh(), ['orders']);

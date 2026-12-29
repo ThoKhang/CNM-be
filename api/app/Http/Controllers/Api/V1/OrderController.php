@@ -57,7 +57,8 @@ class OrderController extends Controller
             'page' => 'nullable|integer|min:1',
         ]);
         $orders = $this->orders->listing($admin ? null : $request->user(), $filters)
-            ->paginate($filters['per_page'] ?? 20)->withQueryString()->through(fn (DonHang $order) => $this->orders->summary($order));
+            ->paginate($filters['per_page'] ?? 20)->withQueryString()->through(fn (DonHang $order) => $this->orders->summary($order)
+                + ($admin ? ['ten_nguoi_nhan' => $order->ten_nguoi_nhan] : []));
 
         return response()->json($orders);
     }
