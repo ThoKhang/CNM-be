@@ -28,6 +28,8 @@ final class KnowledgeMetadataTest extends TestCase
 
     private string $references;
 
+    private string $articles;
+
     private SourceLibrary $library;
 
     protected function setUp(): void
@@ -36,7 +38,12 @@ final class KnowledgeMetadataTest extends TestCase
         Http::preventStrayRequests();
         $this->references = tempnam(sys_get_temp_dir(), 'refs');
         $this->write([]);
-        $this->library = new SourceLibrary(app(ProductCatalog::class), references: new SourceReferences($this->references));
+        // Dựng lại bộ 2.1A để kiểm thử nâng cấp từ 55 nguồn chưa có bảng cỡ và hồ sơ hãng.
+        $this->articles = tempnam(sys_get_temp_dir(), 'articles');
+        $articles = json_decode(file_get_contents(resource_path('rag/sources.json')), true, 12, JSON_THROW_ON_ERROR);
+        file_put_contents($this->articles, json_encode(array_values(array_filter($articles,
+            fn ($item) => ! str_starts_with($item['ma_nguon'], 'co-'))), JSON_THROW_ON_ERROR));
+        $this->library = new SourceLibrary(app(ProductCatalog::class), $this->articles, new SourceReferences($this->references));
         $this->app->instance(SourceLibrary::class, $this->library);
     }
 
@@ -44,6 +51,9 @@ final class KnowledgeMetadataTest extends TestCase
     {
         if (isset($this->references)) {
             unlink($this->references);
+        }
+        if (isset($this->articles)) {
+            unlink($this->articles);
         }
         parent::tearDown();
     }

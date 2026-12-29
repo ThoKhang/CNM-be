@@ -45,6 +45,17 @@ final class SearchKnowledge extends Command
         foreach ($rows as $row) {
             $this->info("{$row['ma_nguon']} v{$row['phien_ban']} · đoạn #{$row['ma_doan']} · {$row['tieu_de']}");
             $this->line($row['noi_dung']);
+            if (isset($row['khoang_phu_hop'])) {
+                $frames = array_column($row['khoang_phu_hop'], 'khung');
+                $this->line(match (count($frames)) {
+                    0 => 'Ngoài các khoảng đã kiểm chứng. Cần hỏi thêm nhân viên.',
+                    1 => 'Khung tham khảo '.$frames[0].'. Kiểm tra đúng phiên bản, màu và tồn trước khi chọn.',
+                    default => 'Nằm giữa các cỡ '.implode(', ', $frames).'. Hỏi thêm và thử xe trước khi chọn.',
+                });
+            }
+            if ($reference = $row['metadata']['tai_lieu'] ?? null) {
+                $this->line("Tài liệu hãng · {$reference['thi_truong']} · {$reference['nam_mau']} · {$reference['url']}");
+            }
         }
 
         return self::SUCCESS;

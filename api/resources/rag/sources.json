@@ -82,5 +82,101 @@
     "tieu_de": "Chọn phụ kiện theo chuyến đi",
     "tu_khoa": "bơm tay bơm sàn đèn trước đèn sau bình nước mũ bảo hiểm phụ kiện",
     "noi_dung": "Bơm tay nhỏ gọn có thể mang theo xe. Bơm sàn phù hợp dùng ở nhà. Khi xem đèn xe, phân biệt đèn trước và đèn báo phía sau theo vị trí lắp. Với bình nước, đối chiếu dung tích từng mẫu. Với mũ, kiểm tra vòng đầu và thử độ ôm của mũ."
+  },
+  {
+    "ma_nguon": "co-giant-contend-3",
+    "khoang": [
+      {"khung": "S", "tu": 165, "den": 175},
+      {"khung": "M", "tu": 171, "den": 181},
+      {"khung": "L", "tu": 183, "den": 193}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-defy-advanced-2",
+    "khoang": [
+      {"khung": "S", "tu": 166, "den": 174},
+      {"khung": "M", "tu": 172, "den": 180},
+      {"khung": "M/L", "tu": 178, "den": 186}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-tcr-advanced-2-kom",
+    "khoang": [
+      {"khung": "S", "tu": 165, "den": 175},
+      {"khung": "M", "tu": 171, "den": 181},
+      {"khung": "M/L", "tu": 177, "den": 187}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-talon-2",
+    "khoang": [
+      {"khung": "M", "tu": 169, "den": 179},
+      {"khung": "L", "tu": 176, "den": 186},
+      {"khung": "XL", "tu": 183, "den": 193}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-fathom-2",
+    "khoang": [
+      {"khung": "S", "tu": 163, "den": 172},
+      {"khung": "M", "tu": 171, "den": 180},
+      {"khung": "L", "tu": 179, "den": 188}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-stance",
+    "khoang": [
+      {"khung": "M", "tu": 171, "den": 180},
+      {"khung": "L", "tu": 179, "den": 188},
+      {"khung": "XL", "tu": 187, "den": 198}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-escape-3",
+    "khoang": [
+      {"khung": "S", "tu": 160, "den": 170},
+      {"khung": "M", "tu": 170, "den": 180},
+      {"khung": "L", "tu": 180, "den": 190}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-roam-2-disc",
+    "khoang": [
+      {"khung": "S", "tu": 160, "den": 170},
+      {"khung": "M", "tu": 170, "den": 180},
+      {"khung": "L", "tu": 180, "den": 190}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-fastroad-ar-2",
+    "khoang": [
+      {"khung": "S", "tu": 160, "den": 170},
+      {"khung": "M", "tu": 170, "den": 180},
+      {"khung": "M/L", "tu": 175, "den": 185}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-revolt-2",
+    "khoang": [
+      {"khung": "S", "tu": 159, "den": 171},
+      {"khung": "M", "tu": 169, "den": 181},
+      {"khung": "M/L", "tu": 174, "den": 186}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-revolt-advanced-2",
+    "khoang": [
+      {"khung": "S", "tu": 159, "den": 171},
+      {"khung": "M", "tu": 169, "den": 181},
+      {"khung": "M/L", "tu": 174, "den": 186}
+    ]
+  },
+  {
+    "ma_nguon": "co-giant-revolt-x-advanced-pro-2",
+    "khoang": [
+      {"khung": "S", "tu": 159, "den": 171},
+      {"khung": "M", "tu": 169, "den": 181},
+      {"khung": "M/L", "tu": 174, "den": 186}
+    ]
   }
 ]

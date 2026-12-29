@@ -1,5 +1,38 @@
 # Kiểm thử kho tri thức
 
+## Thông số và cỡ xe 2.1B.1, 2.1B.2 · 29/12/2026
+
+Nhánh `featurebe/thokhang-khotrithuc` trên nền `2c60603`, gồm thay đổi trong thư mục làm việc. [Tư liệu đã tra và phần còn thiếu](RAG_MANUFACTURER_REVIEW.md) · [Quy trình biên tập](RAG_KNOWLEDGE_BASE.md) · [Ca kiểm thử hãng và cỡ](../../api/tests/Feature/KnowledgeManufacturerTest.php)
+
+**Phạm vi** · Kiểm danh mục, tính toàn vẹn của nguồn, độ khớp theo mẫu và truy hồi. Chưa kết nối Gemini, đo chất lượng sinh câu trả lời hay mở bộ kiểm định độc lập B04.
+
+| Tình huống | Kết quả quan sát |
+| --- | --- |
+| Trước nâng cấp | DB thử riêng nạp 36 sản phẩm, 5 xe minh họa và 14 bài. 55 nháp, 36 sản phẩm chờ, thiếu 24 bảng cỡ. |
+| Nâng cấp tại chỗ | 17 mã sản phẩm thêm v2, 12 mã cỡ thêm v1. Có 67 mã hiện hành. Không có nguồn công khai. Chạy lại toàn bộ hoặc chỉ danh mục không tạo bản mới. |
+| DB thử mới | 67 nháp khi có showroom. 17 hồ sơ đối chiếu và 12 bảng cỡ khớp đủ 36 nhãn khung của các mẫu tương ứng. Nạp thử không ghi, nạp lần hai không nhân bản. |
+| DB phát triển | Lịch đồng bộ đã nhận 17 hồ sơ v2 và 12 bảng cỡ v1. Kiểm tra chỉ đọc thấy 67 nháp, 0 lỗi, 0 công khai, còn 19 sản phẩm chờ và 12 cảnh báo thiếu bảng cỡ. |
+| Định danh và ngày hết hạn | Thay số liệu, đường dẫn, thị trường, năm, cỡ bánh, chèn trường giá hoặc liên kết vào thông số đều bị chặn. Kiểm riêng thời điểm hết hạn, thu hồi và thiếu hồ sơ sản phẩm. |
+| Cỡ khung | Escape 3 ở 170 cm có S và M. 170,5 cm chỉ có M. Contend 3 ở 182 cm không có khung tương ứng trong bộ SKU. Câu có hai chiều cao, khác đời, khác thị trường hoặc gọi tên mẫu khác bị từ chối trong các ca đã thử. |
+| Chưa duyệt | Tìm công khai không có kết quả cho 43 câu cần nguồn, 7/7 câu trống đúng. `rag:audit --strict` trả 1. Chưa đủ điều kiện phục vụ khách. |
+| Xem trước | Tập 50 câu đạt 43/43 đúng nguồn đầu, Hit@4 đạt 43/43 và 7/7 trả rỗng đúng. Một lượt đo p95 truy hồi là 8,59 ms trên DB thử nâng cấp và 29,23 ms trên DB phát triển. |
+| Hồi quy toàn BE | MySQL 8.4 với Compose thử riêng, PHPUnit đạt 649/649 ca và 7.405 lần xác nhận. Pint đạt 269 tệp. |
+
+Hai lỗi tìm thấy khi chạy thử đã được xử lý. Bài kiểm tra nạp lại nguồn kèm dự án cần nạp danh mục trước khi kiểm các bảng cỡ. Khi đã chọn Escape 3 mà câu lại nhắc Giant Stance, phép tra chiều cao ban đầu vẫn trả cỡ Escape 3. Đã thêm bước kiểm tra tên và phiên bản, rồi chạy lại toàn bộ kiểm thử.
+
+**Cách đọc điểm** · 20 câu gốc được giữ lại. DEV-14 và DEV-15 khóa dấu nội dung hãng. DEV-19 đổi từ không có đáp án sang bảng Escape 3 do đã có tài liệu. 30 câu thêm kiểm 15 cấu hình, 11 bảng còn lại và 4 mẫu thiếu bảng. Đây là các câu phát triển có chỉ định mẫu và loại nguồn. Hit@4 đo đúng nguồn. Các ca PHPUnit kiểm riêng khung trả về. p95 chỉ đo truy hồi sau bước xác định sản phẩm, chưa bao gồm hội thoại, mạng trình duyệt hay thời gian sinh câu trả lời.
+
+Chạy lại trong PowerShell tại `CNM-be`. Dùng tên dự án Compose riêng để tách MySQL kiểm thử khỏi cơ sở dữ liệu phát triển.
+
+```powershell
+docker compose -p rag-b12-tests -f compose.cart-test.yaml run --rm -T api php artisan test --filter=Knowledge --colors=never
+docker compose -p rag-b12-tests -f compose.cart-test.yaml run --rm -T api php artisan test --colors=never
+docker compose -p rag-b12-tests -f compose.cart-test.yaml run --rm -T api php vendor/bin/pint --test
+docker compose -p rag-b12-tests -f compose.cart-test.yaml down
+```
+
+Để kiểm dữ liệu trên máy đang phát triển, xem [các lệnh Artisan](RAG_KNOWLEDGE_BASE.md). Không lấy bản sao đã duyệt trong kiểm thử làm dữ liệu phục vụ khách.
+
 ## Rà soát lần hai 2.1A · 28/12/2026
 
 Nền `8b38dc1` của nhánh `featurebe/thokhang-khotrithuc` và thay đổi cục bộ. Chạy PHP 8.4.29, MySQL 8.4 trên hai project Docker riêng. `cnm-rag-audit2` dùng để thử tình huống đồng thời, `cnm-rag-final2` dùng cho toàn bộ PHPUnit. Không chạy ca ghi, duyệt hoặc thu hồi thủ công trên dữ liệu phát triển.

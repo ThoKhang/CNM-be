@@ -1,6 +1,6 @@
 # Kho tri thức của trợ lý xe đạp
 
-**Giai đoạn 2.1A · BE-TK-2** · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
+**Giai đoạn 2.1B.1 và 2.1B.2 · BE-TK-2** · [Đối chiếu 36 sản phẩm và 12 bảng cỡ](RAG_MANUFACTURER_REVIEW.md) · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
 
 Kho trả về đoạn văn kèm mã nguồn, phiên bản, mã đoạn và đường dẫn. Mọi thao tác bên dưới chạy cục bộ, kể cả khi `RAG_ENABLED=false`. Giữ nguyên khóa AI để trống. Năm API phiên và tin nhắn vẫn hoạt động như giai đoạn 1. Tin nhắn mới chưa tự kích hoạt tìm kiếm hay sinh câu trả lời.
 
@@ -14,14 +14,16 @@ docker compose exec api php artisan rag:index
 docker compose exec api php artisan rag:audit
 docker compose exec api php artisan rag:search "Đi học trong thành phố nên chọn xe nào?" --preview
 docker compose exec api php artisan rag:search "Xe này phù hợp đi học không?" --product=giant-escape-3 --preview
+docker compose exec api php artisan rag:search "Giant Escape 3 cao 1m70 chọn cỡ nào?" --product=giant-escape-3 --type=bang_co --preview
+docker compose exec api php artisan rag:search "Tay đề Shimano Sora" --product=specialized-allez-sport --type=san_pham --preview
 docker compose exec api php artisan rag:search "Shop cho đổi trả trong mấy ngày?" --preview
 docker compose exec api php artisan rag:evaluate --preview
 ```
 
-- Lệnh đầu chỉ kiểm tra. Lệnh thứ hai ghi bản nháp. Dự kiến 50 nguồn với 36 mẫu ban đầu hoặc 55 nguồn khi có thêm 5 xe 3D. Chạy lại với cùng dữ liệu tạo thêm 0 bản. Khi có lỗi, lệnh trả mã khác 0 và chỉ ra mã nguồn cần biên tập. Mỗi nguồn có giao dịch riêng. `rag:audit` kiểm tra dữ liệu đã lưu và liệt kê các thiếu sót.
+- Lệnh đầu chỉ kiểm tra. Lệnh thứ hai ghi bản nháp. Dự kiến 62 mã với 36 sản phẩm ban đầu hoặc 67 mã khi có thêm 5 xe 3D. Trong đó có 12 bảng cỡ. Khi nâng cấp từ bộ 55 bản nháp của 2.1A, 17 mã sản phẩm có phiên bản mới và 12 bảng cỡ được thêm. Chạy lại với cùng dữ liệu tạo thêm 0 bản. Mỗi nguồn có giao dịch riêng. `rag:audit` kiểm tra dữ liệu đã lưu và liệt kê các thiếu sót.
 - `--preview` dành cho người vận hành xem trước bản mới nhất, kể cả nháp. Bỏ cờ để chỉ lấy bản công khai. Nếu chưa duyệt, kết quả rỗng là đúng. Trong ví dụ trên, hai câu đầu cần tìm `hd-do-thi` và `sp-giant-escape-3`. Câu đổi trả cần trả rỗng vì nhóm chưa cung cấp chính sách.
 - `--product` nhận slug đang hiển thị. Thiếu slug thì chỉ tìm FAQ và hướng dẫn. Dùng `--type=faq`, `--type=huong_dan` hoặc khi đã chọn mẫu dùng `--type=san_pham`, `--type=bang_co`. Với nhu cầu so sánh, truy hồi riêng từng mẫu.
-- `rag:evaluate` đối chiếu 20 câu trong [tập phát triển](../../api/resources/rag/development.json) với đúng mã và phiên bản của dữ liệu demo. Mẫu bị ẩn, đổi phiên bản hoặc chưa được duyệt có thể khiến phép đo khác đi. Không đổi đáp án chỉ để tăng điểm.
+- `rag:evaluate` đối chiếu 50 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 20 câu cũ và bổ sung 30 câu. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án.
 - Trước khi đo, [KnowledgeEvaluationSet](../../api/app/Services/Rag/KnowledgeEvaluationSet.php) kiểm tra từng câu có ID riêng, câu hỏi có từ dùng để tìm, mã nguồn và phiên bản phù hợp với loại tài liệu và sản phẩm. Câu dự kiến không có đáp án phải ghi rõ `"code": null` và `"version": null`. Bộ phát triển phải có cả hai loại câu. Nếu dữ liệu thử không hợp lệ, lệnh thoát 1 trước khi tính điểm.
 - `--preview` chỉ dùng phiên bản có số `phien_ban` cao nhất và còn khớp đầu vào hiện tại. Nếu vừa sửa FAQ mà chưa nạp lại, bản nháp cũ không được dùng để đo. Khi đó chạy `rag:audit`, kiểm tra chênh lệch rồi nhập lại đúng mã. FAQ đã duyệt vẫn có thể phục vụ khách theo quy trình thu hồi bên dưới.
 
@@ -32,7 +34,7 @@ docker compose exec api php artisan rag:evaluate --preview
 | 8 FAQ trong [sources.json](../../api/resources/rag/sources.json) | Giỏ, xác nhận giá, hủy, theo dõi đơn, thanh toán, hoàn, địa chỉ và đánh giá | Châu rà nội dung, Công Huy đối chiếu [giỏ](../cart/CART_BUSINESS_RULES.md) và [điều kiện hủy](../../api/app/Services/Orders/OrderLifecycle.php), Quốc kiểm [Stripe](../12-thanh-toan-stripe.md). Một số chức năng như đánh giá còn là yêu cầu trong [bảng kiểm](../07-bang-kiem-yeu-cau.md). Chỉ duyệt khi chức năng trên bản demo đã khớp. |
 | 6 hướng dẫn cũng trong `sources.json` | Đô thị, địa hình, đường trường, gravel, chọn cỡ và phụ kiện | Đức Huy rà với [dữ liệu mẫu](../../api/database/seeders/data/catalog.php). Các hướng dẫn do nhóm biên soạn cho demo. |
 | `sp-<slug>` từ Laravel | Tên, mô tả, danh mục, hãng và các trường thông số cho phép, một nguồn trên mỗi mẫu hiển thị | Huỳnh và Đức Huy đối chiếu trang sản phẩm. Có 24 mẫu xe, 12 phụ kiện và 5 xe minh họa. Tồn bằng 0 vẫn có thể có mô tả. |
-| `co-<slug>` trong `sources.json` | Bảng cỡ đúng mẫu, đơn vị cm, gồm cả hai đầu khoảng | Đức Huy cung cấp thông tin được xác minh theo phiên bản xe. Chưa có bảng chính thức nên chưa nạp bảng cỡ demo vào DB người dùng. |
+| `co-<slug>` trong `sources.json` | Bảng cỡ đúng mẫu, đơn vị cm, gồm cả hai đầu khoảng | Đã nạp nháp 12 bảng Giant. Đức Huy kiểm lại cấu hình cửa hàng trước khi duyệt. Còn 12 xe thiếu bảng hợp lệ. |
 
 ### Thêm FAQ hay hướng dẫn
 
@@ -52,6 +54,8 @@ Thêm một phần tử vào mảng JSON của `sources.json`, dùng tiền tố
 [SourceLibrary](../../api/app/Services/Rag/SourceLibrary.php) chỉ nhận nguồn định sẵn. [KnowledgeText](../../api/app/Services/Rag/KnowledgeText.php) từ chối một số mẫu dữ liệu riêng, giá, tồn và chỉ dẫn bất thường. Bộ lọc này có thể bỏ sót hoặc chặn nhầm. Quản trị viên phải đọc nội dung, từ khóa và kiểm nguồn gốc. Đừng duyệt tự động. Khi chạy bằng image đóng gói, cần dựng lại image chứa tệp mới.
 
 ### Thêm bảng cỡ
+
+Khi đã có mã sản phẩm, tìm kiếm nhận một chiều cao rõ đơn vị như `1m65`, `1,65 m` hoặc `165 cm` cùng yêu cầu chọn cỡ. Tên xe, năm và thị trường nêu trong câu cần khớp mẫu được chọn. Truy vấn phức tạp hoặc nhiều số đo có thể trả rỗng để tránh đoán. Để lấy đúng khoảng, dùng `KnowledgeReader::sizeRanges`. Chế độ xem trước bằng Artisan vẫn yêu cầu bảng có tài liệu. Kết quả phản ánh các cỡ khung trong danh mục và chưa kiểm tra tồn.
 
 Tra mã dự kiến ở trường `ma_bang_co` của `rag:audit --json`. Mã thông thường là `co-<slug>`. Khi đường dẫn tĩnh dài hơn 97 ký tự, [KnowledgeCode](../../api/app/Services/Rag/KnowledgeCode.php) tự sinh mã `sp--<dấu SHA-256>` và `co--<dấu SHA-256>` để vừa cột 100 ký tự. Không cắt bớt đường dẫn. Trang sản phẩm và `--product` vẫn dùng slug nguyên gốc. Cả hai mã rút gọn giữ nguyên trên các máy có cùng slug.
 
@@ -83,6 +87,7 @@ Mỗi phiên bản trong `nguon_tri_thuc` có một cột JSON `metadata`. Mã n
 | `xac_minh` | `cho_doi_chieu` khi chưa có căn cứ từ hãng, `da_doi_chieu` khi có hồ sơ hợp lệ, `minh_hoa` với xe showroom. Cả ba trạng thái đều cần quản trị viên duyệt riêng để công khai. |
 | `dau_tu_lieu` | Dấu nhận diện dữ liệu để người biên tập đối chiếu trên nhiều máy. Không phụ thuộc ID tự tăng. Chỉ dùng cho tài liệu tham khảo, không dùng làm tham số duyệt. |
 | `tai_lieu` | `null` khi thiếu bằng chứng. Khi có, ghi URL, năm mẫu, thị trường, ngày đối chiếu và hạn nếu có. |
+| `tai_lieu.thong_so_hang` | Thông số của đúng đời xe được chọn làm tham khảo. Khi hiển thị phải kèm năm, thị trường và URL. Giá và tồn vẫn lấy từ dịch vụ sản phẩm. |
 
 **Phân biệt xác minh và công khai.** Quản trị viên có thể duyệt mô tả nội bộ khi đã kiểm tra đúng với cửa hàng. Không dùng mô tả đó để khẳng định hãng đã xác nhận thông số. Với `minh_hoa`, ghi rõ đây là mẫu showroom khi tích hợp chatbot, không suy ra cấu hình xe thật từ tệp 3D. Bảng cỡ thiếu tài liệu hãng chỉ được xem thử. API duyệt trả 409. Kết quả công khai và trích dẫn có metadata đã lọc, bỏ `dau_tu_lieu` và `tu_khoa`.
 
@@ -96,7 +101,7 @@ $audit = docker compose exec -T api php artisan rag:audit --json | ConvertFrom-J
 $audit.nguon | Where-Object { $_.ma_nguon -eq 'sp-giant-contend-3' }
 ```
 
-3. Sau khi đối chiếu, thêm một phần tử vào mảng [references.json](../../api/resources/rag/references.json). Mỗi mã có tối đa một tài liệu chính. Để `[]` khi chưa có tài liệu. Không dùng URL mẫu hoặc tự điền ngày xác minh. Các trường bắt buộc như sau.
+3. Sau khi đối chiếu, thêm hồ sơ vào [references.json](../../api/resources/rag/references.json). Mỗi mã có tối đa một tài liệu chính. Nếu chưa đủ bằng chứng, bỏ qua mã đó và ghi phần còn thiếu vào [bảng đối chiếu](RAG_MANUFACTURER_REVIEW.md). Các trường của hồ sơ được kiểm tra như sau.
 
 | Trường | Điều kiện |
 | --- | --- |
@@ -104,8 +109,11 @@ $audit.nguon | Where-Object { $_.ma_nguon -eq 'sp-giant-contend-3' }
 | `url` | HTTPS có đường dẫn trang tài liệu, đúng tên miền của hãng hoặc www, không chứa tài khoản, tham số hay fragment. Xem [danh sách được phép](../../api/app/Services/Rag/SourceReferences.php). |
 | `nam_mau`, `thi_truong` | Năm dạng số nguyên và mã thị trường hai chữ in hoa. Nếu cả bảng cỡ và sản phẩm có tài liệu, hai trường phải trùng. |
 | `ngay_xac_minh` | Ngày đã kiểm bằng mắt, dạng `YYYY-MM-DD` theo UTC, không ở tương lai. |
-| `dau_tu_lieu` | Sao chép đúng dấu vừa đọc sau khi so nội dung. Đổi mô tả hoặc thông số có thể khiến dấu của cả sản phẩm và bảng cỡ thay đổi. |
-| `het_hieu_luc` | Tùy chọn. Dùng UTC `YYYY-MM-DD HH:MM:SS`. Bảng cỡ lấy hạn sớm nhất của nguồn và tài liệu. |
+| `thong_so_hang` | Chỉ thêm vào mã `sp-`. Nếu có, bắt buộc ghi khung và cỡ bánh đúng mọi biến thể đang bán. Tên trường phải thuộc danh sách của `SourceReferences`. Với loại hồ sơ này, bảng cỡ dùng cùng URL, đời và thị trường với sản phẩm. |
+| `dau_tu_lieu` | Dấu của từng mã, gồm cả nội dung và phiên bản tham khảo khi có thông số hãng. Dấu bảng cỡ phụ thuộc vào dấu sản phẩm. |
+| `het_hieu_luc` | Tùy chọn. Dùng UTC `YYYY-MM-DD HH:MM:SS`. Bảng cỡ lấy hạn sớm nhất của bảng, hồ sơ bảng và sản phẩm. |
+
+Khi thêm hoặc đổi `thong_so_hang`, biên tập trên bản thử riêng. Để chuỗi rỗng ở `dau_tu_lieu` của hồ sơ đang kiểm, chạy lại lệnh ở bước 2. Lúc này lệnh báo sai dấu là đúng. Kiểm từng giá trị trên trang gốc rồi điền dấu trả về cho đúng mã. Kiểm lại cả mã sản phẩm và mã cỡ trước khi nhập. Nếu dữ liệu không hợp lệ và báo cáo không trả dấu, sửa nguồn trước. Không tự động sao chép dấu cho tất cả hồ sơ.
 
 4. Kiểm đầu vào, nhập và xem lại nguồn. Nếu dùng image đóng gói, dựng lại image chứa JSON mới trước khi kiểm. Kiểm tra tự động chỉ xác nhận cấu trúc và sự nhất quán. Laravel không tải URL để đọc hoặc xác thực nội dung. Người duyệt cần mở trang hãng trước khi xác nhận.
 

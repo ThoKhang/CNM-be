@@ -8,7 +8,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **29/12** · Đã lưu được tin khách và lập chỉ mục nháp. Chưa có nguồn công khai, câu trả lời thật, tiếp quản và worker thường trực. |
+| Trạng thái | **29/12** · Đã lưu được tin khách. Kho có 67 nguồn nháp, trong đó có 12 bảng cỡ theo mẫu xe. Chưa có nguồn công khai, câu trả lời thật, tiếp quản và worker thường trực. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-khotrithuc` |
@@ -29,9 +29,10 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Phần rà soát | Kết quả |
 | --- | --- |
-| Đã thực hiện và kiểm tra | Năm API phiên và tin đã hoạt động. Gửi lặp một mã yêu cầu trả 201 rồi 200 và chỉ lưu một tin khách. Chỉ mục có 55 nguồn nháp, không trùng. Bản server đã đóng gói đủ hai tệp phục vụ nạp ảnh. |
-| Lỗi hoặc phần chưa đủ bằng chứng | ChatMessageService mới lưu tin khách. Tìm trên nguồn công khai đạt 0/16 vì chưa có nguồn công bố. Đã ghi nhận 36 nguồn chờ, 5 xe demo và 24 trường hợp thiếu bảng cỡ. Compose có scheduler nhưng chưa có dịch vụ chạy hàng đợi thường trực. |
+| Đã thực hiện và kiểm tra | Năm API phiên và tin đã hoạt động. Gửi lặp một mã yêu cầu trả 201 rồi 200 và chỉ lưu một tin khách. Bản server đã đóng gói đủ hai tệp phục vụ nạp ảnh. Sau 2.1B.1 và 2.1B.2 có 67 nguồn nháp, 17 cấu hình hãng theo đời và thị trường, 12 bảng cỡ với 36 khoảng chiều cao. |
+| Lỗi hoặc phần chưa đủ bằng chứng | ChatMessageService mới lưu tin khách. Tìm công khai đạt 0/43 do chưa duyệt. Còn 19 sản phẩm chờ đối chiếu, 12 xe thiếu bảng cỡ. 5 xe 3D chỉ minh họa. Compose có scheduler nhưng chưa có dịch vụ chạy hàng đợi thường trực. |
 | Phiên bản kiểm tra | FE [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) · BE [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac). PR trong đợt này [#33](https://github.com/ThoKhang/CNM-be/pull/33). |
+| Kiểm tra bổ sung trên nhánh cá nhân | 2.1B.1 và 2.1B.2 trên nền BE `2c60603` kèm thay đổi cục bộ. [Đối chiếu 36 sản phẩm](../chat/RAG_MANUFACTURER_REVIEW.md) · [Kiểm thử 649/649 ca BE](../chat/RAG_KNOWLEDGE_TEST_REPORT.md). Không đổi FE. |
 
 ### Hướng dẫn sửa và kiểm tra lại
 
@@ -268,6 +269,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 28/12/2026 · Rà soát 2.1A | BE-TK-2, 5 · K12 | Sửa đồng bộ khi lỗi FAQ, mã nguồn dài, tra cỡ sau đổi slug, kiểm tra khung và mã trích dẫn. Thêm `--strict` và `--redraft`. | Nền `7ea3510` kèm sửa đổi cục bộ | Không đổi FE | [51/51 bài RAG, 614/614 bài backend](../chat/RAG_KNOWLEDGE_TEST_REPORT.md). Không đổi cấu trúc DB. | 29–30/12 kiểm tài liệu hãng, rà lại từng phiên bản trước khi duyệt. |
 | 28/12/2026 · Rà soát 2.1A lần hai | BE-TK-2, 5 · K12 | Kiểm lại nguồn khi đọc và duyệt, loại nháp lệch, chặn trường JSON trùng, kiểm đáp án trước khi đo, cải thiện truy hồi khi nhiều đoạn bị lặp. | Nền `8b38dc1` kèm sửa đổi cục bộ | Không đổi FE | [64/64 ca RAG, 627/627 ca backend](../chat/RAG_KNOWLEDGE_TEST_REPORT.md). Hai kết nối MySQL xác nhận bỏ nội dung cũ khi xe vừa ẩn. | 29–30/12 đối chiếu nguồn hãng, phối hợp Châu kiểm các FAQ trước khi duyệt. |
 | 29/12/2026 · **Kiểm tra chung** | BE-TK-1 đến BE-TK-6 · rà soát | [ChatMessageService.php](../../api/app/Services/Chat/ChatMessageService.php) · Đã lưu được tin khách và lập chỉ mục nháp. Chưa có nguồn công khai, câu trả lời thật, tiếp quản và worker thường trực. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Bổ sung worker, duyệt dữ liệu, nối phản hồi và chuẩn bị kiểm định B04. 31/12 · tích hợp, 04/01 · B04 |
+| 29/12/2026 · 2.1B.1 và 2.1B.2 | BE-TK-2, 3, 5 · K12 | Đối chiếu 24 xe, 12 phụ kiện. Gắn thông số theo phiên bản, tra cỡ theo cm và chặn câu hỏi nhắc sai mẫu. | `featurebe/thokhang-khotrithuc`, nền `2c60603` kèm thay đổi cục bộ | Không đổi FE | [Kiểm thử](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) · 649/649 ca, 7.405 lần xác nhận. Pint đạt 269 tệp. | Đối chiếu phiên bản với SKU thực, bổ sung 19 hồ sơ và 12 bảng cỡ còn thiếu, duyệt từng nguồn trước B04. |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -294,6 +296,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | Tin nhắn · 29/12 | Gửi hai lần cùng UUID trong một phiên | Lưu một tin khách | 201 rồi 200, một dòng tin khách | **Đạt phần lưu** | [ChatMessageService.php](../../api/app/Services/Chat/ChatMessageService.php) · [Mốc kiểm tra](#hien-tai) |
 | Tìm nguồn nháp · 29/12 | Chạy rag:evaluate --preview | Tìm đúng nguồn và xử lý câu không có đáp án | 16/16 có nguồn và 4/4 câu trống | **Đạt xem trước** | [06-chatbot-rag.md](../06-chatbot-rag.md) · [Mốc kiểm tra](#hien-tai) |
 | Tìm nguồn công khai · 29/12 | Chạy rag:evaluate | Trả đúng nguồn đã duyệt | 0/16 có nguồn, 4/4 câu trống, mã thoát 1 | **Chưa đạt** | [06-chatbot-rag.md](../06-chatbot-rag.md) · [Mốc kiểm tra](#hien-tai) |
+| BE-TK-2, 3, 5 · 2.1B.1 và 2.1B.2 · 29/12 | `rag:audit`, `rag:evaluate --preview` và `rag:evaluate` sau đồng bộ | Khớp nguồn, giữ cỡ giao nhau, từ chối sai mẫu và tách nháp khỏi dữ liệu công khai | 67 mã, 0 lỗi. Xem trước đúng 43/43 nguồn đầu và 7/7 câu rỗng. Công khai vẫn 0/43 có nguồn. | Đạt kiểm thử phát triển. Chưa nghiệm thu B04. | [Kiểm thử hãng và cỡ](../../api/tests/Feature/KnowledgeManufacturerTest.php) · [Phần còn thiếu](../chat/RAG_MANUFACTURER_REVIEW.md) |
 
 ### Chốt bàn giao
 

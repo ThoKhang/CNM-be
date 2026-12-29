@@ -70,6 +70,9 @@ final class AuditKnowledge extends Command
                 $row['dau_tu_lieu'] = $meta['dau_tu_lieu'] ?? null;
                 $row['nguon_goc'] = $meta['nguon_goc'];
                 $row['xac_minh'] = $meta['xac_minh'] ?? null;
+                if ($meta['tai_lieu'] ?? null) {
+                    $row['tai_lieu'] = $meta['tai_lieu'];
+                }
                 if ($document->expires !== null && $document->expires <= now('UTC')->toDateTimeString()) {
                     throw new InvalidArgumentException('Nguồn đã hết hạn.');
                 }
@@ -84,9 +87,11 @@ final class AuditKnowledge extends Command
                             'chart' => $row['ma_bang_co'],
                             'frames' => $frames->get($document->productId)?->pluck('kich_thuoc_khung')->all() ?? [],
                         ];
+                        $row['khung_dang_ban'] = $bikes[$code]['frames'];
                     }
                 }
                 if ($document->type === 'bang_co') {
+                    $row['khoang_cm'] = $document->sizes;
                     $stats['bang_co']++;
                     if ($meta['tai_lieu']) {
                         $stats['bang_co_da_doi_chieu']++;

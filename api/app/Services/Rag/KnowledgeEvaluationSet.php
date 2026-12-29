@@ -21,10 +21,11 @@ final class KnowledgeEvaluationSet
             $slug = $case['slug'] ?? null;
             $code = $case['code'] ?? null;
             $version = $case['version'] ?? null;
+            $pinned = array_key_exists('dau_tu_lieu', $case);
             if (! is_string($id) || ! preg_match('/\A[a-zA-Z0-9_-]+\z/', $id) || isset($ids[$id])
                 || ! is_string($question) || mb_strlen($question) > 1000 || ! LocalIndex::terms(LocalIndex::normalize($question))
-                || ! array_key_exists('code', $case) || ! array_key_exists('version', $case)
-                || array_diff(array_keys($case), ['id', 'question', 'type', 'slug', 'code', 'version'])
+                || ! array_key_exists('code', $case) || array_key_exists('version', $case) === $pinned
+                || array_diff(array_keys($case), ['id', 'question', 'type', 'slug', 'code', 'version', 'dau_tu_lieu'])
                 || ($slug !== null && (! is_string($slug) || strlen($slug) > 280 || ! preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug)))) {
                 throw new InvalidArgumentException('Dữ liệu câu thử không hợp lệ hoặc trùng ID tại dòng dữ liệu '.($index + 1).'.');
             }
@@ -35,11 +36,14 @@ final class KnowledgeEvaluationSet
             if ($type !== null && (! is_string($type) || ! isset($targets[$type]))) {
                 throw new InvalidArgumentException("$id · Loại nguồn không khớp phạm vi câu hỏi.");
             }
-            if ($code === null && $version === null) {
+            if (! $pinned && $code === null && $version === null) {
                 continue;
             }
             $allowed = $type === null ? array_values($targets) : [$targets[$type]];
-            if (! is_string($code) || ! KnowledgeCode::valid($code) || ! is_int($version) || $version < 1
+            $validTarget = $pinned
+                ? $slug !== null && is_string($case['dau_tu_lieu']) && preg_match('/\A[a-f0-9]{64}\z/', $case['dau_tu_lieu'])
+                : is_int($version) && $version > 0;
+            if (! is_string($code) || ! KnowledgeCode::valid($code) || ! $validTarget
                 || ! array_any($allowed, fn ($target) => $slug === null ? str_starts_with($code, $target) : $code === $target)) {
                 throw new InvalidArgumentException("$id · Sai mã, phiên bản hoặc mẫu xe trong đáp án.");
             }
