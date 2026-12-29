@@ -173,6 +173,7 @@ class HoanTienService
                 $tt->save();
                 ThongBaoThanhToan::ghiMotLan(ThongBaoThanhToan::HOAN_THANH_CONG, (int) $yc->ma_yeu_cau_hoan, (int) $tt->ma_don_hang, (int) $tt->ma_thanh_toan, $duLieu);
             }
+                CanhBaoDoiSoat::dongSauHoan((int) $tt->ma_thanh_toan, $yc->ma_nguoi_yeu_cau !== null ? (int) $yc->ma_nguoi_yeu_cau : null);
 
             if ($dich === YeuCauHoanTien::THAT_BAI) {
                 if ($tt->trang_thai_thanh_toan === ThanhToan::HOAN_TIEN) {
