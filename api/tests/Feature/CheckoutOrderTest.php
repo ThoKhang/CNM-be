@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendMailEvent;
 use App\Models\DonHang;
 use App\Models\User;
 use App\Models\YeuCauHoanTien;
+use App\Services\ThanhToan\DoiSoatService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\CartDatabaseTestCase;
@@ -50,6 +53,9 @@ class CheckoutOrderTest extends CartDatabaseTestCase
             ->assertConflict()->assertJsonPath('code', 'KHOA_TRUNG_NOI_DUNG_KHAC');
         $this->postJson(self::ORDERS.'/lookup', ['khoa_yeu_cau_dat_hang' => 'original-intention'])
             ->assertOk()->assertJsonPath('data.ma_don_hang', $order['ma_don_hang']);
+        Sanctum::actingAs(User::factory()->create()->refresh(), ['orders']);
+        $this->postJson(self::ORDERS.'/lookup', ['khoa_yeu_cau_dat_hang' => 'original-intention'])->assertNotFound();
+        Sanctum::actingAs($customer->refresh(), ['cart', 'orders']);
         $this->postJson(self::ORDERS, $input, ['Idempotency-Key' => 'new-intention'])
             ->assertConflict()->assertJsonPath('code', 'BAO_GIA_HET_HAN');
         DB::table('san_pham')->where('ma_san_pham', $sku['ma_san_pham'])->update(['ten_san_pham' => 'Tên mới']);
@@ -106,14 +112,22 @@ class CheckoutOrderTest extends CartDatabaseTestCase
     public function test_failed_stock_history_write_rolls_back_order_stock_and_quote_consumption(): void
     {
         $customer = User::factory()->create();
-        $sku = $this->sku($this->category(), stock: 1);
-        Sanctum::actingAs($customer->refresh(), ['orders']);
-        $input = $this->buyNow($customer, $sku['ma_bien_the']);
+        $category = $this->category();
+        $skus = [$this->sku($category, stock: 1), $this->sku($category, stock: 1)];
+        Sanctum::actingAs($customer->refresh(), ['cart', 'orders']);
+        $input = [
+            'nguon' => 'gio_hang',
+            'ma_dia_chi' => $this->shippingAddress($customer),
+            'dong' => array_map(fn (array $sku) => [
+                'ma_chi_tiet_gio_hang' => $this->addCartLine($sku['ma_bien_the']),
+                'so_luong' => 1,
+            ], $skus),
+        ];
+        $input['ma_bao_gia'] = $this->postJson(self::QUOTE, $input)->assertOk()->json('data.ma_bao_gia');
         $headers = ['Idempotency-Key' => 'retry-after-rollback'];
-        $failed = false;
-        DB::connection()->beforeExecuting(function (string $sql) use (&$failed): void {
-            if (! $failed && str_starts_with($sql, 'insert into `lich_su_ton_kho`')) {
-                $failed = true;
+        $writes = 0;
+        DB::connection()->beforeExecuting(function (string $sql) use (&$writes): void {
+            if (str_starts_with($sql, 'insert into `lich_su_ton_kho`') && ++$writes === 2) {
                 throw new \RuntimeException('Simulated stock history write failure.');
             }
         });
@@ -121,15 +135,20 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         config(['app.debug' => true]);
         $this->postJson(self::ORDERS, $input, $headers)->assertServerError()
             ->assertJsonPath('code', 'LOI_HE_THONG')->assertJsonMissingPath('trace');
-        $this->assertTrue($failed);
+        $this->assertSame(2, $writes);
         $this->assertDatabaseMissing('don_hang', ['ma_nguoi_dung' => $customer->getKey()]);
-        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
+        foreach ($skus as $sku) {
+            $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
+            $this->assertDatabaseMissing('lich_su_ton_kho', ['ma_bien_the' => $sku['ma_bien_the']]);
+        }
+        $this->assertSame(2, $customer->cart()->sole()->items()->count());
         $this->assertDatabaseHas('bao_gia_dat_hang', ['ma_bao_gia' => $input['ma_bao_gia'], 'da_su_dung' => null]);
         $this->postJson(self::ORDERS, $input, $headers)->assertCreated();
     }
 
     public function test_customer_ownership_admin_transition_and_single_inventory_release(): void
     {
+        Queue::fake([SendMailEvent::class]);
         $buyer = User::factory()->create();
         $other = User::factory()->create();
         $admin = User::factory()->create(['vai_tro' => 'admin']);
@@ -147,6 +166,7 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         Sanctum::actingAs($admin->refresh(), ['orders:admin']);
         $this->getJson('/api/v1/admin/orders?trang_thai_thanh_toan=chua_thanh_toan&ma_nguoi_dung='.$buyer->getKey())
             ->assertOk()->assertJsonPath('data.0.ma_don_hang', $order['ma_don_hang'])
+            ->assertJsonPath('data.0.ten_nguoi_nhan', 'Khách thử')
             ->assertJsonPath('data.0.trang_thai_thanh_toan', 'chua_thanh_toan');
         $this->postJson($adminUrl, ['trang_thai_don_hang' => DonHang::DANG_GIAO])->assertConflict()->assertJsonPath('code', 'SAI_TRANG_THAI');
         Sanctum::actingAs($buyer->refresh(), ['orders']);
@@ -156,6 +176,7 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         }
         $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
         $this->assertSame(1, DB::table('lich_su_ton_kho')->where('ma_don_hang', $order['ma_don_hang'])->where('loai_bien_dong', 'tra_hang')->count());
+        $this->assertSame(1, $this->orderMailCount($buyer, $order['ma_don_hang'], DonHang::DA_HUY));
     }
 
     public function test_expiration_reconciles_paid_open_and_uncertain_stripe_sessions(): void
@@ -220,6 +241,37 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         $this->assertFalse($payment->refresh()->la_giao_dich_chot);
         $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
         $this->assertSame(2, DB::table('lich_su_ton_kho')->where('ma_don_hang', $model->getKey())->count());
+        $this->assertSame(1, $this->orderMailCount($buyer, $model->getKey(), DonHang::DA_HUY));
+    }
+
+    public function test_webhook_committed_during_expiration_reconciliation_keeps_the_order_and_stock(): void
+    {
+        $this->setUpThanhToan();
+        $buyer = User::factory()->create();
+        $sku = $this->sku($this->category(), stock: 1);
+        Sanctum::actingAs($buyer->refresh(), ['orders']);
+        $order = $this->createOrder($buyer, $sku['ma_bien_the']);
+        $model = DonHang::query()->findOrFail($order['ma_don_hang']);
+        $payment = $this->thanhToanMoi($buyer, $model);
+        $model->ngay_dat = now()->subHours(2);
+        $model->han_thanh_toan = now()->subHour();
+        $model->save();
+
+        $this->mock(DoiSoatService::class)->shouldReceive('doiSoatTruocHuy')->once()
+            ->with((int) $model->getKey())->andReturnUsing(function () use ($payment) {
+                $event = $this->suKien('checkout.session.completed', $this->stripe->traTien($payment->ma_phien_stripe));
+                $this->guiWebhook($event)->assertOk();
+                $this->guiWebhook($event)->assertOk();
+
+                return ['co_the_huy' => false, 'da_thu' => [(string) $payment->getKey()], 'chua_ro' => []];
+            });
+
+        $this->artisan('don-hang:het-han')->assertSuccessful();
+        $this->assertSame(DonHang::CHO_XAC_NHAN, $model->refresh()->trang_thai_don_hang);
+        $this->assertTrue($payment->refresh()->la_giao_dich_chot);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 0]);
+        $this->assertDatabaseMissing('lich_su_ton_kho', ['ma_don_hang' => $model->getKey(), 'loai_bien_dong' => 'tra_hang']);
+        $this->assertSame(0, $this->orderMailCount($buyer, $model->getKey(), DonHang::DA_HUY));
     }
 
     public function test_admin_can_confirm_ship_and_deliver_a_paid_order_in_sequence(): void
@@ -238,11 +290,19 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         $url = '/api/v1/admin/orders/'.$order['ma_hien_thi_don_hang'].'/transition';
         foreach ([DonHang::DA_XAC_NHAN, DonHang::DANG_GIAO, DonHang::DA_GIAO] as $target) {
             $this->postJson($url, ['trang_thai_don_hang' => $target])->assertOk()->assertJsonPath('data.trang_thai_don_hang', $target);
+            $this->postJson($url, ['trang_thai_don_hang' => $target])->assertOk()->assertJsonPath('data.trang_thai_don_hang', $target);
+            $this->assertSame(1, $this->orderMailCount($buyer, $model->getKey(), $target));
         }
         $this->postJson($url, ['trang_thai_don_hang' => DonHang::DA_HUY, 'ly_do_huy' => 'Đã giao'])
             ->assertConflict()->assertJsonPath('code', 'SAI_TRANG_THAI');
         $this->assertSame(5, DB::table('lich_su_trang_thai_don_hang')->where('ma_don_hang', $model->getKey())->count());
         $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 0]);
+    }
+
+    private function orderMailCount(User $recipient, int|string $orderId, string $status): int
+    {
+        return DB::table('su_kien_gui_mail')->where('ma_nguoi_nhan', $recipient->getKey())
+            ->where('loai_su_kien', $status)->where('du_lieu_an_toan->ma_don_hang', (int) $orderId)->count();
     }
 
     private function buyNow(User $user, string $variant): array
