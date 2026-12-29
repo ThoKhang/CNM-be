@@ -147,6 +147,11 @@ class DoiSoatService
 
     private function khopVoiStripe(ThanhToan $tt, array $phien): bool
     {
+        // Tiền đã về nhưng không chốt được cho đơn thì chưa khớp cho tới khi hoàn đủ.
+        if ($tt->trang_thai_thanh_toan === ThanhToan::DA_THANH_TOAN && ! $tt->la_giao_dich_chot) {
+            return false;
+        }
+
         $mongDoi = $this->ketQua->trangThaiDich($phien) ?? ThanhToan::CHUA_THANH_TOAN;
         if ($tt->trang_thai_thanh_toan === ThanhToan::HOAN_TIEN) {
             return $mongDoi === ThanhToan::DA_THANH_TOAN;
