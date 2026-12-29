@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **29/12** · Có API thanh toán, đối soát và webhook. Cần kiểm tra lại thu, hoàn và phát lại sự kiện trên đơn mới. |
+| Trạng thái | **29/12** · Đã chạy lại thu, hoàn, phát lại và tiền đến muộn trên đơn mới ở Stripe Sandbox. Chờ Công Huy, Huỳnh, Châu đối chiếu và Khang duyệt. |
 | Người duyệt đề xuất | Trần Văn Thọ Khang (TK) |
 | Tên dùng trên nhánh | `duyquoc` |
 | Nhánh BE mẫu | `featurebe/duyquoc-thongbaotien` |
@@ -31,6 +31,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 | Đã thực hiện và kiểm tra | Đã truy cập API quản trị thanh toán và webhook bằng phiên quản trị. Có listener đăng ký thư thanh toán và nhóm kiểm thử ThanhToan. Phiếu cũ giữ bằng chứng Sandbox của những lần trước. |
 | Lỗi hoặc phần chưa đủ bằng chứng | Chưa ghi nhận lỗi mới ở API đọc trong đợt này. Chưa chạy giao dịch Stripe Sandbox mới trên cặp phiên bản hiện tại. Lỗi nút trên trang đơn thuộc tích hợp FE. |
 | Phiên bản kiểm tra | FE [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) · BE [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac). PR đã ghép trước đợt này [#25](https://github.com/ThoKhang/CNM-be/pull/25). |
+| Tự kiểm sau rà soát · nhánh `featurebe/duyquoc-doisoat` | Đã chạy đủ bốn bước bên dưới. Sửa lỗi hai tab mở cùng lúc, mất dấu `lech`, cảnh báo không khép sau hoàn và lỗi 500 khi đối soát. [Kết quả và bằng chứng](#bao-cao). |
 
 ### Hướng dẫn sửa và kiểm tra lại
 
