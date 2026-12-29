@@ -78,6 +78,31 @@ class PhienThanhToanTest extends ThanhToanTestCase
         $this->assertStringContainsString('VELO7 giữ đơn đến '.$don->han_thanh_toan->copy()->setTimezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y'), $thamSo['custom_text']['submit']['message']);
     }
 
+    public function test_trang_stripe_khong_lo_ma_khong_ap_dung_cua_phu_kien(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu, 500000);
+        $slug = 'pk-'.Str::lower(Str::random(10));
+        $sp = Product::create([
+            'ma_danh_muc' => Category::create(['ten_danh_muc' => $slug, 'duong_dan_tinh' => $slug])->getKey(),
+            'ma_thuong_hieu' => Brand::create(['ten_thuong_hieu' => $slug, 'duong_dan_tinh' => $slug])->getKey(),
+            'ten_san_pham' => 'Bình nước', 'duong_dan_tinh' => $slug, 'gia_co_ban' => 250000,
+        ]);
+        foreach (['Trắng', 'khong_ap_dung'] as $i => $mau) {
+            $bt = $sp->variants()->create(['ma_sku' => strtoupper($slug).'-'.$i, 'mau_sac' => $mau, 'kich_thuoc_khung' => 'khong_ap_dung', 'kich_thuoc_banh' => 'khong_ap_dung', 'gia_ban' => 250000]);
+            DB::table('chi_tiet_don_hang')->insert([
+                'ma_don_hang' => $don->ma_don_hang, 'ma_bien_the' => $bt->getKey(), 'ma_sku_luc_mua' => $bt->ma_sku,
+                'ten_san_pham_luc_mua' => 'Bình nước', 'thong_tin_bien_the_luc_mua' => $mau.' / khong_ap_dung / khong_ap_dung',
+                'so_luong' => 1, 'don_gia_luc_mua' => 250000, 'thanh_tien' => 250000,
+            ]);
+        }
+
+        $this->moPhien($chu, $don)->assertCreated();
+
+        $moTa = array_values($this->stripe->theoKhoa)[0]['tham_so']['line_items'][0]['price_data']['product_data']['description'];
+        $this->assertStringStartsWith('Bình nước (Trắng) × 1 · Bình nước × 1 · ', $moTa);
+    }
+
     public function test_don_khong_co_dong_san_pham_van_ghi_ma_don(): void
     {
         $chu = $this->taoNguoiDung();
