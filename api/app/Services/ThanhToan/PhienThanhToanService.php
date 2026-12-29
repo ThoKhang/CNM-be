@@ -170,7 +170,13 @@ class PhienThanhToanService
         } catch (LoiYeuCauStripe $e) {
             ThanhToan::query()->whereKey($tt->ma_thanh_toan)
                 ->where('trang_thai_thanh_toan', ThanhToan::CHUA_THANH_TOAN)
+                ->whereNull('ma_phien_stripe')
                 ->update(['trang_thai_thanh_toan' => ThanhToan::THAT_BAI, 'thong_bao_loi' => mb_substr('Stripe từ chối tạo phiên: '.$e->getMessage(), 0, 1000)]);
+
+            // Yêu cầu song song của cùng lần thu đã lưu được phiên: dùng phiên đó, không đánh hỏng lần thu.
+            if ($tt->refresh()->ma_phien_stripe !== null) {
+                return [200, $tt];
+            }
 
             throw new LoiThanhToan(502, 'STRIPE_TU_CHOI', 'Stripe không tạo được phiên thanh toán. Vui lòng thử lại sau.');
         }
