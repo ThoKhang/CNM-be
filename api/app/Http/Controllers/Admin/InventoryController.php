@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\InventoryHistoryRequest;
 use App\Http\Requests\Admin\InventoryIndexRequest;
+use App\Http\Requests\Admin\InventoryMovementRequest;
 use App\Http\Resources\AdminInventoryMovementResource;
 use App\Http\Resources\AdminInventoryResource;
 use App\Models\InventoryMovement;
 use App\Models\ProductVariant;
+use App\Services\Inventory\AdminInventoryService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -45,6 +47,13 @@ class InventoryController extends Controller
         $page = $query->orderBy('ma_bien_the')->paginate($filters['per_page'] ?? 12, page: $filters['page'] ?? 1);
 
         return $this->paginated($page, AdminInventoryResource::collection($page->getCollection()));
+    }
+
+    public function store(InventoryMovementRequest $request, string $variant, AdminInventoryService $service): JsonResponse
+    {
+        $movement = $service->record($variant, $request->user(), $request->validated());
+
+        return (new AdminInventoryMovementResource($movement))->response()->setStatusCode(201);
     }
 
     public function history(InventoryHistoryRequest $request, ProductVariant $variant): JsonResponse

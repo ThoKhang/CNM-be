@@ -612,6 +612,35 @@ Ví dụ HTTP 200 từ MySQL thử với `GET /api/v1/admin/inventory/101/histor
 }
 ```
 
+### Nhập và điều chỉnh tồn kho · BE-DH-4 · A09-02 và A09-03
+
+`POST /api/v1/admin/inventory/{id}/movements` nhận mã biến thể trên URL. Dùng phiên admin đang hoạt động, CSRF cho SPA, `Accept: application/json` và `Content-Type: application/json`. Chỉ gửi ba trường JSON dưới đây, không gửi query.
+
+| Trường | Quy tắc |
+| --- | --- |
+| `loai_bien_dong` | Chỉ `nhap_hang` hoặc `dieu_chinh`. Giữ và trả thuộc nghiệp vụ đơn hàng. |
+| `so_luong_thay_doi` | Chênh lệch có dấu, số nguyên JSON trong INT MySQL, khác 0. Nhập bắt buộc dương. Điều chỉnh có thể tăng hoặc giảm về 0. |
+| `ghi_chu` | Lý do bắt buộc cho cả hai loại, phải có ký tự khác khoảng trắng và tối đa 65.535 byte UTF-8. |
+
+Ví dụ nhập `{"loai_bien_dong":"nhap_hang","so_luong_thay_doi":5,"ghi_chu":"Nhận hàng"}`, điều chỉnh `{"loai_bien_dong":"dieu_chinh","so_luong_thay_doi":-7,"ghi_chu":"Kiểm kê thử"}`. Cho phép kiểm kê và nhập SKU ngừng bán, giữ nguyên trạng thái bán. Máy chủ lấy người thực hiện từ phiên và tính tồn từ dòng SKU đã khóa.
+
+Phản hồi 201 cùng cấu trúc một dòng lịch sử. Ví dụ thực tế khi điều chỉnh SKU 101 trên MySQL thử.
+
+```json
+{
+  "data": {
+    "ma_lich_su_ton_kho": "84", "ma_bien_the": "101", "loai_bien_dong": "dieu_chinh",
+    "so_luong_truoc": 10, "so_luong_thay_doi": -7, "so_luong_sau": 3,
+    "ghi_chu": "Kiểm kê thử", "ma_don_hang": null, "ma_nguoi_thuc_hien": "128",
+    "ma_sku": "DH01-DEN-M-275", "ten_san_pham": "Xe mẫu Đi Học 01",
+    "ma_hien_thi_don_hang": null, "trang_thai_don_hang": null,
+    "ten_nguoi_thuc_hien": "Quản trị viên", "ngay_tao": "2026-12-29T15:12:38.000000Z"
+  }
+}
+```
+
+Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403, không tìm thấy SKU trả 404. Sai dữ liệu hoặc gửi thêm trường trả 422. Nếu tồn sau nằm ngoài 0–2147483647, trả 409 `TON_KHO_KHONG_HOP_LE` và giữ nguyên tồn cùng lịch sử. Mỗi POST hợp lệ là một thao tác riêng. Nếu mất phản hồi, đối chiếu tồn và lịch sử trước khi gửi lại.
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.

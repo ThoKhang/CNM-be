@@ -343,6 +343,13 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 29/12/2026 · **Rà soát sau BE #44** | BE-DH-1 đến BE-DH-6 | Sổ kho đã được #42 sử dụng. API ảnh đã có, còn thiếu API quản trị tồn và ánh xạ ảnh theo SKU. | [96a3c46](https://github.com/ThoKhang/CNM-be/commit/96a3c46) | [2c1e769](https://github.com/ThoKhang/CNM/commit/2c1e769) | 211/211 ca của các lớp kiểm thử bên dưới đạt trên MySQL thử. [Chi tiết và cách kiểm](#hien-tai) | Chốt hợp đồng nhập và điều chỉnh với FE, kiểm số tồn cùng Công Huy, bàn giao nguồn cỡ cho Khang. |
 | 29/12/2026 · BE-DH-4 phần 1/4 | A09-01, A09-05, A09-06, A09-07 | [Danh sách tồn kho theo SKU](../../api/app/Http/Controllers/Admin/InventoryController.php) | Cục bộ trên nền `c412581` | Chưa ghép FE | [14 ca A09](../../api/tests/Feature/AdminInventoryTest.php), 202 ca hồi quy và Pint 8 tệp đạt | Còn lịch sử và thao tác ghi kho. |
 | 29/12/2026 · BE-DH-4 phần 2/4 | A09-04, A09-08 | [Lịch sử theo SKU](../../api/app/Http/Controllers/Admin/InventoryController.php) | Cục bộ trên nền `0bc4e12` | Chưa ghép FE | [10 ca lịch sử](../../api/tests/Feature/AdminInventoryHistoryTest.php), 66 ca hồi quy, Pint 6 tệp đạt | Còn nhập và điều chỉnh. |
+| 29/12/2026 · BE-DH-4 phần 3/4 | A09-02, A09-03 | [Nhập và điều chỉnh kho](../../api/app/Services/Inventory/AdminInventoryService.php) | Cục bộ trên nền `a228a41` | Chưa ghép FE | [33 ca mới](../../api/tests/Feature/AdminInventoryMovementTest.php), 76 ca hồi quy, Pint 6 tệp đạt | Cần đối soát nếu mất phản hồi POST. |
+
+### Tự kiểm nhập và điều chỉnh kho · BE-DH-4 phần 3/4
+
+- [Hợp đồng POST](../08-hop-dong-api.md#nhập-và-điều-chỉnh-tồn-kho--be-dh-4--a09-02-và-a09-03). Mức thay đổi có dấu. SKU ngừng bán vẫn quản lý tồn. Khóa SKU bằng `lockForUpdate`, kiểm tra lại quyền admin, lưu tồn một lần và gọi `ghiBienDong` một lần trong cùng transaction. Không đổi service dùng chung hoặc nghiệp vụ đơn hàng.
+- 109 ca đạt với 1.326 lần xác nhận trên MySQL tạm. Đã chặn lưu SKU và gây lỗi sau INSERT sổ kho, cả hai đều giữ nguyên tồn và số dòng lịch sử. Hồi quy gồm hai API đọc, dịch vụ ghi sổ, đặt đơn và cạnh tranh mua chiếc cuối.
+- Thử riêng qua HTTP với hai phiên admin. Quan sát MySQL có hai truy vấn chờ khóa SKU 101. Tồn 1 nhập +5 và +4 thành 10. Hai lượt giảm 7 trả 201 và 409, còn 3. Khi `OrderInventory::change` giữ 1 trước, yêu cầu giảm 3 bị từ chối. Sau `release` trả 1, nhập thêm 5 thành 8. Đối chiếu đủ 6 dòng sổ liên tiếp. Đây là thử nghiệm gọi trực tiếp dịch vụ giữ và trả, chưa mô phỏng tải kéo dài hay lỗi mạng sau commit.
 
 ### Tự kiểm lịch sử tồn kho · BE-DH-4 phần 2/4
 

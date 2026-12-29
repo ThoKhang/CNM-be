@@ -156,6 +156,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
         Route::get('/inventory/{variant}/history', [InventoryController::class, 'history'])
             ->where('variant', '[1-9][0-9]{0,19}')->name('inventory.history');
+        Route::post('/inventory/{variant}/movements', [InventoryController::class, 'store'])
+            ->where('variant', '[1-9][0-9]{0,19}')->name('inventory.movements.store');
 
         Route::controller(AdminProductController::class)->prefix('products')->name('products.')
             ->where(['product' => '[1-9][0-9]{0,19}'])->group(function () {
