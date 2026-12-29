@@ -47,13 +47,13 @@ final class KnowledgeManufacturerTest extends TestCase
         $this->assertDatabaseCount('nguon_tri_thuc', 0);
         $this->artisan('rag:index')->assertSuccessful();
         $this->artisan('rag:index --catalog')->assertSuccessful();
-        $this->assertDatabaseCount('nguon_tri_thuc', 67);
+        $this->assertDatabaseCount('nguon_tri_thuc', 79);
         $this->assertSame(0, Artisan::call('rag:audit', ['--json' => true]));
         $audit = json_decode(Artisan::output(), true, 16, JSON_THROW_ON_ERROR);
         $this->assertFalse($audit['san_sang']);
-        foreach (['ban_nhap' => 67, 'da_doi_chieu' => 17, 'cho_doi_chieu' => 19, 'minh_hoa' => 5,
-            'bang_co_da_doi_chieu' => 12, 'thieu_bang_co' => 12, 'bang_co_thieu_khung' => 0,
-            'loi' => 0, 'cong_khai_hop_le' => 0] as $field => $expected) {
+        foreach (['ban_nhap' => 79, 'da_doi_chieu' => 36, 'cho_doi_chieu' => 0, 'minh_hoa' => 5,
+            'bang_co_da_doi_chieu' => 24, 'thieu_bang_co' => 0, 'bang_co_thieu_khung' => 1,
+            'loi' => 0, 'canh_bao' => 1, 'cong_khai_hop_le' => 0] as $field => $expected) {
             $this->assertSame($expected, $audit['tong'][$field], $field);
         }
         $this->artisan('rag:audit --strict')->assertFailed();
@@ -63,19 +63,25 @@ final class KnowledgeManufacturerTest extends TestCase
                 continue;
             }
             $product = $rows['sp-'.substr($code, 3)];
-            $this->assertEqualsCanonicalizing($product['khung_dang_ban'], array_column($row['khoang_cm'], 'khung'));
-            $this->assertCount(3, $row['khoang_cm']);
-            foreach (['url', 'thi_truong', 'nam_mau'] as $key) {
-                $this->assertSame($product['tai_lieu'][$key], $row['tai_lieu'][$key]);
+            $frames = $product['khung_dang_ban'];
+            if ($code === 'co-trek-domane-al-2-gen-4') {
+                $this->assertContains('50', $frames);
+                $this->assertStringContainsString('(50)', $audit['canh_bao'][0]);
+                $frames = array_values(array_diff($frames, ['50']));
+            }
+            $this->assertEqualsCanonicalizing($frames, array_column($row['khoang_cm'], 'khung'));
+            foreach (['url', 'thi_truong', 'nam_mau', 'ma_hang'] as $key) {
+                $this->assertSame($product['tai_lieu'][$key] ?? null, $row['tai_lieu'][$key] ?? null);
             }
         }
-        $this->assertArrayNotHasKey('tai_lieu', $rows['sp-trek-domane-al-2-gen-4']);
+        $this->assertSame('5301359', $rows['sp-trek-domane-al-2-gen-4']['tai_lieu']['ma_hang']);
+        $this->assertArrayNotHasKey('nam_mau', $rows['sp-trek-domane-al-2-gen-4']['tai_lieu']);
         $this->assertArrayNotHasKey('tai_lieu', $rows['sp-aero-r1']);
-        $this->assertArrayNotHasKey('co-specialized-allez-sport', $rows);
+        $this->assertSame('https://resources.specialized.com/image/sizeChartAllez', $rows['co-specialized-allez-sport']['tai_lieu']['url_bo_sung']);
         $this->assertSame(0, Artisan::call('rag:evaluate', ['--preview' => true]));
         $output = Artisan::output();
-        $this->assertStringContainsString('Đúng hạng 1 88/88 · Hit@4 88/88 · Trả rỗng đúng 52/52', $output);
-        foreach (['Thông số đúng ở hạng 1 · 38/38', 'Tập cỡ khung đúng ở hạng 1 · 37/37', 'Cỡ được hỏi đúng ở hạng 1 · 9/9'] as $score) {
+        $this->assertStringContainsString('Đúng hạng 1 129/129 · Hit@4 129/129 · Trả rỗng đúng 71/71', $output);
+        foreach (['Thông số đúng ở hạng 1 · 64/64', 'Tập cỡ khung đúng ở hạng 1 · 52/52', 'Cỡ được hỏi đúng ở hạng 1 · 17/17'] as $score) {
             $this->assertStringContainsString($score, $output);
         }
         $this->artisan('rag:evaluate')->assertFailed();

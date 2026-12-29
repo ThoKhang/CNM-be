@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\ProductCatalog;
 use App\Services\Rag\KnowledgeSearch;
+use App\Services\Rag\SourceReferences;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
 
@@ -46,7 +47,8 @@ final class SearchKnowledge extends Command
             $this->info("{$row['ma_nguon']} v{$row['phien_ban']} · đoạn #{$row['ma_doan']} · {$row['tieu_de']}");
             $this->line($row['noi_dung']);
             foreach ($row['thong_so_phu_hop'] ?? [] as $key => $value) {
-                $this->line("Thông số đối chiếu · $key · $value");
+                $label = isset($row['metadata']['goi_y_bien_soan'][$key]) ? 'Gợi ý của nhóm' : 'Thông số đối chiếu';
+                $this->line("$label · $key · $value");
             }
             if (isset($row['khung_hoi'])) {
                 $frame = $row['khung_hoi'];
@@ -65,7 +67,13 @@ final class SearchKnowledge extends Command
                 });
             }
             if ($reference = $row['metadata']['tai_lieu'] ?? null) {
-                $this->line("Tài liệu hãng · {$reference['thi_truong']} · {$reference['nam_mau']} · {$reference['url']}");
+                $this->line('Tài liệu hãng · '.SourceReferences::label($reference).' · '.$reference['url']);
+                if (isset($reference['ma_hang'])) {
+                    $this->line('Mã tham chiếu hãng · '.$reference['ma_hang']);
+                }
+                if (isset($reference['url_bo_sung'])) {
+                    $this->line('Dữ liệu đối chiếu · '.$reference['url_bo_sung']);
+                }
             }
         }
 

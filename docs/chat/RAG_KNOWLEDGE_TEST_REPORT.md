@@ -1,5 +1,29 @@
 # Kiểm thử kho tri thức
 
+## 2.1B.3 · Kiểm tra dữ liệu hãng, cỡ và phụ kiện ngày 29/12/2026
+
+Nhánh `featurebe/thokhang-rag` tại `a68fc6f` cùng thay đổi cục bộ. [Bảng đối chiếu và nguồn hãng](RAG_MANUFACTURER_REVIEW.md) · [Lệnh chạy](RAG_KNOWLEDGE_BASE.md) · [Ca kiểm thử phiên bản](../../api/tests/Feature/KnowledgeEditionTest.php)
+
+**Đạt trong phạm vi phát triển.** Chưa công bố tài liệu. Hệ thống đã biết mã sản phẩm cần tra khi đo truy hồi. Chưa đánh giá việc tự nhận dạng mẫu từ hội thoại, sinh câu trả lời Gemini, độ trễ toàn lượt hoặc bộ B04.
+
+| Phép đo trên 200 câu | Xem trước trên máy phát triển | Duyệt thử 73 mã ở MySQL riêng | Chỉ nguồn công khai trên máy phát triển |
+| --- | ---: | ---: | ---: |
+| Nguồn đầu tiên | 129/129 | 129/129 | 0/129 |
+| Hit@4 | 129/129 | 129/129 | 0/129 |
+| Cần trả rỗng | 71/71 | 71/71 | 71/71 |
+| Thông số đúng tại hạng 1 | 64/64 | 64/64 | 0/64 |
+| Tập cỡ đúng tại hạng 1 | 52/52 | 52/52 | 0/52 |
+| Kết luận cỡ được hỏi | 17/17 | 17/17 | 0/17 |
+| p95 một lượt truy hồi | 34,28 ms | 9,75 ms | Không đo tốc độ khi kho trống |
+
+1. **Dữ liệu và phiên bản.** Máy phát triển có sẵn 67 mã. `rag:index --catalog` tạo 31 bản nháp gồm 19 bản mới của mã sản phẩm hiện có và 12 mã bảng cỡ bổ sung. Chạy lại tạo 0 bản. Máy sạch có 79 mã sau khi nạp cả danh mục và 5 xe showroom. Nguồn có lịch sử giữ nguyên các phiên bản cũ. Không sửa SKU, giá, tồn hoặc cấu trúc DB.
+2. **Nghiệm thu dữ liệu.** `rag:audit --json` trả 79 mã, 36 hồ sơ đối chiếu, 5 mẫu minh họa, 24 bảng cỡ, 0 lỗi, 1 cảnh báo. Thiếu khung Domane 50. Cần kiểm thêm sự khác nhau giữa bảng ảnh Diverge E5 2023 và bảng chung mới của hãng ở cỡ 49. Tạm giữ nháp. `rag:audit --strict` và `rag:evaluate` công khai trả 1 như dự kiến.
+3. **Đáp án.** Giữ câu chữ 140 câu gốc, thêm 60 câu. DEV-16 khóa theo dấu của CamelBak thay cho v1. DEV-47, 48, 49 từng thiếu bảng, nay tại 170 cm có lần lượt 54 của Domane, 52 và 54 của Allez, S và M của Topstone. Các chỉ số trường dữ liệu là tập con, không cộng vào tổng 200. Đề kiểm định độc lập vẫn giữ riêng.
+4. **Đọc công khai có kiểm soát.** Trên MySQL thử, lấy phiên bản mới nhất của từng mã có đáp án, duyệt qua `KnowledgeReview` trong một giao dịch, chạy đánh giá công khai rồi rollback. Đã xác nhận trở về 0 mã công khai. Đây là kiểm tra cơ chế, không thay quyết định của người duyệt.
+5. **Ca ngoài tập phát triển.** [Truy vấn xe](../../api/tests/Feature/KnowledgeProductQuestionTest.php) đối chiếu 576 cặp mẫu, thử 142 lượt ở hai đầu 71 khoảng, giữ mọi cỡ giao nhau. [Phụ kiện và phiên bản](../../api/tests/Feature/KnowledgeEditionTest.php) đối chiếu 144 cặp tên phụ kiện, 62 trường thông số, 24 gợi ý. Kiểm riêng cách viết `24 oz` và `24oz`, cụm “mã hãng”, đèn Lezyne có và thiếu hậu tố `+`. Câu hỏi mức bơm lốp khuyến nghị phải trả rỗng nếu chỉ có áp suất tối đa của bơm. Thử sửa mã, sai đơn vị, URL sai tên miền, sai năm, lẫn quốc gia, thiếu hạn, sửa gợi ý, thu hồi hoặc hết hạn. Các ca sinh từ bảng kiểm tính nhất quán với tệp. Người duyệt vẫn cần đối chiếu thực tế.
+6. **Toàn bộ BE.** MySQL 8.4 riêng với `compose.cart-test.yaml`, 669/669 ca đạt và 9.177 lần xác nhận. Pint đạt 277 tệp. Các báo cáo bên dưới là mốc trước khi mở rộng dữ liệu.
+
+
 ## Kiểm tra lại truy hồi 2.1B sau BE #39 · 29/12/2026
 
 Nền `develop` tại `159ab47` cùng thay đổi cục bộ. Đợt này sửa cách chọn nguồn và kiểm câu trả về ở tầng truy hồi. Không thay tệp tham chiếu, số liệu hãng, bảng cỡ, cấu trúc MySQL hay trạng thái duyệt trên máy phát triển.
@@ -61,7 +85,7 @@ Nhánh `featurebe/thokhang-khotrithuc` trên nền `2c60603`, gồm thay đổi 
 | Định danh và ngày hết hạn | Thay số liệu, đường dẫn, thị trường, năm, cỡ bánh, chèn trường giá hoặc liên kết vào thông số đều bị chặn. Kiểm riêng thời điểm hết hạn, thu hồi và thiếu hồ sơ sản phẩm. |
 | Cỡ khung | Escape 3 ở 170 cm có S và M. 170,5 cm chỉ có M. Contend 3 ở 182 cm không có khung tương ứng trong bộ SKU. Câu có hai chiều cao, khác đời, khác thị trường hoặc gọi tên mẫu khác bị từ chối trong các ca đã thử. |
 | Chưa duyệt | Tìm công khai không có kết quả cho 43 câu cần nguồn, 7/7 câu trống đúng. `rag:audit --strict` trả 1. Chưa đủ điều kiện phục vụ khách. |
-| Xem trước | Tập 50 câu đạt 43/43 đúng nguồn đầu, Hit@4 đạt 43/43 và 7/7 trả rỗng đúng. Một lượt đo p95 truy hồi là 8,59 ms trên DB thử nâng cấp và 29,23 ms trên DB phát triển. |
+| Xem trước | Tập 50 câu đạt 43/43 đúng nguồn đầu, Hit@4 đạt 43/43 và 7/7 trả rỗng đúng. Một lượt đo p95 truy hồi là 9,75 ms trên DB thử nâng cấp và 29,23 ms trên DB phát triển. |
 | Hồi quy toàn BE | MySQL 8.4 với Compose thử riêng, PHPUnit đạt 649/649 ca và 7.405 lần xác nhận. Pint đạt 269 tệp. |
 
 Hai lỗi tìm thấy khi chạy thử đã được xử lý. Bài kiểm tra nạp lại nguồn kèm dự án cần nạp danh mục trước khi kiểm các bảng cỡ. Khi đã chọn Escape 3 mà câu lại nhắc Giant Stance, phép tra chiều cao ban đầu vẫn trả cỡ Escape 3. Đã thêm bước kiểm tra tên và phiên bản, rồi chạy lại toàn bộ kiểm thử.

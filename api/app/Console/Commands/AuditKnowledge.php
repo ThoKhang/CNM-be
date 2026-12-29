@@ -152,7 +152,7 @@ final class AuditKnowledge extends Command
                 $warnings[] = "$code · Thiếu bảng cỡ còn hạn đã đối chiếu hãng.";
             } elseif ($missing = array_diff($bike['frames'], $chart)) {
                 $stats['bang_co_thieu_khung']++;
-                $warnings[] = "$code · Bảng cỡ thiếu ".count($missing).' cỡ khung đang bán.';
+                $warnings[] = "$code · Bảng cỡ thiếu ".count($missing).' cỡ khung đang bán ('.implode(', ', $missing).').';
             }
         }
 

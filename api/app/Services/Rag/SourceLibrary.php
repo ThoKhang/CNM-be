@@ -173,13 +173,30 @@ final class SourceLibrary
         $metadata = $this->metadata($code, $product, $lines, $allowed, $forEvidence);
         $edition = $metadata['tai_lieu'];
         if (isset($edition['thong_so_hang'])) {
-            $wheel = $edition['thong_so_hang']['Cỡ bánh'];
+            $wheel = $edition['thong_so_hang']['Cỡ bánh'] ?? 'khong_ap_dung';
+            if ($wheel === 'khong_ap_dung' && isset($allowed['Loại bơm']) !== isset($edition['thong_so_hang']['Đầu bơm'])) {
+                throw new InvalidArgumentException('Hồ sơ bơm không khớp loại phụ kiện.');
+            }
             if (array_diff($this->variants($product)->pluck('kich_thuoc_banh')->all(), [$wheel])) {
                 throw new InvalidArgumentException('Cỡ bánh đang bán khác cấu hình hãng. Kiểm tra lại phiên bản xe.');
             }
-            $lines[] = "Cấu hình tham khảo của hãng tại {$edition['thi_truong']}, đời {$edition['nam_mau']}. Cần đối chiếu phiên bản xe thực tế.";
+            if (array_diff_assoc(array_intersect_key($allowed, $edition['thong_so_hang']), $edition['thong_so_hang'])) {
+                throw new InvalidArgumentException('Thông số cửa hàng khác tài liệu hãng.');
+            }
+            $label = SourceReferences::label($edition);
+            $lines[] = $wheel === 'khong_ap_dung'
+                ? "Phụ kiện tham khảo theo trang hãng tại $label. Đối chiếu đúng quy cách trước khi chọn."
+                : "Cấu hình tham khảo của hãng tại $label. Cần đối chiếu phiên bản xe thực tế.";
             foreach ($edition['thong_so_hang'] as $name => $value) {
-                $lines[] = $name.': '.$value.'.';
+                if (! isset($allowed[$name])) {
+                    $lines[] = $name.': '.$value.'.';
+                }
+            }
+            if (isset($metadata['goi_y_bien_soan'])) {
+                $lines[] = 'Gợi ý do nhóm biên soạn từ thông tin sản phẩm.';
+                foreach ($metadata['goi_y_bien_soan'] as $key => $value) {
+                    $lines[] = $key.': '.$value.'.';
+                }
             }
         }
 
@@ -263,7 +280,11 @@ final class SourceLibrary
             }
         }
         if ($edition && isset($model->metadata['tai_lieu']['thong_so_hang'])) {
-            $rows[] = "Chỉ tham khảo bản {$edition['thi_truong']} đời {$edition['nam_mau']}, các cỡ khung trong danh mục. Nếu giao hai cỡ, hãy thử cả hai.";
+            $label = str_replace(', đời ', ' đời ', SourceReferences::label($edition));
+            $rows[] = "Chỉ tham khảo bản $label, các cỡ khung trong danh mục. Nếu giao hai cỡ, hãy thử cả hai.";
+            if (array_diff($frames, array_keys($sizes))) {
+                $rows[] = 'Bảng chưa bao phủ hết khung đang bán. Hỏi nhân viên về cỡ chưa có dữ liệu.';
+            }
         }
 
         return new KnowledgeDocument($code, 'bang_co', 'Bảng cỡ '.$product->ten_san_pham,

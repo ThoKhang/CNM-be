@@ -373,5 +373,495 @@
       "Phuộc": "Carbon FACT",
       "Tay đề": "Shimano Claris 2000, 8 tốc độ"
     }
+  },
+  {
+    "ma_nguon": "sp-trek-domane-al-2-gen-4",
+    "url": "https://www.trekbikes.com/pl/pl_PL/bikes/road-bikes/performance-road-bikes/domane/domane-al/f/F221-5/domane-al-2-gen-4/41587/5301359/",
+    "ma_hang": "5301359",
+    "thi_truong": "PL",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "5cbf5a15436b710ef96400482c1a31fa04ecd8690589e88581153f846f001af3",
+    "thong_so_hang": {
+      "Khung": "Nhôm Alpha 100",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Carbon Domane AL",
+      "Tay đề": "Shimano Claris ST-R2000 8 tốc độ",
+      "Líp": "Shimano HG31 11–32, 8 tốc độ",
+      "Phanh": "Đĩa cơ Tektro C550",
+      "Lốp": "Bontrager R1 Hard-Case Lite 700×32 mm"
+    }
+  },
+  {
+    "ma_nguon": "sp-trek-marlin-5-gen-3",
+    "url": "https://www.trekbikes.com/gb/en_GB/bikes/mountain-bikes/cross-country-mountain-bikes/marlin/marlin-5-gen-3/a/5292525/",
+    "ma_hang": "5292525",
+    "thi_truong": "GB",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "411f2cf8c5088eff44408293b3ef14941229855cf9c71a1c1f2e533f1c37e836",
+    "thong_so_hang": {
+      "Khung": "Nhôm Alpha Silver",
+      "Cỡ bánh": "29",
+      "Phuộc": "SR Suntour XCT 30, hành trình 100 mm cho bánh 29 inch",
+      "Tay đề": "Shimano U4000 9 tốc độ",
+      "Líp": "Shimano LINKGLIDE LG300 11–46, 9 tốc độ",
+      "Phanh": "Đĩa dầu Tektro HD-M275 hoặc HD-M276 tùy cấu hình",
+      "Lốp": "Bontrager XT3 Comp 29×2.40 inch"
+    }
+  },
+  {
+    "ma_nguon": "sp-trek-fx-2-gen-4",
+    "url": "https://www.trekbikes.com/us/en_US/bikes/hybrid-bikes/active-fitness-bikes/fx/f/F421/fx-2-gen-4/40815/5292983/",
+    "ma_hang": "5292983",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "723438fdff7292b33ac10a725c8420803e64db5778398a902d9dca38683a6f84",
+    "thong_so_hang": {
+      "Khung": "Nhôm Alpha Gold",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Nhôm FX",
+      "Tay đề": "Shimano U4000 9 tốc độ",
+      "Líp": "Shimano LINKGLIDE LG300 11–46, 9 tốc độ",
+      "Phanh": "Đĩa dầu Tektro HD-R280",
+      "Lốp": "Bontrager H2 Comp 700×35 mm"
+    }
+  },
+  {
+    "ma_nguon": "sp-trek-checkpoint-alr-5-gen-3",
+    "url": "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-alr/f/F224-2/checkpoint-alr-5-gen-3/49946/5332798/",
+    "ma_hang": "5332798",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "892b9630d7457d663f190d481bbc48a920650356e61c950a45b5e46316d261e4",
+    "thong_so_hang": {
+      "Khung": "Nhôm Alpha 300",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Carbon Trek Checkpoint",
+      "Tay đề": "SRAM Apex 12 tốc độ",
+      "Líp": "SRAM XPLR PG-1231 11–44, 12 tốc độ",
+      "Phanh": "Đĩa dầu SRAM Apex D1",
+      "Lốp": "Bontrager Girona Comp 700×42 mm"
+    }
+  },
+  {
+    "ma_nguon": "sp-cannondale-trail-5",
+    "url": "https://www.cannondale.com/en/bikes/mountain/trail-bikes/trail/trail-5",
+    "ma_hang": "C26503U",
+    "thi_truong": "INT",
+    "nam_mau": 2023,
+    "url_bo_sung": "https://www.cannondale.com/en/api/products/7658-COLL2023",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "5b710d22ba61bb0da5b8a4d30ab3a07ac9047dda7d9c9c62053474dcc975bb0e",
+    "thong_so_hang": {
+      "Khung": "Nhôm SmartForm C3",
+      "Cỡ bánh": "29",
+      "Phuộc": "SR Suntour XCM, hành trình 100 mm",
+      "Tay đề": "microSHIFT Advent X 10 tốc độ",
+      "Líp": "microSHIFT 11–48, 10 tốc độ",
+      "Phanh": "Đĩa dầu Tektro M275"
+    }
+  },
+  {
+    "ma_nguon": "sp-cannondale-quick-3",
+    "url": "https://www.cannondale.com/en-us/bikes/active/fitness/quick/quick-3",
+    "ma_hang": "C3105GU",
+    "thi_truong": "US",
+    "nam_mau": 2026,
+    "url_bo_sung": "https://www.cannondale.com/en-us/api/products/0754-COLL2026",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "7cba81c8fb51a279f6fd21a1796a7586fe50fb520731969a9ce4ab6ac54dcab3",
+    "thong_so_hang": {
+      "Khung": "Nhôm SmartForm C3",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Thép, ngàm phanh đĩa ISO",
+      "Tay đề": "Shimano Essa RapidFire 8 tốc độ",
+      "Líp": "Shimano HG400 11–45, 8 tốc độ",
+      "Phanh": "Đĩa dầu Shimano MT200"
+    }
+  },
+  {
+    "ma_nguon": "sp-cannondale-topstone-4",
+    "url": "https://www.cannondale.com/en/bikes/road/gravel/topstone-alloy/topstone-4",
+    "ma_hang": "C15801M",
+    "thi_truong": "INT",
+    "nam_mau": 2021,
+    "url_bo_sung": "https://www.cannondale.com/en/api/products/2937-2021",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "0150aaf0a07e70c94363aec4a6c92aca20aae4f800f8f699ff931543aa287673",
+    "thong_so_hang": {
+      "Khung": "Nhôm SmartForm C2",
+      "Cỡ bánh": "700C",
+      "Phuộc": "Carbon BallisTec",
+      "Tay đề": "microSHIFT Advent X 10 tốc độ",
+      "Líp": "microSHIFT 11–48, 10 tốc độ",
+      "Phanh": "Đĩa cơ Promax Render R"
+    }
+  },
+  {
+    "ma_nguon": "co-specialized-allez-sport",
+    "url": "https://www.specialized.com/us/en/allez-sport/p/154238",
+    "nam_mau": 2019,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "2b382309ff766f1d3f07beca1d2f3ae26d9d170a49878af94f39409d29339033",
+    "url_bo_sung": "https://resources.specialized.com/image/sizeChartAllez"
+  },
+  {
+    "ma_nguon": "co-specialized-tarmac-sl8-comp",
+    "url": "https://www.specialized.com/us/en/tarmac-sl8-comp-shimano-105-di2/p/4221578",
+    "nam_mau": 2026,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "cc5fd367625427f782b95f439e3c676def68dd75d0caef8eccb316604156a5fa",
+    "url_bo_sung": "https://media.specialized.com/size-charts/all-size-charts_12_16_2026.json"
+  },
+  {
+    "ma_nguon": "co-specialized-rockhopper-sport-29",
+    "url": "https://www.specialized.com/us/en/rockhopper-sport-29/p/199575",
+    "nam_mau": 2022,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "8a61d6203a4a7c16ac038cfc1694011666c36635c8e9886259fbc6cba39853da",
+    "url_bo_sung": "https://resources.specialized.com/image/SCOM-10124-Rockhopper"
+  },
+  {
+    "ma_nguon": "co-specialized-sirrus-2-0",
+    "url": "https://www.specialized.com/us/en/sirrus-20/p/200206",
+    "nam_mau": 2022,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "ee58b1ae25ebe4efb688841200ade9ae68b34060d1fa9d91657cb9cd1ad8c6a6",
+    "url_bo_sung": "https://resources.specialized.com/image/sizeChartSirrus"
+  },
+  {
+    "ma_nguon": "co-specialized-diverge-e5",
+    "url": "https://www.specialized.com/us/en/diverge-e5-shimano-claris/p/217060",
+    "nam_mau": 2023,
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-28 00:00:00",
+    "dau_tu_lieu": "ee0019fb3905ed4661356961bc86cbe6a77febb06f500f3913f3d3bafab02b9b",
+    "url_bo_sung": "https://resources.specialized.com/image/SCOM-9828-Diverge-Vertical"
+  },
+  {
+    "ma_nguon": "co-trek-domane-al-2-gen-4",
+    "url": "https://www.trekbikes.com/pl/pl_PL/bikes/road-bikes/performance-road-bikes/domane/domane-al/f/F221-5/domane-al-2-gen-4/41587/5301359/",
+    "ma_hang": "5301359",
+    "thi_truong": "PL",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "60bd7de080722392cd6e43e03b9357cfd6b03cae202f90588eaf88fdce96d2b5"
+  },
+  {
+    "ma_nguon": "co-trek-marlin-5-gen-3",
+    "url": "https://www.trekbikes.com/gb/en_GB/bikes/mountain-bikes/cross-country-mountain-bikes/marlin/marlin-5-gen-3/a/5292525/",
+    "ma_hang": "5292525",
+    "thi_truong": "GB",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "7e92e9ea912c613827fdb0ad5b3b6642b5b73ed758234d1d53440f26f2871a09"
+  },
+  {
+    "ma_nguon": "co-trek-fx-2-gen-4",
+    "url": "https://www.trekbikes.com/us/en_US/bikes/hybrid-bikes/active-fitness-bikes/fx/f/F421/fx-2-gen-4/40815/5292983/",
+    "ma_hang": "5292983",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "420d0dad3ad5def279d287acae6b9a3d4a2c50ba9b5b8e9b1ae3825a06a07093"
+  },
+  {
+    "ma_nguon": "co-trek-checkpoint-alr-5-gen-3",
+    "url": "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-alr/f/F224-2/checkpoint-alr-5-gen-3/49946/5332798/",
+    "ma_hang": "5332798",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "9423acb64b4dc3f0f0b4ccc18f81f64dbda3902583ddd80e155712cb3e1801b1"
+  },
+  {
+    "ma_nguon": "co-cannondale-trail-5",
+    "url": "https://www.cannondale.com/en/bikes/mountain/trail-bikes/trail/trail-5",
+    "ma_hang": "C26503U",
+    "thi_truong": "INT",
+    "nam_mau": 2023,
+    "url_bo_sung": "https://www.cannondale.com/en/api/products/7658-COLL2023",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "140f8faee0911dced7ce97dddb72b18eecf37f18fdd6bbc38045202ed4eb07a2"
+  },
+  {
+    "ma_nguon": "co-cannondale-quick-3",
+    "url": "https://www.cannondale.com/en-us/bikes/active/fitness/quick/quick-3",
+    "ma_hang": "C3105GU",
+    "thi_truong": "US",
+    "nam_mau": 2026,
+    "url_bo_sung": "https://www.cannondale.com/en-us/api/products/0754-COLL2026",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "6dffafac82f7387c3d1c38929213a56364dc8453d1274e472d521496d08ac414"
+  },
+  {
+    "ma_nguon": "co-cannondale-topstone-4",
+    "url": "https://www.cannondale.com/en/bikes/road/gravel/topstone-alloy/topstone-4",
+    "ma_hang": "C15801M",
+    "thi_truong": "INT",
+    "nam_mau": 2021,
+    "url_bo_sung": "https://www.cannondale.com/en/api/products/2937-2021",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "30bd737f60b8ce4b8e4b8293ad252537e7c158cd1d851c92c4ce91b595abbcdf"
+  },
+  {
+    "ma_nguon": "sp-camelbak-podium-chill-21oz",
+    "url": "https://www.camelbak.com/product/podium%C2%AE-chill%E2%84%A2-21oz-bike-bottle/CB-1874.html",
+    "ma_hang": "CB-1874",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "be006cc7269bb7e24ed20b173ab6cbaafbaed0ff19984aabf786427af2b03661",
+    "thong_so_hang": {
+      "Dung tích": "21 oz",
+      "Chất liệu": "Có PP copolymer, SEBS, HDPE và silicone",
+      "Khối lượng": "99 g",
+      "Kích thước bình": "23,8 × 7,3 × 7,3 cm",
+      "Nắp bình": "Van tự đóng, lưu lượng lớn. Bình hai lớp giữ mát",
+      "Tương thích": "Nhiều loại gọng bình. Kiểm tra đường kính và khoảng trống trên khung"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Chọn bình hai lớp khi ưu tiên giữ mát. Kiểm tra gọng và khoảng trống cho bình cao 23,8 cm",
+      "Cách dùng": "Bóp thân bình để uống qua van tự đóng. Vệ sinh nắp và thân bình sau khi dùng"
+    }
+  },
+  {
+    "ma_nguon": "sp-camelbak-podium-dirt-series-21oz",
+    "url": "https://www.camelbak.com/product/podium%C2%AE-dirt-series-21oz-bike-bottle/CB-1902.html",
+    "ma_hang": "CB-1902",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "e78e3c823e7a24e77d09123ab2054d80d87cf4a2f98b4807a8580b07b1cf17af",
+    "thong_so_hang": {
+      "Dung tích": "21 oz",
+      "Chất liệu": "Có PP copolymer, SEBS, HDPE và silicone",
+      "Khối lượng": "79 g",
+      "Kích thước bình": "21,1 × 7,4 × 7,4 cm",
+      "Nắp bình": "Nắp che vòi hạn chế bụi bẩn, tháo được để vệ sinh",
+      "Tương thích": "Nhiều loại gọng bình. Kiểm tra đường kính và khoảng trống trên khung"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Cân nhắc bản có nắp che nếu thường đi đường bụi hoặc bùn. Kiểm tra gọng với đường kính 7,4 cm",
+      "Cách dùng": "Mở nắp che trước khi uống. Sau chuyến đi, tháo các phần của nắp để vệ sinh"
+    }
+  },
+  {
+    "ma_nguon": "sp-camelbak-podium-24oz",
+    "url": "https://www.camelbak.com/product/podium%C2%AE-24oz-bike-bottle/CB-1875.html",
+    "ma_hang": "CB-1875",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "fa7408514b4a12569934f3ea5f394f7160e00b65a7f5acffa56ce2255efd1756",
+    "thong_so_hang": {
+      "Dung tích": "24 oz",
+      "Chất liệu": "Có PP copolymer, SEBS, HDPE và silicone",
+      "Khối lượng": "77 g",
+      "Kích thước bình": "22,8 × 7,4 × 7,4 cm",
+      "Nắp bình": "Van tự đóng, lưu lượng lớn",
+      "Tương thích": "Nhiều loại gọng bình. Kiểm tra đường kính và khoảng trống trên khung"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Chọn dung tích 24 oz nếu muốn mang nhiều nước hơn loại 21 oz và khung đủ khoảng trống",
+      "Cách dùng": "Lắp bình chắc vào gọng. Bóp thân bình để uống và vệ sinh sau chuyến đi"
+    }
+  },
+  {
+    "ma_nguon": "sp-giro-register-mips-ii",
+    "url": "https://www.giro.com/product/register-mips-ii-helmet/100000000200000175.html",
+    "ma_hang": "100000000200000175",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "84ed27e446208990f2b7feb3fabb738d36316e0f02191aff2733fa2d52788754",
+    "thong_so_hang": {
+      "Chất liệu": "Có EPS và polycarbonate",
+      "Hệ chỉnh": "Roc Loc Sport Mips",
+      "Kết cấu": "Mips Evolve Core, lưỡi trai tháo được"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Đo vòng đầu bằng thước dây đặt ngang. Đối chiếu nhãn cỡ trước khi thử hệ chỉnh Roc Loc Sport Mips",
+      "Cách dùng": "Thử độ ôm quanh đầu, chỉnh núm và dây theo hướng dẫn đi kèm mũ"
+    }
+  },
+  {
+    "ma_nguon": "sp-giro-syntax-mips",
+    "url": "https://www.giro.com/product/syntax-mips-helmet/100000000300000101.html",
+    "ma_hang": "100000000300000101",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "aa7b9fc87995d6d7a3497a2d534d5e16fd04863c3a19ededc349c9f37b074137",
+    "thong_so_hang": {
+      "Chất liệu": "Có EPS và polycarbonate",
+      "Hệ chỉnh": "Roc Loc 5 Air Mips",
+      "Kết cấu": "Vỏ polycarbonate liên kết với lớp EPS bằng công nghệ In-Mold",
+      "Khối lượng": "280 g ở cỡ M"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Đo vòng đầu rồi thử đúng cỡ. Con số 280 g chỉ áp dụng cho cỡ M",
+      "Cách dùng": "Dùng hệ chỉnh Roc Loc 5 Air Mips để chỉnh độ ôm. Kiểm tra vị trí dây theo hướng dẫn của mũ"
+    }
+  },
+  {
+    "ma_nguon": "sp-giro-fixture-mips-ii",
+    "url": "https://www.giro.com/product/fixture-mips-ii-helmet/100000002400000017.html",
+    "ma_hang": "100000002400000017",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "5c96f27badf1ea52555735da447d4b8632ee0add7e10fc2b428fe8b777fb06bb",
+    "thong_so_hang": {
+      "Chất liệu": "Có EPS và polycarbonate",
+      "Hệ chỉnh": "Roc Loc Sport",
+      "Kết cấu": "Có Mips, đệm nhanh khô và chi tiết phản quang phía sau",
+      "Khối lượng": "330 g ở cỡ UA"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Kiểm tra vòng đầu và nhãn cỡ thực tế. UA là cỡ người lớn phổ thông, vẫn cần thử độ ôm",
+      "Cách dùng": "Chỉnh Roc Loc Sport cho vừa đầu và đối chiếu cách cài dây trong hướng dẫn kèm mũ"
+    }
+  },
+  {
+    "ma_nguon": "sp-lezyne-hecto-drive-500xl",
+    "url": "https://ride.lezyne.com/products/hecto-drive-500xl-1",
+    "ma_hang": "hecto-drive-500xl-1",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "709e8b61ed3bc7af4e3c5e004499a67be73160e969530bf9fd2b310b52d7fa7c",
+    "thong_so_hang": {
+      "Vị trí": "Đèn trước",
+      "Độ sáng tối đa": "500 lm",
+      "Dung lượng pin": "650 mAh",
+      "Cổng sạc": "USB tích hợp",
+      "Kháng nước": "IPX7",
+      "Kết cấu": "Thân nhôm gia công CNC có cánh tản nhiệt"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Chọn đèn trước khi cần chiếu đường. Kiểm tra chỗ gắn và khả năng sạc bằng đầu USB tích hợp",
+      "Cách dùng": "Gắn chắc phía trước, kiểm tra hướng chiếu và chọn chế độ trước khi đi"
+    }
+  },
+  {
+    "ma_nguon": "sp-lezyne-ktv-drive-pro-plus-rear",
+    "url": "https://ride.lezyne.com/products/ktv-drive-pro-rear",
+    "ma_hang": "ktv-drive-pro-rear",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "ab4c415578077ea00c8db8c9c786f2cc7d06ca69549a31fe80cf910fc87a9e55",
+    "thong_so_hang": {
+      "Vị trí": "Đèn sau",
+      "Độ sáng tối đa": "150 lm",
+      "Dung lượng pin": "400 mAh",
+      "Cổng sạc": "USB-C",
+      "Kháng nước": "IPX7",
+      "Kết cấu": "Thân đúc kết hợp, góc chiếu 270 độ"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Chọn đèn sau để tăng khả năng được nhìn thấy từ phía sau. Phân biệt bản Pro+ với Ai Alert",
+      "Cách dùng": "Gắn phía sau ở vị trí không bị túi che, kiểm tra đèn trước khi đi và sạc qua USB-C"
+    }
+  },
+  {
+    "ma_nguon": "sp-lezyne-lite-drive-1200-plus",
+    "url": "https://ride.lezyne.com/products/lite-drive-1200-plus-led-front-bike-light",
+    "ma_hang": "lite-drive-1200-plus-led-front-bike-light",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "6941accecaf2c80328c5c1554eb3c62b413755d6c661250badc385e197677b60",
+    "thong_so_hang": {
+      "Vị trí": "Đèn trước",
+      "Độ sáng tối đa": "1200 lm",
+      "Dung lượng pin": "3800 mAh",
+      "Cổng sạc": "USB-C",
+      "Kháng nước": "IPX7",
+      "Kết cấu": "Thân nhôm gia công CNC có cánh tản nhiệt"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Kiểm tra vị trí gắn đèn trước và cáp USB-C. Độ sáng tối đa và thời lượng tối đa thuộc các chế độ khác nhau",
+      "Cách dùng": "Gắn chắc đèn, chỉnh hướng chiếu và chọn chế độ phù hợp. Dùng cổng USB-C để sạc"
+    }
+  },
+  {
+    "ma_nguon": "sp-lezyne-pocket-drive",
+    "url": "https://ride.lezyne.com/products/pocket-drive-compact-road-bike-and-gravel-bike-hand-pump",
+    "ma_hang": "pocket-drive-compact-road-bike-and-gravel-bike-hand-pump",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "c66a6261cd9a314087963362755f0965136911515ffbd1d324474cbde75a1e44",
+    "thong_so_hang": {
+      "Áp suất tối đa": "160 psi",
+      "Tương thích": "Presta và Schrader",
+      "Đầu bơm": "ABS Flex Hose",
+      "Đồng hồ": "Không có",
+      "Chất liệu": "Nhôm gia công CNC"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Chọn bơm tay nếu cần mang theo. Kiểm tra loại van và chuẩn bị cách đo áp suất riêng",
+      "Cách dùng": "Chọn đầu ống ABS Flex Hose đúng loại van. Xem giới hạn của lốp và vành trước khi bơm"
+    }
+  },
+  {
+    "ma_nguon": "sp-lezyne-macro-floor-drive-abs",
+    "url": "https://ride.lezyne.com/products/macro-floor-drive-abs-bike-floor-pump",
+    "ma_hang": "macro-floor-drive-abs-bike-floor-pump",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "4292b1c7727e6c23ef120b114a83bc8bea7c0189fd507ccb8c9647ab1e21e0c9",
+    "thong_so_hang": {
+      "Áp suất tối đa": "220 psi",
+      "Tương thích": "Presta và Schrader",
+      "Đầu bơm": "ABS Flip Chuck hoặc Dual Valve tùy phiên bản",
+      "Đồng hồ": "Đồng hồ kim 2,5 inch",
+      "Chất liệu": "Thân và piston thép, đế và tay cầm Composite Matrix"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Ưu tiên bơm sàn có đồng hồ khi dùng tại nhà. Kiểm tra đầu bơm trên đúng phiên bản",
+      "Cách dùng": "Dùng đầu bơm phù hợp với van và theo dõi đồng hồ. Tuân thủ giới hạn của cả lốp và vành"
+    }
+  },
+  {
+    "ma_nguon": "sp-lezyne-pressure-drive",
+    "url": "https://ride.lezyne.com/products/lezyne-pressure-drive-road-gravel-mtb-bike-hand-pump",
+    "ma_hang": "lezyne-pressure-drive-road-gravel-mtb-bike-hand-pump",
+    "thi_truong": "US",
+    "ngay_xac_minh": "2026-12-29",
+    "het_hieu_luc": "2027-06-29 00:00:00",
+    "dau_tu_lieu": "576eaac90c56ff7cb64503acf99051403a4925898096d6bbb3626d79d5e42cfc",
+    "thong_so_hang": {
+      "Áp suất tối đa": "120 psi",
+      "Tương thích": "Presta và Schrader",
+      "Đầu bơm": "ABS Flex Hose",
+      "Đồng hồ": "Không có",
+      "Chất liệu": "Nhôm gia công CNC"
+    },
+    "goi_y_bien_soan": {
+      "Cách chọn": "Đối chiếu loại van và nhu cầu mang theo. Dùng đồng hồ riêng nếu cần đo áp suất",
+      "Cách dùng": "Chọn đúng đầu ống cho Presta hoặc Schrader. Mức tối đa của bơm không phải áp suất khuyến nghị cho lốp"
+    }
   }
 ]

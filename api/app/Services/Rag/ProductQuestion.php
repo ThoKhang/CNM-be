@@ -13,10 +13,13 @@ final readonly class ProductQuestion
         'vn' => 'VN', 'viet nam' => 'VN', 'vietnam' => 'VN',
         'uk' => 'GB', 'gb' => 'GB', 'vuong quoc anh' => 'GB', 'anh' => 'GB',
         'ca' => 'CA', 'canada' => 'CA',
+        'pl' => 'PL', 'ba lan' => 'PL',
     ];
 
     // Mỗi tên là một khóa có thật trong metadata. Xử lý cụm dài trước từ đơn.
     private const FIELDS = [
+        'Cách chọn' => 'cach chon|chon the nao',
+        'Cách dùng' => 'cach (?:su )?dung|huong dan (?:su )?dung|(?:su )?dung (?:the nao|ra sao)',
         'Thiết kế' => 'thiet ke|(?:ghi dong|tay lai) (?:thang|cong)',
         'Khung' => '(?:chat lieu |vat lieu )?khung(?: xe)?(?: bang)?(?: chat lieu| vat lieu)?',
         'Chất liệu' => 'chat lieu|vat lieu',
@@ -33,6 +36,19 @@ final readonly class ProductQuestion
         'Kiểu mũ' => 'kieu mu',
         'Vị trí' => 'vi tri',
         'Loại bơm' => 'loai bom',
+        'Khối lượng' => 'khoi luong|trong luong|nang(?: bao nhieu)?(?: gam| g)?',
+        'Kích thước bình' => 'kich thuoc binh(?: nuoc)?',
+        'Nắp bình' => 'nap binh|nap che|nap uong',
+        'Tương thích' => 'tuong thich(?: voi)?(?: van)?|(?<!tu )(?:loai )?van(?: xe)?',
+        'Hệ chỉnh' => 'he chinh|he thong dieu chinh|khoa chinh|num chinh',
+        'Kết cấu' => 'ket cau|cau tao',
+        'Độ sáng tối đa' => '(?:do sang|quang thong)(?: toi da)?|sang bao nhieu(?: lumen| lm)?',
+        'Dung lượng pin' => 'dung luong pin|pin',
+        'Cổng sạc' => '(?:cong|kieu|dau) sac|sac bang|sac qua cong',
+        'Kháng nước' => 'khang nuoc|chong nuoc',
+        'Đồng hồ' => 'dong ho(?: do ap suat)?',
+        'Áp suất tối đa' => 'ap suat(?: toi da)?|bom toi da bao nhieu psi|bao nhieu psi',
+        'Đầu bơm' => 'dau bom',
     ];
 
     private const COMMON = ['em', 'anh', 'chi', 'nguoi', 'dong', 'mau', 'nam', 'doi', 'phien', 'dung', 'su', 'trang', 'bang', 'bao', 'nhieu', 'tren'];
@@ -59,8 +75,13 @@ final readonly class ProductQuestion
         if ($text === '') {
             return null;
         }
+        // Áp suất tối đa của bơm không xác định được áp suất phù hợp với lốp.
+        if (preg_match('/\b(?:psi|ap suat)\b/', $text)
+            && preg_match('/\b(?:nen|can|khuyen nghi|de xuat|phu hop|bao nhieu la du)\b/', $text)) {
+            return null;
+        }
         // Các mã như DE và MA trùng với từ dừng khi bỏ dấu. Kiểm tra trước khi tách từ.
-        preg_match_all('/\b(?:bản|ban|thị trường|thi truong)\s+(hoa k[yỳ]|[a-z]{2,3})\b/iu', $query, $codes);
+        preg_match_all('/\b(?:bản|ban|thị trường|thi truong)\s+(hoa k[yỳ]|ba lan|[a-z]{2,3})\b/iu', $query, $codes);
         foreach ($codes[1] as $code) {
             if (! isset(self::MARKETS[LocalIndex::normalize($code)])) {
                 return null;
@@ -95,6 +116,10 @@ final readonly class ProductQuestion
 
     private static function normalizeSpecs(string $text): string
     {
+        // Dấu + là một phần của tên phiên bản, ví dụ Pro+ và 1200+.
+        $text = preg_replace('/(?<=[\pL\d])\s*\+/u', ' plus ', $text);
+        $text = preg_replace('/(\d)\s+oz\b/iu', '$1oz', $text);
+
         return LocalIndex::normalize(preg_replace('/(?<=\d)\s*[x×]\s*(?=\d)/iu', 'x', $text));
     }
 
@@ -104,13 +129,22 @@ final readonly class ProductQuestion
      */
     public function accepts(array $metadata, string $evidence = ''): bool
     {
-        $name = LocalIndex::normalize($metadata['ten_san_pham']);
+        $name = self::normalizeSpecs($metadata['ten_san_pham']);
         $brand = LocalIndex::normalize($metadata['thuong_hieu']);
         $model = str_starts_with($name, $brand.' ') ? substr($name, strlen($brand) + 1) : $name;
         // Chỉ coi “anh” là đại từ ở đầu câu gốc, trước khi bỏ tên xe.
         $text = preg_replace('/^anh (?=cao|muon|can|hoi|di|chon|dung|mua)\b/', '', $this->text);
-        $text = preg_replace('/\b(?:'.preg_quote($name, '/').'|'.preg_quote($model, '/').')\b/', ' ', $text, 1);
         $edition = $metadata['tai_lieu'] ?? [];
+        if (isset($edition['ma_hang'])) {
+            // Đường dẫn Lezyne có thể trùng tên mẫu khác sau khi bỏ dấu câu.
+            $prefix = $brand === 'lezyne' ? 'ma (?:hang )?' : '(?:ma (?:hang )?)?';
+            $modelCode = self::normalizeSpecs($edition['ma_hang']);
+            $text = preg_replace('/\b'.$prefix.preg_quote($modelCode, '/').'\b/', ' ', $text, 1);
+        }
+        $text = preg_replace('/\b(?:'.preg_quote($name, '/').'|'.preg_quote($model, '/').')\b/', ' ', $text, 1);
+        if (! isset($edition['nam_mau']) && preg_match('/\b(?:doi|nam) (?:nao|gi|bao nhieu)\b/', $text)) {
+            return false;
+        }
         $text = trim(preg_replace('/\s+/', ' ', $text));
         preg_match_all('/\b(?:19|20)\d{2}\b/', $text, $years);
         foreach ($years[0] as $year) {
@@ -132,6 +166,9 @@ final readonly class ProductQuestion
         $text = str_replace('thi truong', ' ', preg_replace($marketPattern, ' ', $text));
 
         $allowed = $this->type === 'bang_co' ? self::SIZING : explode(' ', self::normalizeSpecs($evidence));
+        if (isset($edition['thong_so_hang']) && ! isset($edition['thong_so_hang']['Cỡ bánh'])) {
+            $allowed = [...$allowed, 'den', 'bom', 'mu', 'binh', 'nuoc', 'luc', 'toi', 'da', 'nhat', 'cao', 'sang', 'gam', 'g', 'lm', 'lumen', 'mah', 'psi'];
+        }
 
         return array_diff(LocalIndex::terms($text), self::COMMON, $allowed) === [];
     }
@@ -139,7 +176,7 @@ final readonly class ProductQuestion
     /** Chỉ dùng giá trị từ nguồn hiện hành đã được KnowledgeReader kiểm lại. */
     public function details(array $metadata, string $body): ?array
     {
-        $available = ($metadata['tai_lieu']['thong_so_hang'] ?? []) + ($metadata['thong_so'] ?? []);
+        $available = ($metadata['tai_lieu']['thong_so_hang'] ?? []) + ($metadata['thong_so'] ?? []) + ($metadata['goi_y_bien_soan'] ?? []);
         $selected = [];
         foreach ($this->fields as $key => $qualifier) {
             if (! isset($available[$key]) || ($qualifier !== '' && LocalIndex::normalize($available[$key]) !== $qualifier)) {

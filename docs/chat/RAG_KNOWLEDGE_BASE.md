@@ -1,6 +1,6 @@
 # Kho tri thức của trợ lý xe đạp
 
-**Giai đoạn 2.1B.1 và 2.1B.2 · BE-TK-2** · [Đối chiếu 36 sản phẩm và 12 bảng cỡ](RAG_MANUFACTURER_REVIEW.md) · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
+**Giai đoạn 2.1B.3 · BE-TK-2** · [Đối chiếu 36 sản phẩm và 24 bảng cỡ](RAG_MANUFACTURER_REVIEW.md) · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
 
 Kho trả về đoạn văn kèm mã nguồn, phiên bản, mã đoạn và đường dẫn. Mọi thao tác bên dưới chạy cục bộ, kể cả khi `RAG_ENABLED=false`. Giữ nguyên khóa AI để trống. Năm API phiên và tin nhắn vẫn hoạt động như giai đoạn 1. Tin nhắn mới chưa tự kích hoạt tìm kiếm hay sinh câu trả lời.
 
@@ -23,12 +23,30 @@ docker compose exec api php artisan rag:search "Shop cho đổi trả trong mấ
 docker compose exec api php artisan rag:evaluate --preview
 ```
 
-- Lệnh đầu chỉ kiểm tra. Lệnh thứ hai ghi bản nháp. Dự kiến 62 mã với 36 sản phẩm ban đầu hoặc 67 mã khi có thêm 5 xe 3D. Trong đó có 12 bảng cỡ. Khi nâng cấp từ bộ 55 bản nháp của 2.1A, 17 mã sản phẩm có phiên bản mới và 12 bảng cỡ được thêm. Chạy lại với cùng dữ liệu tạo thêm 0 bản. Mỗi nguồn có giao dịch riêng. `rag:audit` kiểm tra dữ liệu đã lưu và liệt kê các thiếu sót.
+- Lệnh đầu chỉ kiểm tra. Lệnh thứ hai ghi bản nháp. Dự kiến 74 mã khi chỉ có 36 sản phẩm ban đầu, 79 mã khi có thêm 5 xe 3D. Có 24 bảng cỡ, trong đó Trek Domane AL 2 Gen 4 chỉ có căn cứ cho cỡ 52 và 54. Từ 67 mã của 2.1B.2, có 19 phiên bản sản phẩm mới và 12 mã bảng cỡ mới. Chạy lại với cùng dữ liệu tạo thêm 0 bản. Mỗi nguồn có giao dịch riêng. `rag:audit` kiểm tra dữ liệu đã lưu và liệt kê các thiếu sót.
 - `--preview` dành cho người vận hành xem trước bản mới nhất, kể cả nháp. Bỏ cờ để chỉ lấy bản công khai. Nếu chưa duyệt, kết quả rỗng là đúng. Trong ví dụ trên, hai câu đầu cần tìm `hd-do-thi` và `sp-giant-escape-3`. Câu đổi trả cần trả rỗng vì nhóm chưa cung cấp chính sách.
 - `--product` nhận slug đang hiển thị. Thiếu slug thì chỉ tìm FAQ và hướng dẫn. Dùng `--type=faq`, `--type=huong_dan` hoặc khi đã chọn mẫu dùng `--type=san_pham`, `--type=bang_co`. Với nhu cầu so sánh, truy hồi riêng từng mẫu.
-- `rag:evaluate` đối chiếu 140 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 50 câu trước và thêm 90 câu. Có 88 câu cần tìm nguồn và 52 câu cần trả rỗng. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án.
+- `rag:evaluate` đối chiếu 200 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 140 câu trước và thêm 60 câu. Có 129 câu cần tìm nguồn và 71 câu cần trả rỗng. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án.
 - Trước khi đo, [KnowledgeEvaluationSet](../../api/app/Services/Rag/KnowledgeEvaluationSet.php) kiểm tra từng câu có ID riêng, câu hỏi có từ dùng để tìm, mã nguồn và phiên bản phù hợp với loại tài liệu và sản phẩm. Câu dự kiến không có đáp án phải ghi rõ `"code": null` và `"version": null`. Bộ phát triển phải có cả hai loại câu. Nếu dữ liệu thử không hợp lệ, lệnh thoát 1 trước khi tính điểm.
 - `--preview` chỉ dùng phiên bản có số `phien_ban` cao nhất và còn khớp đầu vào hiện tại. Nếu vừa sửa FAQ mà chưa nạp lại, bản nháp cũ không được dùng để đo. Khi đó chạy `rag:audit`, kiểm tra chênh lệch rồi nhập lại đúng mã. FAQ đã duyệt vẫn có thể phục vụ khách theo quy trình thu hồi bên dưới.
+
+### Nâng từ 2.1B.2 lên 2.1B.3 khi máy đã có 67 mã
+
+Từ `CNM-be`, dùng API đang chạy đúng phiên bản mã nguồn. Không cần nhập lại SQL, chạy lại seeder hoặc tạo khóa Gemini. Nếu scheduler đã đồng bộ trước, số bản mới có thể bằng 0. `--catalog` chỉ cập nhật sản phẩm và bảng cỡ. Máy mới dùng các lệnh đầy đủ ở trên để có cả FAQ và hướng dẫn.
+
+```powershell
+docker compose exec api php artisan rag:index --catalog --dry-run
+docker compose exec api php artisan rag:index --catalog
+docker compose exec api php artisan rag:audit --json
+docker compose exec api php artisan rag:search "Cao 168 cm đi size 50?" --product=trek-domane-al-2-gen-4 --preview
+docker compose exec api php artisan rag:search "Cao 1m75 đi size M/L?" --product=trek-marlin-5-gen-3 --preview
+docker compose exec api php artisan rag:search "Quick 3 bản US 2026 phanh loại gì?" --product=cannondale-quick-3 --preview
+docker compose exec api php artisan rag:search "Dung lượng pin?" --product=lezyne-lite-drive-1200-plus --preview
+docker compose exec api php artisan rag:search "Cách dùng Lezyne Pocket Drive?" --product=lezyne-pocket-drive --preview
+docker compose exec api php artisan rag:evaluate --preview
+```
+
+Kỳ vọng cỡ 50 thiếu bằng chứng, không tự đổi thành 49. Marlin có cả M và M/L tại 175 cm. Quick 3 bản Mỹ 2026 dùng phanh đĩa dầu Shimano MT200. Lite Drive 1200+ có pin 3800 mAh. Gợi ý sử dụng Pocket Drive phải ghi rõ do nhóm biên soạn. Đối chiếu [dữ liệu gốc](RAG_MANUFACTURER_REVIEW.md) trước khi duyệt. Với 0 nguồn duyệt, `rag:evaluate` công khai chưa đạt. `rag:audit --strict` vẫn trả mã 1 khi còn cảnh báo.
 
 ### Cách đọc kết quả sau khi chọn sản phẩm
 
@@ -59,7 +77,7 @@ docker compose exec api php artisan rag:evaluate --preview
 | 8 FAQ trong [sources.json](../../api/resources/rag/sources.json) | Giỏ, xác nhận giá, hủy, theo dõi đơn, thanh toán, hoàn, địa chỉ và đánh giá | Châu rà nội dung, Công Huy đối chiếu [giỏ](../cart/CART_BUSINESS_RULES.md) và [điều kiện hủy](../../api/app/Services/Orders/OrderLifecycle.php), Quốc kiểm [Stripe](../12-thanh-toan-stripe.md). Một số chức năng như đánh giá còn là yêu cầu trong [bảng kiểm](../07-bang-kiem-yeu-cau.md). Chỉ duyệt khi chức năng trên bản demo đã khớp. |
 | 6 hướng dẫn cũng trong `sources.json` | Đô thị, địa hình, đường trường, gravel, chọn cỡ và phụ kiện | Đức Huy rà với [dữ liệu mẫu](../../api/database/seeders/data/catalog.php). Các hướng dẫn do nhóm biên soạn cho demo. |
 | `sp-<slug>` từ Laravel | Tên, mô tả, danh mục, hãng và các trường thông số cho phép, một nguồn trên mỗi mẫu hiển thị | Huỳnh và Đức Huy đối chiếu trang sản phẩm. Có 24 mẫu xe, 12 phụ kiện và 5 xe minh họa. Tồn bằng 0 vẫn có thể có mô tả. |
-| `co-<slug>` trong `sources.json` | Bảng cỡ đúng mẫu, đơn vị cm, gồm cả hai đầu khoảng | Đã nạp nháp 12 bảng Giant. Đức Huy kiểm lại cấu hình cửa hàng trước khi duyệt. Còn 12 xe thiếu bảng hợp lệ. |
+| `co-<slug>` trong `sources.json` | Bảng cỡ đúng mẫu, đơn vị cm, gồm cả hai đầu khoảng | Có 12 bảng Giant, 5 Specialized, 4 Trek và 3 Cannondale. Kiểm lại cỡ 50 của Domane và cỡ 49 của Diverge với Đức Huy trước khi duyệt. |
 
 ### Thêm FAQ hay hướng dẫn
 
@@ -111,14 +129,14 @@ Mỗi phiên bản trong `nguon_tri_thuc` có một cột JSON `metadata`. Mã n
 | `slug`, `ten_san_pham`, `thuong_hieu`, `danh_muc`, `thong_so` | Thông tin nhận diện mẫu và thông số được phép. Loại bỏ trường tự do ngoài danh sách, giá và tồn. |
 | `xac_minh` | `cho_doi_chieu` khi chưa có căn cứ từ hãng, `da_doi_chieu` khi có hồ sơ hợp lệ, `minh_hoa` với xe showroom. Cả ba trạng thái đều cần quản trị viên duyệt riêng để công khai. |
 | `dau_tu_lieu` | Dấu nhận diện dữ liệu để người biên tập đối chiếu trên nhiều máy. Không phụ thuộc ID tự tăng. Chỉ dùng cho tài liệu tham khảo, không dùng làm tham số duyệt. |
-| `tai_lieu` | `null` khi thiếu bằng chứng. Khi có, ghi URL, năm mẫu, thị trường, ngày đối chiếu và hạn nếu có. |
-| `tai_lieu.thong_so_hang` | Thông số của đúng đời xe được chọn làm tham khảo. Khi hiển thị phải kèm năm, thị trường và URL. Giá và tồn vẫn lấy từ dịch vụ sản phẩm. |
+| `tai_lieu` | `null` khi thiếu bằng chứng. Khi có, ghi URL trang sản phẩm, phạm vi thị trường, năm mẫu hoặc mã hãng, ngày đối chiếu và hạn nếu có. |
+| `tai_lieu.thong_so_hang` | Thông số của đúng bản tham khảo. Khi hiển thị phải kèm thị trường, URL và năm hoặc mã tham chiếu. Nếu chưa có năm thì nêu rõ. Giá và tồn vẫn lấy từ dịch vụ sản phẩm. |
 
 **Phân biệt xác minh và công khai.** Quản trị viên có thể duyệt mô tả nội bộ khi đã kiểm tra đúng với cửa hàng. Không dùng mô tả đó để khẳng định hãng đã xác nhận thông số. Với `minh_hoa`, ghi rõ đây là mẫu showroom khi tích hợp chatbot, không suy ra cấu hình xe thật từ tệp 3D. Bảng cỡ thiếu tài liệu hãng chỉ được xem thử. API duyệt trả 409. Kết quả công khai và trích dẫn có metadata đã lọc, bỏ `dau_tu_lieu` và `tu_khoa`.
 
 **Cách bổ sung tài liệu ở giai đoạn 2.1B**
 
-1. Tìm trang hãng đúng mẫu, đời xe và thị trường. So từng thông số với danh mục. Ghi rõ khác biệt và sửa dữ liệu gốc trước nếu cần. Đối với bảng cỡ, thêm khoảng vào `sources.json` và kiểm xem biến thể tương ứng đang bán. Nếu chưa xác định được đời xe, giữ trạng thái chờ đối chiếu.
+1. Tìm trang hãng đúng mẫu, đời xe và thị trường. So từng thông số với danh mục. Ghi rõ khác biệt và sửa dữ liệu gốc trước nếu cần. Đối với bảng cỡ, thêm khoảng vào `sources.json` và kiểm xem biến thể tương ứng đang bán. Nếu không có năm hoặc mã tham chiếu hợp lệ cho hãng tương ứng, giữ trạng thái chờ đối chiếu.
 2. Từ `CNM-be` chạy đoạn PowerShell sau để lấy dấu của đúng mã. Thay bằng mã `co-...` khi kiểm bảng cỡ. Lệnh báo lỗi đồng bộ nếu còn bản nháp thiếu hoặc đã đổi. Báo cáo vẫn trả dấu hiện tại nếu đầu vào đủ để đối chiếu.
 
 ```powershell
@@ -131,12 +149,15 @@ $audit.nguon | Where-Object { $_.ma_nguon -eq 'sp-giant-contend-3' }
 | Trường | Điều kiện |
 | --- | --- |
 | `ma_nguon` | `sp-<slug>` hoặc `co-<slug>`. Hai mã có dấu riêng. |
-| `url` | HTTPS có đường dẫn trang tài liệu, đúng tên miền của hãng hoặc www, không chứa tài khoản, tham số hay fragment. Xem [danh sách được phép](../../api/app/Services/Rag/SourceReferences.php). |
-| `nam_mau`, `thi_truong` | Năm dạng số nguyên và mã thị trường hai chữ in hoa. Nếu cả bảng cỡ và sản phẩm có tài liệu, hai trường phải trùng. |
+| `url` | HTTPS có đường dẫn trang tài liệu, đúng tên miền của hãng (Lezyne dùng riêng `ride.lezyne.com`), không chứa tài khoản, tham số hay fragment. Xem [danh sách được phép](../../api/app/Services/Rag/SourceReferences.php). |
+| `nam_mau`, `thi_truong` | Giant, Specialized và Cannondale cần năm dạng số nguyên. Hồ sơ Trek và phụ kiện dùng mã, bỏ khóa năm khi hãng chưa công bố. Thị trường có hai chữ in hoa. Riêng Cannondale dùng thêm `INT` cho trang quốc tế. Bảng cỡ phải khớp phiên bản sản phẩm. |
+| `ma_hang` | Trek dùng mã cuối đường dẫn, Cannondale dùng mã xe, CamelBak và Giro dùng mã trang, Lezyne dùng phần tên sau `/products/`. Không suy ra màu, mã hàng nội bộ hay năm từ chuỗi này. |
+| `url_bo_sung` | Cannondale dùng liên kết dữ liệu cấp cho bộ chọn cỡ. Bảng Specialized ghi đường dẫn ảnh hoặc dữ liệu Metric tương ứng. `url` chính vẫn phải khớp giữa bảng và trang xe. |
+| `goi_y_bien_soan` | Hai trường `Cách chọn` và `Cách dùng` cho phụ kiện. Nội dung do nhóm viết, được kiểm dấu và lưu riêng trong metadata, không gộp vào thông số hãng. |
 | `ngay_xac_minh` | Ngày đã kiểm bằng mắt, dạng `YYYY-MM-DD` theo UTC, không ở tương lai. |
-| `thong_so_hang` | Chỉ thêm vào mã `sp-`. Nếu có, bắt buộc ghi khung và cỡ bánh đúng mọi biến thể đang bán. Tên trường phải thuộc danh sách của `SourceReferences`. Với loại hồ sơ này, bảng cỡ dùng cùng URL, đời và thị trường với sản phẩm. |
+| `thong_so_hang` | Chỉ thêm vào mã `sp-`. Xe bắt buộc có khung và cỡ bánh khớp biến thể đang bán. Phụ kiện có nhóm trường theo loại bình, mũ, đèn hoặc bơm. Dùng đúng đơn vị oz, lm, mAh, psi cho từng trường. Tên trường phải thuộc danh sách của `SourceReferences`. Với loại hồ sơ này, bảng cỡ dùng cùng URL, đời và thị trường với sản phẩm. |
 | `dau_tu_lieu` | Dấu của từng mã, gồm cả nội dung và phiên bản tham khảo khi có thông số hãng. Dấu bảng cỡ phụ thuộc vào dấu sản phẩm. |
-| `het_hieu_luc` | Tùy chọn. Dùng UTC `YYYY-MM-DD HH:MM:SS`. Bảng cỡ lấy hạn sớm nhất của bảng, hồ sơ bảng và sản phẩm. |
+| `het_hieu_luc` | Bắt buộc khi có `ma_hang`, tùy chọn với các hồ sơ còn lại. Dùng UTC `YYYY-MM-DD HH:MM:SS`. Bảng cỡ lấy hạn sớm nhất của bảng, hồ sơ bảng và sản phẩm. |
 
 Khi thêm hoặc đổi `thong_so_hang`, biên tập trên bản thử riêng. Để chuỗi rỗng ở `dau_tu_lieu` của hồ sơ đang kiểm, chạy lại lệnh ở bước 2. Lúc này lệnh báo sai dấu là đúng. Kiểm từng giá trị trên trang gốc rồi điền dấu trả về cho đúng mã. Kiểm lại cả mã sản phẩm và mã cỡ trước khi nhập. Nếu dữ liệu không hợp lệ và báo cáo không trả dấu, sửa nguồn trước. Không tự động sao chép dấu cho tất cả hồ sơ.
 

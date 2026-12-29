@@ -86,7 +86,7 @@ final class KnowledgeProductQuestionTest extends TestCase
                 $models[$code] = [$importer->stage($code), $ref['thong_so_hang']['Khung']];
             }
         }
-        $this->assertCount(17, $models);
+        $this->assertCount(24, $models);
         foreach ($models as $code => [$model, $material]) {
             $question = $model->metadata['ten_san_pham'].' dùng khung gì?';
             foreach ($models as $selected => [$candidate]) {
@@ -121,7 +121,7 @@ final class KnowledgeProductQuestionTest extends TestCase
                 }
             }
         }
-        $this->assertSame(72, $count);
+        $this->assertSame(142, $count);
     }
 
     public function test_nearby_models_do_not_share_frame_facts(): void

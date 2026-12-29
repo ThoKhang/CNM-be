@@ -178,5 +178,100 @@
       {"khung": "M", "tu": 169, "den": 181},
       {"khung": "M/L", "tu": 174, "den": 186}
     ]
+  },
+  {
+    "ma_nguon": "co-specialized-allez-sport",
+    "khoang": [
+      {"khung": "49", "tu": 155, "den": 163},
+      {"khung": "52", "tu": 163, "den": 170},
+      {"khung": "54", "tu": 170, "den": 175}
+    ]
+  },
+  {
+    "ma_nguon": "co-specialized-tarmac-sl8-comp",
+    "khoang": [
+      {"khung": "49", "tu": 155, "den": 163},
+      {"khung": "52", "tu": 163, "den": 170},
+      {"khung": "54", "tu": 170, "den": 175}
+    ]
+  },
+  {
+    "ma_nguon": "co-specialized-rockhopper-sport-29",
+    "khoang": [
+      {"khung": "M", "tu": 163, "den": 178},
+      {"khung": "L", "tu": 175, "den": 185},
+      {"khung": "XL", "tu": 183, "den": 195}
+    ]
+  },
+  {
+    "ma_nguon": "co-specialized-sirrus-2-0",
+    "khoang": [
+      {"khung": "S", "tu": 155, "den": 165},
+      {"khung": "M", "tu": 165, "den": 175},
+      {"khung": "L", "tu": 175, "den": 183}
+    ]
+  },
+  {
+    "ma_nguon": "co-specialized-diverge-e5",
+    "khoang": [
+      {"khung": "49", "tu": 152, "den": 163},
+      {"khung": "52", "tu": 163, "den": 170},
+      {"khung": "54", "tu": 170, "den": 178}
+    ]
+  },
+  {
+    "ma_nguon": "co-trek-domane-al-2-gen-4",
+    "khoang": [
+      {"khung": "52", "tu": 163, "den": 168},
+      {"khung": "54", "tu": 168, "den": 174}
+    ]
+  },
+  {
+    "ma_nguon": "co-trek-marlin-5-gen-3",
+    "khoang": [
+      {"khung": "M", "tu": 165, "den": 177},
+      {"khung": "M/L", "tu": 173, "den": 180},
+      {"khung": "L", "tu": 177, "den": 188}
+    ]
+  },
+  {
+    "ma_nguon": "co-trek-fx-2-gen-4",
+    "khoang": [
+      {"khung": "S", "tu": 155, "den": 165},
+      {"khung": "M", "tu": 165, "den": 175},
+      {"khung": "L", "tu": 175, "den": 186}
+    ]
+  },
+  {
+    "ma_nguon": "co-trek-checkpoint-alr-5-gen-3",
+    "khoang": [
+      {"khung": "S", "tu": 158, "den": 164},
+      {"khung": "M", "tu": 164, "den": 177},
+      {"khung": "ML", "tu": 177, "den": 188}
+    ]
+  },
+  {
+    "ma_nguon": "co-cannondale-trail-5",
+    "khoang": [
+      {"khung": "M", "tu": 162, "den": 172},
+      {"khung": "L", "tu": 170, "den": 182},
+      {"khung": "XL", "tu": 182, "den": 190}
+    ]
+  },
+  {
+    "ma_nguon": "co-cannondale-quick-3",
+    "khoang": [
+      {"khung": "S", "tu": 157, "den": 170},
+      {"khung": "M", "tu": 165, "den": 177},
+      {"khung": "L", "tu": 175, "den": 187}
+    ]
+  },
+  {
+    "ma_nguon": "co-cannondale-topstone-4",
+    "khoang": [
+      {"khung": "S", "tu": 162, "den": 175},
+      {"khung": "M", "tu": 170, "den": 185},
+      {"khung": "L", "tu": 180, "den": 193}
+    ]
   }
 ]
