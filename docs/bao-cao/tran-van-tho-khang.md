@@ -8,13 +8,13 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **29/12 · BE #39 đã merge.** Có 67 mã nháp, 12 bảng cỡ và 0 nguồn công khai. Cần chặn truy hồi sai mẫu, năm, thị trường và kiểm đúng cỡ trước khi duyệt. |
+| Trạng thái | **29/12 · Đã sửa truy hồi 2.1B cục bộ sau #39.** Đạt 140 câu phát triển ở chế độ xem trước. Còn 67 mã nháp, 12 bảng cỡ, 0 nguồn công khai. Chờ đối chiếu SKU và duyệt nội dung. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-khotrithuc` |
 | Commit và tiêu đề PR mẫu | `featurebe/thokhang-khotrithuc: Thêm kho tri thức, duyệt nguồn và tìm kiếm cục bộ` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
-| Phối hợp trong buổi tới | Khang sửa truy hồi và kiểm lại Docker. Đức Huy đối chiếu đời xe, Huỳnh hỗ trợ lọc SKU, Châu kiểm FAQ và giữ bộ B04 với Đức Huy, Minh Huy phối hợp chạy hàng đợi. |
+| Phối hợp trong buổi tới | Khang kiểm nguồn với nhóm và tích hợp truy vấn SKU. Đức Huy đối chiếu đời xe, Huỳnh hỗ trợ lọc SKU, Châu kiểm FAQ và giữ bộ B04 với Đức Huy, Minh Huy phối hợp chạy hàng đợi. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
@@ -27,48 +27,46 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 <a id="sau-merge-2912"></a>
 
-**Ưu tiên đầu tiên là chặn chọn nhầm tài liệu.** Sau đó chuẩn hóa chiều cao, bổ sung kiểm thử, đối chiếu SKU và duyệt từng phiên bản đủ căn cứ. Các bước này chạy cục bộ, chưa cần khóa Gemini. [BE #39](https://github.com/ThoKhang/CNM-be/pull/39) đã vào `668fa96`. Đối chiếu FE `9e91b50`, chưa có PR FE chat trong đợt này.
+**Đã kiểm lại trên nền `develop` tại `159ab47` cùng thay đổi cục bộ.** Các lỗi truy hồi đã tái hiện sau [BE #39](https://github.com/ThoKhang/CNM-be/pull/39) đều có ca hồi quy. [Báo cáo 2.1B](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) ghi số liệu tách biệt cho kho nháp, chế độ công khai và MySQL duyệt thử. 663/663 ca BE đạt với 8.181 lần xác nhận. Pint đạt 276 tệp. Không thay FE trong đợt này.
 
-| Mã việc | Kết quả ở develop | Phần còn thiếu |
+**Việc cần làm tiếp** · Ưu tiên cùng Đức Huy đối chiếu SKU với đúng phiên bản bán tại cửa hàng và cùng Châu kiểm FAQ. Duyệt riêng từng bản đủ căn cứ, đo lại kho công khai và kiểm thu hồi. Sau đó ghép bộ lọc SKU, ngân sách, màu và tồn với Huỳnh. Giữ riêng B04.
+
+| Mã việc | Kết quả cục bộ sau sửa | Phần còn thiếu |
 | --- | --- | --- |
-| BE-TK-1 · Nền tảng | API, MySQL và scheduler hoạt động. Có lịch đồng bộ danh mục mỗi 5 phút. | Image phát triển cũ thiếu GD. Chưa có worker thường trực trong Compose. |
+| BE-TK-1 · Nền tảng | API, MySQL và scheduler hoạt động. Có lịch đồng bộ danh mục mỗi 5 phút. | Đã thấy GD trên API hiện chạy. Chưa có worker thường trực trong Compose. |
 | BE-TK-2 · Phiên, kho | Đã có năm [API phiên và tin](../chat/CHAT_API_DOCUMENTATION.md). Cùng UUID và nội dung trả 201 rồi 200, chỉ lưu một tin. Kho tăng từ 55 lên 67 mã nháp, nạp thử lại 0 bản mới, 0 lỗi. | 19 sản phẩm chờ xác minh, 12 xe thiếu bảng cỡ, 0 nguồn đã duyệt. |
-| BE-TK-3, 6 · Truy hồi | Đã có tìm kiếm cục bộ, lọc theo mẫu, kiểm dấu và hạn, tra khoảng chiều cao. | Sai mẫu, đời hoặc thị trường ở một số câu. Chưa ghép đủ bộ lọc SKU, tra đơn chính chủ, ngữ cảnh nhiều lượt và sinh câu có nguồn. |
+| BE-TK-3, 6 · Truy hồi | Đã kiểm mẫu, năm, thị trường, thuộc tính và cỡ tại cả hai đường truy hồi. | Chưa ghép đủ bộ lọc SKU, tra đơn chính chủ, ngữ cảnh nhiều lượt và sinh câu có nguồn. |
 | BE-TK-4 · K12, A13 | [ChatMessageService](../../api/app/Services/Chat/ChatMessageService.php#L21) lưu được tin khách và chống gửi lặp. | Chưa có luồng trả lời hoặc chuyển nhân viên. FE chỉ nên báo đã lưu sau khi nhận `da_luu`. |
-| BE-TK-5 · Đánh giá | Bộ phát triển tăng 20 lên 50 câu. Xem trước đúng nguồn đầu và Hit@4 ở 43/43 câu, 7/7 câu cần rỗng. Một lượt p95 truy hồi 40,75 ms. | Tìm công khai 0/43 do chưa duyệt. `rag:audit --strict` trả 1. Chưa có kiểm định độc lập B04 hoặc độ trễ hội thoại. |
+| BE-TK-5 · Đánh giá | Bộ phát triển tăng từ 50 lên 140 câu. Xem trước đúng nguồn đầu và Hit@4 ở 88/88 câu, 52/52 câu cần rỗng. Một lượt p95 truy hồi 37,38 ms. | Tìm công khai 0/88 do chưa duyệt. `rag:audit --strict` trả 1. Chưa có kiểm định độc lập B04 hoặc độ trễ hội thoại. |
 
 [Đối chiếu dữ liệu hãng](../chat/RAG_MANUFACTURER_REVIEW.md) gồm 24 xe và 12 phụ kiện. Có 17 cấu hình theo năm và thị trường, trong đó 12 xe có bảng với 36 khoảng. 7 xe và 12 phụ kiện chờ xác minh. Nhóm 12 xe thiếu bảng gồm 7 xe này và 5 xe đã có cấu hình. Năm mẫu 3D chỉ minh họa, nằm ngoài 36 sản phẩm trên.
 
 ### 1. BE-TK-3 · Chặn kết quả trái với câu hỏi
 
-Các ca dưới đây đã tái hiện sau merge. Sai năm và thị trường còn tái hiện khi duyệt thử hai nguồn Escape 3 trong giao dịch ở MySQL riêng. Đã rollback và xác nhận DB thử còn 0 nguồn công khai. Vấn đề nằm ở khâu lấy tài liệu, chưa có câu trả lời Gemini gửi cho khách.
+Trước khi sửa, đã tái hiện các ca dưới đây sau merge, kể cả sai năm và thị trường khi duyệt thử hai nguồn Escape 3 trong giao dịch MySQL riêng. Đã rollback và xác nhận DB thử còn 0 nguồn công khai. Vấn đề nằm ở khâu lấy tài liệu, chưa có câu trả lời Gemini gửi cho khách.
 
-| Mẫu đang chọn và câu hỏi | Kết quả hiện tại | Điều kiện đạt sau sửa |
+| Mẫu đang chọn và câu hỏi | Trước khi sửa | Điều kiện đã kiểm ở tầng truy hồi |
 | --- | --- | --- |
-| Escape 3 · “Giant Escape 3 đời 2025 dùng phanh gì?” | Trả bản US 2024. Đoạn cũng thiếu thông số phanh. | Không dùng bản 2024 trả lời đời 2025. Với đúng đời nhưng thiếu phanh, nêu thiếu dữ liệu. |
-| Escape 3 · “Giant Escape 3 bản VN 2024” | Trả tài liệu US 2024. | Từ chối thay thị trường, hỏi lại phiên bản thực tế. |
-| Revolt 2 · “Giant Revolt Advanced 2 dùng khung gì?” | Lấy khung nhôm của Revolt 2. Chọn đúng Advanced 2 thì lấy cấu hình carbon. | Nếu tên trong câu khác mẫu đã chọn, yêu cầu xác nhận. Thử cả chiều ngược lại. |
+| Escape 3 · “Giant Escape 3 đời 2025 dùng phanh gì?” | Trả bản US 2024. Đoạn cũng thiếu thông số phanh. | Không dùng bản 2024 trả lời đời 2025. Với đúng đời nhưng thiếu phanh, trả rỗng. |
+| Escape 3 · “Giant Escape 3 bản VN 2024” | Trả tài liệu US 2024. | Trả rỗng để lớp hội thoại có thể hỏi lại phiên bản. |
+| Revolt 2 · “Giant Revolt Advanced 2 dùng khung gì?” | Lấy khung nhôm của Revolt 2. Chọn đúng Advanced 2 thì lấy cấu hình carbon. | Nếu tên khác mẫu đã chọn, trả rỗng ở cả hai chiều. |
 | Escape 3 · hỏi cỡ đời 2025 khi không ghi chiều cao | Có thể trả bảng US 2024. Thêm 1m70 thì từ chối đúng. | Kiểm phiên bản nhất quán khi có và khi thiếu số đo. |
 
-**Cách sửa đề xuất**
+**Đã sửa và kiểm hồi quy**
 
-1. Viết ca hồi quy trước trong [KnowledgeManufacturerTest](../../api/tests/Feature/KnowledgeManufacturerTest.php). Chạy với `san_pham`, `bang_co` và bỏ `--type` theo từng câu. Thử cả xem trước lẫn bản đã duyệt trên DB riêng. Giữ ca đúng đời, đúng thị trường làm đối chứng.
-2. [KnowledgeSearch::rank](../../api/app/Services/Rag/KnowledgeSearch.php#L39) chỉ chuyển câu có số đo vào `byHeight`. [Nhánh so từ](../../api/app/Services/Rag/KnowledgeSearch.php#L64) có thể đạt ngưỡng dù sai năm. Tách kiểm tra định danh khỏi danh sách từ chỉ dùng cho câu hỏi cỡ. Áp dụng cùng quy tắc cho mọi ứng viên sản phẩm và bảng cỡ trước khi trả trích dẫn.
-3. Chuẩn hóa tên theo danh mục và ưu tiên tên đầy đủ, phân biệt `Revolt 2` với `Revolt Advanced 2`. So tên hoặc slug, `tai_lieu.nam_mau` và `tai_lieu.thi_truong` với thông tin khách nêu rõ. Không coi giá, số hiệu xe hay chiều cao là năm. Khi mâu thuẫn hoặc thiếu căn cứ, trả rỗng cho lớp truy hồi và để lớp hội thoại hỏi lại. Không tự chuyển sang xe khác.
-4. Trước khi dùng dữ kiện, kiểm thuộc tính được hỏi có trong `metadata.tai_lieu.thong_so_hang` hoặc nguồn phù hợp đã duyệt. Kiểm lại mã, phiên bản và đoạn qua [KnowledgeReader](../../api/app/Services/Rag/KnowledgeReader.php#L26) trước khi trích. Giữ giới hạn công khai và kiểm thu hồi, hết hạn.
+1. [ProductQuestion](../../api/app/Services/Rag/ProductQuestion.php) đối chiếu mẫu, năm và thị trường. [KnowledgeSearch](../../api/app/Services/Rag/KnowledgeSearch.php) kiểm cả đường truy vấn có cấu trúc và kết quả từ khóa. Hỏi thông số thì cần đủ trường và giá trị trong đoạn khớp nguồn hiện hành.
+2. [KnowledgeReader](../../api/app/Services/Rag/KnowledgeReader.php) kiểm hạn, phiên bản, dữ liệu danh mục, quyền đọc và dấu nguồn trước khi trích. [Các ca hồi quy](../../api/tests/Feature/KnowledgeProductQuestionTest.php) đối chiếu 289 cặp tên và sản phẩm gồm 17 cặp đúng, 272 cặp khác mẫu.
+3. Khi triển khai lớp hội thoại, nếu truy hồi rỗng thì hỏi lại đúng phiên bản hoặc nêu phần thiếu. Không tự gán mẫu khác, giá, tồn hay cấu hình hãng cho SKU.
 
 ### 2. BE-TK-3, 6 · Nhận chiều cao và cỡ hỏi trực tiếp
 
-- [Bộ nhận chiều cao](../../api/app/Services/Rag/KnowledgeSearch.php#L123) đang yêu cầu đủ hai chữ số sau mét. Tách phép đọc đơn vị thành hàm có kiểm thử. Đưa `1m7`, `1,7 m`, `1.7 m`, `1m70` và `170 cm` về 170 cm. Với phần lẻ một chữ số, nhân phần lẻ theo đơn vị mét. Giữ `1m07` là 107 cm. Từ chối số âm, nhiều chiều cao mâu thuẫn hoặc số đo chiều dài khung.
-- Câu “Cao 170 cm đi size M có vừa không?” hiện rỗng vì [danh sách từ còn lại](../../api/app/Services/Rag/KnowledgeSearch.php#L157) không nhận nhãn M. Nhận nhãn khung trong ngữ cảnh hỏi cỡ, đối chiếu với khung của chính mẫu. Phân biệt M với đơn vị mét. Tách cân nặng thành tiêu chí riêng nếu có và chỉ kết luận trong phạm vi dữ liệu.
-- Kiểm `khoang_phu_hop` theo cả hai đầu khoảng. Escape 3 bản US 2024 ở 170 cm có S và M, ở 170,5 cm chỉ có M, 195 cm có bảng nhưng danh sách khung rỗng. Contend 3 US 2025 ở 182 cm thiếu khung tương ứng trong danh mục. Không ép sang L. Phân biệt không tìm được tài liệu với có tài liệu nhưng không có khung phù hợp.
+- [RiderSize](../../api/app/Services/Rag/RiderSize.php) đọc `1m7`, `1,7 m`, `1.7 m`, `1m70` và `170 cm` thành 170 cm. Giữ `1m07` là 107 cm. Từ chối số âm, nhiều chiều cao và số đo khung xe. Cân nặng kèm kg không quyết định cỡ.
+- Với Escape 3, cao 170 cm hỏi size M trả cả S và M, ghi M trong khoảng. 170,5 cm chỉ còn M. 195 cm có bảng nhưng ngoài mọi khoảng. Với Contend 3 ở 182 cm không ép sang L. Đã thử 72 đầu mút trên 12 bảng cỡ. [Cách đọc các trường trả về](../chat/RAG_KNOWLEDGE_BASE.md).
 
 ### 3. BE-TK-5 · Đánh giá và kiểm lại
 
-[EvaluateKnowledge](../../api/app/Console/Commands/EvaluateKnowledge.php#L49) đo đúng mã và phiên bản hoặc dấu tài liệu. [Bộ câu hỏi](../../api/resources/rag/development.json) có thể chỉ định sẵn mẫu và loại. Vì thế 43/43 đúng nguồn vẫn có thể bỏ sót sai cỡ hoặc thiếu thuộc tính.
-
-1. Bổ sung các câu âm ở mục 1, câu viết tắt và ca biên ở mục 2. Đầu tiên kiểm tập khung và trường thông số trong PHPUnit. Nếu mở rộng JSON, cập nhật đồng thời [KnowledgeEvaluationSet](../../api/app/Services/Rag/KnowledgeEvaluationSet.php) để kiểm khóa, kiểu và phạm vi, lệnh đánh giá và ca kiểm sai cấu trúc. Phân biệt mong đợi không có nguồn với có bảng và tập khung rỗng.
-2. Đo riêng đúng nguồn đầu, Hit@4, từ chối đúng, đúng cỡ và đúng thuộc tính. Dùng cả câu chưa chỉ định sẵn mẫu khi đã có bước phân tích ý định. Báo số ca và mẫu số. Giữ riêng 20 câu B04 của Đức Huy và Châu đến khi khóa cấu hình. Không chỉnh đáp án cho khớp kết quả.
+1. [EvaluateKnowledge](../../api/app/Console/Commands/EvaluateKnowledge.php) kiểm cả nội dung hạng 1 trong [bộ phát triển](../../api/resources/rag/development.json). Đạt 38/38 câu thông số, 37/37 tập cỡ, 9/9 kết luận về cỡ được hỏi. Các chỉ số này là tập con của 88 câu cần nguồn. Đã thử chủ động đưa đáp án sai và kiểm lệnh báo lỗi.
+2. Duyệt thử 43 mã trên MySQL riêng trong giao dịch, đạt cùng kết quả trên đường công khai. Đã rollback và xác nhận DB thử còn 0 mã công khai. Giữ riêng 20 câu B04 do Đức Huy và Châu quản lý đến khi khóa cấu hình. Sau khi ghép lớp phân tích ý định, cần thử cả câu chưa xác định sản phẩm.
 3. Từ `CNM-be`, sau khi API chạy, dùng các lệnh sau để tái hiện. `--preview` chỉ dùng kiểm nội bộ. Hai lệnh kiểm công khai và nghiêm ngặt chưa đạt khi kho chưa được duyệt.
 
 ```powershell
@@ -81,7 +79,7 @@ docker compose exec api php artisan rag:evaluate
 docker compose exec api php artisan rag:audit --strict
 ```
 
-Chạy kiểm thử có ghi dữ liệu trên MySQL riêng. Mốc sau ghép gồm 50/50 ca của năm lớp Knowledge, toàn BE 653/653 với 7.460 lần xác nhận và Pint 273 tệp. Đây là kết quả sau cả #38 và #39. [Mốc 649 ca](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) thuộc nhánh trước khi ghép.
+Chạy kiểm thử có ghi dữ liệu trên MySQL riêng. Lượt mới nhất đạt 663/663 ca, 8.181 lần xác nhận và Pint 276 tệp. Mốc sau ghép trước khi sửa gồm 50/50 ca của năm lớp Knowledge, toàn BE 653/653 với 7.460 lần xác nhận và Pint 273 tệp. Đây là kết quả sau cả #38 và #39. [Mốc 649 ca](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) thuộc nhánh trước khi ghép.
 
 ```powershell
 docker compose -p khang-rag-test -f compose.cart-test.yaml run --rm -T api php artisan test --filter=Knowledge
@@ -92,7 +90,7 @@ docker compose -p khang-rag-test -f compose.cart-test.yaml down
 
 ### 4. BE-TK-1 · Môi trường và việc còn lại
 
-**Sửa môi trường phát triển cùng nhóm.** Trên image cũ, PNG thật 12 × 12 trả 200 khi tải avatar nhưng 500 khi tải ảnh sản phẩm vì thiếu `imagecreatefromstring()` ở [dòng 73](../../api/app/Http/Requests/Admin/ProductImageStoreRequest.php#L73). [Dockerfile](../../Dockerfile#L8) đã cài GD. Từ `CNM-be`, khi có thể khởi động lại dịch vụ, dựng lại theo [README](../../README.md#L25). Giữ volume MySQL.
+**Máy hiện tại đã có GD.** Hướng dẫn sau dành cho máy còn thiếu GD. Trên image cũ, PNG thật 12 × 12 trả 200 khi tải avatar nhưng 500 khi tải ảnh sản phẩm vì thiếu `imagecreatefromstring()` ở [dòng 73](../../api/app/Http/Requests/Admin/ProductImageStoreRequest.php#L73). [Dockerfile](../../Dockerfile#L8) đã cài GD. Từ `CNM-be`, khi có thể khởi động lại dịch vụ, dựng lại theo [README](../../README.md#L25). Giữ volume MySQL.
 
 ```powershell
 docker compose -f compose.yaml -f compose.dev.yaml up -d --build
@@ -280,9 +278,9 @@ Ngày cạnh từng mã là mốc kế hoạch gốc. Đọc [cập nhật 29/12
 
 - [ ] **BE-TK-1 · 19–22/12** — **Docker và DB thử chạy, còn worker thường trực.** Ghi trạng thái B01 và kế hoạch giờ. Dựng MySQL riêng theo [hướng dẫn](../10-cai-dat-mysql.md), cùng MH kiểm tra 23 bảng nền và các migration, kiểm FULLTEXT và truy vấn cosine trên JSON. Thử một lượt tạo vector và sinh bằng dữ liệu giả, kiểm hạn mức và cờ tắt.
 - [ ] **BE-TK-2 · 23–26/12** — **Đã ghép #39, 67 mã nháp và chưa công khai.** Bổ sung 19 hồ sơ và 12 bảng cỡ còn thiếu theo [đối chiếu](../chat/RAG_MANUFACTURER_REVIEW.md), kiểm đúng SKU và duyệt từng bản đủ căn cứ.
-- [ ] **BE-TK-3 · 27–30/12** — **Cần chặn tài liệu sai mẫu, năm, thị trường.** [Sửa và kiểm hồi quy](#sau-merge-2912) trước khi sinh phản hồi. Tiếp tục tra đơn riêng, lọc SQL cùng SKU, tìm từ khóa và ngữ nghĩa, kiểm lại nguồn và giá.
+- [ ] **BE-TK-3 · 27–30/12** — **Đã kiểm hồi quy sai mẫu, năm, thị trường và cỡ.** [Xem kết quả](#sau-merge-2912). Tiếp tục tra đơn riêng, lọc SQL cùng SKU, tìm từ khóa và ngữ nghĩa, kiểm lại nguồn và giá.
 - [ ] **BE-TK-4 · 31/12–02/01** — **Chống lặp tin khách đã qua, còn phản hồi và tiếp quản.** Khóa lượt trùng, giới hạn tốc độ, xử lý khi nhà cung cấp lỗi. Quản trị phiên và tiếp quản có phân quyền. Hoàn K12 và A13.
-- [ ] **BE-TK-5 · 25/12–07/01** — **Đã có 50 câu phát triển, chưa nghiệm thu B04.** Giữ riêng 20 câu độc lập do Đức Huy và Châu quản lý. Khóa cấu hình, đo và gửi kết quả 04/01. Kiểm cặp commit, PDF, cách dựng, nguồn gốc và trạng thái nộp B05–06 cùng Châu.
+- [ ] **BE-TK-5 · 25/12–07/01** — **Đã có 140 câu phát triển, chưa nghiệm thu B04.** Giữ riêng 20 câu độc lập do Đức Huy và Châu quản lý. Khóa cấu hình, đo và gửi kết quả 04/01. Kiểm cặp commit, PDF, cách dựng, nguồn gốc và trạng thái nộp B05–06 cùng Châu.
 - [ ] **BE-TK-6 · 25/12–04/01** — **Xem trước tìm được nguồn, công khai chưa đạt.** Tách tra cứu cục bộ và RAG, giữ bộ lọc nhiều lượt, gọi `ProductCatalog::candidateVariants` của Huỳnh, kết hợp tìm kiếm, xác minh nguồn và SKU, đặt giới hạn từng bước. Khóa dữ liệu đo trước điều chỉnh, ghi phiên bản, chi phí và tỷ lệ rút gọn. Làm theo tài liệu 06.
 
 ## Trách nhiệm đối chiếu với Word
@@ -298,7 +296,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Văn Thọ K
 
 ## Tình huống phải tự kiểm
 
-- [ ] **BE-TK-3, 5 · Hồi quy sau #39** — Thử ngược hai mẫu Revolt, sai năm và thị trường Escape 3 ở cả hai nhánh truy hồi. Kiểm 1m7, 1m70, 170,5 cm, nhãn M, cỡ giao nhau, không có khung và nguồn hết hạn. Ghi riêng kết quả nháp, công khai và khung trả về.
+- [x] **BE-TK-3, 5 · Hồi quy sau #39** — Thử ngược hai mẫu Revolt, sai năm và thị trường Escape 3 ở cả hai nhánh truy hồi. Kiểm 1m7, 1m70, 170,5 cm, nhãn M, cỡ giao nhau, không có khung và nguồn hết hạn. Ghi riêng kết quả nháp, công khai và khung trả về.
 
 - [ ] **BE-TK-T1** — Thu hồi nguồn hoặc đổi giá lúc trả lời, không trích bản cũ hay đề xuất xe vượt trần.
 - [ ] **BE-TK-T2** — Khách A không xem được đơn B, kiểm số cuộc gọi đến model bằng 0 cho luồng đơn riêng.
@@ -314,7 +312,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Văn Thọ K
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Đọc báo cáo ngày 29/12.** Dòng “Kiểm tra chung” là kết quả đầu ngày. Đọc tiếp các dòng “Sau merge” tại FE `9e91b50` và BE `668fa96` cùng [hướng dẫn hiện tại](#hien-tai).
+**Đọc báo cáo ngày 29/12.** Dòng “Kiểm tra chung” là kết quả đầu ngày. Dòng “Sau merge” mô tả lỗi tại BE `668fa96`. Đọc dòng “Củng cố 2.1B” và [hướng dẫn hiện tại](#hien-tai) để biết phần đã sửa.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -335,6 +333,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 29/12/2026 · **Kiểm tra chung** | BE-TK-1 đến BE-TK-6 · rà soát | [ChatMessageService.php](../../api/app/Services/Chat/ChatMessageService.php) · Đã lưu được tin khách và lập chỉ mục nháp. Chưa có nguồn công khai, câu trả lời thật, tiếp quản và worker thường trực. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Bổ sung worker, duyệt dữ liệu, nối phản hồi và chuẩn bị kiểm định B04. 31/12 · tích hợp, 04/01 · B04 |
 | 29/12/2026 · 2.1B.1 và 2.1B.2 | BE-TK-2, 3, 5 · K12 | Đối chiếu 24 xe, 12 phụ kiện. Gắn thông số theo phiên bản, tra cỡ theo cm và chặn câu hỏi nhắc sai mẫu. | `featurebe/thokhang-khotrithuc`, nền `2c60603` kèm thay đổi cục bộ | Không đổi FE | [Kiểm thử](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) · 649/649 ca, 7.405 lần xác nhận. Pint đạt 269 tệp. | Đối chiếu phiên bản với SKU thực, bổ sung 19 hồ sơ và 12 bảng cỡ còn thiếu, duyệt từng nguồn trước B04. |
 | 29/12/2026 · **Sau merge** | BE-TK-1, 2, 3, 5, 6 · K12 | Đã ghép cấu hình hãng, bảng cỡ và mở rộng đánh giá. Rà soát truy vấn ngoài tập phát triển và image cũ. | [#39](https://github.com/ThoKhang/CNM-be/pull/39) · `668fa96` | FE `9e91b50`, chat vẫn mẫu | 653/653 ca, Pint 273 tệp trên image có GD, 67 mã nháp. | [Chặn sai bản và sửa nhận chiều cao](#sau-merge-2912), kiểm lại GD và chuẩn bị B04. |
+| 29/12/2026 · **Củng cố 2.1B** | BE-TK-3, 5, 6 · K12 | Sửa đối chiếu mẫu, phiên bản, thông số và chiều cao. Thêm 90 câu phát triển, kiểm kết quả hạng 1 và ca từ chối. | Nền `159ab47`, thay đổi cục bộ | Không đổi FE | [Kết quả](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) · 663/663 ca, 8.181 lần xác nhận, Pint 276 tệp. | Đối chiếu SKU, duyệt từng nguồn đủ căn cứ, tích hợp truy vấn sản phẩm và giữ riêng B04. |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -366,6 +365,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-TK-3 · Sau merge 29/12 | Hỏi sai năm, sai thị trường, đổi tên hai mẫu Revolt. Duyệt thử Escape 3 trong giao dịch riêng. | Không trích sai cấu hình | Có thể lấy nhầm US 2024 hoặc mẫu đang chọn. Đã rollback DB thử. | **Lỗi truy hồi** | [Nhánh từ khóa](../../api/app/Services/Rag/KnowledgeSearch.php#L64) |
 | BE-TK-3, 6 · Sau merge 29/12 | Câu chiều cao Escape 3 ngoài bộ phát triển | Nhận dạng cách viết phổ biến và cỡ khách đang hỏi | 170 cm có S, M. 170,5 cm có M. 1m7, 1,7 m và câu hỏi đích danh size M trả rỗng. | **Thiếu trường hợp** | [Đọc chiều cao](../../api/app/Services/Rag/KnowledgeSearch.php#L120) |
 | BE-TK-1 · Sau merge 29/12 | Cùng PNG trên hai image và DB thử | Avatar 200, ảnh sản phẩm 201 | Image phát triển cũ 200 và 500. Image có GD 200 và 201. | Cần dựng lại máy phát triển | [Dockerfile](../../Dockerfile#L8) |
+| BE-TK-3, 6 · Củng cố 2.1B · 29/12 | Chạy KnowledgeProductQuestionTest cùng toàn bộ BE trên MySQL riêng | Từ chối sai xe, năm và thị trường, đủ thuộc tính, đúng cỡ | Đạt 289 cặp tên và mẫu, 72 lượt kiểm biên. Đã chạy lại các lỗi ghi ở mốc sau merge. | Đạt trong phạm vi đã thử | [Kiểm thử](../../api/tests/Feature/KnowledgeProductQuestionTest.php) |
+| BE-TK-5 · Củng cố 2.1B · 29/12 | Đo 140 câu, so nháp và nguồn duyệt thử | Kiểm dữ kiện cả khi đã lấy đúng nguồn | 88/88 nguồn hạng 1, 52/52 rỗng, 38/38 thông số, 37/37 tập cỡ, 9/9 cỡ hỏi. Đã rollback dữ liệu duyệt thử. | Đạt thử nghiệm. Kho thật chưa duyệt, còn 0/88 khi bỏ `--preview`. | [Báo cáo](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) |
 
 ### Chốt bàn giao
 

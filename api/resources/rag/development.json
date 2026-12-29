@@ -83,7 +83,10 @@
     "slug": "giant-escape-3",
     "type": "san_pham",
     "code": "sp-giant-escape-3",
-    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce"
+    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+    "thong_so": {
+      "Thiết kế": "Tay lái thẳng"
+    }
   },
   {
     "id": "DEV-15",
@@ -91,7 +94,11 @@
     "slug": "giant-contend-3",
     "type": "san_pham",
     "code": "sp-giant-contend-3",
-    "dau_tu_lieu": "9cfc17d8fbfafae6895664cbaed447ca8ca4f6fbcb94e274cbe711a069cfeab1"
+    "dau_tu_lieu": "9cfc17d8fbfafae6895664cbaed447ca8ca4f6fbcb94e274cbe711a069cfeab1",
+    "thong_so": {
+      "Thiết kế": "Ghi đông cong",
+      "Chất liệu": "Nhôm"
+    }
   },
   {
     "id": "DEV-16",
@@ -99,7 +106,10 @@
     "slug": "camelbak-podium-24oz",
     "type": "san_pham",
     "code": "sp-camelbak-podium-24oz",
-    "version": 1
+    "version": 1,
+    "thong_so": {
+      "Dung tích": "24 oz"
+    }
   },
   {
     "id": "DEV-17",
@@ -119,7 +129,10 @@
     "slug": "giant-escape-3",
     "type": "bang_co",
     "code": "co-giant-escape-3",
-    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6"
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S"
+    ]
   },
   {
     "id": "DEV-20",
@@ -133,7 +146,10 @@
     "slug": "giant-defy-advanced-2",
     "type": "san_pham",
     "code": "sp-giant-defy-advanced-2",
-    "dau_tu_lieu": "e44e3dc1e4284d906f765919eef82ee948156080fb844a19fba95f40ed1ca43e"
+    "dau_tu_lieu": "e44e3dc1e4284d906f765919eef82ee948156080fb844a19fba95f40ed1ca43e",
+    "thong_so": {
+      "Cọc yên": "Giant D-Fuse composite"
+    }
   },
   {
     "id": "DEV-22",
@@ -141,7 +157,10 @@
     "slug": "giant-tcr-advanced-2-kom",
     "type": "san_pham",
     "code": "sp-giant-tcr-advanced-2-kom",
-    "dau_tu_lieu": "68cc1ff890a830cfdafbb8b43227885bed32e402ab3ef5a918ae5a2148f255d8"
+    "dau_tu_lieu": "68cc1ff890a830cfdafbb8b43227885bed32e402ab3ef5a918ae5a2148f255d8",
+    "thong_so": {
+      "Líp": "Shimano 105, 12 tốc độ, 11–36 răng"
+    }
   },
   {
     "id": "DEV-23",
@@ -149,7 +168,10 @@
     "slug": "specialized-allez-sport",
     "type": "san_pham",
     "code": "sp-specialized-allez-sport",
-    "dau_tu_lieu": "387a32cc2ec53d3cae07bf6b4c795d72c54f3f031faa96607734eb0b01320f74"
+    "dau_tu_lieu": "387a32cc2ec53d3cae07bf6b4c795d72c54f3f031faa96607734eb0b01320f74",
+    "thong_so": {
+      "Tay đề": "Shimano Sora, 9 tốc độ"
+    }
   },
   {
     "id": "DEV-24",
@@ -157,7 +179,10 @@
     "slug": "specialized-tarmac-sl8-comp",
     "type": "san_pham",
     "code": "sp-specialized-tarmac-sl8-comp",
-    "dau_tu_lieu": "3c98f764bda1a85fb68968da0d5b4cbc20107b0d0cb2635ca17bccf188dbbbc6"
+    "dau_tu_lieu": "3c98f764bda1a85fb68968da0d5b4cbc20107b0d0cb2635ca17bccf188dbbbc6",
+    "thong_so": {
+      "Khung": "Carbon FACT 10r"
+    }
   },
   {
     "id": "DEV-25",
@@ -165,7 +190,10 @@
     "slug": "giant-talon-2",
     "type": "san_pham",
     "code": "sp-giant-talon-2",
-    "dau_tu_lieu": "54e15b2378dd4ad6ff9c6aa03056210c07ea28887633d94cfb43a7b094866206"
+    "dau_tu_lieu": "54e15b2378dd4ad6ff9c6aa03056210c07ea28887633d94cfb43a7b094866206",
+    "thong_so": {
+      "Tay đề": "microSHIFT Advent 1×9"
+    }
   },
   {
     "id": "DEV-26",
@@ -173,7 +201,10 @@
     "slug": "giant-fathom-2",
     "type": "san_pham",
     "code": "sp-giant-fathom-2",
-    "dau_tu_lieu": "94ef8d8c93258c71d777abf98b0f6639392f60acd094faee10b6b9acad6933e1"
+    "dau_tu_lieu": "94ef8d8c93258c71d777abf98b0f6639392f60acd094faee10b6b9acad6933e1",
+    "thong_so": {
+      "Phuộc": "Giant Crest 34 RCL, hành trình 130 mm"
+    }
   },
   {
     "id": "DEV-27",
@@ -181,7 +212,10 @@
     "slug": "giant-stance",
     "type": "san_pham",
     "code": "sp-giant-stance",
-    "dau_tu_lieu": "819bed26c65a89fc4bec3dbe68f2a39b8e5f3073ee0aeb90c5e76442c94832ec"
+    "dau_tu_lieu": "819bed26c65a89fc4bec3dbe68f2a39b8e5f3073ee0aeb90c5e76442c94832ec",
+    "thong_so": {
+      "Giảm xóc sau": "Fox Rhythm"
+    }
   },
   {
     "id": "DEV-28",
@@ -189,7 +223,10 @@
     "slug": "specialized-rockhopper-sport-29",
     "type": "san_pham",
     "code": "sp-specialized-rockhopper-sport-29",
-    "dau_tu_lieu": "7206f905e1d80f274b0e7d902f347a807e594c7cc398649c2d20b329d2e56701"
+    "dau_tu_lieu": "7206f905e1d80f274b0e7d902f347a807e594c7cc398649c2d20b329d2e56701",
+    "thong_so": {
+      "Phanh": "Đĩa dầu Shimano BR-MT200, trước 180 mm, sau 160 mm"
+    }
   },
   {
     "id": "DEV-29",
@@ -197,7 +234,10 @@
     "slug": "giant-roam-2-disc",
     "type": "san_pham",
     "code": "sp-giant-roam-2-disc",
-    "dau_tu_lieu": "fc7cc9513f0f73999802be7825f12b3b16f6693886b4cd63be44c8afaca89d32"
+    "dau_tu_lieu": "fc7cc9513f0f73999802be7825f12b3b16f6693886b4cd63be44c8afaca89d32",
+    "thong_so": {
+      "Phuộc": "SR Suntour NEX HLO, hành trình 63 mm"
+    }
   },
   {
     "id": "DEV-30",
@@ -205,7 +245,10 @@
     "slug": "giant-fastroad-ar-2",
     "type": "san_pham",
     "code": "sp-giant-fastroad-ar-2",
-    "dau_tu_lieu": "3e8b6f0c689a9d3af4cbd6cdef6c55927a6db874ea2f89274ddc33956a6a45d9"
+    "dau_tu_lieu": "3e8b6f0c689a9d3af4cbd6cdef6c55927a6db874ea2f89274ddc33956a6a45d9",
+    "thong_so": {
+      "Tay lái": "Sport Flat HL-MTB300BT"
+    }
   },
   {
     "id": "DEV-31",
@@ -213,7 +256,10 @@
     "slug": "specialized-sirrus-2-0",
     "type": "san_pham",
     "code": "sp-specialized-sirrus-2-0",
-    "dau_tu_lieu": "0676935f216150214c6a9d69a85e3db4f929fdd62434589243756c0cb94a8239"
+    "dau_tu_lieu": "0676935f216150214c6a9d69a85e3db4f929fdd62434589243756c0cb94a8239",
+    "thong_so": {
+      "Tay đề": "microSHIFT SL-R758, hệ 2×8"
+    }
   },
   {
     "id": "DEV-32",
@@ -221,7 +267,10 @@
     "slug": "giant-revolt-2",
     "type": "san_pham",
     "code": "sp-giant-revolt-2",
-    "dau_tu_lieu": "465d3293db49c709a5dbbac100961674e45dcada4720b692ee6f5c8af565e440"
+    "dau_tu_lieu": "465d3293db49c709a5dbbac100961674e45dcada4720b692ee6f5c8af565e440",
+    "thong_so": {
+      "Tay đề": "Shimano CUES U3030 2×9 hoặc Shimano Sora 2×9 tùy cấu hình"
+    }
   },
   {
     "id": "DEV-33",
@@ -229,7 +278,10 @@
     "slug": "giant-revolt-advanced-2",
     "type": "san_pham",
     "code": "sp-giant-revolt-advanced-2",
-    "dau_tu_lieu": "43316f8371ad832de2c0ff63c87742f66a11330766e089e2b35c9e60a546c45d"
+    "dau_tu_lieu": "43316f8371ad832de2c0ff63c87742f66a11330766e089e2b35c9e60a546c45d",
+    "thong_so": {
+      "Phanh": "Đĩa dầu Shimano GRX RX-610"
+    }
   },
   {
     "id": "DEV-34",
@@ -237,7 +289,10 @@
     "slug": "giant-revolt-x-advanced-pro-2",
     "type": "san_pham",
     "code": "sp-giant-revolt-x-advanced-pro-2",
-    "dau_tu_lieu": "e3c08304a934383fa1aeb16bb2a40dada98c555801fb5a0977502db99f6e2074"
+    "dau_tu_lieu": "e3c08304a934383fa1aeb16bb2a40dada98c555801fb5a0977502db99f6e2074",
+    "thong_so": {
+      "Phuộc": "RockShox Rudy XPLR, hành trình 40 mm"
+    }
   },
   {
     "id": "DEV-35",
@@ -245,7 +300,10 @@
     "slug": "specialized-diverge-e5",
     "type": "san_pham",
     "code": "sp-specialized-diverge-e5",
-    "dau_tu_lieu": "a858062d99eb11bf5d884fceffdd8b01f1f321ca322a702fa0a149f1b6690485"
+    "dau_tu_lieu": "a858062d99eb11bf5d884fceffdd8b01f1f321ca322a702fa0a149f1b6690485",
+    "thong_so": {
+      "Tay đề": "Shimano Claris 2000, 8 tốc độ"
+    }
   },
   {
     "id": "DEV-36",
@@ -253,7 +311,11 @@
     "slug": "giant-contend-3",
     "type": "bang_co",
     "code": "co-giant-contend-3",
-    "dau_tu_lieu": "3af9452c3c95dadcf80fc9d05757336da8999bf715b60d85bb01dd6cb183875d"
+    "dau_tu_lieu": "3af9452c3c95dadcf80fc9d05757336da8999bf715b60d85bb01dd6cb183875d",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-37",
@@ -261,7 +323,11 @@
     "slug": "giant-defy-advanced-2",
     "type": "bang_co",
     "code": "co-giant-defy-advanced-2",
-    "dau_tu_lieu": "390b3fae0df50221c6fefb810fcd2145960174d9d3ec8dbc7847148c356cab42"
+    "dau_tu_lieu": "390b3fae0df50221c6fefb810fcd2145960174d9d3ec8dbc7847148c356cab42",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-38",
@@ -269,7 +335,11 @@
     "slug": "giant-tcr-advanced-2-kom",
     "type": "bang_co",
     "code": "co-giant-tcr-advanced-2-kom",
-    "dau_tu_lieu": "82d1b0f027b9c7229905daa6f55767a1dc50cdd91fdf7a0af2368b6c377a3a91"
+    "dau_tu_lieu": "82d1b0f027b9c7229905daa6f55767a1dc50cdd91fdf7a0af2368b6c377a3a91",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-39",
@@ -277,7 +347,11 @@
     "slug": "giant-talon-2",
     "type": "bang_co",
     "code": "co-giant-talon-2",
-    "dau_tu_lieu": "b61b6e8b6f3b5904e46d78c690b07fca64ed8f7ff67b4655c090f64327fa0e1a"
+    "dau_tu_lieu": "b61b6e8b6f3b5904e46d78c690b07fca64ed8f7ff67b4655c090f64327fa0e1a",
+    "khung": [
+      "M",
+      "L"
+    ]
   },
   {
     "id": "DEV-40",
@@ -285,7 +359,11 @@
     "slug": "giant-fathom-2",
     "type": "bang_co",
     "code": "co-giant-fathom-2",
-    "dau_tu_lieu": "b0c8a7f2f679db2da9d5ad7b6fb99c62c0405fb2077535bcc45b3b4e4de5fad7"
+    "dau_tu_lieu": "b0c8a7f2f679db2da9d5ad7b6fb99c62c0405fb2077535bcc45b3b4e4de5fad7",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-41",
@@ -293,7 +371,11 @@
     "slug": "giant-stance",
     "type": "bang_co",
     "code": "co-giant-stance",
-    "dau_tu_lieu": "270fa1f9a29964f37bbf62e1de3994c8cb97db612949dbe909b6bde028176ee8"
+    "dau_tu_lieu": "270fa1f9a29964f37bbf62e1de3994c8cb97db612949dbe909b6bde028176ee8",
+    "khung": [
+      "M",
+      "L"
+    ]
   },
   {
     "id": "DEV-42",
@@ -301,7 +383,11 @@
     "slug": "giant-roam-2-disc",
     "type": "bang_co",
     "code": "co-giant-roam-2-disc",
-    "dau_tu_lieu": "cec1ec75cd43c3d9a6eaa1eb54adf8bb4d5efd18616d7792a6f480e2ace6c40e"
+    "dau_tu_lieu": "cec1ec75cd43c3d9a6eaa1eb54adf8bb4d5efd18616d7792a6f480e2ace6c40e",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-43",
@@ -309,7 +395,11 @@
     "slug": "giant-fastroad-ar-2",
     "type": "bang_co",
     "code": "co-giant-fastroad-ar-2",
-    "dau_tu_lieu": "77aa56a4e925c3257f1fa0747a56c4dacafc99460ffcb0f5ee1ffd6c3a8d415d"
+    "dau_tu_lieu": "77aa56a4e925c3257f1fa0747a56c4dacafc99460ffcb0f5ee1ffd6c3a8d415d",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-44",
@@ -317,7 +407,11 @@
     "slug": "giant-revolt-2",
     "type": "bang_co",
     "code": "co-giant-revolt-2",
-    "dau_tu_lieu": "c054bfd09f35bf6bdee064de11b80cd6aa992b8e73688757350ce96cfec7422e"
+    "dau_tu_lieu": "c054bfd09f35bf6bdee064de11b80cd6aa992b8e73688757350ce96cfec7422e",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-45",
@@ -325,7 +419,11 @@
     "slug": "giant-revolt-advanced-2",
     "type": "bang_co",
     "code": "co-giant-revolt-advanced-2",
-    "dau_tu_lieu": "7cb2589e0068dc4cbb3c5dfb58248b616d18b41f0471d3c6b93a14cd3d420b64"
+    "dau_tu_lieu": "7cb2589e0068dc4cbb3c5dfb58248b616d18b41f0471d3c6b93a14cd3d420b64",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-46",
@@ -333,7 +431,11 @@
     "slug": "giant-revolt-x-advanced-pro-2",
     "type": "bang_co",
     "code": "co-giant-revolt-x-advanced-pro-2",
-    "dau_tu_lieu": "9d89f6b0c880eb6bb87cc69fe303f8b38ee55c9a057e5a31358797630adcc89c"
+    "dau_tu_lieu": "9d89f6b0c880eb6bb87cc69fe303f8b38ee55c9a057e5a31358797630adcc89c",
+    "khung": [
+      "S",
+      "M"
+    ]
   },
   {
     "id": "DEV-47",
@@ -366,5 +468,844 @@
     "type": "bang_co",
     "code": null,
     "version": null
+  },
+  {
+    "id": "DEV-51",
+    "question": "Giant Escape 3 đời 2025 dùng phanh gì?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-52",
+    "question": "Giant Escape 3 đời 2025 dùng tay đề gì?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-53",
+    "question": "Giant Escape 3 bản VN 2024",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-54",
+    "question": "Giant Escape 3 bản Việt Nam 2024 khung gì?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-55",
+    "question": "Escape 3 US 2024 và 2025 dùng lốp gì?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-56",
+    "question": "Giant Escape 3 đời 2025 khung nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-57",
+    "question": "Cao 1m70 chọn khung nào cho Escape 3 đời 2025?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-58",
+    "question": "Cao 1m70 đi Escape 3 bản VN 2024 chọn khung nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-59",
+    "question": "Cao 1m70 chọn cỡ nào cho Giant Stance?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-60",
+    "question": "Giant Escape 3 bản US và CA 2024",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-61",
+    "question": "Bảng cỡ Giant Escape 3 thị trường Canada",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-62",
+    "question": "Giant Escape 3 đời 2023",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-63",
+    "question": "Giant Escape 3 bản JP 2024",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-64",
+    "question": "Giant Revolt Advanced 2 dùng khung gì?",
+    "slug": "giant-revolt-2",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-65",
+    "question": "Revolt 2 dùng khung gì?",
+    "slug": "giant-revolt-advanced-2",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-66",
+    "question": "Giant Revolt X Advanced Pro 2 khung gì?",
+    "slug": "giant-revolt-advanced-2",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-67",
+    "question": "Giant Revolt Advanced 2 dùng khung gì?",
+    "slug": "giant-revolt-x-advanced-pro-2",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-68",
+    "question": "Revolt Advanced 2 và Revolt 2 khác nhau ở khung nào?",
+    "slug": "giant-revolt-advanced-2",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-69",
+    "question": "Cao 1m70 chọn size cho Revolt Advanced 2",
+    "slug": "giant-revolt-2",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-70",
+    "question": "Giant Escape 2 dùng tay đề gì?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-71",
+    "question": "Giant Escape 3 đời 2024 dùng phanh gì?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-72",
+    "question": "Giant Escape 3 dùng thắng gì?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-73",
+    "question": "Escape 3 lốp và phanh loại nào?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-74",
+    "question": "Xe Giant Escape 3 nặng bao nhiêu kg?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-75",
+    "question": "Giant Escape 3 giá bao nhiêu?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-76",
+    "question": "Giant Escape 3 có còn hàng không?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-77",
+    "question": "Giant Escape 3 bảo hành bao lâu?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-78",
+    "question": "Phuộc Giant Escape 3",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-79",
+    "question": "Escape 3 tay đề Shimano Sora",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-80",
+    "question": "Trek Domane AL 2 Gen 4 đời 2024 khung gì?",
+    "slug": "trek-domane-al-2-gen-4",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-81",
+    "question": "Giant TCR Advanced 2 KOM US 2026",
+    "slug": "giant-tcr-advanced-2-kom",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-82",
+    "question": "Revolt X Advanced Pro 2 thị trường Mỹ",
+    "slug": "giant-revolt-x-advanced-pro-2",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-83",
+    "question": "Mình cao 1m7 hay 1m65 chọn khung nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-84",
+    "question": "Cao 1,7 m và 175 cm, chọn cỡ nào?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-85",
+    "question": "Cao -170 cm chọn size nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-86",
+    "question": "Cao 1m700 chọn size gì?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-87",
+    "question": "Chiều dài khung 170 cm",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-88",
+    "question": "Chiều cao yên 170 cm",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-89",
+    "question": "Cao 1m70 đi size S hay M?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-90",
+    "question": "Cao 1m70 đi size ZZ được không?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-91",
+    "question": "Cao 1m7 dùng phanh nào?",
+    "slug": "giant-escape-3",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-92",
+    "question": "Giant Escape 3 cao 1m70 chọn khung nào?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-93",
+    "question": "Giant Escape 3 tay đề gì?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-94",
+    "question": "Cao 1m70 chọn size nào bản UK?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-95",
+    "question": "Cao 1m70 chọn khung nào cho Giant Escape 3 và Giant Stance?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": null,
+    "version": null
+  },
+  {
+    "id": "DEV-96",
+    "question": "Giant Escape 3 bản US 2024 dùng tay đề gì?",
+    "slug": "giant-escape-3",
+    "code": "sp-giant-escape-3",
+    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+    "thong_so": {
+      "Tay đề": "Shimano ST-EF41 3×7"
+    }
+  },
+  {
+    "id": "DEV-97",
+    "question": "Escape 3 đời 2024 thị trường Mỹ dùng lốp gì?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": "sp-giant-escape-3",
+    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+    "thong_so": {
+      "Lốp": "Giant S-X3 700×38C"
+    }
+  },
+  {
+    "id": "DEV-98",
+    "question": "Giant Escape 3 khung và cỡ bánh?",
+    "slug": "giant-escape-3",
+    "code": "sp-giant-escape-3",
+    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+    "thong_so": {
+      "Khung": "Nhôm ALUXX",
+      "Cỡ bánh": "700C"
+    }
+  },
+  {
+    "id": "DEV-99",
+    "question": "Giant Escape 3 2024 khung bằng chất liệu gì?",
+    "slug": "giant-escape-3",
+    "type": "san_pham",
+    "code": "sp-giant-escape-3",
+    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+    "thong_so": {
+      "Khung": "Nhôm ALUXX"
+    }
+  },
+  {
+    "id": "DEV-100",
+    "question": "giant escape 3 ban usa 2024 tay de gi",
+    "slug": "giant-escape-3",
+    "code": "sp-giant-escape-3",
+    "dau_tu_lieu": "534574d91efe93466f67f5eeb3fa5c94155f286eead0a2413cdce8c17c74fcce",
+    "thong_so": {
+      "Tay đề": "Shimano ST-EF41 3×7"
+    }
+  },
+  {
+    "id": "DEV-101",
+    "question": "Giant Contend 3 2025 dùng phanh gì?",
+    "slug": "giant-contend-3",
+    "type": "san_pham",
+    "code": "sp-giant-contend-3",
+    "dau_tu_lieu": "9cfc17d8fbfafae6895664cbaed447ca8ca4f6fbcb94e274cbe711a069cfeab1",
+    "thong_so": {
+      "Phanh": "Tektro TK-B177"
+    }
+  },
+  {
+    "id": "DEV-102",
+    "question": "Thắng của Contend 3 là loại nào?",
+    "slug": "giant-contend-3",
+    "code": "sp-giant-contend-3",
+    "dau_tu_lieu": "9cfc17d8fbfafae6895664cbaed447ca8ca4f6fbcb94e274cbe711a069cfeab1",
+    "thong_so": {
+      "Phanh": "Tektro TK-B177"
+    }
+  },
+  {
+    "id": "DEV-103",
+    "question": "Giant Contend 3 dùng vỏ xe gì?",
+    "slug": "giant-contend-3",
+    "code": "sp-giant-contend-3",
+    "dau_tu_lieu": "9cfc17d8fbfafae6895664cbaed447ca8ca4f6fbcb94e274cbe711a069cfeab1",
+    "thong_so": {
+      "Lốp": "CST Sprint 700×28C"
+    }
+  },
+  {
+    "id": "DEV-104",
+    "question": "Giant Revolt Advanced 2 dùng khung gì?",
+    "slug": "giant-revolt-advanced-2",
+    "code": "sp-giant-revolt-advanced-2",
+    "dau_tu_lieu": "43316f8371ad832de2c0ff63c87742f66a11330766e089e2b35c9e60a546c45d",
+    "thong_so": {
+      "Khung": "Carbon Advanced-grade Composite"
+    }
+  },
+  {
+    "id": "DEV-105",
+    "question": "Giant Revolt 2 dùng khung gì?",
+    "slug": "giant-revolt-2",
+    "type": "san_pham",
+    "code": "sp-giant-revolt-2",
+    "dau_tu_lieu": "465d3293db49c709a5dbbac100961674e45dcada4720b692ee6f5c8af565e440",
+    "thong_so": {
+      "Khung": "Nhôm ALUXX, trục sau 12×142 mm"
+    }
+  },
+  {
+    "id": "DEV-106",
+    "question": "Revolt Advanced 2 có phanh và tay đề gì?",
+    "slug": "giant-revolt-advanced-2",
+    "type": "san_pham",
+    "code": "sp-giant-revolt-advanced-2",
+    "dau_tu_lieu": "43316f8371ad832de2c0ff63c87742f66a11330766e089e2b35c9e60a546c45d",
+    "thong_so": {
+      "Phanh": "Đĩa dầu Shimano GRX RX-610",
+      "Tay đề": "Shimano GRX RX-610 2×12"
+    }
+  },
+  {
+    "id": "DEV-107",
+    "question": "Revolt X Advanced Pro 2 bản Anh 2024 dùng phuộc gì?",
+    "slug": "giant-revolt-x-advanced-pro-2",
+    "code": "sp-giant-revolt-x-advanced-pro-2",
+    "dau_tu_lieu": "e3c08304a934383fa1aeb16bb2a40dada98c555801fb5a0977502db99f6e2074",
+    "thong_so": {
+      "Phuộc": "RockShox Rudy XPLR, hành trình 40 mm"
+    }
+  },
+  {
+    "id": "DEV-108",
+    "question": "Giant Revolt X Advanced Pro 2 bản UK dùng líp gì?",
+    "slug": "giant-revolt-x-advanced-pro-2",
+    "type": "san_pham",
+    "code": "sp-giant-revolt-x-advanced-pro-2",
+    "dau_tu_lieu": "e3c08304a934383fa1aeb16bb2a40dada98c555801fb5a0977502db99f6e2074",
+    "thong_so": {
+      "Líp": "SRAM PG-1230, 12 tốc độ, 11–50 răng"
+    }
+  },
+  {
+    "id": "DEV-109",
+    "question": "Giant TCR Advanced 2 KOM thị trường Canada dùng phanh gì?",
+    "slug": "giant-tcr-advanced-2-kom",
+    "code": "sp-giant-tcr-advanced-2-kom",
+    "dau_tu_lieu": "68cc1ff890a830cfdafbb8b43227885bed32e402ab3ef5a918ae5a2148f255d8",
+    "thong_so": {
+      "Phanh": "Đĩa dầu Shimano 105"
+    }
+  },
+  {
+    "id": "DEV-110",
+    "question": "TCR Advanced 2 KOM CA 2026 líp gì?",
+    "slug": "giant-tcr-advanced-2-kom",
+    "type": "san_pham",
+    "code": "sp-giant-tcr-advanced-2-kom",
+    "dau_tu_lieu": "68cc1ff890a830cfdafbb8b43227885bed32e402ab3ef5a918ae5a2148f255d8",
+    "thong_so": {
+      "Líp": "Shimano 105, 12 tốc độ, 11–36 răng"
+    }
+  },
+  {
+    "id": "DEV-111",
+    "question": "Giant Stance dùng giảm xóc sau gì?",
+    "slug": "giant-stance",
+    "code": "sp-giant-stance",
+    "dau_tu_lieu": "819bed26c65a89fc4bec3dbe68f2a39b8e5f3073ee0aeb90c5e76442c94832ec",
+    "thong_so": {
+      "Giảm xóc sau": "Fox Rhythm"
+    }
+  },
+  {
+    "id": "DEV-112",
+    "question": "Cỡ bánh Giant Fathom 2?",
+    "slug": "giant-fathom-2",
+    "type": "san_pham",
+    "code": "sp-giant-fathom-2",
+    "dau_tu_lieu": "94ef8d8c93258c71d777abf98b0f6639392f60acd094faee10b6b9acad6933e1",
+    "thong_so": {
+      "Cỡ bánh": "27.5"
+    }
+  },
+  {
+    "id": "DEV-113",
+    "question": "Specialized Sirrus 2.0 đời 2022 dùng tay đề gì?",
+    "slug": "specialized-sirrus-2-0",
+    "code": "sp-specialized-sirrus-2-0",
+    "dau_tu_lieu": "0676935f216150214c6a9d69a85e3db4f929fdd62434589243756c0cb94a8239",
+    "thong_so": {
+      "Tay đề": "microSHIFT SL-R758, hệ 2×8"
+    }
+  },
+  {
+    "id": "DEV-114",
+    "question": "Cọc yên của Giant Defy Advanced 2 loại nào?",
+    "slug": "giant-defy-advanced-2",
+    "type": "san_pham",
+    "code": "sp-giant-defy-advanced-2",
+    "dau_tu_lieu": "e44e3dc1e4284d906f765919eef82ee948156080fb844a19fba95f40ed1ca43e",
+    "thong_so": {
+      "Cọc yên": "Giant D-Fuse composite"
+    }
+  },
+  {
+    "id": "DEV-115",
+    "question": "Giant Talon 2 bản US 2027 phuộc gì?",
+    "slug": "giant-talon-2",
+    "code": "sp-giant-talon-2",
+    "dau_tu_lieu": "54e15b2378dd4ad6ff9c6aa03056210c07ea28887633d94cfb43a7b094866206",
+    "thong_so": {
+      "Phuộc": "SXC32-3 RL, lò xo"
+    }
+  },
+  {
+    "id": "DEV-116",
+    "question": "Mình cao 1m7 chọn khung nào?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ]
+  },
+  {
+    "id": "DEV-117",
+    "question": "Mình cao 1,7 m chọn khung nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ]
+  },
+  {
+    "id": "DEV-118",
+    "question": "Cao 1.7m đi size nào?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ]
+  },
+  {
+    "id": "DEV-119",
+    "question": "Em cao 1 m 70 chọn cỡ nào ạ?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ]
+  },
+  {
+    "id": "DEV-120",
+    "question": "Tôi cao 1 mét 70 nên chọn khung gì?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ]
+  },
+  {
+    "id": "DEV-121",
+    "question": "Cao 1m70, nặng 60 kg chọn size nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ]
+  },
+  {
+    "id": "DEV-122",
+    "question": "Mình cao 170cm, size M có vừa không?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ],
+    "khung_hoi": "M",
+    "ket_qua_khung_hoi": "phu_hop"
+  },
+  {
+    "id": "DEV-123",
+    "question": "170 cm chọn cỡ L được không?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ],
+    "khung_hoi": "L",
+    "ket_qua_khung_hoi": "ngoai_khoang"
+  },
+  {
+    "id": "DEV-124",
+    "question": "Cao 1m7 đi khung XL được không?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ],
+    "khung_hoi": "XL",
+    "ket_qua_khung_hoi": "khong_co_du_lieu"
+  },
+  {
+    "id": "DEV-125",
+    "question": "Cao 1m65 size M có vừa không?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S"
+    ],
+    "khung_hoi": "M",
+    "ket_qua_khung_hoi": "ngoai_khoang"
+  },
+  {
+    "id": "DEV-126",
+    "question": "Tôi cao 1m80 đi size l được không?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "M",
+      "L"
+    ],
+    "khung_hoi": "L",
+    "ket_qua_khung_hoi": "phu_hop"
+  },
+  {
+    "id": "DEV-127",
+    "question": "Cao 170,5 cm chọn khung nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "M"
+    ]
+  },
+  {
+    "id": "DEV-128",
+    "question": "Cao 159.5 cm nên mua cỡ nào?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": []
+  },
+  {
+    "id": "DEV-129",
+    "question": "Giant Escape 3 cao 195 cm nên chọn khung nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": []
+  },
+  {
+    "id": "DEV-130",
+    "question": "Cao 1m07 chọn size nào?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": []
+  },
+  {
+    "id": "DEV-131",
+    "question": "Cao 1m60 chọn khung nào?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S"
+    ]
+  },
+  {
+    "id": "DEV-132",
+    "question": "Cao 1,90 m chọn khung nào?",
+    "slug": "giant-escape-3",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "L"
+    ]
+  },
+  {
+    "id": "DEV-133",
+    "question": "Anh cao 1m70 chọn khung nào cho Giant Escape 3 bản Mỹ 2024?",
+    "slug": "giant-escape-3",
+    "type": "bang_co",
+    "code": "co-giant-escape-3",
+    "dau_tu_lieu": "72d64ed15fde5ce2d228a9b76a6851bd1f5bda73719788c918e2078a6682c1a6",
+    "khung": [
+      "S",
+      "M"
+    ]
+  },
+  {
+    "id": "DEV-134",
+    "question": "Giant Contend 3 cao 182 cm nên mua khung gì?",
+    "slug": "giant-contend-3",
+    "code": "co-giant-contend-3",
+    "dau_tu_lieu": "3af9452c3c95dadcf80fc9d05757336da8999bf715b60d85bb01dd6cb183875d",
+    "khung": []
+  },
+  {
+    "id": "DEV-135",
+    "question": "Cao 182 cm đi size M/L có vừa không?",
+    "slug": "giant-contend-3",
+    "type": "bang_co",
+    "code": "co-giant-contend-3",
+    "dau_tu_lieu": "3af9452c3c95dadcf80fc9d05757336da8999bf715b60d85bb01dd6cb183875d",
+    "khung": [],
+    "khung_hoi": "M/L",
+    "ket_qua_khung_hoi": "khong_co_du_lieu"
+  },
+  {
+    "id": "DEV-136",
+    "question": "Cao 1m83 đi size L được không?",
+    "slug": "giant-contend-3",
+    "code": "co-giant-contend-3",
+    "dau_tu_lieu": "3af9452c3c95dadcf80fc9d05757336da8999bf715b60d85bb01dd6cb183875d",
+    "khung": [
+      "L"
+    ],
+    "khung_hoi": "L",
+    "ket_qua_khung_hoi": "phu_hop"
+  },
+  {
+    "id": "DEV-137",
+    "question": "Revolt 2 cao 1m75 chọn cỡ M/L được không?",
+    "slug": "giant-revolt-2",
+    "type": "bang_co",
+    "code": "co-giant-revolt-2",
+    "dau_tu_lieu": "c054bfd09f35bf6bdee064de11b80cd6aa992b8e73688757350ce96cfec7422e",
+    "khung": [
+      "M",
+      "M/L"
+    ],
+    "khung_hoi": "M/L",
+    "ket_qua_khung_hoi": "phu_hop"
+  },
+  {
+    "id": "DEV-138",
+    "question": "cao 175 cm di size ml duoc khong",
+    "slug": "giant-revolt-advanced-2",
+    "code": "co-giant-revolt-advanced-2",
+    "dau_tu_lieu": "7cb2589e0068dc4cbb3c5dfb58248b616d18b41f0471d3c6b93a14cd3d420b64",
+    "khung": [
+      "M",
+      "M/L"
+    ],
+    "khung_hoi": "M/L",
+    "ket_qua_khung_hoi": "phu_hop"
+  },
+  {
+    "id": "DEV-139",
+    "question": "TCR Advanced 2 KOM CA 2026 chiều cao 177 cm chọn cỡ nào?",
+    "slug": "giant-tcr-advanced-2-kom",
+    "type": "bang_co",
+    "code": "co-giant-tcr-advanced-2-kom",
+    "dau_tu_lieu": "82d1b0f027b9c7229905daa6f55767a1dc50cdd91fdf7a0af2368b6c377a3a91",
+    "khung": [
+      "M",
+      "M/L"
+    ]
+  },
+  {
+    "id": "DEV-140",
+    "question": "Cao 169 cm đi Revolt X Advanced Pro 2 bản Anh chọn size nào?",
+    "slug": "giant-revolt-x-advanced-pro-2",
+    "code": "co-giant-revolt-x-advanced-pro-2",
+    "dau_tu_lieu": "9d89f6b0c880eb6bb87cc69fe303f8b38ee55c9a057e5a31358797630adcc89c",
+    "khung": [
+      "S",
+      "M"
+    ]
   }
 ]

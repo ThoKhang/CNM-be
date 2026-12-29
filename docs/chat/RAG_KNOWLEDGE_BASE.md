@@ -15,6 +15,9 @@ docker compose exec api php artisan rag:audit
 docker compose exec api php artisan rag:search "Đi học trong thành phố nên chọn xe nào?" --preview
 docker compose exec api php artisan rag:search "Xe này phù hợp đi học không?" --product=giant-escape-3 --preview
 docker compose exec api php artisan rag:search "Giant Escape 3 cao 1m70 chọn cỡ nào?" --product=giant-escape-3 --type=bang_co --preview
+docker compose exec api php artisan rag:search "Cao 1m7 đi size M có vừa không?" --product=giant-escape-3 --preview
+docker compose exec api php artisan rag:search "Escape 3 bản US 2024 dùng tay đề gì?" --product=giant-escape-3 --preview
+docker compose exec api php artisan rag:search "Escape 3 đời 2025 dùng tay đề gì?" --product=giant-escape-3 --preview
 docker compose exec api php artisan rag:search "Tay đề Shimano Sora" --product=specialized-allez-sport --type=san_pham --preview
 docker compose exec api php artisan rag:search "Shop cho đổi trả trong mấy ngày?" --preview
 docker compose exec api php artisan rag:evaluate --preview
@@ -23,9 +26,31 @@ docker compose exec api php artisan rag:evaluate --preview
 - Lệnh đầu chỉ kiểm tra. Lệnh thứ hai ghi bản nháp. Dự kiến 62 mã với 36 sản phẩm ban đầu hoặc 67 mã khi có thêm 5 xe 3D. Trong đó có 12 bảng cỡ. Khi nâng cấp từ bộ 55 bản nháp của 2.1A, 17 mã sản phẩm có phiên bản mới và 12 bảng cỡ được thêm. Chạy lại với cùng dữ liệu tạo thêm 0 bản. Mỗi nguồn có giao dịch riêng. `rag:audit` kiểm tra dữ liệu đã lưu và liệt kê các thiếu sót.
 - `--preview` dành cho người vận hành xem trước bản mới nhất, kể cả nháp. Bỏ cờ để chỉ lấy bản công khai. Nếu chưa duyệt, kết quả rỗng là đúng. Trong ví dụ trên, hai câu đầu cần tìm `hd-do-thi` và `sp-giant-escape-3`. Câu đổi trả cần trả rỗng vì nhóm chưa cung cấp chính sách.
 - `--product` nhận slug đang hiển thị. Thiếu slug thì chỉ tìm FAQ và hướng dẫn. Dùng `--type=faq`, `--type=huong_dan` hoặc khi đã chọn mẫu dùng `--type=san_pham`, `--type=bang_co`. Với nhu cầu so sánh, truy hồi riêng từng mẫu.
-- `rag:evaluate` đối chiếu 50 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 20 câu cũ và bổ sung 30 câu. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án.
+- `rag:evaluate` đối chiếu 140 câu trong [tập phát triển](../../api/resources/rag/development.json). Giữ 50 câu trước và thêm 90 câu. Có 88 câu cần tìm nguồn và 52 câu cần trả rỗng. Với sản phẩm hoặc bảng cỡ, có thể khóa đáp án bằng mã và `dau_tu_lieu` thay cho số `version` vì cùng tài liệu có thể là v1 trên máy mới và v2 trên máy nâng cấp. Mỗi câu chỉ chọn một cách. Lệnh so dấu của chính phiên bản được trả về. Đổi dữ liệu phải rà lại cả đáp án.
 - Trước khi đo, [KnowledgeEvaluationSet](../../api/app/Services/Rag/KnowledgeEvaluationSet.php) kiểm tra từng câu có ID riêng, câu hỏi có từ dùng để tìm, mã nguồn và phiên bản phù hợp với loại tài liệu và sản phẩm. Câu dự kiến không có đáp án phải ghi rõ `"code": null` và `"version": null`. Bộ phát triển phải có cả hai loại câu. Nếu dữ liệu thử không hợp lệ, lệnh thoát 1 trước khi tính điểm.
 - `--preview` chỉ dùng phiên bản có số `phien_ban` cao nhất và còn khớp đầu vào hiện tại. Nếu vừa sửa FAQ mà chưa nạp lại, bản nháp cũ không được dùng để đo. Khi đó chạy `rag:audit`, kiểm tra chênh lệch rồi nhập lại đúng mã. FAQ đã duyệt vẫn có thể phục vụ khách theo quy trình thu hồi bên dưới.
+
+### Cách đọc kết quả sau khi chọn sản phẩm
+
+[ProductQuestion](../../api/app/Services/Rag/ProductQuestion.php) kiểm tên xe, đời và thị trường được nêu trong câu. Chẳng hạn khi chọn `giant-escape-3`, bản US 2024 có tay đề Shimano ST-EF41 3×7. Hỏi đời 2025 hoặc bản VN sẽ trả rỗng. Nếu hỏi phanh bản US 2024, hồ sơ hiện chưa ghi loại phanh nên cũng trả rỗng. Khi chọn Revolt 2, không lấy khung nhôm của mẫu này để trả lời câu nhắc Revolt Advanced 2. Lớp hội thoại sau này cần hỏi lại khi chưa biết chính xác phiên bản.
+
+| Kết quả khi gọi `KnowledgeSearch::search` | Cách dùng |
+| --- | --- |
+| `[]` | Không có bằng chứng phù hợp, thông tin mâu thuẫn hoặc câu chưa nhận dạng được. Không suy ra xe thiếu trang bị, hết hàng hay không có cỡ. |
+| `thong_so_phu_hop` | Các cặp tên và giá trị đúng với metadata và có trong chính đoạn trích. Hỏi nhiều thông số thì phải có đủ trong cùng đoạn. |
+| Có `du_lieu_co`, thiếu `khoang_phu_hop` | Mới tra bảng, chưa tính cho chiều cao cụ thể. |
+| `khoang_phu_hop: []` | Có bảng hợp lệ, đã tính nhưng không có khoảng chứa chiều cao ấy. |
+| Có cả S và M | Giữ cả hai cỡ. Ví dụ với Escape 3 tại 170 cm. Ở 170,5 cm chỉ còn M. |
+| Có `khung_hoi` và `ket_qua_khung_hoi` | Khách nêu chiều cao và một cỡ cụ thể. `phu_hop` là nằm trong khoảng, `ngoai_khoang` là bảng có cỡ nhưng chiều cao ngoài khoảng, `khong_co_du_lieu` là bảng thiếu cỡ ấy. Không lọc mất các cỡ khác phù hợp. |
+
+[RiderSize](../../api/app/Services/Rag/RiderSize.php) nhận một chiều cao có đơn vị như `1m7`, `1,7 m`, `1.70m`, `1 mét 70` và `170 cm`. Cả năm cách đều là 170 cm. `1m07` là 107 cm. Có thể bỏ qua một cân nặng kèm kg khi chỉ tra cỡ theo chiều cao. Không dùng cân nặng để kết luận tải trọng. Từ chối số âm, nhiều chiều cao, câu hỏi lẫn cỡ yên, chiều dài khung hoặc nhãn không nhận dạng được. Cách viết bằng chữ, so sánh nhiều xe và câu hỏi chưa chọn mẫu cần lớp phân tích nhu cầu ở giai đoạn sau.
+
+[EvaluateKnowledge](../../api/app/Console/Commands/EvaluateKnowledge.php) báo riêng hạng 1, Hit@4 và số lần trả rỗng đúng. Các đáp án bổ sung trong JSON chỉ được kiểm trên **kết quả xếp hạng 1**. Kết quả này phải đúng cả mã và phiên bản hoặc dấu tư liệu.
+
+- `thong_so` là đối tượng có tên trường và giá trị chính xác, chỉ dùng cho `sp-`.
+- `khung` là danh sách nhãn không trùng, không xét thứ tự, chỉ dùng cho `co-`. Ghi `[]` khi đã tra chiều cao ngoài mọi khoảng. Bỏ khóa khi chỉ kiểm tài liệu.
+- `khung_hoi` đi cùng `ket_qua_khung_hoi` và `khung`. ML và M/L là một cỡ. Câu cần trả rỗng không mang ba trường này hay thông số.
+- Một câu có thể tham gia nhiều chỉ số. Lệnh trả mã lỗi nếu thiếu nguồn trong bốn kết quả, trả nguồn cho câu cần rỗng, sai dữ kiện yêu cầu ở hạng 1 hoặc dữ liệu kiểm thử không hợp lệ. Xem [kết quả và phạm vi phép đo](RAG_KNOWLEDGE_TEST_REPORT.md).
 
 ## 2. Biên tập nguồn
 
@@ -190,7 +215,7 @@ Khi nhiều đoạn lặp chiếm ưu thế, bộ xếp hạng xét tiếp các 
 
 [SourceImporter](../../api/app/Services/Rag/SourceImporter.php) khóa theo mã, kiểm dấu nội dung và toàn bộ đoạn trước khi ghi. FAQ giữ nguyên câu hỏi ở tiêu đề và câu trả lời trong một đoạn. Bảng cỡ luôn giữ nguyên. Hướng dẫn dài tách theo câu với tối đa 1.000 ký tự gồm tiêu đề, lặp câu cuối tối đa 160 ký tự nếu đủ chỗ. Lỗi giữa lượt ghi sẽ hoàn tác toàn bộ phiên bản của nguồn đó.
 
-[KnowledgeSearch](../../api/app/Services/Rag/KnowledgeSearch.php) dùng FULLTEXT MySQL để xếp tối đa 32 ứng viên trong phạm vi đã chọn. Sau khi chuẩn hóa tiếng Việt và bỏ từ đệm, cần khớp ít nhất 60% từ khác nhau, tối thiểu hai từ nếu câu còn từ hai từ trở lên. Các cụm dễ nhầm như “đổi trả” cần xuất hiện nguyên cụm. [LocalIndex](../../api/app/Services/Rag/LocalIndex.php) tạo vector đếm từ và cặp từ 1.536 chiều theo `vi-word-bigram-v1`. Thuật toán gộp thứ hạng FULLTEXT và cosine bằng RRF với hệ số 60. Sau khi đối chiếu lại nguồn, giữ tối đa 4 đoạn và tối đa 2 đoạn mỗi nguồn.
+Với câu hỏi có mẫu và trường thông số hoặc cỡ, [KnowledgeSearch](../../api/app/Services/Rag/KnowledgeSearch.php) tra trực tiếp nguồn của mẫu qua [KnowledgeReader](../../api/app/Services/Rag/KnowledgeReader.php). Nếu không đủ bằng chứng, dừng truy hồi để tránh lấy một đoạn chỉ giống từ khóa. Các câu còn lại dùng FULLTEXT MySQL để xếp tối đa 32 ứng viên trong phạm vi đã chọn. Sau khi chuẩn hóa tiếng Việt và bỏ từ đệm, cần khớp ít nhất 60% từ khác nhau, tối thiểu hai từ nếu câu còn từ hai từ trở lên. Các cụm dễ nhầm như “đổi trả” cần xuất hiện nguyên cụm. [LocalIndex](../../api/app/Services/Rag/LocalIndex.php) tạo vector đếm từ và cặp từ 1.536 chiều theo `vi-word-bigram-v1`. Thuật toán gộp thứ hạng FULLTEXT và cosine bằng RRF với hệ số 60. Sau khi đối chiếu lại nguồn, giữ tối đa 4 đoạn và tối đa 2 đoạn mỗi nguồn.
 
 Đây là truy hồi theo từ vựng. Câu diễn đạt khác xa từ ngữ trong tài liệu có thể bị bỏ sót. Khi ghép Gemini sau này, tạo chỉ mục riêng cho đúng model, kiểm số chiều, nạp lại và đánh giá trước khi đổi cách tìm. Tránh so sánh hai loại vector với nhau. Lệnh `rag:embed` cũ dùng dịch vụ riêng, không tham gia các bước ở đây.
 
@@ -204,4 +229,4 @@ foreach ($hits as $hit) {
 }
 ```
 
-Nên kiểm tra lại ngay trước khi trả tin. Với sản phẩm, truyền `'san_pham'` và ID mẫu ở tham số thứ ba của `search`. Không đưa thẳng kết quả xem trước vào ngữ cảnh. Không có nguồn phù hợp thì hỏi lại, nêu rõ phần thiếu hoặc chuyển nhân viên.
+Nên kiểm tra lại ngay trước khi trả tin. Với sản phẩm, truyền ID mẫu ở tham số thứ ba của `search`. Tham số thứ hai có thể là `null` để phân biệt thông số và cỡ, hoặc chỉ định `'san_pham'` hay `'bang_co'` khi đã biết loại. Không đưa thẳng kết quả xem trước vào ngữ cảnh. Không có nguồn phù hợp thì hỏi lại, nêu rõ phần thiếu hoặc chuyển nhân viên.

@@ -45,11 +45,8 @@ final class KnowledgeReader
         if (! preg_match('/\A[1-9][0-9]{0,19}\z/', $productId) || ! is_finite($heightCm) || $heightCm <= 0) {
             return null;
         }
-        // Sau khi đổi slug, bản cũ trong DB có thể còn cùng ID sản phẩm với bảng mới.
-        $sources = NguonTriThuc::readable($preview)->where('loai', 'bang_co')->where('ma_san_pham', $productId)
-            ->with('chunks')->latest('id')->get();
-        $source = $this->confirmed($sources, $preview)->first();
-        if (! $source || $source->needsChartReference()) {
+        $source = $this->productSource($productId, 'bang_co', $preview);
+        if (! $source) {
             return null;
         }
         $ranges = array_filter($source->du_lieu_co['khoang'],
@@ -60,6 +57,22 @@ final class KnowledgeReader
             'khoang_phu_hop' => array_values($ranges),
             'nguon' => self::citation($source, $chunk->id, $chunk->noi_dung),
         ];
+    }
+
+    /** Sau khi đổi slug, bản cũ trong DB có thể còn cùng ID sản phẩm với bản mới. */
+    public function productSource(string $productId, string $type, bool $preview = false): ?NguonTriThuc
+    {
+        if ($preview && ! app()->runningInConsole()) {
+            throw new InvalidArgumentException('Chỉ xem trước bằng Artisan.');
+        }
+        if (! in_array($type, ['san_pham', 'bang_co'], true)
+            || ! preg_match('/\A[1-9][0-9]{0,19}\z/', $productId)) {
+            return null;
+        }
+        $sources = NguonTriThuc::readable($preview)->where('loai', $type)->where('ma_san_pham', $productId)
+            ->with('chunks')->latest('id')->get();
+
+        return $this->confirmed($sources, $preview)->first(fn ($source) => ! $source->needsChartReference());
     }
 
     public static function citation(NguonTriThuc $source, int $id, string $body): array

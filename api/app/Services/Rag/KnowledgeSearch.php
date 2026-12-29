@@ -36,10 +36,17 @@ final class KnowledgeSearch
         if ($type !== null && ! in_array($type, $types, true)) {
             return [];
         }
-        // Chiều cao là điều kiện số. Từ "1m65" không có trong các khoảng như 160–170 cm.
-        if ($productId !== null && $type !== 'san_pham'
-            && preg_match('/\d\s*(?:cm\b|m(?:\d|\b))/iu', $query)) {
-            return $this->byHeight($query, $productId, $preview);
+        $question = null;
+        if ($productId !== null) {
+            $question = ProductQuestion::parse($query, $type);
+            if (! $question) {
+                return [];
+            }
+            $type = $question->type;
+            // Có khóa cấu trúc thì tra trực tiếp, kể cả khi câu chỉ có một từ ngắn như “líp”.
+            if ($type === 'bang_co' || $question->fields !== []) {
+                return $this->structured($question, $productId, $preview);
+            }
         }
         $text = LocalIndex::normalize($query);
         $terms = array_unique(LocalIndex::terms($text));
@@ -102,7 +109,8 @@ final class KnowledgeSearch
             $chunk = $byId[$id];
             $source = $sources->get($chunk->nguon_id);
             if (! $source || ($counts[$source->id] ?? 0) >= 2 || isset($seen[$chunk->noi_dung])
-                || $source->chunks->find($id)?->noi_dung !== $chunk->noi_dung) {
+                || $source->chunks->find($id)?->noi_dung !== $chunk->noi_dung
+                || ($question && ! $question->accepts($source->metadata, $chunk->noi_dung))) {
                 continue;
             }
             $seen[$chunk->noi_dung] = true;
@@ -116,48 +124,31 @@ final class KnowledgeSearch
         return $results;
     }
 
-    /** Chỉ nhận một chiều cao có đơn vị rõ ràng trong câu đã được xác định là hỏi cỡ. */
-    private function byHeight(string $query, string $productId, bool $preview): array
+    private function structured(ProductQuestion $question, string $productId, bool $preview): array
     {
-        $text = mb_strtolower($query);
-        $pattern = '/(?<![\pL\d.,+\-])(?:[12]\d{2}(?:[.,]\d)?\s*cm|[12]m\d{2}|[12][.,]\d{2}\s*m)(?![\pL\d])/u';
-        if (preg_match_all($pattern, $text, $parts, PREG_OFFSET_CAPTURE) !== 1) {
+        if ($measurement = $question->measurement) {
+            $match = $this->reader->sizeRanges($productId, $measurement->height, $preview);
+
+            return $match && $question->accepts($match['nguon']['metadata'])
+                ? [$measurement->describe($match)] : [];
+        }
+        $source = $this->reader->productSource($productId, $question->type, $preview);
+        if (! $source) {
             return [];
         }
-        [$value, $offset] = $parts[0][0];
-        $rest = substr_replace($text, ' ', $offset, strlen($value));
-        $intent = LocalIndex::normalize($rest);
-        if (! preg_match('/\b(?:cao|khung|co xe|co nao|chon co|size|kich thuoc)\b/', $intent)
-            || preg_match('/\b(?:can nang|banh|vong dau|yen|chieu dai|chieu rong|chan trong)\b/', $intent)) {
-            return [];
+        if ($question->type === 'bang_co') {
+            $chunk = $source->chunks->sole();
+
+            return $question->accepts($source->metadata)
+                ? [KnowledgeReader::citation($source, $chunk->id, $chunk->noi_dung)] : [];
         }
-        $height = str_ends_with($value, 'cm')
-            ? (float) str_replace(',', '.', $value)
-            : (float) preg_replace('/\D/', '', $value);
-        $match = $this->reader->sizeRanges($productId, $height, $preview);
-        if (! $match) {
-            return [];
-        }
-        if (! self::matchesEdition($intent, $match['nguon']['metadata'])) {
-            return [];
+        foreach ($source->chunks as $chunk) {
+            if ($details = $question->details($source->metadata, $chunk->noi_dung)) {
+                return [KnowledgeReader::citation($source, $chunk->id, $chunk->noi_dung)
+                    + ['thong_so_phu_hop' => $details]];
+            }
         }
 
-        return [$match['nguon'] + ['khoang_phu_hop' => $match['khoang_phu_hop']]];
-    }
-
-    /** Chỉ tra một mẫu. Nếu còn tên khác, đời khác hoặc tiêu chí ngoài câu hỏi cỡ, cần hỏi lại. */
-    private static function matchesEdition(string $intent, array $metadata): bool
-    {
-        $name = LocalIndex::normalize($metadata['ten_san_pham']);
-        $brand = LocalIndex::normalize($metadata['thuong_hieu']);
-        $model = str_starts_with($name, $brand.' ') ? substr($name, strlen($brand) + 1) : $name;
-        $edition = $metadata['tai_lieu'];
-        $rest = str_replace([" $name ", " $model "], ' ', " $intent ");
-        $rest = str_replace([' '.$edition['nam_mau'].' ', ' '.strtolower($edition['thi_truong']).' '], ' ', $rest);
-        $sizing = ['cao', 'chieu', 'chon', 'mua', 'khung', 'size', 'kich', 'thuoc', 'vua', 'mac', 'di',
-            'dung', 'lay', 'nao', 'co', 'doi', 'phien', 'mau', 'dong', 'nam', 'voi', 'thi', 'xe', 'dap',
-            'em', 'anh', 'chi', 'nguoi', 'duoc', 'hop', 'nhat', 'khoang', 'la', 'bao', 'nhieu', 'cm'];
-
-        return array_diff(LocalIndex::terms($rest), $sizing) === [];
+        return [];
     }
 }

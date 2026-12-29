@@ -45,6 +45,17 @@ final class SearchKnowledge extends Command
         foreach ($rows as $row) {
             $this->info("{$row['ma_nguon']} v{$row['phien_ban']} · đoạn #{$row['ma_doan']} · {$row['tieu_de']}");
             $this->line($row['noi_dung']);
+            foreach ($row['thong_so_phu_hop'] ?? [] as $key => $value) {
+                $this->line("Thông số đối chiếu · $key · $value");
+            }
+            if (isset($row['khung_hoi'])) {
+                $frame = $row['khung_hoi'];
+                $this->line(match ($row['ket_qua_khung_hoi']) {
+                    'phu_hop' => "Khung $frame nằm trong khoảng chiều cao tham khảo.",
+                    'ngoai_khoang' => "Khung $frame nằm ngoài khoảng chiều cao tham khảo.",
+                    'khong_co_du_lieu' => "Chưa có dữ liệu về khung $frame trong bảng này.",
+                });
+            }
             if (isset($row['khoang_phu_hop'])) {
                 $frames = array_column($row['khoang_phu_hop'], 'khung');
                 $this->line(match (count($frames)) {

@@ -1,5 +1,51 @@
 # Kiểm thử kho tri thức
 
+## Kiểm tra lại truy hồi 2.1B sau BE #39 · 29/12/2026
+
+Nền `develop` tại `159ab47` cùng thay đổi cục bộ. Đợt này sửa cách chọn nguồn và kiểm câu trả về ở tầng truy hồi. Không thay tệp tham chiếu, số liệu hãng, bảng cỡ, cấu trúc MySQL hay trạng thái duyệt trên máy phát triển.
+
+### Lỗi đã tái hiện và kết quả sửa
+
+Năm ca hồi quy ban đầu đều lỗi trên mã cũ. Các ca chạy lại ở [KnowledgeProductQuestionTest](../../api/tests/Feature/KnowledgeProductQuestionTest.php) kiểm cả đối chứng đúng, câu cần từ chối, dữ liệu nháp, dữ liệu duyệt thử và kết quả CLI.
+
+| Câu hỏi và mẫu đã chọn | Trước | Sau sửa |
+| --- | --- | --- |
+| Chọn Escape 3, hỏi đời 2025 hay bản VN | Điểm khớp từ có thể đưa bản US 2024 vào kết quả | Trả rỗng cả khi hỏi thông số và khi tra cỡ có hoặc thiếu chiều cao. US 2024 đúng cấu hình vẫn có thể tra. |
+| Chọn Revolt 2, hỏi khung Revolt Advanced 2 | Có thể trả khung nhôm của mẫu đã chọn | Trả rỗng khi hai mẫu khác nhau ở cả hai chiều. Chọn đúng mẫu thì trả khung nhôm hoặc carbon tương ứng. |
+| Hỏi Escape 3 US 2024 dùng phanh gì | Có thể lấy đoạn đúng xe nhưng thiếu phanh | Trả rỗng cả khi hỏi gộp lốp và phanh. Hỏi riêng tay đề trả Shimano ST-EF41 3×7. |
+| Cao 1m7 đi size M của Escape 3 có vừa không | Bỏ sót chiều cao rút gọn và cỡ trong câu | Trả S và M, ghi M nằm trong khoảng. Ở 165 cm, M nằm ngoài khoảng. Nếu hỏi M/L, bảng Escape 3 không có nhãn ấy. |
+| Chọn đúng bảng nhưng tính sai cỡ hoặc đúng mẫu mà sai thuộc tính | Điểm tìm nguồn có thể che lỗi | Lệnh đánh giá trả mã 1 cho đáp án sai, kể cả khi Hit@4 vẫn đúng. |
+
+### Kết quả đo
+
+[Bộ phát triển](../../api/resources/rag/development.json) giữ nguyên câu hỏi và đích của 50 câu cũ, bổ sung đáp án chi tiết và thêm 90 câu. Các cột kiểm thông số và cỡ là tập con của 88 câu cần nguồn. Chín câu hỏi một cỡ cụ thể nằm trong 37 câu kiểm tập cỡ. Không cộng lại thành tổng số câu khác.
+
+| Nơi chạy | Đúng hạng 1 | Hit@4 | Trả rỗng đúng | Đúng thông số | Đúng tập cỡ | Đúng cỡ được hỏi | p95 truy hồi |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Máy phát triển, `rag:evaluate --preview` | 88/88 | 88/88 | 52/52 | 38/38 | 37/37 | 9/9 | 37,38 ms |
+| Máy phát triển, `rag:evaluate` với 0 nguồn công khai | 0/88 | 0/88 | 52/52 | 0/38 | 0/37 | 0/9 | Không dùng để đánh giá tốc độ |
+| MySQL riêng, `rag:evaluate` với 43 nguồn duyệt tạm | 88/88 | 88/88 | 52/52 | 38/38 | 37/37 | 9/9 | 9,55 ms |
+
+- Đã tạo dữ liệu thử trong `shop_xe_dap_test` bằng hai seeder danh mục và showroom, nhập 67 nguồn. Duyệt 43 mã khác nhau có đáp án qua `KnowledgeReview` trong một giao dịch thử, đo bằng đường đọc công khai rồi rollback. Kiểm lại còn 0 nguồn công khai trên DB thử. Lượt này chỉ kiểm cơ chế đọc sau duyệt. Nhóm vẫn cần kiểm nội dung từng bản trước khi cho khách dùng.
+- Máy phát triển có 67 mã nháp, 0 lỗi dữ liệu, 12 cảnh báo, 0 nguồn công khai. `rag:evaluate` không có `--preview` và `rag:audit --strict` đều trả mã 1. [Danh sách đối chiếu](RAG_MANUFACTURER_REVIEW.md) còn 19 sản phẩm chờ xác minh và 12 xe thiếu bảng cỡ. Hai nhóm có phần trùng nhau.
+- Mỗi số p95 lấy từ một lượt trên 140 câu. [Đồng hồ đo](../../api/app/Console/Commands/EvaluateKnowledge.php) chỉ bao quanh lời gọi tìm kiếm sau khi tra ID sản phẩm. Môi trường và dữ liệu khác nhau nên không dùng chênh lệch hai lượt để tuyên bố tăng tốc. Chưa đo thời gian tạo câu trả lời, tải đồng thời, chất lượng Gemini hay bộ độc lập B04.
+- Đối chiếu 17 tên mẫu với 17 mã sản phẩm, đúng cả 17 trường hợp cùng mẫu và 272 trường hợp khác mẫu. Thử 72 đầu mút của 36 khoảng trên 12 bảng, giữ cả hai khung khi giao nhau. Phép thử biên kiểm logic từ bảng đã lưu. Độ chính xác của tài liệu gốc vẫn cần người duyệt xác nhận.
+- Kiểm tra bổ sung bằng `KnowledgeSearch::preview` trên MySQL riêng, ngoài bộ 140 câu. Với từng nguồn trong 17 cấu hình và 12 bảng, hỏi đúng mẫu kèm mã thị trường và năm, sau đó lần lượt lùi một năm và đổi sang VN. Đạt 29/29 câu đúng phiên bản và từ chối 58/58 trường hợp khác phiên bản. Thử từng tên trong 17 mẫu trên từng bảng với câu “cao 1m7 đi khung nào?” cũng cho đúng 12/12 cặp cùng mẫu và từ chối 192/192 cặp khác mẫu.
+- [Kiểm thử hết hạn](../../api/tests/Feature/KnowledgeManufacturerTest.php) cố định ngày kiểm tài liệu, để MySQL quản lý giờ sửa biến thể giống lúc seed. Tránh lỗi do giờ Laravel giả lập và giờ MySQL khác nhau. Vẫn kiểm việc đổi cỡ bánh làm mất hiệu lực cả nguồn sản phẩm và bảng cỡ.
+
+### Chạy lại
+
+Từ thư mục `CNM-be`, dùng [hướng dẫn tra thử](RAG_KNOWLEDGE_BASE.md) trên máy phát triển. Các lệnh có ghi dữ liệu kiểm thử dưới đây dùng dự án Docker riêng, giữ nguyên dịch vụ của nhóm.
+
+```powershell
+docker compose -p khang-rag-test -f compose.cart-test.yaml run --rm -T api php artisan test --filter=KnowledgeProductQuestionTest
+docker compose -p khang-rag-test -f compose.cart-test.yaml run --rm -T api php artisan test
+docker compose -p khang-rag-test -f compose.cart-test.yaml run --rm -T api php vendor/bin/pint --test
+docker compose -p khang-rag-test -f compose.cart-test.yaml down
+```
+
+Kết quả lượt cuối trên MySQL riêng là **663/663 ca backend, 8.181 lần xác nhận**, trong đó có 10 ca mới. Pint đạt **276 tệp**. Các mục dưới đây lưu kết quả trước khi sửa.
+
 ## Thông số và cỡ xe 2.1B.1, 2.1B.2 · 29/12/2026
 
 Nhánh `featurebe/thokhang-khotrithuc` trên nền `2c60603`, gồm thay đổi trong thư mục làm việc. [Tư liệu đã tra và phần còn thiếu](RAG_MANUFACTURER_REVIEW.md) · [Quy trình biên tập](RAG_KNOWLEDGE_BASE.md) · [Ca kiểm thử hãng và cỡ](../../api/tests/Feature/KnowledgeManufacturerTest.php)

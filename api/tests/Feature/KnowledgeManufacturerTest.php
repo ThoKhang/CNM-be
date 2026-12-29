@@ -73,7 +73,11 @@ final class KnowledgeManufacturerTest extends TestCase
         $this->assertArrayNotHasKey('tai_lieu', $rows['sp-aero-r1']);
         $this->assertArrayNotHasKey('co-specialized-allez-sport', $rows);
         $this->assertSame(0, Artisan::call('rag:evaluate', ['--preview' => true]));
-        $this->assertStringContainsString('Đúng hạng 1 43/43 · Hit@4 43/43 · Trả rỗng đúng 7/7', Artisan::output());
+        $output = Artisan::output();
+        $this->assertStringContainsString('Đúng hạng 1 88/88 · Hit@4 88/88 · Trả rỗng đúng 52/52', $output);
+        foreach (['Thông số đúng ở hạng 1 · 38/38', 'Tập cỡ khung đúng ở hạng 1 · 37/37', 'Cỡ được hỏi đúng ở hạng 1 · 9/9'] as $score) {
+            $this->assertStringContainsString($score, $output);
+        }
         $this->artisan('rag:evaluate')->assertFailed();
         Http::assertNothingSent();
     }
@@ -150,10 +154,12 @@ final class KnowledgeManufacturerTest extends TestCase
         $id = (string) $this->bike->getKey();
         $this->assertNotNull($reader->published(self::BIKE, 1));
         $this->assertNotNull($reader->sizeRanges($id, 170));
-        $this->bike->variants()->update(['kich_thuoc_banh' => '29']);
+        // Để MySQL ghi thời điểm như seeder, tránh dùng ngày đang cố định riêng cho tài liệu hãng.
+        $variants = $this->bike->variants()->toBase();
+        $variants->update(['kich_thuoc_banh' => '29']);
         $this->assertNull($reader->published(self::BIKE, 1));
         $this->assertNull($reader->sizeRanges($id, 170));
-        $this->bike->variants()->update(['kich_thuoc_banh' => '700C']);
+        $variants->update(['kich_thuoc_banh' => '700C']);
         $this->assertNotNull($reader->sizeRanges($id, 170));
         $this->travelTo(now('UTC')->setDate(2027, 6, 28)->startOfDay());
         $this->assertNull($reader->published(self::BIKE, 1));
