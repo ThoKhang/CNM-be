@@ -555,6 +555,34 @@ Sau POST, PATCH hoặc DELETE thành công, tải lại các phạm vi bị tác
 - Chỉ sau khi commit mới dọn file do API upload quản lý và không còn tham chiếu. Ảnh seed, URL ngoài và đường dẫn ngoài phạm vi chỉ bị gỡ khỏi DB. File đã mất không cản trở xóa bản ghi. Nếu dọn file thất bại, server ghi cảnh báo để đối soát và vẫn trả 204 vì bản ghi đã xóa.
 - Thiếu phiên trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Thiếu sản phẩm, ảnh sai sản phẩm hoặc gọi lại sau khi đã xóa trả 404. Gửi thêm trường dữ liệu, kể cả đường dẫn, trả 422.
 
+### Danh sách tồn kho quản trị · BE-DH-4 · A09-01, A09-05, A09-06, A09-07
+
+`GET /api/v1/admin/inventory` dùng phiên Sanctum của admin đang hoạt động. Gửi `Accept: application/json`. Mỗi dòng là một SKU, xếp theo `ma_bien_the` tăng dần. Giữ cả SKU và sản phẩm ngừng bán để quản lý tồn. `trang_thai_ban` là cờ của SKU, `trang_thai_ban_san_pham` là cờ của sản phẩm. Dùng ảnh SKU trước, sau đó ảnh chung, cuối cùng là `null`.
+
+| Query | Quy tắc |
+| --- | --- |
+| `q` | Tối đa 280 ký tự, tìm một phần mã SKU hoặc tên sản phẩm. Bỏ khoảng trắng hai đầu, bỏ lọc nếu trống. Không phân biệt hoa thường. Các ký tự `%`, `_`, `!` được tìm theo nghĩa đen. |
+| `trang_thai_ton` | Bỏ qua hoặc `tat_ca` để xem tất cả. `het_hang` khi tồn bằng 0, `sap_het` từ 1 đến 3, `con_hang` từ 4 trở lên. Dùng chung ngưỡng với A02 trong `config/inventory.php`. |
+| `page` | Số nguyên từ 1 đến 2147483647, mặc định 1. |
+| `per_page` | Số nguyên từ 1 đến 50, mặc định 12. |
+
+Ví dụ `GET /api/v1/admin/inventory?q=den-m&trang_thai_ton=sap_het&page=1&per_page=12` trả 200 trên dữ liệu ProductDemoSeeder.
+
+```json
+{
+  "data": [{
+    "ma_bien_the": "101", "ma_san_pham": "11", "ma_sku": "DH01-DEN-M-275",
+    "mau_sac": "Đen", "kich_thuoc_khung": "M", "kich_thuoc_banh": "27.5",
+    "so_luong_ton": 1, "trang_thai_ban": true, "ten_san_pham": "Xe mẫu Đi Học 01",
+    "anh_dai_dien": "/images/xe3.jpg", "trang_thai_ban_san_pham": true,
+    "trang_thai_ton": "sap_het"
+  }],
+  "meta": {"page": 1, "per_page": 12, "total": 1, "last_page": 1}
+}
+```
+
+Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403. Tham số lạ hoặc sai trả 422 với `code=DU_LIEU_KHONG_HOP_LE`, `message`, `request_id` và lỗi từng trường, ví dụ `errors.per_page=["Giá trị phải từ 1 đến 50."]`.
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.

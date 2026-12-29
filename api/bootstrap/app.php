@@ -85,7 +85,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => 500,
             };
-            if (! $request->is('api/v1/chat/*') && ! $request->routeIs('auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*') && ! in_array($status, [401, 403, 419], true)) {
+            if (! $request->is('api/v1/chat/*') && ! $request->routeIs('admin.inventory.index', 'auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*') && ! in_array($status, [401, 403, 419], true)) {
                 return null;
             }
 
