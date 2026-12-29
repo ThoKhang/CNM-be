@@ -74,6 +74,42 @@ class AdminInventoryMovementTest extends TestCase
         $this->getJson('/api/v1/admin/inventory/101/history')->assertOk()->assertJsonPath('data.0', $row);
     }
 
+    public function test_list_receive_adjust_reject_and_reconcile_history(): void
+    {
+        $admin = $this->admin();
+        $sku = ProductVariant::findOrFail(101)->replicate();
+        $sku->ma_sku = 'QA-A09-FLOW';
+        $sku->mau_sac = 'Xanh QA';
+        $sku->so_luong_ton = 10;
+        $sku->save();
+        $id = $sku->getKey();
+        $list = '/api/v1/admin/inventory?q='.$sku->ma_sku;
+        $url = "/api/v1/admin/inventory/$id/movements";
+        $this->getJson($list)->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.ma_bien_the', $id)->assertJsonPath('data.0.so_luong_ton', 10);
+
+        $inserted = [];
+        foreach ([['nhap_hang', 10, 5, 15, 'Nhập từ nhà cung cấp'], ['dieu_chinh', 15, -3, 12, 'Kiểm kê thiếu']] as [$type, $before, $delta, $after, $reason]) {
+            $body = ['loai_bien_dong' => $type, 'so_luong_thay_doi' => $delta, 'ghi_chu' => $reason];
+            $row = $this->postJson($url, $body)->assertCreated()->assertJsonPath('data.ma_bien_the', $id)
+                ->assertJsonPath('data.ma_nguoi_thuc_hien', (string) $admin->getKey())
+                ->assertJsonPath('data.ghi_chu', $reason)->assertJsonPath('data.loai_bien_dong', $type)
+                ->assertJsonPath('data.so_luong_truoc', $before)->assertJsonPath('data.so_luong_thay_doi', $delta)
+                ->assertJsonPath('data.so_luong_sau', $after)->json('data');
+            $inserted[] = $row;
+            $this->assertSame($after, $sku->refresh()->so_luong_ton);
+            $this->assertSame(count($inserted), InventoryMovement::where('ma_bien_the', $id)->count());
+        }
+
+        $this->postJson($url, ['loai_bien_dong' => 'dieu_chinh', 'so_luong_thay_doi' => -13, 'ghi_chu' => 'Vượt tồn'])
+            ->assertConflict()->assertJsonPath('code', 'TON_KHO_KHONG_HOP_LE');
+        $this->assertSame(12, $sku->refresh()->so_luong_ton);
+        $this->getJson("/api/v1/admin/inventory/$id/history")->assertOk()
+            ->assertJsonPath('meta.total', 2)->assertJsonPath('data', array_reverse($inserted));
+        $this->getJson($list)->assertOk()->assertJsonPath('data.0.so_luong_ton', 12)
+            ->assertJsonPath('data.0.trang_thai_ton', config('inventory.low_stock_threshold') < 12 ? 'con_hang' : 'sap_het');
+    }
+
     public function test_inactive_sku_and_sequential_updates(): void
     {
         $this->admin();

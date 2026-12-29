@@ -70,6 +70,17 @@ class AdminInventoryTest extends TestCase
         $this->assertSame('het_hang', $result[1]['trang_thai_ton']);
     }
 
+    public function test_non_public_image_paths_fall_back_to_common_cover_then_null(): void
+    {
+        $this->admin();
+        DB::table('hinh_anh_san_pham')->where('ma_bien_the', 101)->update(['duong_dan_anh' => '/var/private/sku.jpg']);
+        $url = self::URL.'?q=DH01-DEN-M';
+        $this->getJson($url)->assertOk()->assertJsonPath('data.0.anh_dai_dien', '/images/urban.jpg');
+        DB::table('hinh_anh_san_pham')->where('ma_san_pham', 11)->whereNull('ma_bien_the')
+            ->update(['duong_dan_anh' => 'C:\private\cover.jpg']);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.0.anh_dai_dien', null);
+    }
+
     public function test_inactive_product_and_sku_with_remaining_stock_are_visible(): void
     {
         $this->admin();

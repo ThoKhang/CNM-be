@@ -555,6 +555,39 @@ Sau POST, PATCH hoặc DELETE thành công, tải lại các phạm vi bị tác
 - Chỉ sau khi commit mới dọn file do API upload quản lý và không còn tham chiếu. Ảnh seed, URL ngoài và đường dẫn ngoài phạm vi chỉ bị gỡ khỏi DB. File đã mất không cản trở xóa bản ghi. Nếu dọn file thất bại, server ghi cảnh báo để đối soát và vẫn trả 204 vì bản ghi đã xóa.
 - Thiếu phiên trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Thiếu sản phẩm, ảnh sai sản phẩm hoặc gọi lại sau khi đã xóa trả 404. Gửi thêm trường dữ liệu, kể cả đường dẫn, trả 422.
 
+### Tích hợp quản trị kho · BE-DH-4 · A09
+
+Ba API dùng phiên Sanctum của quản trị viên đang hoạt động. Gửi `Accept: application/json` và cookie phiên. Khi POST từ SPA, gửi thêm `Content-Type: application/json` và `X-XSRF-TOKEN` lấy từ cookie `XSRF-TOKEN` đã giải mã URL theo luồng đăng nhập. Giữ ID dạng chuỗi. Trong các đường dẫn dưới đây, `{id}` là `ma_bien_the`.
+
+| Method | Đường dẫn | FE sử dụng |
+| --- | --- | --- |
+| GET | `/api/v1/admin/inventory` | FE-DH-4 tìm SKU, xem tồn và trạng thái kinh doanh. |
+| GET | `/api/v1/admin/inventory/{id}/history` | FE-DH-4 và FE-DH-6 đối chiếu biến động của một SKU. |
+| POST | `/api/v1/admin/inventory/{id}/movements` | FE-DH-4 nhập hàng hoặc điều chỉnh theo chênh lệch có dấu. |
+
+Khi tra đơn hủy, chọn SKU, đặt `q` bằng mã đơn hiển thị, ví dụ `GET /api/v1/admin/inventory/101/history?q=XD-20261229-ABC123`. Bỏ `loai_bien_dong` để thấy cả giữ và trả. Tìm kiếm khớp một phần, nên đối chiếu lại `ma_hien_thi_don_hang` khi cần đúng một đơn. Xem `trang_thai_don_hang` để biết trạng thái hiện tại. Mỗi dòng thỏa `so_luong_truoc + so_luong_thay_doi = so_luong_sau`. Đặt lại `page=1` khi đổi bộ lọc. Sau POST 201, tải lại danh sách và lịch sử SKU.
+
+| HTTP | Mã lỗi | Cách xử lý |
+| --- | --- | --- |
+| 401 | `CHUA_DANG_NHAP` | Đăng nhập lại. |
+| 403 | `KHONG_CO_QUYEN` | Kiểm tra quyền admin và trạng thái tài khoản. |
+| 404 | `KHONG_TIM_THAY` | Tải lại danh sách nếu SKU không còn tồn tại. |
+| 409 | `TON_KHO_KHONG_HOP_LE` | Đọc lại tồn trước khi điều chỉnh. Giao dịch bị từ chối. |
+| 419 | `CSRF_KHONG_HOP_LE` | Làm mới phiên và token CSRF của SPA. |
+| 422 | `DU_LIEU_KHONG_HOP_LE` | Hiển thị thông báo theo tên trường trong `errors`. |
+| 500 | `LOI_HE_THONG` | Giữ `request_id` để đối soát, kiểm tra lịch sử trước khi thử lại. |
+
+Ví dụ phản hồi 409 khi giảm 13 trên SKU chỉ còn 12. Mã truy vết thay đổi theo request.
+
+```json
+{
+  "message": "Tồn sau biến động phải từ 0 đến 2147483647. Vui lòng kiểm tra lại tồn hiện tại.",
+  "code": "TON_KHO_KHONG_HOP_LE",
+  "errors": {},
+  "request_id": "9ade2893-db28-44e6-8f4c-85b08cb9878e"
+}
+```
+
 ### Danh sách tồn kho quản trị · BE-DH-4 · A09-01, A09-05, A09-06, A09-07
 
 `GET /api/v1/admin/inventory` dùng phiên Sanctum của admin đang hoạt động. Gửi `Accept: application/json`. Mỗi dòng là một SKU, xếp theo `ma_bien_the` tăng dần. Giữ cả SKU và sản phẩm ngừng bán để quản lý tồn. `trang_thai_ban` là cờ của SKU, `trang_thai_ban_san_pham` là cờ của sản phẩm. Dùng ảnh SKU trước, sau đó ảnh chung, cuối cùng là `null`.
