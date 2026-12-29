@@ -8,11 +8,11 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[3.2C · 29/12/2026](#hien-tai)** · Local đã duyệt 137/155 nguồn, 13 cần xác minh và 5 minh họa. Truy hồi 188/192, tư vấn 40/40. Backend 783/783 ca. |
+| Trạng thái | **[4A và 4B · 29/12/2026](#hien-tai)** · Gemini đã kiểm với HTTP giả lập. MySQL local có 137 đoạn hợp lệ, chưa tạo vector Gemini thật. Gọi ngoài mặc định tắt. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
-| Nhánh BE mẫu | `featurebe/thokhang-rag` |
-| Commit và tiêu đề PR mẫu | `featurebe/thokhang-rag: Rà soát nguồn RAG và kiểm tra tư vấn khi thiếu dữ liệu` |
+| Nhánh BE mẫu | `featurebe/thokhang-gemini` |
+| Commit và tiêu đề PR mẫu | `featurebe/thokhang-gemini: Tích hợp Gemini Embedding và lưu vector theo phiên bản nguồn` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
 | Phối hợp trong buổi tới | Đức Huy và Huỳnh kiểm phuộc, nhãn khung Domane và bảng chiều cao Diverge. Quốc kiểm 6 FAQ thanh toán, Châu kiểm K11. Khang ghép chat và kiểm 3 FAQ. Tiếp tục kiểm worker với Minh Huy. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
@@ -21,6 +21,15 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 <a id="ra-soat-2912"></a>
 
 ## Sau khi ghép BE #44 · 29/12/2026
+
+### 4A và 4B · Gemini Embedding và bảng lưu vector
+
+[Hướng dẫn kiểm tra và điều kiện sang 4C](../chat/GEMINI_EMBEDDING_4AB.md) · [Hợp đồng dịch vụ](../../api/app/Contracts/EmbeddingProvider.php) · [Bảng MySQL](../../api/database/migrations/2026_12_29_000002_create_embedding_tri_thuc_table.php)
+
+- **Đã làm** · Chọn nhà cung cấp, tách câu hỏi và tài liệu, kiểm dữ liệu, hạn thời gian, lỗi mạng, hạn mức và dạng vector. Lưu riêng theo đoạn, nhà cung cấp, mô hình, số chiều và quy ước định dạng. Kiểm tra lại bài sau khi chờ, loại kết quả lỗi thời.
+- **Đã xử lý** · Bộ lọc câu hỏi riêng từng chặn nhầm `faq-dia-chi-don-cu`. Đã tách điều kiện cho truy vấn và tài liệu. 137 đoạn đủ điều kiện qua HTTP giả lập, 18 nguồn nháp bị loại. Vector local và nội dung đã duyệt giữ nguyên.
+- **Kết quả** · 76 ca embedding, 453 lần kiểm tra. Toàn bộ backend đạt 840/840 ca với 14.394 lần kiểm tra trên MySQL thử. Pint đạt 324 tệp. Máy phát triển báo `bat_api=false`, 137 đoạn chờ, 0 vector Gemini. Còn cảnh báo khung 50 như trước.
+- **Chưa làm** · API Gemini thật, lập chỉ mục hàng loạt qua queue, truy hồi ngữ nghĩa, xếp hạng kết hợp và sinh câu trả lời. Không dùng số liệu 3.2C làm điểm chất lượng Gemini.
 
 **Mốc 3.2C trên nhánh RAG.** [Căn cứ, giới hạn và cách chạy](../chat/RAG_REVIEW_32C.md) · [Báo cáo từng bộ](../chat/benchmark-32c.json). Đã đối chiếu 20 mã, mở 16 bài hướng dẫn chung và cấu hình Diverge E5 Claris US 2023. Đã kiểm 17 URL mới trả 200 và 18 URL nháp trả 404. Xử lý trường hợp nhầm bài vệ sinh xích với nhiễm dầu phanh, chặn xác nhận trị số ngoài tài liệu và tách thông số xe khỏi tư vấn cỡ. Mốc rà lại 16 bài là 29/03/2027 lúc 00 giờ UTC. Chưa kiểm tra xe vật lý hay nghiệm thu với kỹ thuật viên.
 
@@ -63,6 +72,8 @@ Hai lớp nay dùng [ShoppingTestCase](../../api/tests/Support/ShoppingTestCase.
 Giao dịch thử đã được hoàn tác. Sau đó đã xác nhận riêng hai bảng trên máy phát triển, rồi 118 mã còn lại theo phiếu 3.2A.
 
 ### Việc cần làm tiếp
+
+**Đầu việc gần nhất ở 4C** · Xem `rag:embeddings --json` trước. Xác nhận hạn mức và khóa ở backend, thử một câu mẫu và một nhóm đoạn đã duyệt. Theo dõi thời gian và tỷ lệ lỗi trước khi tích hợp queue. Không gửi thông tin người mua hoặc dùng bản nháp.
 
 1. **Kiểm môi trường nhóm.** [Dùng công cụ local](../../tools/duyet-rag-local.ps1) để xem trước, đọc nội dung và xác nhận đúng đợt trên từng máy. Chạy `rag:audit --released` sau duyệt. Không dùng `--preview` cho khách.
 2. **Đối chiếu kho.** [13 mã chờ xác minh](../chat/RAG_REVIEW_32C.md) gồm 10 FAQ, 2 bảng cỡ và 1 hồ sơ. Kiểm nhãn SKU `TDA2-A-50`, đối chiếu phuộc Domane AL và SL, tìm bảng cỡ Diverge E5 xác nhận chiều cao cho cỡ 49. Giữ riêng 5 xe minh họa.
@@ -342,7 +353,7 @@ Ngày cạnh mã là lịch gốc. Phần in đậm ghi kết quả rà soát sa
 
 - [ ] **BE-TK-1 · 19–22/12** — **Docker và MySQL đã chạy, còn worker thường trực.** Ghi trạng thái B01 và kế hoạch giờ. Dựng MySQL riêng theo [hướng dẫn](../10-cai-dat-mysql.md), cùng MH kiểm tra 23 bảng nền và các migration, kiểm FULLTEXT và truy vấn cosine trên JSON. Thử một lượt tạo vector và sinh bằng dữ liệu giả, kiểm hạn mức và cờ tắt.
 - [ ] **BE-TK-2 · 23–26/12** — **Đã duyệt 35 hồ sơ và 22 bảng cỡ. Thiếu hồ sơ Domane và bảng cỡ Domane, Diverge.** Đối chiếu SKU với [hồ sơ hãng](../chat/RAG_MANUFACTURER_REVIEW.md), xử lý cảnh báo khung 50 và duyệt từng bản đủ căn cứ.
-- [ ] **BE-TK-3 · 27–30/12** — **Đã có tư vấn theo SKU và tra đơn. Đã sửa kiểm thử tại máy, duyệt 137 nguồn và đo lại. Còn tìm kiếm ngữ nghĩa.** [Xem kết quả](#hien-tai). Tiếp tục tra đơn riêng, lọc SQL cùng SKU, tìm từ khóa và ngữ nghĩa, kiểm lại nguồn và giá.
+- [ ] **BE-TK-3 · 27–30/12** — **Đã có tư vấn theo SKU và tra đơn. Đã sửa kiểm thử tại máy, duyệt 137 nguồn và đo lại. Đã có 4A và 4B, còn gọi Gemini thật và tìm kiếm ngữ nghĩa.** [Xem kết quả](#hien-tai). Tiếp tục tra đơn riêng, lọc SQL cùng SKU, tìm từ khóa và ngữ nghĩa, kiểm lại nguồn và giá.
 - [ ] **BE-TK-4 · 31/12–02/01** — **Đã có phiên và lượt bot, chưa có nhân viên nhận phiên.** Khóa lượt trùng, giới hạn tốc độ, xử lý khi nhà cung cấp lỗi. Quản trị phiên và tiếp quản có phân quyền. Hoàn K12 và A13.
 - [ ] **BE-TK-5 · 25/12–07/01** — **Có hai bộ kiểm 3.1D và 3.1E, chưa nghiệm thu B04.** Giữ riêng 20 câu độc lập do Đức Huy và Châu quản lý. Khóa cấu hình, đo và gửi kết quả 04/01. Kiểm cặp commit, PDF, cách dựng, nguồn gốc và trạng thái nộp B05–06 cùng Châu.
 - [ ] **BE-TK-6 · 25/12–04/01** — **Đã giữ tiêu chí qua nhiều lượt, còn kiểm tích hợp ngữ nghĩa và độ trễ.** Tách tra cứu cục bộ và RAG, giữ bộ lọc nhiều lượt, gọi `ProductCatalog::candidateVariants` của Huỳnh, kết hợp tìm kiếm, xác minh nguồn và SKU, đặt giới hạn từng bước. Khóa dữ liệu đo trước điều chỉnh, ghi phiên bản, chi phí và tỷ lệ rút gọn. Làm theo tài liệu 06.
@@ -409,6 +420,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 29/12/2026 · **Sửa kiểm thử tư vấn** | BE-TK-3, BE-TK-5 | Đồng bộ giờ trong hai lớp kiểm thử, thêm ca kiểm ngày tạo và cập nhật. Thử riêng hai bảng cỡ rồi hoàn tác. | `featurebe/thokhang-rag` trên nền `ae63998`, chưa commit | FE `8d00f3c` chỉ đối chiếu mã, chưa ghép chat | [Hai lượt 771/771 và kết quả tư vấn](#hien-tai) | Huỳnh và Đức Huy rà bảng cỡ trước khi admin duyệt. Đo lại trên kho công khai trước 02/01. |
 | 29/12/2026 · **3.2A và 3.2B** | BE-TK-2, 3, 5, 6 | Cập nhật phiếu, chặn duyệt sai bản, duyệt theo đợt, kiểm lại API khách và lọc nhầm chủ đề. | `featurebe/thokhang-rag` nền `ae63998`, chưa commit | FE `8d00f3c` đối chiếu 162 ca Node | [Kết quả 120 nguồn](../chat/benchmark-32.json) và [cách tái hiện](../chat/RAG_RELEASE_32.md) | 30 mã cần xác minh, 5 minh họa. Chưa chốt B04. |
 | 29/12/2026 · **3.2C** | BE-TK-2, 3, 5, 6 | Đối chiếu 20 mã, duyệt 17 trên local. Bổ sung giới hạn và hạn rà soát, chặn lấy nhầm bài, khóa bộ 32 câu. | `featurebe/thokhang-rag` nền `ae63998`, chưa commit | Không đổi FE | [Căn cứ từng mã](../chat/RAG_REVIEW_32C.md), [kết quả](../chat/benchmark-32c.json) | Còn 13 mã chờ, 5 xe minh họa. Chưa đánh giá B04. |
+| 29/12/2026 · **4A và 4B** | BE-TK-2, 3, 5 | Thêm bộ xử lý Gemini, bảng vector, chặn tác vụ lặp và kiểm kê không gọi ngoài. | `featurebe/thokhang-gemini` nền `03a6aa2`, chưa commit | Không đổi FE | [Cách chạy](../chat/GEMINI_EMBEDDING_4AB.md) | Chưa có kết quả API thật, chưa ghép truy hồi ngữ nghĩa. |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -451,6 +463,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-TK-3, 5 · 29/12 | MySQL thử, lần lượt duyệt hai bảng cỡ trong giao dịch. Chạy 3.1D không có `--preview` sau mỗi bước. | Chỉ gợi ý cỡ khi có đúng bảng đã duyệt. | 36/40 → 39/40 → 40/40, sau hoàn tác còn 0 nguồn đã duyệt. | Đạt trong mô phỏng, kho phát triển chờ duyệt | [Kết quả từng bước](#hien-tai) |
 | BE-TK-2, 3, 5 · 29/12 | Kiểm MySQL thử và API admin, sau đó xác nhận 2 và 118 nguồn trên local | Không để mã bị giữ lọt ra khách. Sai phiên bản hoàn tác cả đợt. Thu hồi phải ngừng trích. | 780/780 ca backend, 13.599 lần kiểm tra. Pint đạt 312 tệp. Công khai đúng 120 mã, 17 câu thiếu nguồn. | Đạt phạm vi 3.2B local, chưa đạt toàn kho | [Bài kiểm](../../api/tests/Feature/KnowledgeReleaseTest.php) |
 | BE-TK-2, 3, 5 · 3.2C | Thử MySQL riêng, kiểm HTTP local, đo 400 câu phát triển, 192 câu hồi quy và 40 kịch bản | Không nhầm bài phanh, không dùng cỡ chưa duyệt. Hết hạn phải chặn đọc và duyệt. | Backend 783/783 ca, 13.994 lần kiểm tra. Pint đạt 313 tệp. Công khai 188/192, xem trước 192/192, tư vấn 40/40. | Đạt phạm vi 137 mã. Còn 4 câu hồi quy thiếu nguồn. | [Ca kiểm](../../api/tests/Feature/KnowledgeReleaseTest.php) · [Bộ 32c](../../api/resources/evaluation/32c.json) |
+| BE-TK-2, 3, 5 · 4A và 4B | MySQL thử riêng, rollback và tạo lại bảng, giả lập HTTP cho các đoạn. Kiểm kê DB local sau khi migrate. | Không lập chỉ mục nháp, không thay vector cục bộ hay trả kết quả hết hạn. | 76/76 ca embedding. 137 đoạn duyệt, 18 nguồn nháp. Bảng thật trống. | Đạt trong phạm vi giả lập. Chưa đánh giá chi phí, độ trễ và chất lượng Gemini. | [Ca Gemini](../../api/tests/Feature/GeminiEmbeddingServiceTest.php) · [Ca MySQL](../../api/tests/Feature/EmbeddingStoreTest.php) |
 
 ### Chốt bàn giao
 

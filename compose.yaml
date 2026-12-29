@@ -59,6 +59,9 @@ services:
       MAIL_FROM_NAME:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       RAG_ENABLED: ${RAG_ENABLED:-false}
+      RAG_EMBED_PROVIDER: ${RAG_EMBED_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      RAG_GEMINI_MODEL: ${RAG_GEMINI_MODEL:-gemini-embedding-2}
       RAG_EMBED_MODEL: ${RAG_EMBED_MODEL:-text-embedding-3-small}
       RAG_DIMENSIONS: ${RAG_DIMENSIONS:-1536}
       RAG_ANSWER_MODEL: ${RAG_ANSWER_MODEL:-gpt-4.1-mini}

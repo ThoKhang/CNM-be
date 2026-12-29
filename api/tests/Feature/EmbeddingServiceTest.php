@@ -28,6 +28,7 @@ class EmbeddingServiceTest extends TestCase
     {
         config([
             'rag.enabled' => true,
+            'rag.embed_provider' => 'openai',
             'rag.key' => 'test-key',
             'rag.embed_model' => 'text-embedding-3-small',
             'rag.dimensions' => 1536,

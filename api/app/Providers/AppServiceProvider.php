@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Contracts\EmbeddingProvider;
 use App\Contracts\MailEventSender;
 use App\Models\DiaChiNguoiDung;
 use App\Models\User;
 use App\Policies\DiaChiNguoiDungPolicy;
+use App\Services\Rag\EmbeddingException;
+use App\Services\Rag\EmbeddingService;
+use App\Services\Rag\GeminiEmbeddingService;
 use App\Services\SmtpMailEventSender;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -21,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(MailEventSender::class, SmtpMailEventSender::class);
+        $this->app->bind(EmbeddingProvider::class, fn () => match (config('rag.embed_provider')) {
+            'gemini' => new GeminiEmbeddingService,
+            'openai' => new EmbeddingService,
+            default => throw new EmbeddingException('RAG_EMBED_PROVIDER không được hỗ trợ.'),
+        });
     }
 
     /**

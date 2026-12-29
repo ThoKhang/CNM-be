@@ -66,9 +66,20 @@ docker compose exec api php artisan rag:audit
 docker compose exec api php artisan rag:evaluate --preview --top1
 ```
 
-Với đủ 41 sản phẩm, kỳ vọng 155 mã gồm 41 hồ sơ, 24 bảng cỡ, 50 FAQ và 40 hướng dẫn. Một cảnh báo còn thiếu khung 50 của Trek Domane. Lịch mỗi 5 phút chỉ cập nhật danh mục và bảng cỡ. Sau khi đổi FAQ hoặc hướng dẫn phải chạy `rag:index` đầy đủ. Chạy lại cùng dữ liệu không thêm bản. Kho dùng MySQL cục bộ, quản trị viên [duyệt từng nguồn](docs/chat/RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi). Không cần khóa Gemini. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
+Với đủ 41 sản phẩm, kỳ vọng 155 mã gồm 41 hồ sơ, 24 bảng cỡ, 50 FAQ và 40 hướng dẫn. Một cảnh báo còn thiếu khung 50 của Trek Domane. Lịch mỗi 5 phút chỉ cập nhật danh mục và bảng cỡ. Sau khi đổi FAQ hoặc hướng dẫn phải chạy `rag:index` đầy đủ. Chạy lại cùng dữ liệu không thêm bản. Kho dùng MySQL cục bộ, quản trị viên [duyệt từng nguồn](docs/chat/RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi). Không cần khóa Gemini. [Gemini Embedding](docs/chat/GEMINI_EMBEDDING_4AB.md) mặc định tắt.
 
 Xem [hướng dẫn 3.2A và 3.2B](docs/chat/RAG_RELEASE_32.md). Theo [kết quả 3.2C](docs/chat/RAG_REVIEW_32C.md), trên bộ mẫu có 137 mã được đề nghị duyệt, 13 mã cần xác minh và 5 mã minh họa. Git không đồng bộ quyết định giữa các máy. Dùng `docker compose exec -T api php artisan rag:audit --review` để rà, thêm `--source=co-giant-escape-3` để đọc chi tiết. Chạy `.\tools\duyet-rag-local.ps1` trong PowerShell để xem trước. Chỉ quản trị viên local xác nhận đợt đã kiểm tra. Dùng `docker compose exec -T api php artisan rag:audit --released` để kiểm đúng phạm vi công bố.
+
+### Gemini Embedding · 4A và 4B
+
+[Hướng dẫn tạo bảng và kiểm thử](docs/chat/GEMINI_EMBEDDING_4AB.md). Bản này thêm bảng `embedding_tri_thuc` bằng migration. Docker tự chạy migration khi khởi động API. Với container development đang chạy, có thể thực hiện như sau.
+
+```powershell
+docker compose exec -T api php artisan migrate --path=database/migrations/2026_12_29_000002_create_embedding_tri_thuc_table.php
+docker compose exec -T api php artisan rag:embeddings --json
+```
+
+Lệnh `rag:embeddings` chỉ kiểm kê. Máy đã duyệt 137 nguồn theo mẫu 3.2C sẽ thấy 137 đoạn chờ tạo, 0 vector Gemini. Giữ `RAG_ENABLED=false` và khóa trống. Lệnh `rag:embed` ở dạng số ít là phép thử API thật dành cho bước 4C.
 
 ### Đánh giá chatbot · 3.2C
 

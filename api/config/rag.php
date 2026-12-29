@@ -2,6 +2,10 @@
 
 return [
     'enabled' => filter_var(env('RAG_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+    'embed_provider' => env('RAG_EMBED_PROVIDER', 'gemini'),
+    'gemini_key' => env('GEMINI_API_KEY'),
+    'gemini_model' => env('RAG_GEMINI_MODEL', 'gemini-embedding-2'),
+    // Giữ cấu hình của bộ thử OpenAI cũ tách biệt với Gemini.
     'key' => env('OPENAI_API_KEY'),
     'embed_model' => env('RAG_EMBED_MODEL', 'text-embedding-3-small'),
     'dimensions' => (int) env('RAG_DIMENSIONS', 1536),

@@ -15,7 +15,7 @@ Nhánh `featurebe/thokhang-phienchat` tách từ `develop` tại `c64a506`. [Yê
 - **FE-TK-2** · Thay dữ liệu mẫu trong `Chat.tsx` bằng 5 API. Duy trì con trỏ theo từng phiên, bỏ phản hồi cũ khi đổi người hoặc đổi phiên, cho gửi lại cùng UUID. Chỉ hiện câu trả lời khi thực sự có tin từ bot hoặc nhân viên.
 - **BE-TK-2** · Giai đoạn 2 đã bổ sung [kho tri thức và quy trình duyệt](RAG_KNOWLEDGE_BASE.md). Đã kiểm tra nhập lặp, thu hồi và trích dẫn theo phiên bản. Khi ghép luồng trả lời, gọi lại `KnowledgeReader::resolve` ngay trước khi trả tin.
 - **BE-TK-3 và BE-TK-6** · [Tư vấn mua xe](SHOPPING_ADVICE.md) lọc SKU, tra đơn theo chủ, giải thích điểm, hỏi xe rẻ hơn và phân biệt mục đích suy từ nhóm với mục đích khai báo. [3.2C](RAG_REVIEW_32C.md) đã công bố 137 nguồn trên MySQL local. Còn 13 mã chờ kiểm chứng và 5 mã minh họa. Kiểm tra lại 16 bài kỹ thuật trước ngày 29/03/2027. Tiếp tục kiểm mục đích theo từng mẫu, xử lý các mã còn thiếu và bổ sung truy hồi ngữ nghĩa.
-- **BE-TK-5** · Sau duyệt, hai bộ công khai đạt 85/100 và 58/60, tư vấn đạt 40/40. Xem [danh sách câu thiếu nguồn](benchmark-32.json). Giữ B04 độc lập. Giai đoạn 4 cần so Gemini Embedding và tìm kiếm kết hợp trên cùng phiên bản nguồn.
+- **BE-TK-5** · [Mốc 3.2C](benchmark-32c.json) đạt 96/100, 60/60 và 32/32 câu truy hồi công khai, tư vấn 40/40. [4A và 4B](GEMINI_EMBEDDING_4AB.md) đã thử Gemini với HTTP mô phỏng và lưu vector riêng. Tiếp theo kiểm API thật ở 4C, so truy hồi từ khóa với tìm kiếm kết hợp trên cùng phiên bản nguồn. Giữ B04 độc lập.
 - **BE-TK-4** · Bổ sung lệnh chuyển người thật, phân công và đóng phiên, quyền quản trị, trạng thái đang xử lý và tình huống mất kết nối với nhà cung cấp. Đo B04 sau khi có luồng thật.
 
 ## Khôi phục

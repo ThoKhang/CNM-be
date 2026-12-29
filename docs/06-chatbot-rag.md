@@ -2,6 +2,8 @@
 
 [Thư mục tài liệu](README.md) · Nhóm 7ae · Bản kế hoạch ngày 19/12/2026
 
+**Cập nhật 4A và 4B** · [Gemini Embedding và bảng vector](chat/GEMINI_EMBEDDING_4AB.md). Docker dùng Gemini làm nhà cung cấp embedding mặc định khi bật. Hiện giữ tắt gọi ngoài, dùng HTTP giả lập để kiểm tra. Các ví dụ OpenAI ở phần thiết kế cũ chỉ để tham khảo.
+
 **Giai đoạn 2 đã có trên nhánh `featurebe/thokhang-khotrithuc`.** Xem [các lệnh, dữ liệu đầu vào và API duyệt](chat/RAG_KNOWLEDGE_BASE.md) cùng [kết quả thử trên MySQL 8.4](chat/RAG_KNOWLEDGE_TEST_REPORT.md). Kho hiện tìm theo từ vựng cục bộ. Các ví dụ mô hình bên dưới mô tả thiết kế và thử nghiệm riêng. Chưa cần tạo API key Gemini.
 
 **Mục tiêu của nhóm** là tư vấn xe đạp có căn cứ, phản hồi nhanh và giữ kín thông tin đơn hàng. Tài liệu này là hướng dẫn triển khai TK phụ trách, dùng cùng [hợp đồng API](08-hop-dong-api.md) và [bảng kiểm](07-bang-kiem-yeu-cau.md). Chỉ kết luận đạt sau khi đo trên hai mã commit và dữ liệu cụ thể.
@@ -92,44 +94,35 @@ flowchart TD
 ## 2. Phần cần chuẩn bị
 
 1. TK dựng DB MySQL riêng theo [hướng dẫn MySQL](10-cai-dat-mysql.md). Docker tự nạp 01 rồi 02 trên volume trống. Kiểm tra `SELECT VERSION(), DATABASE();` và `SHOW INDEX FROM doan_tri_thuc;`. Cần thấy `ft_doan_tu_khoa` thuộc loại FULLTEXT.
-2. Đặt khóa riêng ở Laravel, không đưa vào React, file PDF hoặc log. Theo [hướng dẫn bắt đầu](https://developers.openai.com/api/docs/quickstart), kiểm tra truy cập API bằng dữ liệu giả. [OpenAI Developers](https://developers.openai.com/api/docs/quickstart) là một lựa chọn hỗ trợ tra cứu khi nhóm làm tích hợp đầu tiên.
+2. Giai đoạn 4A và 4B chưa cần khóa. Đến 4C chỉ cấu hình `GEMINI_API_KEY` ở backend. Xem [hướng dẫn của Google](https://ai.google.dev/gemini-api/docs/api-key).
 3. Docker Compose lấy giá trị ở `CNM-be/.env` theo [mẫu gốc](../.env.example). Khi chạy PHP trực tiếp, dùng `CNM-be/api/.env` theo [mẫu Laravel](../api/.env.example). Laravel đọc qua [config/rag.php](../api/config/rag.php). Khóa trong các tệp mẫu luôn để trống.
 
 ```dotenv
-OPENAI_API_KEY=
-RAG_EMBED_MODEL=text-embedding-3-small
+RAG_ENABLED=false
+RAG_EMBED_PROVIDER=gemini
+GEMINI_API_KEY=
+RAG_GEMINI_MODEL=gemini-embedding-2
 RAG_DIMENSIONS=1536
-RAG_ANSWER_MODEL=gpt-4.1-mini
 RAG_TOP_K=4
 RAG_MAX_INPUT_CHARS=1000
-RAG_ENABLED=false
 RAG_SERVER_BUDGET_MS=4500
 RAG_EMBED_CAP_MS=900
 RAG_GENERATE_CAP_MS=2600
 ```
 
-Chỉ bật khi cấu hình và test đã đạt. [Embedding mẫu](https://developers.openai.com/api/docs/guides/embeddings) có mặc định 1.536 chiều. [Mô hình sinh ví dụ](https://developers.openai.com/api/docs/models/gpt-4.1-mini) cần hỗ trợ Structured Outputs. Không trộn vector khác mô hình hoặc khác số chiều dù tên tài liệu giống nhau.
-
 <a id="thu-embedding"></a>
 
 ### Thử EmbeddingService
 
-Trong thư mục `CNM-be`, chạy [Docker development](../README.md) rồi thử [bộ kiểm thử embedding](../api/tests/Feature/EmbeddingServiceTest.php). PHPUnit tắt RAG, xóa khóa ở môi trường kiểm thử và mô phỏng HTTP trong từng ca. Có thể chạy ngay khi chưa có tài khoản API.
+Xem [hướng dẫn 4A và 4B](chat/GEMINI_EMBEDDING_4AB.md). Thực hiện tại `CNM-be`. Kiểm kê trên môi trường local, chạy PHPUnit với MySQL thử riêng.
 
 ```powershell
-docker compose exec api php artisan test --filter=EmbeddingServiceTest
+docker compose exec -T api php artisan rag:embeddings --json
+docker compose -p tk4test -f compose.cart-test.yaml run --rm -T api php artisan test --filter=Embedding
+docker compose -p tk4test -f compose.cart-test.yaml down
 ```
 
-**Thử dịch vụ thật khi cần.** Kiểm tra hạn mức và chi phí trong [hướng dẫn OpenAI](https://developers.openai.com/api/docs/quickstart). Đặt `OPENAI_API_KEY` bằng khóa cá nhân và `RAG_ENABLED=true` trong `CNM-be/.env`. Nếu tệp được tạo từ trước, chỉ cần thêm hai biến này, các giá trị khác có mặc định trong Compose. Giữ nguyên khóa Laravel và mật khẩu MySQL. Nạp lại môi trường và chạy lệnh sau.
-
-```powershell
-docker compose -f compose.yaml -f compose.dev.yaml up -d --wait
-docker compose exec api php artisan rag:embed
-```
-
-[Lệnh rag:embed](../api/app/Console/Commands/TestEmbedding.php) gửi một câu mẫu cố định về xe đi học tới [API embeddings](https://developers.openai.com/api/reference/resources/embeddings/methods/create). Mỗi lần chạy khi đã bật và có khóa hợp lệ có thể tính phí. Khi thành công, lệnh in tên mô hình, số chiều và thời gian. Lệnh không ghi MySQL, không gửi dữ liệu khách và chưa chạy các bước tìm tài liệu hoặc sinh câu trả lời.
-
-Nếu thấy “RAG đang tắt.”, kiểm tra biến tại đúng tệp và chạy lại lệnh `up` ở trên. HTTP 401 cần kiểm tra khóa, HTTP 429 cần kiểm tra hạn mức. Nếu quá thời gian, kiểm tra mạng và `RAG_EMBED_CAP_MS`. Muốn dừng cuộc gọi thật, đặt `RAG_ENABLED=false` và chạy lại lệnh `up`. Giữ khóa ngoài Git, ảnh chụp và log. Tránh chia sẻ đầu ra `docker compose config` vì có thể chứa bí mật.
+[Lệnh rag:embed](../api/app/Console/Commands/TestEmbedding.php) dành cho 4C. Khi bật `RAG_ENABLED` và có khóa hợp lệ, lệnh gửi một câu cố định về xe đạp đến dịch vụ đã chọn, có thể phát sinh phí. Kết quả chỉ hiện tên mô hình, số chiều và thời gian. Không ghi vector thử vào DB. Không dùng lệnh này để kiểm kê.
 
 ### 2.1. Xây từng bước để sớm có luồng chạy được
 
