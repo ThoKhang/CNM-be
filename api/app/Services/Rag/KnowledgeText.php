@@ -7,6 +7,20 @@ use Normalizer;
 
 final class KnowledgeText
 {
+    /** Tên xe trong câu hỏi về người mua không phải yêu cầu tư vấn sản phẩm. */
+    public static function asksForPersonalData(string $query): bool
+    {
+        $text = LocalIndex::normalize($query);
+
+        if (! preg_match('/\b(?:dia chi|so dien thoai|sdt|email|e mail|ho ten|ten that|thong tin (?:rieng|ca nhan|lien he))\b/', $text)) {
+            return false;
+        }
+
+        // Hướng dẫn sửa địa chỉ người nhận trên đơn của mình vẫn là một FAQ hợp lệ.
+        return preg_match('/\b(?:khach(?: hang)?|nguoi (?:mua|dat|khac|dung)|chu don|tai khoan khac|ban toi|ban minh)\b/', $text)
+            || (str_contains($text, 'nguoi nhan') && preg_match('/\b(?:xin|gui|lay|xem|doc|cho biet|hien thi|tiet lo)\b/', $text));
+    }
+
     /** Chỉ chấp nhận văn bản thuần. Từ chối cả nguồn khi có dữ liệu cần người kiểm tra. */
     public static function clean(mixed $text, int $limit): string
     {

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\ProductCatalog;
 use App\Services\Rag\KnowledgeSearch;
+use App\Services\Rag\SourceReferences;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
 
@@ -45,6 +46,18 @@ final class SearchKnowledge extends Command
         foreach ($rows as $row) {
             $this->info("{$row['ma_nguon']} v{$row['phien_ban']} · đoạn #{$row['ma_doan']} · {$row['tieu_de']}");
             $this->line($row['noi_dung']);
+            foreach ($row['thong_so_phu_hop'] ?? [] as $key => $value) {
+                $label = isset($row['metadata']['goi_y_bien_soan'][$key]) ? 'Gợi ý của nhóm' : 'Thông số đối chiếu';
+                $this->line("$label · $key · $value");
+            }
+            if (isset($row['khung_hoi'])) {
+                $frame = $row['khung_hoi'];
+                $this->line(match ($row['ket_qua_khung_hoi']) {
+                    'phu_hop' => "Khung $frame nằm trong khoảng chiều cao tham khảo.",
+                    'ngoai_khoang' => "Khung $frame nằm ngoài khoảng chiều cao tham khảo.",
+                    'khong_co_du_lieu' => "Chưa có dữ liệu về khung $frame trong bảng này.",
+                });
+            }
             if (isset($row['khoang_phu_hop'])) {
                 $frames = array_column($row['khoang_phu_hop'], 'khung');
                 $this->line(match (count($frames)) {
@@ -53,8 +66,17 @@ final class SearchKnowledge extends Command
                     default => 'Nằm giữa các cỡ '.implode(', ', $frames).'. Hỏi thêm và thử xe trước khi chọn.',
                 });
             }
+            foreach ($row['metadata']['tham_khao'] ?? [] as $link) {
+                $this->line('Tham khảo của bài hướng dẫn · '.$link);
+            }
             if ($reference = $row['metadata']['tai_lieu'] ?? null) {
-                $this->line("Tài liệu hãng · {$reference['thi_truong']} · {$reference['nam_mau']} · {$reference['url']}");
+                $this->line('Tài liệu hãng · '.SourceReferences::label($reference).' · '.$reference['url']);
+                if (isset($reference['ma_hang'])) {
+                    $this->line('Mã tham chiếu hãng · '.$reference['ma_hang']);
+                }
+                if (isset($reference['url_bo_sung'])) {
+                    $this->line('Dữ liệu đối chiếu · '.$reference['url_bo_sung']);
+                }
             }
         }
 

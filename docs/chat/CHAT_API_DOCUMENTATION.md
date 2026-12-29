@@ -1,8 +1,8 @@
 # API phiên chat và tin nhắn · VELO7
 
-Bản ngày 27/12/2026 · `BE-TK-2` và phần lưu tin của `BE-TK-4` · [Yêu cầu](CHAT_REQUIREMENTS.md) · [Kiểm thử](CHAT_TEST_REPORT.md) · [Postman](Chat.postman_collection.json)
+Cập nhật ngày 29/12/2026 · [Hướng dẫn tư vấn](SHOPPING_ADVICE.md) · [Yêu cầu](CHAT_REQUIREMENTS.md) · [Kiểm thử](CHAT_TEST_REPORT.md) · [Postman lưu tin](Chat.postman_collection.json)
 
-**API này lưu câu hỏi và cho chủ phiên đọc lại.** Giá trị `da_luu` xác nhận tin người dùng đã nằm trong MySQL. Chưa có tin trả lời từ AI, tác vụ sinh câu trả lời hoặc kênh tiếp quản của nhân viên. FE nên hiển thị “Đã lưu” và kết thúc trạng thái đang gửi ngay sau khi nhận phản hồi thành công.
+**Gửi tin theo hai cách.** Bỏ qua `phien_ban_bo_loc` khi chỉ cần lưu câu hỏi. Gửi phiên bản hiện hành, bắt đầu từ 0, để nhận phản hồi bằng quy tắc và truy vấn MySQL. Chưa có Gemini và tiếp quản của nhân viên.
 
 ## Chạy trên máy phát triển
 
@@ -14,7 +14,7 @@ docker compose exec api php artisan migrate:status
 docker compose exec api php artisan route:list --path=chat
 ```
 
-Nếu container development đã chạy và vừa lấy code mới, chỉ cần kiểm tra `migrate:status`, chạy `docker compose exec api php artisan migrate` trên đúng DB local khi còn migration chờ, rồi kiểm tra lại. Máy đã có dữ liệu không cần nạp lại SQL. Kỳ vọng migration `2026_12_27_000003_extend_chat_sessions_and_messages` ở trạng thái `Ran` và có 5 route. Có thể giữ `RAG_ENABLED=false`.
+Khi container development đang chạy, kiểm tra `migrate:status`. Chạy `docker compose exec api php artisan migrate` trên đúng DB local nếu còn chờ. Cần cả `2026_12_27_000003_extend_chat_sessions_and_messages` và `2026_12_29_000001_add_advice_to_chat_messages` ở trạng thái `Ran`. Giữ dữ liệu hiện có và có thể để `RAG_ENABLED=false`.
 
 ## Chạy thử bằng Postman
 
@@ -32,7 +32,7 @@ Các yêu cầu dùng `Accept: application/json`. Gửi JSON bằng `Content-Typ
 | `POST /api/v1/chat/sessions` | `{}` hoặc `{"tieu_de_phien":"Mua xe đi học"}`. Nếu gửi tiêu đề, dùng 1–200 ký tự | 201, phiên mới |
 | `GET /api/v1/chat/sessions` | `page` từ 1 đến 1.000.000, `per_page` mặc định 12, tối đa 50 | 200, `data` và `meta` gồm `page`, `per_page`, `total`, `last_page` |
 | `GET /api/v1/chat/sessions/{id}` | ID nguyên dương của phiên | 200, một phiên thuộc người gọi |
-| `POST /api/v1/chat/sessions/{id}/messages` | `ma_yeu_cau` là UUID và `noi_dung` từ 1 đến 1.000 ký tự | 201 cho tin mới, 200 cho lần gửi lại hợp lệ |
+| `POST /api/v1/chat/sessions/{id}/messages` | `ma_yeu_cau` UUID, `noi_dung` từ 1 đến 1.000 ký tự. Tùy chọn `phien_ban_bo_loc` nguyên từ 0 đến 9007199254740991 | Chỉ lưu tin trả 201, gửi lại trả 200. Tư vấn trả 200 với tin bot |
 | `GET /api/v1/chat/sessions/{id}/messages` | `after_id` mặc định 0 và `per_page` mặc định 12, tối đa 50 | 200, tin theo ID tăng dần và con trỏ trang kế tiếp |
 
 Các ID trả dạng chuỗi. Danh sách phiên xếp theo lần cập nhật mới nhất, sau đó theo ID giảm dần. Khi không đặt tiêu đề, tin đầu tiên cung cấp tiêu đề rút gọn. Dữ liệu bộ lọc hiện chỉ đọc, dành cho bước tư vấn nhiều lượt sau này.
@@ -86,6 +86,18 @@ Gửi `POST /api/v1/chat/sessions/7/messages` với nội dung sau.
 - `GET /api/v1/chat/sessions/7/messages?after_id=0&per_page=12` trả mảng `data`. Sau khi hiển thị, dùng `meta.after_id` cho lần tiếp theo. Nếu `has_more=true`, tiếp tục tải. Nếu không có tin mới, con trỏ giữ nguyên.
 - Khi đã đọc tới tin 121 và không có tin tiếp, phản hồi là `{"data":[],"meta":{"per_page":12,"has_more":false,"after_id":"121"}}`. Khi đổi tài khoản, xóa bộ nhớ đệm của phiên cũ và danh sách tin.
 
+### Gửi tin yêu cầu tư vấn
+
+```json
+{"ma_yeu_cau":"612952df-3fc8-45bf-840f-41b39e1393a8","noi_dung":"Xe đi học dưới 7 triệu màu đen","phien_ban_bo_loc":0}
+```
+
+Kết quả `data` gồm thông tin tin nhắn với `nguoi_gui=bot` và các trường `che_do`, `phien_ban_bo_loc`, `kiem_tra_luc`, `san_pham`, `nguon`, `da_cap_nhat`. Khi đọc lại thẻ, dùng `cap_nhat_luc` cho thời điểm cập nhật. Cùng UUID có hai tin khác vai trò. Phân biệt bằng `ma_tin_nhan`. Lượt tiếp theo lấy phiên bản từ phản hồi hoặc tải lại phiên. Hiển thị cả câu và thẻ, đánh dấu mẫu `minh_hoa`. Xem [các trường hợp và ca thử](SHOPPING_ADVICE.md).
+
+Từ 3.1A và 3.1B, thẻ tư vấn mới có `xep_hang` gồm điểm thô, điểm tối đa, điểm từng tiêu chí, lý do, sở thích chưa đạt. Hiển thị `ly_do` và `uu_tien_chua_dat`. Thiếu trường này khi tra SKU hoặc đọc lại lịch sử là bình thường. Điểm chỉ so sánh được trong cùng lượt. Nếu bot hỏi mốc giá, giữ đúng thứ tự thẻ gốc. Gửi “xe thứ hai” dưới dạng tin mới, giữ phiên bản trả về. Không gửi giá hay danh sách thẻ từ client. [Chi tiết chấm điểm và điều kiện loại](SHOPPING_ADVICE.md).
+
+Ở 3.1C, `xep_hang.can_cu_muc_dich` có thể là `san_pham`, `danh_muc` hoặc `null`. Với `danh_muc` chỉ gợi ý theo nhóm. [Phiếu nội bộ](RAG_CURATION.md) chỉ xuất hiện khi xem chi tiết bằng API admin. Không gửi phiếu này qua thẻ tư vấn công khai.
+
 ## Xử lý lỗi
 
 | HTTP | Mã | Cách xử lý |
@@ -95,6 +107,9 @@ Gửi `POST /api/v1/chat/sessions/7/messages` với nội dung sau.
 | 404 | `KHONG_TIM_THAY` | Phiên không tồn tại hoặc thuộc người khác. Làm mới danh sách |
 | 409 | `TRUNG_MA_KHAC_NOI_DUNG` | Nếu đã sửa nội dung để gửi tin mới, dùng UUID mới |
 | 409 | `PHIEN_CHI_DOC` | Phiên đã đóng hoặc hết hạn, cho phép mở phiên mới |
+| 409 | `PHIEN_BAN_BO_LOC_CU` | Lấy trạng thái mới từ GET phiên trước khi gửi tiếp |
+| 409 | `TRUNG_MA_KHAC_CHE_DO` | Gửi lại đúng yêu cầu gốc, không thêm hoặc bỏ trường phiên bản |
+| 409 | `PHIEN_KHONG_DUNG_BOT` | Chờ nhân viên, dừng gửi yêu cầu tư vấn tự động |
 | 419 | `CSRF_KHONG_HOP_LE` | Kiểm tra phiên hiện hành và lấy lại CSRF trước khi thử lại |
 | 422 | `DU_LIEU_KHONG_HOP_LE` | Hiện `errors` bên cạnh trường tương ứng, bỏ trường ngoài hợp đồng |
 | 429 | `QUA_NHIEU_YEU_CAU` | Đợi theo `Retry-After`. Mỗi phút giới hạn 10 lần gửi theo IP và theo chủ cùng phiên, 10 lần tạo phiên và 120 lượt đọc riêng |

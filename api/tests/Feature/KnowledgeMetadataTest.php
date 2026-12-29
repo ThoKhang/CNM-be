@@ -41,8 +41,13 @@ final class KnowledgeMetadataTest extends TestCase
         // Dựng lại bộ 2.1A để kiểm thử nâng cấp từ 55 nguồn chưa có bảng cỡ và hồ sơ hãng.
         $this->articles = tempnam(sys_get_temp_dir(), 'articles');
         $articles = json_decode(file_get_contents(resource_path('rag/sources.json')), true, 12, JSON_THROW_ON_ERROR);
+        $original = [
+            'faq-gio-hang', 'faq-gia-thay-doi', 'faq-huy-don', 'faq-theo-doi-don',
+            'faq-thanh-toan', 'faq-hoan-tien', 'faq-dia-chi', 'faq-danh-gia',
+            'hd-do-thi', 'hd-dia-hinh', 'hd-duong-truong', 'hd-gravel', 'hd-khung', 'hd-phu-kien',
+        ];
         file_put_contents($this->articles, json_encode(array_values(array_filter($articles,
-            fn ($item) => ! str_starts_with($item['ma_nguon'], 'co-'))), JSON_THROW_ON_ERROR));
+            fn ($item) => in_array($item['ma_nguon'], $original, true))), JSON_THROW_ON_ERROR));
         $this->library = new SourceLibrary(app(ProductCatalog::class), $this->articles, new SourceReferences($this->references));
         $this->app->instance(SourceLibrary::class, $this->library);
     }

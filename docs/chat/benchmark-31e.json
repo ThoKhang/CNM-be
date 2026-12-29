@@ -1,0 +1,289 @@
+{
+  "date": "2026-12-29",
+  "base": "a97b766",
+  "working_tree": true,
+  "fixture": "MySQL 8.4, ShopCatalogSeeder + ShowroomBikeSeeder + rag:index",
+  "suites": {
+    "31d": {
+      "sha256": "8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95",
+      "before_preview": {
+        "retrieval": 72,
+        "hit4": 53,
+        "negative": 20,
+        "scenarios": 40,
+        "turns": 55
+      },
+      "preview": {
+        "sources": 155,
+        "products": 41,
+        "variants": 126,
+        "snapshot_sha256": "1dfe37c6ca876ac55b4921560e49adab4ee27d986a7a33978d84752c4cc2c7cf",
+        "retrieval": {
+          "passed": 100,
+          "total": 100,
+          "available": 80,
+          "hit1": 80,
+          "hit4": 80,
+          "positives": 80,
+          "mrr4": 1.0,
+          "p50_ms": 7.955,
+          "p95_ms": 15.599,
+          "checks": {
+            "thong_so": {
+              "passed": 20,
+              "total": 20
+            },
+            "khung": {
+              "passed": 20,
+              "total": 20
+            },
+            "khung_hoi": {
+              "passed": 13,
+              "total": 13
+            }
+          }
+        },
+        "negative": 20,
+        "additional_sources": [
+          "R004",
+          "R013",
+          "R025"
+        ],
+        "errors": [],
+        "advice": {
+          "passed": 40,
+          "total": 40,
+          "turns": {
+            "passed": 55,
+            "total": 55,
+            "timed": 55,
+            "p50_ms": 8.596,
+            "p95_ms": 17.743
+          },
+          "multi_turn": {
+            "passed": 10,
+            "total": 10
+          }
+        }
+      },
+      "public": {
+        "sources": 0,
+        "products": 41,
+        "variants": 126,
+        "snapshot_sha256": "27d97d3fc3a9d019635584235cb5fb66dfe2b8805c09f56012219ab5dd64e28a",
+        "retrieval": {
+          "passed": 20,
+          "total": 100,
+          "available": 0,
+          "hit1": 0,
+          "hit4": 0,
+          "positives": 80,
+          "mrr4": 0.0,
+          "p50_ms": 0.749,
+          "p95_ms": 1.549,
+          "checks": {
+            "thong_so": {
+              "passed": 0,
+              "total": 20
+            },
+            "khung": {
+              "passed": 0,
+              "total": 20
+            },
+            "khung_hoi": {
+              "passed": 0,
+              "total": 13
+            }
+          }
+        },
+        "negative": 20,
+        "additional_sources": [],
+        "errors": {
+          "nguon_chua_san_sang": 80,
+          "che_do": 4,
+          "sku": 3
+        },
+        "advice": {
+          "passed": 36,
+          "total": 40,
+          "turns": {
+            "passed": 51,
+            "total": 55,
+            "timed": 55,
+            "p50_ms": 8.411,
+            "p95_ms": 10.216
+          },
+          "multi_turn": {
+            "passed": 9,
+            "total": 10
+          }
+        }
+      },
+      "temporary_approval": {
+        "sources": 81,
+        "available": 50,
+        "hit1": 50,
+        "hit4": 50,
+        "passed": 70,
+        "negative": 20,
+        "held": 30,
+        "held_with_hits": 0,
+        "scenarios": 40,
+        "turns": 55,
+        "rolled_back": true
+      }
+    },
+    "31e": {
+      "sha256": "f72c55e716c635b3d420ef494f581605dffcc439bbb468f7f63c37fe0e994a36",
+      "before_preview": {
+        "retrieval": 33,
+        "hit4": 11,
+        "negative": 24,
+        "failed": [
+          "E002",
+          "E007",
+          "E010",
+          "E011",
+          "E013",
+          "E014",
+          "E015",
+          "E016",
+          "E017",
+          "E018",
+          "E019",
+          "E020",
+          "E021",
+          "E022",
+          "E024",
+          "E025",
+          "E026",
+          "E027",
+          "E028",
+          "E029",
+          "E030",
+          "E031",
+          "E032",
+          "E033",
+          "E034",
+          "E035",
+          "E036"
+        ]
+      },
+      "preview": {
+        "sources": 155,
+        "products": 41,
+        "variants": 126,
+        "snapshot_sha256": "1dfe37c6ca876ac55b4921560e49adab4ee27d986a7a33978d84752c4cc2c7cf",
+        "retrieval": {
+          "passed": 60,
+          "total": 60,
+          "available": 36,
+          "hit1": 36,
+          "hit4": 36,
+          "positives": 36,
+          "mrr4": 1.0,
+          "p50_ms": 7.749,
+          "p95_ms": 13.071,
+          "checks": {
+            "thong_so": {
+              "passed": 12,
+              "total": 12
+            },
+            "khung": {
+              "passed": 12,
+              "total": 12
+            },
+            "khung_hoi": {
+              "passed": 7,
+              "total": 7
+            }
+          }
+        },
+        "negative": 24,
+        "additional_sources": [],
+        "errors": []
+      },
+      "public": {
+        "sources": 0,
+        "products": 41,
+        "variants": 126,
+        "snapshot_sha256": "27d97d3fc3a9d019635584235cb5fb66dfe2b8805c09f56012219ab5dd64e28a",
+        "retrieval": {
+          "passed": 24,
+          "total": 60,
+          "available": 0,
+          "hit1": 0,
+          "hit4": 0,
+          "positives": 36,
+          "mrr4": 0.0,
+          "p50_ms": 0.655,
+          "p95_ms": 1.378,
+          "checks": {
+            "thong_so": {
+              "passed": 0,
+              "total": 12
+            },
+            "khung": {
+              "passed": 0,
+              "total": 12
+            },
+            "khung_hoi": {
+              "passed": 0,
+              "total": 7
+            }
+          }
+        },
+        "negative": 24,
+        "additional_sources": [],
+        "errors": {
+          "nguon_chua_san_sang": 36
+        }
+      },
+      "temporary_approval": {
+        "sources": 81,
+        "available": 29,
+        "hit1": 29,
+        "hit4": 29,
+        "passed": 53,
+        "negative": 24,
+        "held": 7,
+        "held_with_hits": 0,
+        "rolled_back": true
+      }
+    }
+  },
+  "paraphrases": {
+    "file": "31e-paraphrases.json",
+    "sha256": "ebb520f9cd10b0949f5a514cad0a693b03e19568f4c956f9d9dc9431b2dcce97",
+    "preview_only": true,
+    "total": 20,
+    "positives": 16,
+    "first_read": {
+      "passed": 11,
+      "hit1": 7,
+      "hit4": 7,
+      "negative": 4,
+      "errors": {
+        "sai_nguon": [
+          "P002",
+          "P004"
+        ],
+        "khong_tim_thay": [
+          "P005",
+          "P006",
+          "P008",
+          "P009",
+          "P012",
+          "P015",
+          "P016"
+        ]
+      }
+    },
+    "retest_after_changes": {
+      "passed": 20,
+      "hit1": 16,
+      "hit4": 16,
+      "negative": 4
+    }
+  }
+}

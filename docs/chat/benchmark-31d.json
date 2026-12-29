@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-29",
+  "base": "a97b766",
+  "working_tree": true,
+  "fixture": "ShopCatalogSeeder + ShowroomBikeSeeder + rag:index",
+  "initial_preview": {
+    "dataset": "31d",
+    "sha256": "8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95",
+    "questions": 100,
+    "scenarios": 40,
+    "turns": 55,
+    "scope": "preview",
+    "index": "vi-word-bigram-v1",
+    "top_k": 4,
+    "snapshot_sha256": "1dfe37c6ca876ac55b4921560e49adab4ee27d986a7a33978d84752c4cc2c7cf",
+    "sources": 155,
+    "products": 41,
+    "variants": 126,
+    "retrieval": {
+      "passed": 69,
+      "total": 100,
+      "timed": 100,
+      "p50_ms": 8.011,
+      "p95_ms": 14.618,
+      "positives": 80,
+      "available": 80,
+      "hit1": 53,
+      "hit4": 53,
+      "mrr4": 0.6625,
+      "groups": {
+        "faq": {
+          "passed": 16,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 13.817,
+          "p95_ms": 16.597
+        },
+        "hd": {
+          "passed": 14,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 12.46,
+          "p95_ms": 14.665
+        },
+        "sp": {
+          "passed": 9,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 6.208,
+          "p95_ms": 6.969
+        },
+        "co": {
+          "passed": 12,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 7.966,
+          "p95_ms": 9.177
+        },
+        "negative": {
+          "passed": 18,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 0.016,
+          "p95_ms": 7.992
+        }
+      },
+      "checks": {
+        "thong_so": {
+          "passed": 9,
+          "total": 20
+        },
+        "khung": {
+          "passed": 12,
+          "total": 20
+        },
+        "khung_hoi": {
+          "passed": 8,
+          "total": 13
+        }
+      }
+    },
+    "advice": {
+      "passed": 38,
+      "total": 40,
+      "turns": {
+        "passed": 53,
+        "total": 55,
+        "timed": 55,
+        "p50_ms": 8.293,
+        "p95_ms": 16.892
+      },
+      "multi_turn": {
+        "passed": 9,
+        "total": 10
+      }
+    },
+    "errors": {
+      "khong_tim_thay": 26,
+      "sai_nguon": 1,
+      "thong_so": 2,
+      "du_nguon": 2,
+      "che_do": 2,
+      "sku": 2,
+      "bo_loc": 1
+    },
+    "status": "failed",
+    "failures_by_code": {
+      "khong_tim_thay": ["R001","R005","R008","R018","R021","R024","R030","R033","R037","R043","R045","R046","R047","R050","R052","R055","R057","R060","R063","R065","R066","R067","R070","R075","R079","R080"],
+      "sai_nguon": ["R025"],
+      "thong_so": ["R044","R053"],
+      "du_nguon": ["R087","R096"],
+      "che_do": ["S030.1","S032.3"],
+      "sku": ["S030.1","S032.3"],
+      "bo_loc": ["S032.3"]
+    }
+  },
+  "retest_preview": {
+    "dataset": "31d",
+    "sha256": "8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95",
+    "questions": 100,
+    "scenarios": 40,
+    "turns": 55,
+    "scope": "preview",
+    "index": "vi-word-bigram-v1",
+    "top_k": 4,
+    "snapshot_sha256": "1dfe37c6ca876ac55b4921560e49adab4ee27d986a7a33978d84752c4cc2c7cf",
+    "sources": 155,
+    "products": 41,
+    "variants": 126,
+    "retrieval": {
+      "passed": 72,
+      "total": 100,
+      "timed": 100,
+      "p50_ms": 9.129,
+      "p95_ms": 15.61,
+      "positives": 80,
+      "available": 80,
+      "hit1": 53,
+      "hit4": 53,
+      "mrr4": 0.6625,
+      "groups": {
+        "faq": {
+          "passed": 16,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 14.59,
+          "p95_ms": 16.624
+        },
+        "hd": {
+          "passed": 14,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 13.13,
+          "p95_ms": 15.728
+        },
+        "sp": {
+          "passed": 10,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 7.71,
+          "p95_ms": 8.402
+        },
+        "co": {
+          "passed": 12,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 9.129,
+          "p95_ms": 10.181
+        },
+        "negative": {
+          "passed": 20,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 0.013,
+          "p95_ms": 7.933
+        }
+      },
+      "checks": {
+        "thong_so": {
+          "passed": 10,
+          "total": 20
+        },
+        "khung": {
+          "passed": 12,
+          "total": 20
+        },
+        "khung_hoi": {
+          "passed": 8,
+          "total": 13
+        }
+      }
+    },
+    "advice": {
+      "passed": 40,
+      "total": 40,
+      "turns": {
+        "passed": 55,
+        "total": 55,
+        "timed": 55,
+        "p50_ms": 10.767,
+        "p95_ms": 21.645
+      },
+      "multi_turn": {
+        "passed": 10,
+        "total": 10
+      }
+    },
+    "errors": {
+      "khong_tim_thay": 27,
+      "thong_so": 1
+    },
+    "status": "failed",
+    "failures_by_code": {
+      "khong_tim_thay": ["R001","R005","R008","R018","R021","R024","R025","R030","R033","R037","R043","R045","R046","R047","R050","R052","R055","R057","R060","R063","R065","R066","R067","R070","R075","R079","R080"],
+      "thong_so": ["R044"]
+    }
+  },
+  "retest_public": {
+    "dataset": "31d",
+    "sha256": "8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95",
+    "questions": 100,
+    "scenarios": 40,
+    "turns": 55,
+    "scope": "public",
+    "index": "vi-word-bigram-v1",
+    "top_k": 4,
+    "snapshot_sha256": "27d97d3fc3a9d019635584235cb5fb66dfe2b8805c09f56012219ab5dd64e28a",
+    "sources": 0,
+    "products": 41,
+    "variants": 126,
+    "retrieval": {
+      "passed": 20,
+      "total": 100,
+      "timed": 100,
+      "p50_ms": 0.808,
+      "p95_ms": 1.872,
+      "positives": 80,
+      "available": 0,
+      "hit1": 0,
+      "hit4": 0,
+      "mrr4": 0,
+      "groups": {
+        "faq": {
+          "passed": 0,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 1.66,
+          "p95_ms": 1.91
+        },
+        "hd": {
+          "passed": 0,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 1.439,
+          "p95_ms": 1.82
+        },
+        "sp": {
+          "passed": 0,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 0.688,
+          "p95_ms": 1.094
+        },
+        "co": {
+          "passed": 0,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 0.679,
+          "p95_ms": 0.859
+        },
+        "negative": {
+          "passed": 20,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 0.013,
+          "p95_ms": 0.88
+        }
+      },
+      "checks": {
+        "thong_so": {
+          "passed": 0,
+          "total": 20
+        },
+        "khung": {
+          "passed": 0,
+          "total": 20
+        },
+        "khung_hoi": {
+          "passed": 0,
+          "total": 13
+        }
+      }
+    },
+    "advice": {
+      "passed": 36,
+      "total": 40,
+      "turns": {
+        "passed": 51,
+        "total": 55,
+        "timed": 55,
+        "p50_ms": 9.579,
+        "p95_ms": 12.58
+      },
+      "multi_turn": {
+        "passed": 9,
+        "total": 10
+      }
+    },
+    "errors": {
+      "nguon_chua_san_sang": 80,
+      "che_do": 4,
+      "sku": 3
+    },
+    "status": "failed",
+    "failures_by_code": {
+      "nguon_chua_san_sang": ["R001","R002","R003","R004","R005","R006","R007","R008","R009","R010","R011","R012","R013","R014","R015","R016","R017","R018","R019","R020","R021","R022","R023","R024","R025","R026","R027","R028","R029","R030","R031","R032","R033","R034","R035","R036","R037","R038","R039","R040","R041","R042","R043","R044","R045","R046","R047","R048","R049","R050","R051","R052","R053","R054","R055","R056","R057","R058","R059","R060","R061","R062","R063","R064","R065","R066","R067","R068","R069","R070","R071","R072","R073","R074","R075","R076","R077","R078","R079","R080"],
+      "che_do": ["S018.1","S019.1","S020.1","S039.1"],
+      "sku": ["S018.1","S019.1","S039.1"]
+    }
+  }
+}

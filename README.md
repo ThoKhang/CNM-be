@@ -55,7 +55,46 @@ docker compose exec api php artisan test
 docker compose exec api php vendor/bin/pint --test
 ```
 
-Để thử [kho tri thức RAG](docs/chat/RAG_KNOWLEDGE_BASE.md), sau khi nạp danh mục và chạy migration, dùng `docker compose exec api php artisan rag:index` rồi `docker compose exec api php artisan rag:audit`. Với đủ 41 sản phẩm có 55 nguồn. Chạy `docker compose exec api php artisan rag:search "đi học trong thành phố" --preview` để thử cả bản nháp. Scheduler đồng bộ danh mục mỗi 5 phút. Quản trị viên duyệt riêng từng nguồn. Kho chạy cục bộ, không cần API key. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
+### Đồng bộ kho tri thức RAG 2.1C
+
+Sau khi lấy code, hãy chắc chắn API chạy bản mới. Với Docker đóng gói dùng `docker compose up -d --build`. Với Docker development dùng lệnh ở [hướng dẫn RAG](docs/chat/RAG_KNOWLEDGE_BASE.md). Máy mới cần [nạp sản phẩm và xe showroom](docs/13-du-lieu-mau.md) và chạy migration trước. Máy đã có 79 mã không cần nhập lại SQL.
+
+```powershell
+docker compose exec api php artisan rag:index --dry-run
+docker compose exec api php artisan rag:index
+docker compose exec api php artisan rag:audit
+docker compose exec api php artisan rag:evaluate --preview --top1
+```
+
+Với đủ 41 sản phẩm, kỳ vọng 155 mã gồm 41 hồ sơ, 24 bảng cỡ, 50 FAQ và 40 hướng dẫn. Một cảnh báo còn thiếu khung 50 của Trek Domane. Lịch mỗi 5 phút chỉ cập nhật danh mục và bảng cỡ. Sau khi đổi FAQ hoặc hướng dẫn phải chạy `rag:index` đầy đủ. Chạy lại cùng dữ liệu không thêm bản. Kho dùng MySQL cục bộ, quản trị viên [duyệt từng nguồn](docs/chat/RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi). Không cần khóa Gemini. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
+
+Xem [rà soát 3.1C](docs/chat/RAG_CURATION.md) trước khi duyệt. Dùng `docker compose exec api php artisan rag:audit --review` để xem danh sách, thêm `--source=co-giant-escape-3` để xem chi tiết. Với bộ mẫu hiện tại có 81 mã đề nghị xem xét, 69 cần xác minh và 5 minh họa. Chỉ quản trị viên quyết định công bố.
+
+### Đánh giá chatbot · 3.1E
+
+[Hướng dẫn 3.1E](docs/chat/CHAT_RETRIEVAL_31E.md) · [Mốc cũ 3.1D](docs/chat/CHAT_BENCHMARK.md). Bộ mặc định có 100 câu truy hồi và 40 kịch bản tư vấn. Bộ `31e` có 60 câu bổ sung. Đề B04 của nhóm giữ riêng. Các lệnh dưới đây chỉ đọc dữ liệu.
+
+```powershell
+docker compose exec -T api php artisan chat:benchmark --check
+docker compose exec -T api php artisan chat:benchmark --preview
+docker compose exec -T api php artisan chat:benchmark --suite=31e --preview
+docker compose exec -T api php artisan chat:benchmark
+```
+
+Lệnh đầu kiểm đề. Hai lệnh `--preview` đo cả nháp. Lệnh cuối dùng nguồn công khai. Thêm `--suite=31e` để kiểm 60 câu mới ở chế độ công khai. Mã thoát `1` báo còn sai khác, `2` báo chưa đo được. Trên dữ liệu mẫu, hai bộ hồi quy xem trước đạt 100/100 và 60/60 câu, tư vấn đạt 40/40. Khi chưa duyệt nguồn, kết quả lần lượt là 20/100, 24/60 và 36/40.
+
+### Tư vấn xe từ MySQL · Giai đoạn 3 đến 3.1E
+
+Sau khi lấy code mới, chạy migration trên DB local nếu còn chờ. Có thể thử ngay khi chưa có khóa AI. [Hướng dẫn lọc xe, cỡ, 3D, so sánh, tra đơn và thử API](docs/chat/SHOPPING_ADVICE.md).
+
+```powershell
+docker compose exec api php artisan migrate
+docker compose exec api php artisan chat:advise "Xe đi học dưới 7 triệu màu đen"
+docker compose exec api php artisan chat:advise "Đi học dưới 18 triệu, ưu tiên Trek và thích màu đỏ"
+docker compose exec api php artisan chat:advise "Giant Escape 3 cao 1m70" --preview
+```
+
+Chỉ CLI được xem trước bảng cỡ nháp. Gửi thêm `phien_ban_bo_loc` theo [hợp đồng chat](docs/chat/CHAT_API_DOCUMENTATION.md) để nhận phản hồi của bot qua API.
 
 ## 3. Các lần tiếp theo
 

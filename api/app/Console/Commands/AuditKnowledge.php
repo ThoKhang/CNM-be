@@ -3,17 +3,23 @@
 namespace App\Console\Commands;
 
 use App\Models\NguonTriThuc;
+use App\Models\Product;
+use App\Services\Chat\CatalogPurpose;
 use App\Services\ProductCatalog;
+use App\Services\Rag\KnowledgeChecklist;
 use App\Services\Rag\KnowledgeCode;
 use App\Services\Rag\KnowledgeReader;
 use App\Services\Rag\LocalIndex;
 use App\Services\Rag\SourceLibrary;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
+use Symfony\Component\Console\Output\OutputInterface;
 
 final class AuditKnowledge extends Command
 {
     protected $signature = 'rag:audit {--json : Xuất báo cáo máy đọc được}
+        {--review : Đối chiếu phiếu biên tập của từng nguồn}
+        {--source= : Xem chi tiết một mã, vẫn kiểm toàn kho}
         {--strict : Báo lỗi nếu chưa đủ điều kiện công khai toàn bộ danh sách}';
 
     protected $description = 'Đối chiếu nguồn, bản nháp và tài liệu hãng. Chỉ đọc, không duyệt hay ghi dữ liệu.';
@@ -25,11 +31,22 @@ final class AuditKnowledge extends Command
             'cho_doi_chieu' => 0, 'da_doi_chieu' => 0, 'bang_co' => 0, 'thieu_bang_co' => 0,
             'bang_co_da_doi_chieu' => 0, 'bang_co_thieu_khung' => 0, 'ngoai_danh_sach' => 0,
             'ban_nhap' => 0, 'da_thu_hoi' => 0, 'ban_moi_nhat_cong_khai' => 0,
+            'faq' => 0, 'huong_dan' => 0, 'huong_dan_co_tham_khao' => 0,
         ];
         $errors = $warnings = $rows = $seen = $live = $charts = $bikes = [];
+        $selected = $this->option('source');
         try {
             $codes = $library->codes();
             $references = $library->referenceCodes();
+            if ($selected !== null && ! in_array($selected, $codes, true)) {
+                throw new InvalidArgumentException('Không tìm thấy mã nguồn trong danh sách đầu vào.');
+            }
+            $checklist = $this->option('review') || $selected !== null ? new KnowledgeChecklist : null;
+            if ($checklist) {
+                foreach (array_diff($checklist->codes(), $codes) as $code) {
+                    $warnings[] = "$code · Phiếu biên tập nằm ngoài danh sách hiện tại.";
+                }
+            }
         } catch (InvalidArgumentException $e) {
             return $this->report($stats, [], [$e->getMessage()], []);
         }
@@ -60,13 +77,31 @@ final class AuditKnowledge extends Command
 
         // Cây xe đạp áp dụng cả cho mẫu chưa nhập cỡ. Xét thêm khung thật nếu danh mục gốc đã đổi slug.
         $bicycleIds = $catalog->candidateVariants(['danh_muc' => ['xe-dap']])->distinct()->pluck('ma_san_pham')->flip();
-        $frames = $catalog->candidateVariants([])->where('kich_thuoc_khung', '<>', 'khong_ap_dung')->distinct()
-            ->get(['ma_san_pham', 'kich_thuoc_khung'])->groupBy('ma_san_pham');
+        $frames = $catalog->candidateVariants([])->where('kich_thuoc_khung', '<>', 'khong_ap_dung')
+            ->orderBy('ma_sku')->get(['ma_san_pham', 'ma_sku', 'kich_thuoc_khung'])->groupBy('ma_san_pham');
+        if ($checklist) {
+            $specs = Product::whereKey($bicycleIds->keys()->merge($frames->keys())->unique()->values()->all())
+                ->get(['ma_san_pham', 'thong_so_ky_thuat'])->keyBy('ma_san_pham');
+            $stats['nhap_de_nghi_duyet'] = 0;
+        }
         foreach ($codes as $code) {
             $row = ['ma_nguon' => $code, 'trang_thai' => 'loi', 'phien_ban_cong_khai' => $live[$code] ?? null];
             try {
                 $document = $library->get($code);
                 $meta = $document->metadata;
+                $variants = $frames->get($document->productId) ?? collect();
+                $labels = $variants->pluck('kich_thuoc_khung')->uniqueStrict()->values()->all();
+                if ($checklist) {
+                    $row['loai'] = $document->type;
+                    $row['tieu_de'] = $document->title;
+                    $row['het_hieu_luc'] = $document->expires;
+                    $row['ra_soat'] = $checklist->assess($document, $labels);
+                    if ($document->sizes !== null) {
+                        $covered = array_column($document->sizes, 'khung');
+                        $row['sku_thieu_co'] = $variants->reject(fn ($v) => in_array($v->kich_thuoc_khung, $covered, true))
+                            ->pluck('kich_thuoc_khung', 'ma_sku')->all();
+                    }
+                }
                 $row['dau_tu_lieu'] = $meta['dau_tu_lieu'] ?? null;
                 $row['nguon_goc'] = $meta['nguon_goc'];
                 $row['xac_minh'] = $meta['xac_minh'] ?? null;
@@ -85,9 +120,21 @@ final class AuditKnowledge extends Command
                         $row['ma_bang_co'] = KnowledgeCode::chart($meta['slug']);
                         $bikes[$code] = [
                             'chart' => $row['ma_bang_co'],
-                            'frames' => $frames->get($document->productId)?->pluck('kich_thuoc_khung')->all() ?? [],
+                            'frames' => $labels,
                         ];
                         $row['khung_dang_ban'] = $bikes[$code]['frames'];
+                        if ($checklist) {
+                            $data = $specs->get($document->productId)?->thong_so_ky_thuat;
+                            $basis = CatalogPurpose::basis($data);
+                            $row['can_cu_muc_dich'] = $basis;
+                            if ($basis === 'san_pham') {
+                                $row['muc_dich'] = $data->muc_dich;
+                            } elseif ($basis === 'khong_hop_le') {
+                                $warnings[] = "$code · Kiểm tra lại danh sách mục đích của sản phẩm.";
+                            }
+                            $key = 'muc_dich_'.$basis;
+                            $stats[$key] = ($stats[$key] ?? 0) + 1;
+                        }
                     }
                 }
                 if ($document->type === 'bang_co') {
@@ -106,6 +153,11 @@ final class AuditKnowledge extends Command
                 }
                 $seen[$signature] = $code;
                 if (in_array($document->type, ['faq', 'huong_dan'], true)) {
+                    $stats[$document->type]++;
+                    if (isset($meta['tham_khao'])) {
+                        $stats['huong_dan_co_tham_khao']++;
+                        $row['tham_khao'] = $meta['tham_khao'];
+                    }
                     $body = 'body:'.LocalIndex::normalize(implode(' ', array_column($document->chunks, 'noi_dung')));
                     if (isset($seen[$body])) {
                         $warnings[] = "$code · Trùng nội dung với {$seen[$body]}.";
@@ -120,16 +172,24 @@ final class AuditKnowledge extends Command
                     $document->canUpgrade($latest) => 'can_nang_cap',
                     ! $document->matches($latest) => 'lech',
                     $latest->dang_dung && ($live[$code] ?? null) === $latest->phien_ban => 'da_duyet',
-                    $latest->dang_dung => 'khong_kha_dung',
+                    $latest->dang_dung || $latest->cong_khai => 'khong_kha_dung',
+                    ($latest->nguoi_duyet !== null) !== ($latest->ngay_duyet !== null) => 'khong_kha_dung',
                     $latest->ngay_duyet !== null => 'da_thu_hoi',
                     default => 'ban_nhap',
                 };
+                if ($checklist && $latest) {
+                    $row['id'] = (string) $latest->id;
+                    if ($selected === $code && in_array($row['trang_thai'], ['ban_nhap', 'da_duyet'], true)) {
+                        $row['dau_noi_dung'] = $latest->dau_noi_dung;
+                        $row['noi_dung'] = array_column($document->chunks, 'noi_dung');
+                    }
+                }
                 if (in_array($row['trang_thai'], ['ban_nhap', 'da_thu_hoi'], true)) {
                     $stats[$row['trang_thai']]++;
                 } elseif ($row['trang_thai'] === 'da_duyet') {
                     $stats['ban_moi_nhat_cong_khai']++;
                 } elseif ($row['trang_thai'] === 'khong_kha_dung') {
-                    $errors[] = "$code · Bản đang bật không qua được kiểm tra công khai.";
+                    $errors[] = "$code · Trạng thái duyệt không hợp lệ hoặc bản đang bật không qua được kiểm tra công khai.";
                 } else {
                     $errors[] = "$code · {$row['trang_thai']} · Kiểm tra rồi chạy rag:index --source=$code.";
                 }
@@ -142,7 +202,28 @@ final class AuditKnowledge extends Command
                     // Dữ liệu gốc cũng không hợp lệ. Không tạo dấu thay thế.
                 }
             }
-            $rows[] = $row;
+            if ($checklist) {
+                $verdict = $row['ra_soat']['ket_luan'] ?? null;
+                if (! in_array($row['trang_thai'], ['ban_nhap', 'da_duyet'], true)) {
+                    $verdict = 'khong_kha_dung';
+                    $row['ra_soat'] = ['ket_luan' => $verdict, 'ghi_chu' => 'Kiểm tra phiên bản, trạng thái và nội dung trước khi rà soát.']
+                        + ($row['ra_soat'] ?? []);
+                }
+                if ($verdict === 'can_ra_soat_lai') {
+                    $warnings[] = "$code · ".$row['ra_soat']['ghi_chu'];
+                }
+                if ($row['phien_ban_cong_khai'] !== null && $verdict !== 'de_nghi_duyet') {
+                    $warnings[] = "$code · Có bản công khai, cần kiểm tra lại với phiếu biên tập.";
+                }
+                $key = 'ra_soat_'.$verdict;
+                $stats[$key] = ($stats[$key] ?? 0) + 1;
+                if ($row['trang_thai'] === 'ban_nhap' && $verdict === 'de_nghi_duyet') {
+                    $stats['nhap_de_nghi_duyet']++;
+                }
+            }
+            if ($selected === null || $code === $selected) {
+                $rows[] = $row;
+            }
         }
 
         foreach ($bikes as $code => $bike) {
@@ -152,7 +233,7 @@ final class AuditKnowledge extends Command
                 $warnings[] = "$code · Thiếu bảng cỡ còn hạn đã đối chiếu hãng.";
             } elseif ($missing = array_diff($bike['frames'], $chart)) {
                 $stats['bang_co_thieu_khung']++;
-                $warnings[] = "$code · Bảng cỡ thiếu ".count($missing).' cỡ khung đang bán.';
+                $warnings[] = "$code · Bảng cỡ thiếu ".count($missing).' cỡ khung đang bán ('.implode(', ', $missing).').';
             }
         }
 
@@ -165,9 +246,17 @@ final class AuditKnowledge extends Command
         $ready = ! $errors && ! $warnings && $stats['dau_vao'] > 0
             && $stats['ban_moi_nhat_cong_khai'] === $stats['dau_vao'] && $stats['cho_doi_chieu'] === 0;
         if ($this->option('json')) {
-            $this->line(json_encode(['san_sang' => $ready, 'tong' => $stats, 'nguon' => $rows, 'loi' => $errors, 'canh_bao' => $warnings],
-                JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+            $this->output->writeln(json_encode(['san_sang' => $ready, 'tong' => $stats, 'nguon' => $rows, 'loi' => $errors, 'canh_bao' => $warnings],
+                JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), OutputInterface::OUTPUT_RAW);
         } else {
+            if ($rows && $this->option('source') !== null) {
+                $this->output->writeln(json_encode($rows[0], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), OutputInterface::OUTPUT_RAW);
+            } elseif ($rows && $this->option('review')) {
+                $this->table(['ID', 'Nguồn', 'Bản', 'MySQL', 'Biên tập', 'Đối chiếu'], array_map(fn ($row) => [
+                    $row['id'] ?? '-', $row['ma_nguon'], $row['phien_ban'] ?? '-', $row['trang_thai'],
+                    $row['ra_soat']['ket_luan'], $row['ra_soat']['doi_chieu'] ?? '-',
+                ], $rows));
+            }
             foreach ($errors as $error) {
                 $this->error($error);
             }

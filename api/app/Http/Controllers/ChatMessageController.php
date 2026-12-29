@@ -30,8 +30,14 @@ final class ChatMessageController extends Controller
 
     public function store(ChatRequest $request, string $id): JsonResponse
     {
-        $message = $this->messages->store($id, $request->validated('ma_yeu_cau'), $request->validated('noi_dung'));
+        $message = $this->messages->store(
+            $id, $request->validated('ma_yeu_cau'), $request->validated('noi_dung'),
+            $request->has('phien_ban_bo_loc') ? $request->integer('phien_ban_bo_loc') : null,
+            $request->user(),
+        );
 
-        return (new ChatMessageResource($message))->response()->setStatusCode($message->wasRecentlyCreated ? 201 : 200);
+        $created = $message->nguoi_gui === 'nguoi_dung' && $message->wasRecentlyCreated;
+
+        return (new ChatMessageResource($message))->response()->setStatusCode($created ? 201 : 200);
     }
 }

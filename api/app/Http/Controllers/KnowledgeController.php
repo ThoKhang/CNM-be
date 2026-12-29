@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\NguonTriThuc;
+use App\Services\ProductCatalog;
+use App\Services\Rag\KnowledgeChecklist;
 use App\Services\Rag\KnowledgeReader;
 use App\Services\Rag\KnowledgeReview;
+use App\Services\Rag\SourceLibrary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 
 final class KnowledgeController extends Controller
 {
@@ -28,11 +32,18 @@ final class KnowledgeController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function preview(string $id): JsonResponse
+    public function preview(string $id, SourceLibrary $library, ProductCatalog $catalog): JsonResponse
     {
         $source = NguonTriThuc::with('chunks')->findOrFail($id);
+        try {
+            $note = (new KnowledgeChecklist)->preview($source, $library, $catalog);
+        } catch (InvalidArgumentException $exception) {
+            // Vẫn cho phép kiểm tra và thu hồi khi tệp biên tập hỏng.
+            $note = ['ket_luan' => 'khong_kha_dung', 'ghi_chu' => $exception->getMessage()];
+        }
 
         return response()->json(['data' => $this->summary($source) + $this->content($source) + [
+            'ra_soat' => $note,
             'dau_noi_dung' => $source->dau_noi_dung,
             'van_ban_tim' => $source->chunks->pluck('van_ban_tim'),
         ]])->header('Cache-Control', 'no-store');

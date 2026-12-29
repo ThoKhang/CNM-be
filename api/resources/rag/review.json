@@ -1,0 +1,367 @@
+[
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Công Huy",
+    "ghi_chu": "Thử giỏ hàng thật với hai SKU, một dòng chưa chọn, tăng số lượng, đổi giá, hết tồn và xóa dòng. Xác nhận hành vi ở bước báo giá.",
+    "nguon": {
+      "faq-gio-hang": "bbf3dac9ab87e536b2a2c9aa102b6eaa6e6a3ba2ed5dd57db29a593032eaa793",
+      "faq-gia-thay-doi": "5a0b90ecd61d13653ed40ed2fa2db37db6a303712344a9d200a467248fdb3375",
+      "faq-gio-dang-nhap": "1b1cec7326135659e556f6ad4e4e36457076ed76e0e2bebacedc812b6e842750",
+      "faq-cong-so-luong": "c2253c5a174a0d5a7abdc441f37c84156d077fd2fe6ed9e92aa1c58121e2bf67",
+      "faq-gio-chon": "530282080634d8e59e6c5510910ecafda8b64657da64900cb5e29b31b1922383",
+      "faq-gio-tong": "2e842b36b0598c87d01465e07f429acc4ab450e3c6984a46d1cc91b7169e37da",
+      "faq-gio-so-luong": "6b76c949f57e99b5055cbb462f18bd69f668f7be05621dccce50d31c78a7f58f",
+      "faq-gio-xoa": "dd913f41723ba289efcb675c3370c59c82a999c05dbea3c2c7c5bdc9fa2a150d",
+      "faq-gio-giu": "14fcb9b40319047d209444984bd81f4c0a8507699ac467e1d26347f13558a651"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Công Huy",
+    "ghi_chu": "Kiểm tra bằng tài khoản chủ đơn trên giao diện đang triển khai, nhất là lưu địa chỉ cũ, hạn báo giá, hủy và mua lại. Không cam kết kết quả xử lý.",
+    "nguon": {
+      "faq-huy-don": "03aeb8effce9c01c8ef6c1cfda45cb25bb4de6c4b194ae552a7c28463b051220",
+      "faq-theo-doi-don": "44b28e612a637a6f1659e223c10fedc71fe80c9c44a9b361a0fcebee5563e855",
+      "faq-dia-chi-don-cu": "f2dd125fd0b97fb9dc98208016118f8e5e5bfb9eec5fa92450d1432fb19118f3",
+      "faq-bao-gia": "f65e99af166b2c972a17e3a7da275c833b0b43bf5efbb9a02ef3662a66ee7934",
+      "faq-bao-gia-het-han": "16c03ad657a30dc79b31b51a86ccd763d5ad8d860de7dfb907ef4f5c768bfd29",
+      "faq-phi-van-chuyen": "dd78acd7592f08a580efa1e56352aaeab01d24bcd8ab034160776e74dda19ac6",
+      "faq-gio-sau-dat": "d0c4b7b6215031efc877d04321b4e91bc94fe1f398ffd0ac120d40cefae3f4cc",
+      "faq-dat-mat-mang": "1a0ada0515cf3c10aa48f8af124b5d77569ca60dd2c5b08ede33c1ccff38aa07",
+      "faq-tim-don": "cb40a87af586cc3cb10ae19249ea2ee8c220c3968c9aac8a1b1f92fdcdbce3a7",
+      "faq-mua-lai": "105fe9a214b78247fe076f4ea01549f910a852702273e99db6b193cc3b783fbc",
+      "faq-don-da-giao": "19ffa4986c2d23dffb55bfbbd5e13fe2dab70e27e605e7342981cace5e77a51b"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Duy Quốc",
+    "ghi_chu": "Kiểm tra Stripe thử nghiệm, đối soát giao dịch, trạng thái thu và hoàn riêng trên màn hình khách. Không suy kết quả từ URL quay về hay hứa thời gian hoàn.",
+    "nguon": {
+      "faq-thanh-toan": "5f4fdd3a83f74ffafb2a30cc319c080788139b3543ba222b69bababf480b7b63",
+      "faq-hoan-tien": "99a57920d283e0df9a4d225e6e4ae377fd4f5f954c7b8844a5936eba27620689",
+      "faq-cho-xac-nhan": "6fe09f75ee0539d3fd953e671b0d9e94ef62965f37cd8d428ddee78d98399888",
+      "faq-stripe-het-han": "807b25da1134a665768bed33888f9eca8cecbe4184c90000cc0ab1d725c1de91",
+      "faq-tru-tien": "e6a2676dc4fdf4ce07060ad6234c8984945516367be29ea38e7798408da15443",
+      "faq-phien-dang-xu-ly": "f998b01f90b205513a5a42c6c9d9b9102500a9ebc55835dde723c2da7a1f8f56",
+      "faq-thong-tin-the": "2dbaf6c346b5e8c7a78dca9ce80fcb91006f14937045afecde092f1df5599b8c",
+      "faq-hoan-loi": "dcaeb3cd3e334e61ac8b479f50b078fae0f272d5fde8ca6f799b92f478e1063c"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Ngọc Châu",
+    "ghi_chu": "Đối chiếu sổ địa chỉ, mặc định đầu tiên và thứ tự chọn địa chỉ thay thế sau khi xóa trên bản đang chạy.",
+    "nguon": {
+      "faq-dia-chi": "4197102732e911fc3c8b72e1100688d7d3813ef42ef4c05a8abbdc7be4ade10a",
+      "faq-dia-chi-dau": "50be5cfa48be79cd0fe2cadb41c3450a5535b5e0b4ef372b3f1e803f28c81dd3",
+      "faq-xoa-dia-chi": "9b0ccbc1fd6fc1b7ee044500125928bdd54d6ad630ed1f5218f64c8a35d1f39b"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Ngọc Châu",
+    "ghi_chu": "K11 mới là yêu cầu. Chưa có tuyến API đánh giá theo dòng đơn trong routes/api.php. Kiểm tra quyền, trạng thái đã giao, chống đánh giá lặp và FE trước khi duyệt.",
+    "nguon": {
+      "faq-danh-gia": "5ed529a52b3c61304d81fd001de027581d1d43514ab7773f017478b49c4fcd1f"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Minh Huy",
+    "ghi_chu": "Xác nhận thao tác tài khoản trên giao diện thật, đăng nhập liên kết và đường dẫn email ở môi trường phù hợp. Không coi việc API tiếp nhận là thư đã tới.",
+    "nguon": {
+      "faq-dang-ky": "6e2e60e18a2565fb2986512f2885175c3f9db2c5cd22481bb1f75de1d7ea349a",
+      "faq-dang-nhap": "9b3675b03f8f1522ea885204b4f142abb286ea1798cb5dfa9e93e5a1d5455f77",
+      "faq-xac-thuc": "e028110f8b072ab332d579fd39f0bb61da5806f1753b47d6ca5bca6fdbf96cef",
+      "faq-quen-mat-khau": "41e56eecd295c721de54f1eb679d97375a83c78b4bbde76acd571f57d50dfaa4",
+      "faq-doi-mat-khau": "bbb716860a66ea678425cd41b559f3e8cf506d2997e6fab2cb4678a29d5389ee",
+      "faq-go-lien-ket": "143d70173bd3c5f9838d625d6e8ca7a4164720d05dd75d514eff550a1b19d5b2",
+      "faq-dang-xuat": "1d5670c847d1ce484f85ae5cc8ef654f4610892ac99a11c6d1d25b8ec22a63d9"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Minh Huy",
+    "ghi_chu": "So quy tắc độ dài, ký tự và trùng tên với RegisterRequest và UsernameTest.",
+    "nguon": {
+      "faq-ten-dang-nhap": "8e88e46213af0a4cfc3f177e1ab39eb31bf5dad0de0f22a6467ce85e04b4bf09"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Kiểm tra bộ lọc trên FE, đồng thời đối chiếu kết quả API khi cùng mẫu có nhiều biến thể khác giá, màu và khung.",
+    "nguon": {
+      "faq-tim-kiem": "6a9ecce44387c855d7ca0f85c535b21657e91bd66890dd65149930d0e49af2c6",
+      "faq-loc-mau": "d192ecb03716072de6bbd0536b763a6658cfeef1e4a43c6153af99f12c67a474",
+      "faq-loc-gia": "07f9876e0333ade3e8931856ec15107d9b127e4c632c2aaf9e24638fee42b840"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Đối chiếu ProductListingTest và ShowroomBikeSeederTest. Mô hình chỉ minh họa, xác nhận cấu hình theo SKU.",
+    "nguon": {
+      "faq-bien-the": "4758860e75edf6bc3b0c64d583d78d6a7220b0c868284443d40f33ee64a3d6c9",
+      "faq-xem-3d": "9f628ed62bbe298dc3d662c5e9017f2720455b82058c6388cf84678058be4fd2"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Thọ Khang",
+    "ghi_chu": "Đối chiếu ChatSessionTest về phiên khách, chủ phiên, đóng phiên và lưu tin. Kiểm tra lại khi có giao diện chat dùng API.",
+    "nguon": {
+      "faq-chat-khach": "4e08c287c4149a934d4f499e64c07e627bbcffbc74ef23a6bd61b5d483be6315",
+      "faq-chat-dong": "836d0fcd60c5cb73dab24877adc4d588c24b149dbb1030f03da39297443e6683",
+      "faq-chat-da-luu": "f9022c7d31e119abade528fa2ec73fd084ce1102ee02bad4a9cfdf8933b61d11"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Gợi ý nhóm xe theo mặt đường, tư thế, mục đích và ngân sách. Không xác nhận khả năng chịu tải hay sự phù hợp của một SKU.",
+    "nguon": {
+      "hd-do-thi": "08f15ea14e201ee418f4f0ee5b5e6243d29789b2ce98abaaa92b9d07ac8f3db6",
+      "hd-dia-hinh": "bbb2d36441dd856845f0d13a1c4bf595c41f746ad8c300dd976ff2b080aa5226",
+      "hd-duong-truong": "6aa4b17458c105e2f414b5c696892c3ddbb82339e8145ff588ec12ca5094310a",
+      "hd-gravel": "690761060a8a5b539e33c39508bd74b3ce1410524b92b86f5ab989fde3d5cddb",
+      "hd-touring": "ec029f0d2a6c105bf7c0b4d936a37becc1f910bd6907eeef92c28d2fd3787058",
+      "hd-road-gravel": "ca7f3d1e987e78b85d17ad063ac92d38acf22c3724f49e2aa31b67094ce4d604",
+      "hd-gravel-mtb": "80eac7635990844693b80becfdb8da9a1155d3582b97b0cd3e801a5702e36121",
+      "hd-hybrid-road": "5b4939709d97e4887b3607223d77d9fd120160ef99b21d78525b6c078a96c38b",
+      "hd-ngan-sach": "06f77fc0399aafc1a48d88fac9d6a47b4bfe3526498546bbcefc07d599a35bda",
+      "hd-moi-tap": "79d4170884dccbca805ce323d1d027e9678c5bbfcc78ed2bfd70ec13517d1b10",
+      "hd-so-hang": "e183bf9746d0fba0322899890ce313505dcc7937980b4f69705d26cb2b7866cb"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Hướng dẫn đọc bảng đúng đời, phân biệt khung và bánh. Chỉ tra chiều cao cụ thể từ bảng đã duyệt.",
+    "nguon": {
+      "hd-khung": "d9e3807ce59d470069861fa09f4409061785fa5bc28eff3de71ad115dfd8882e",
+      "hd-chieu-cao": "5e9889d2584df4f2b77e524c6a9edba62132b564017e893d0cf4af1b05008b06",
+      "hd-hai-co": "05505efb5ac394aeba1dcb560f12ccc08f8ab918538ce72072024597a40663df",
+      "hd-khung-banh": "fb95782fa013c261dcf8f388e5525dba55c75896ec952485fde80e92d93e6d65"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "So sánh khái niệm, cấu tạo và lựa chọn chung. Khi lắp thay cần thêm tài liệu đúng linh kiện.",
+    "nguon": {
+      "hd-phu-kien": "9e6ad8831bef38c72c7879b432e5d60ff571bbc4181716e559e81b34d328616b",
+      "hd-khung-vat-lieu": "2034536d9cf3fd9c240d652c6a2842d24641d159145bd3b9e5b5dc75c3836a3a",
+      "hd-phanh-vanh": "fd11131245671e0b6fe0788f68bfbaaa0fa07676b9d487526e62aa339636c75e",
+      "hd-phuoc": "7d4d779e27a4e27a79aa8af4014e52163799022fd4b5aea85873d60eb7f8ae5d",
+      "hd-giam-xoc": "b55ff87e6965b3ee06e6181b6a3ee8c429cfffd780564e875e1da4c3f29a7e1e",
+      "hd-bo-truyen-dong": "dc2c5ee3a0b5705424f989f5c5fb23cb960b301ab240c4e8ed4a3dcac6b3c81b",
+      "hd-mot-dia": "169f5ed8e37107f86de1df4feffa06cbc858dc657369964a54f9c45baf590671",
+      "hd-banh-mtb": "0811ab0889c31217ef2865ad024ff75d6619095001c4268e8d6dc94d54e0a8c3"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Cần kiểm kỹ thuật về tương thích, lắp đặt và giới hạn vận hành. Không tự tính thông số khi thiếu mã linh kiện.",
+    "nguon": {
+      "hd-phanh-dia": "0f1fc666de4c20dbc55170525c8938a3b26b95e897017d8b6bc133bf53ca8b1e",
+      "hd-shimano-sram": "02efa20e2da3531eb6757be67b0f34f6a7e529654debf4475582e7108f44250c",
+      "hd-sang-so": "ab7c9adb4fa81da2fbc0652babe88de25d5693d3b0702ccaa838c9a8e1cdc943",
+      "hd-etrto": "911c96c30d055d9071d5ddd2e4eef271aa0dca2cd051dc2dd85f4d05e94da5b1",
+      "hd-lop-rong": "2892deea4051400df5028007de5895e132916950d1e6ea5baae1f1b85e2f7398",
+      "hd-ap-suat": "7a2acfe69fb02105fb073f96d6b9e16ca5efffb9b400480ab6a599b586edda23",
+      "hd-luc-siet": "bb703e42e6eaf4796e9c861e7a088d67b3790988c8df3e0abbbc8bcf71a9b934"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Cần người có chuyên môn xem hướng dẫn an toàn và bảo dưỡng. Kiểm tra chỉ dẫn ngừng sử dụng và chuyển kỹ thuật viên khi có rủi ro.",
+    "nguon": {
+      "hd-truoc-khi-di": "fb05087ef4c3daade3283316fa65ee68eade35c0df97b65aa0a5fb3fccbdcf26",
+      "hd-rua-xe": "ec3a0683fa23a9dfd74c3c258a76f3516136254fdab4ea64a863688d2b06d749",
+      "hd-ve-sinh-xich": "a68a0e6a0a115363be3cc1580de7495921347bba1f227ac744a31daae6776c67",
+      "hd-tra-dau": "625fd539fcd1d5d8e0c7075705976262d3765e1a76e7ae310c08c2b809f05eb4",
+      "hd-phanh-yeu": "2712bb15e7d78aa74a5a6d8802789c63150fbacc0f6f47bed4d9118f16a98a4e",
+      "hd-phanh-dinh-dau": "8e15f591f53a43d7b647d70a544d9fed91fa9d2cf3d008f5a90486a71b391c9c",
+      "hd-carbon-va-cham": "0ba47e9aa9fe778872308df9f7b9d4066bb1415defb427adb3ef5d9e2d5d49f6",
+      "hd-luu-kho": "b4e8de589d096ddcfc05e16cea7e589dc35e48e95c1acd7c2c7fa8ee18d3089f",
+      "hd-mu-bao-hiem": "e80cfa53099c47223a464be233b00628ba544b007b6c6489e05389f1ca840650",
+      "hd-den-xe": "01d9ba855271ac2858c4fa006e3a63df17463cf79a545663d60a96307fddc215"
+    }
+  },
+  {
+    "ket_luan": "minh_hoa",
+    "doi_chieu": "Thọ Khang",
+    "ghi_chu": "Mẫu dựng cho showroom 3D. Không dùng làm thông số hãng hoặc căn cứ chọn cỡ.",
+    "nguon": {
+      "sp-aero-r1": "7ad3b63792530f6822b2127c4eaf8ecab1f5be8eb2187981c1a6f93b2edee2e5",
+      "sp-ridge-x3": "e347625f523e90984a5f50c3fb26b1bfd1815779f2d2b3b5db7c014fc511edd3",
+      "sp-terra-g2": "3fc11e1033ca9e1c4b41e32c9fb6c11b039e68e022c7d57a3a7cda5cdd838e57",
+      "sp-city-s1": "d58884535e5eb4562b2e4bcca199a6b1ac51b8276963f80a95cc27b81fc72244",
+      "sp-di-hoc-01": "fc80e5b308763507104b2d11e538b67a48c74d63dbc283a2d13ac92e72fcbf83"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "So đúng mã CB, dung tích và quy cách bình. Đối chiếu khoảng trống trên xe trước khi xác nhận lắp vừa.",
+    "nguon": {
+      "sp-camelbak-podium-chill-21oz": "fe195cbe2d776b93ea1fae2f799c33395aa6cbdea5a165f3e2061c538f15dbd4",
+      "sp-camelbak-podium-dirt-series-21oz": "0271cad3bfc6f08ce38590a71bca21ca2d514a6f4ae6cf188ace4f8ad4c05f12",
+      "sp-camelbak-podium-24oz": "46ba63657a1388b4236554248d4b97fc78c161f7d58302ae6cd2f85fb9776ef8"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "So đúng mã mũ và cỡ ghi kèm khối lượng. Thông tin sản phẩm không thay thế thử độ vừa.",
+    "nguon": {
+      "sp-giro-register-mips-ii": "213f1c1445f7f41ceced49c5a0f81e7ba944039071dc88a8fec6e3d06e2f033f",
+      "sp-giro-syntax-mips": "5163ab6e044f080b9b3d3fdc024632978f276a24e96f78eb8d75f0bdd73d6033",
+      "sp-giro-fixture-mips-ii": "93ed7f5da176361edd4b51d316d9eec3f05a9d41e683540b46c294585ff2ada4"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Đối chiếu mã, vị trí đèn, công suất sáng tối đa, loại cổng và pin. Không suy thời gian sử dụng từ dung lượng.",
+    "nguon": {
+      "sp-lezyne-hecto-drive-500xl": "a34f19a24ea5168a69edcc5b8c8a57638295705d240c12cec418cd82746a1abb",
+      "sp-lezyne-ktv-drive-pro-plus-rear": "fa7370b415c447ad06af68705c546c936a796645627e4d2c1d72aff03e641de8",
+      "sp-lezyne-lite-drive-1200-plus": "c3d15624e26165de12d3058afd5b279c988b7c077d5d4f8cb066623e9f56349a"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Đối chiếu mã bơm, đầu van, đồng hồ và áp suất tối đa của bơm. Tách riêng áp suất lốp.",
+    "nguon": {
+      "sp-lezyne-pocket-drive": "31f2a7be800f8040eb0a6aca42e2f6cd8b6c0b1ca0a0b1e9cf1b06de3dffa0bf",
+      "sp-lezyne-macro-floor-drive-abs": "b7601151c11f049ffde14bf072bdca39ee6626c7ff1a1d172866bab7983c4721",
+      "sp-lezyne-pressure-drive": "08f184ea3182c0d7f308332f626c116166419baa9b54e0fdd7956b7a60d57c4e"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Khớp hồ sơ Giant theo thị trường và năm tham khảo. Kiểm tra đúng cấu hình nhập, chú ý M/L và các khoảng giao cỡ.",
+    "nguon": {
+      "sp-giant-contend-3": "6a5506ba3dc6745206a4e4118bbcc3e1a5ea6953eaf77245c765a6fb4d5fe8a2",
+      "co-giant-contend-3": "deb3d1689aba7d420a71cf7fc97407b2b5a421a4402f90e53a5459a8597e2fbd",
+      "sp-giant-defy-advanced-2": "5c15e1f6c28e6fb905011bb9489b57dce016124025a94ccb8f28f332e3eb3f42",
+      "co-giant-defy-advanced-2": "f8f46ebd64b7014779aefaafd785fcd799c070604dce397f0bdceb8930f69104",
+      "sp-giant-tcr-advanced-2-kom": "239afe28bd2865c5eac15f230acdbff9f572c2393e84954189a002a5f009843a",
+      "co-giant-tcr-advanced-2-kom": "eb61d96272f388d94c8533ea812c3740780d4fb5d9c1957bd3855d55b54e838c",
+      "sp-giant-escape-3": "a133d1193f2cb1401e630ab70594edf14c33f367e754a4e9590393747d910e80",
+      "co-giant-escape-3": "a703dc7de90f063a052bd658694b7972625a9c9070336497ed04818e05998e19",
+      "sp-giant-roam-2-disc": "dc2fde673519f3adcf4625139a2d5a87c291be1c7eb84857c3c3014dbf19e726",
+      "co-giant-roam-2-disc": "bb0f9b79cfcb6154c553fc1e6efed6851478e865cf66f5003e402d3ceeb244e1",
+      "sp-giant-fastroad-ar-2": "f9fe35ce66ec3c0c209274a7bd451ef4c58191820dabe805325936158d562346",
+      "co-giant-fastroad-ar-2": "34adae64a581f0cdff1a26867bf7109886c659d27bdd36e141471399a366dc87"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Phân biệt cấu hình bánh 29 và 27.5. Chỉ đối chiếu bảng cỡ và cấu hình đúng đời có trong tài liệu.",
+    "nguon": {
+      "sp-giant-talon-2": "9ddd4842cd044c8a27e256ca156770a2738a44d3b7e01474566d28a42e46aa7c",
+      "co-giant-talon-2": "194bf3bb17ce89fe07c2a23fc6af95f223fe1546d1d3b0e96cb61d3af92fdb05",
+      "sp-giant-fathom-2": "e7edd663f09bd958714b25997269ad22e830bda0b546529bc88d13730891ec0e",
+      "co-giant-fathom-2": "2e1d4fe09612cdd98e8562559b441652aa173455991060288144f5b5424962a1",
+      "sp-giant-stance": "d47436b41e38378a36d0793fa8a23a9a40d16ec3fa86815eb327c5f0b2373311",
+      "co-giant-stance": "b50234677a5ee2a13c1ee2737421a1d217204a3b4e483b19cdbf26dde306e930"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Không trộn Revolt thường, Advanced và X. Đối chiếu thị trường, phuộc, bộ số tùy cấu hình và cỡ M/L.",
+    "nguon": {
+      "sp-giant-revolt-2": "631aebeab146914086cb23c815c5d88a1b67dad39b256ddcb9843aefecafdf97",
+      "co-giant-revolt-2": "de25af446aacaeb68494393a261d9b156745145291ca41aa9fc35ca69e24a9dd",
+      "sp-giant-revolt-advanced-2": "e992e54390855c96251eb08276a1ccf88662b8a06f1536262708d61792035fb1",
+      "co-giant-revolt-advanced-2": "a6f394d7aaf2aef10e3bdf97165fb6ffb7f6a189dcdf7553e77a2d6a4f73f80a",
+      "sp-giant-revolt-x-advanced-pro-2": "60326c01936dc251e069f2923eb09cb721a345488ca9b25b40eb6c646ec70c0c",
+      "co-giant-revolt-x-advanced-pro-2": "2cff2c124b455ea05c12249c43ec8b95d87eea2166273216d628a287c654004a"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Đối chiếu đời, mã trang và tài liệu cỡ riêng. Tarmac dùng bảng Metric 1322750913, Rockhopper chỉ bản bánh 29.",
+    "nguon": {
+      "sp-specialized-allez-sport": "d91d86cc78b91701f1292d7c1ab9f111fb85b723ccf22661f318d9897dc4640e",
+      "co-specialized-allez-sport": "b76abc0284982f9ee51e71c2628e56f3f7bf41a827c192f51ac4aca4b987bf3f",
+      "sp-specialized-tarmac-sl8-comp": "f0d0db5b87490d0c8b183ec78bd77103f21b465daece77b78527c81c4b177e71",
+      "co-specialized-tarmac-sl8-comp": "b4c4a9f97dec505acc950df1de3d0b3f2d8166a978f034dadcde5632305daa18",
+      "sp-specialized-rockhopper-sport-29": "94cc6b6972c3876906b4d4720e2f8550b0b494abf7574877323e333df1c5ef10",
+      "co-specialized-rockhopper-sport-29": "b732df516b534cdee7b37faa632b9b6b183f021e7c6078cea1504be737b5dddc",
+      "sp-specialized-sirrus-2-0": "9e14e7b30f95fc3a230651d5071da08837c45ba0a574c1602c3b9df35495ef0c",
+      "co-specialized-sirrus-2-0": "df1786b6828bc662f30ab1f948d418df1a85c837f8098ebef53651635b46a2b6"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Đối chiếu đúng mã Trek, thế hệ và thị trường. Giữ nguyên nhãn ML của Checkpoint và M/L của Marlin.",
+    "nguon": {
+      "sp-trek-marlin-5-gen-3": "2d61ffe0b7693415ec4f0222b9fa17f5b999a29840152f531a7aa1541241e34a",
+      "co-trek-marlin-5-gen-3": "98cfd8763c89fc3a974b5dba0e0af10dc5044d3e3123981707075ca8ad1ff9f3",
+      "sp-trek-fx-2-gen-4": "f2152b94d64afa98cc9622201091ccaca963a45aed228e8443e0ea0389e4e83b",
+      "sp-trek-checkpoint-alr-5-gen-3": "fdc33994823b8b992e48a701c61f0a34363e68e9af8f62f5244e8e864843745d",
+      "co-trek-checkpoint-alr-5-gen-3": "3ed04ad3be90bc889550035304a0ef4d8e03a81a6ab4b10fd16267b76d80c06d"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Trang US 5292983 có cấu hình và hình học S, M, L. Lần rà này chưa đọc lại được bảng chiều cao người lái của đúng bản. Cần lưu căn cứ trước khi duyệt cỡ.",
+    "nguon": {
+      "co-trek-fx-2-gen-4": "f0b440ea97413ce1bb472e47fb342c67ef44fcf5417dc679d19ff53facfc6084"
+    }
+  },
+  {
+    "ket_luan": "de_nghi_duyet",
+    "doi_chieu": "Huỳnh và Đức Huy",
+    "ghi_chu": "Kiểm ModelYear và biến thể trong dữ liệu Cannondale. Dùng khoảng cm theo cách hiển thị của hãng.",
+    "nguon": {
+      "sp-cannondale-trail-5": "39dba2fada854ff9e5ff6ec9fa1e42a766dc1fe50df8130d3a67e6c60a0b3814",
+      "co-cannondale-trail-5": "028b125aa8ed3a616e4497b5f6263b98beeb6b00bdaad2e3790ec522e2b71ed1",
+      "sp-cannondale-quick-3": "233ed9147214de5c68df2907db31597d352aeb9f34cfd8d0891e1ff41d762c38",
+      "co-cannondale-quick-3": "52c556db912ed4a1c91aa87abe58301bb76e94816d7c054623564ea25969f2f0",
+      "sp-cannondale-topstone-4": "e900eef6abacdb9f85e21c12e1c362587bf8654ad67f719d0df4480ef53af4b6",
+      "co-cannondale-topstone-4": "4c7bbeabb19bc1cbe1089eed64455f7f413af11f1f5868ffd913fd35e9450d70"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Mã PL 5301359 có 49, 52, 54 ở nhóm cỡ liên quan. Kho có 50, 52, 54. Cần kiểm nhãn và hồ sơ SKU 50. Không tự thay bằng 49.",
+    "nguon": {
+      "sp-trek-domane-al-2-gen-4": "bb0dd2dea50deb4a85ac502f5257c441fb21cfaf701de8ebf0f2292163eae060",
+      "co-trek-domane-al-2-gen-4": "88db36d3e3e54ab9b7f160809cfe859e0976a7625bad94bfaf1c2e5237ed6bc9"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Đức Huy",
+    "ghi_chu": "Xe Claris 2023 và hình Diverge có cỡ 49. Dữ liệu Metric 1322511375 có 48 và 50. Cần kiểm đời và cỡ 49 theo đúng xe nhập.",
+    "nguon": {
+      "sp-specialized-diverge-e5": "d33f82b9ce544bbad2484d015bec979e2f39fcc36bfc8bd0e309ed98447ae881",
+      "co-specialized-diverge-e5": "b3651318c6123eac6eadde2feb1d886702a05e4536f371bbd74fe8a760392ce5"
+    }
+  },
+  {
+    "ket_luan": "can_xac_minh",
+    "doi_chieu": "Ngọc Châu",
+    "ghi_chu": "Thử lưu lại hồ sơ, tệp sai định dạng, giới hạn dung lượng và đọc lại dữ liệu từ API trên giao diện khách.",
+    "nguon": {
+      "faq-ho-so": "e461ea8458c984cd270422b806991721ea90ea6c701ad09f655c2ece563c29de",
+      "faq-anh-dai-dien": "72e18190738d41f9487479853863173c84365a81d110c99902f707319d0c46cb"
+    }
+  }
+]
