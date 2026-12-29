@@ -38,7 +38,7 @@ Cần đăng nhập. `{ma}` là mã hiển thị của đơn. Body `{"khoa_yeu_c
 | --- | --- |
 | 201 | Tạo lần thử mới và phiên Stripe |
 | 200 | Trả lại lần thử cũ theo cùng khóa, hoặc phiên còn mở của đơn |
-| 202 | Chưa biết kết quả từ Stripe (`trang_thai_phien: dang_tao`) hoặc thanh toán bất đồng bộ đang chờ (`dang_xu_ly`). Gọi lại với cùng khóa |
+| 202 | Chưa biết kết quả từ Stripe (`trang_thai_phien: dang_tao`) hoặc thanh toán bất đồng bộ đang chờ (`dang_xu_ly`). Gọi lại với cùng khóa. Tab thứ hai mở cùng lúc cũng nhận 202 khi Stripe đang giữ khóa chống lặp (Stripe trả 409), gọi lại sẽ nhận đúng phiên của tab kia |
 | 404 `KHONG_TIM_THAY` | Đơn không có hoặc của người khác |
 | 409 `SAI_TRANG_THAI`, `DON_HET_HAN`, `HAN_QUA_GAN`, `KHOA_TRUNG_NOI_DUNG_KHAC` | Đơn không còn chờ trả, hết hạn, còn dưới khoảng 34 phút để mở phiên mới, khóa đã dùng cho đơn khác |
 | 502 `STRIPE_TU_CHOI` | Stripe từ chối tạo phiên. Lần thử chuyển `that_bai`, có thể bấm lại với khóa mới |
@@ -76,7 +76,7 @@ Cấu hình endpoint Stripe gồm đúng các loại trên.
 | --- | --- |
 | `GET /admin/payments` | Lọc `q` (mã phiên, payment intent, charge, mã hoàn, mã đơn hiển thị), `trang_thai_thanh_toan`, `trang_thai_doi_soat`, `bat_thuong=1`, `tu_ngay`, `den_ngay`, `page`, `per_page ≤ 50` |
 | `GET /admin/payments/{id}` | Kèm `hoan_tien`, `su_kien`, `canh_bao`, `cac_lan_thu_cua_don` |
-| `POST /admin/payments/{id}/reconcile` | Đọc Stripe theo mã thật, trả `{truoc, stripe, sau, ket_qua}` |
+| `POST /admin/payments/{id}/reconcile` | Đọc Stripe theo mã thật, trả `{truoc, stripe, sau, ket_qua}`. `502 STRIPE_TU_CHOI` khi Stripe từ chối tra cứu (sai khóa, không có phiên) |
 | `POST /admin/payments/{id}/refund` | Body `khoa_yeu_cau`, `ly_do`. Hoàn toàn phần. `202` khi Stripe chưa có kết quả cuối, `409 DA_CO_YEU_CAU_HOAN` hoặc `SAI_TRANG_THAI` |
 | `GET /admin/payments/summary?tu_ngay=&den_ngay=` | Thu trừ hoàn theo ngày cho NH |
 | `GET /admin/webhooks`, `GET /admin/webhooks/{id}` | Lọc `trang_thai_xu_ly`, `loai_su_kien`, `q`, `ma_thanh_toan`. Chi tiết chỉ trả tóm tắt đối tượng, không có email hay địa chỉ |
