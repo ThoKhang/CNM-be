@@ -4,11 +4,14 @@ namespace App\Services\Orders;
 
 use App\Models\DonHang;
 use App\Models\ProductVariant;
+use App\Services\Inventory\InventoryMovementService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class OrderInventory
 {
+    public function __construct(private readonly InventoryMovementService $movements) {}
+
     /** @return Collection<int|string, ProductVariant> */
     public function variants(array $ids): Collection
     {
@@ -25,7 +28,7 @@ class OrderInventory
     {
         $holds = DB::table('lich_su_ton_kho')
             ->where('ma_don_hang', $order->getKey())
-            ->where('loai_bien_dong', 'giu_hang')
+            ->where('loai_bien_dong', InventoryMovementService::GIU)
             ->orderBy('ma_bien_the')
             ->get();
 
@@ -45,20 +48,14 @@ class OrderInventory
 
         $variant->so_luong_ton = $after;
         $variant->save();
-        $this->ghiBienDong($order, $variant, $before, $delta, $after, $actor);
-    }
-
-    private function ghiBienDong(DonHang $order, ProductVariant $variant, int $before, int $delta, int $after, ?int $actor): void
-    {
-        DB::table('lich_su_ton_kho')->insert([
-            'ma_don_hang' => $order->getKey(),
-            'ma_bien_the' => $variant->getKey(),
-            'ma_nguoi_thuc_hien' => $actor,
-            'loai_bien_dong' => $delta < 0 ? 'giu_hang' : 'tra_hang',
-            'so_luong_truoc' => $before,
-            'so_luong_thay_doi' => $delta,
-            'so_luong_sau' => $after,
-            'ngay_tao' => now(),
-        ]);
+        $this->movements->ghiBienDong(
+            $variant->getKey(),
+            $delta < 0 ? InventoryMovementService::GIU : InventoryMovementService::TRA,
+            $before,
+            $delta,
+            $after,
+            $order->getKey(),
+            $actor,
+        );
     }
 }

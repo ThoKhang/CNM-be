@@ -106,14 +106,22 @@ class CheckoutOrderTest extends CartDatabaseTestCase
     public function test_failed_stock_history_write_rolls_back_order_stock_and_quote_consumption(): void
     {
         $customer = User::factory()->create();
-        $sku = $this->sku($this->category(), stock: 1);
-        Sanctum::actingAs($customer->refresh(), ['orders']);
-        $input = $this->buyNow($customer, $sku['ma_bien_the']);
+        $category = $this->category();
+        $skus = [$this->sku($category, stock: 1), $this->sku($category, stock: 1)];
+        Sanctum::actingAs($customer->refresh(), ['cart', 'orders']);
+        $input = [
+            'nguon' => 'gio_hang',
+            'ma_dia_chi' => $this->shippingAddress($customer),
+            'dong' => array_map(fn (array $sku) => [
+                'ma_chi_tiet_gio_hang' => $this->addCartLine($sku['ma_bien_the']),
+                'so_luong' => 1,
+            ], $skus),
+        ];
+        $input['ma_bao_gia'] = $this->postJson(self::QUOTE, $input)->assertOk()->json('data.ma_bao_gia');
         $headers = ['Idempotency-Key' => 'retry-after-rollback'];
-        $failed = false;
-        DB::connection()->beforeExecuting(function (string $sql) use (&$failed): void {
-            if (! $failed && str_starts_with($sql, 'insert into `lich_su_ton_kho`')) {
-                $failed = true;
+        $writes = 0;
+        DB::connection()->beforeExecuting(function (string $sql) use (&$writes): void {
+            if (str_starts_with($sql, 'insert into `lich_su_ton_kho`') && ++$writes === 2) {
                 throw new \RuntimeException('Simulated stock history write failure.');
             }
         });
@@ -121,9 +129,13 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         config(['app.debug' => true]);
         $this->postJson(self::ORDERS, $input, $headers)->assertServerError()
             ->assertJsonPath('code', 'LOI_HE_THONG')->assertJsonMissingPath('trace');
-        $this->assertTrue($failed);
+        $this->assertSame(2, $writes);
         $this->assertDatabaseMissing('don_hang', ['ma_nguoi_dung' => $customer->getKey()]);
-        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
+        foreach ($skus as $sku) {
+            $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
+            $this->assertDatabaseMissing('lich_su_ton_kho', ['ma_bien_the' => $sku['ma_bien_the']]);
+        }
+        $this->assertSame(2, $customer->cart()->sole()->items()->count());
         $this->assertDatabaseHas('bao_gia_dat_hang', ['ma_bao_gia' => $input['ma_bao_gia'], 'da_su_dung' => null]);
         $this->postJson(self::ORDERS, $input, $headers)->assertCreated();
     }
