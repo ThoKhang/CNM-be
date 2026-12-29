@@ -21,6 +21,7 @@ final class ChatRequest extends FormRequest
             'chat.messages.store' => [
                 'ma_yeu_cau' => ['required', 'string', 'size:36', 'uuid'],
                 'noi_dung' => ['required', 'string', 'max:1000'],
+                'phien_ban_bo_loc' => ['sometimes', 'integer', 'between:0,9007199254740991'],
             ],
             default => [],
         };

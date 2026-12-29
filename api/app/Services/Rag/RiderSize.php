@@ -23,21 +23,28 @@ final readonly class RiderSize
         return (bool) preg_match('/\d\s*(?:cm\b|m(?:\d|\b|ét|et))/iu', $query);
     }
 
-    public static function parse(string $query): ?self
+    public static function extractHeight(string &$query): ?float
     {
-        if (preg_match('/[+\-−–]\s+\d/u', $query)
-            || preg_match_all(self::HEIGHT, $query, $matches, PREG_SET_ORDER) !== 1) {
+        if (preg_match_all(self::HEIGHT, $query, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) !== 1
+            || preg_match('/[+\-−–]\s*$/u', substr($query, 0, $matches[0][0][1]))) {
             return null;
         }
-        $value = $matches[0];
-        $height = $value['cm'] !== ''
+        $value = array_map(fn ($part) => $part[0], $matches[0]);
+        $query = preg_replace(self::HEIGHT, ' ', $query);
+
+        return $value['cm'] !== ''
             ? (float) str_replace(',', '.', $value['cm'])
             : 100 * (int) $value['m'] + (int) str_pad($value['decimal'] ?? $value['tail'], 2, '0');
+    }
 
-        if (preg_match('/\b(?:chieu cao khung|cao khung xe|khung(?: xe)? cao|chieu cao yen|do cao yen)\b/', LocalIndex::normalize($query))) {
+    public static function parse(string $query): ?self
+    {
+        $rest = $query;
+        $height = self::extractHeight($rest);
+        if (! $height || preg_match('/[+\-−–]\s+\d/u', $query)
+            || preg_match('/\b(?:chieu cao khung|cao khung xe|khung(?: xe)? cao|chieu cao yen|do cao yen)\b/', LocalIndex::normalize($query))) {
             return null;
         }
-        $rest = preg_replace(self::HEIGHT, ' ', $query);
         // Một cân nặng rõ đơn vị không tham gia phép tra chiều cao.
         $rest = preg_replace('/(?<![\pL\d.,])(?:nặng\s*)?\d{2,3}(?:[.,]\d)?\s*kg\b/iu', ' ', $rest, 1);
         // Giữ nhãn M/L liền nhau để không hiểu “M, L” là một cỡ duy nhất.

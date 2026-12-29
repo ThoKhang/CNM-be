@@ -8,13 +8,13 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **29/12 · 2.1C đã kiểm thử trên nhánh thokhang-rag.** Có 50 FAQ, 40 hướng dẫn, 24 bảng cỡ, 41 hồ sơ. Tổng 155 mã nháp, 0 mã công khai. Đạt 400 ca phát triển ở chế độ xem trước. Còn cảnh báo khung 50. |
+| Trạng thái | **29/12 · [3.1A và 3.1B](../chat/SHOPPING_ADVICE.md) đã kiểm thử cục bộ.** Có phân tích tiếng Việt, lọc và xếp hạng theo SKU, tra đơn, hỏi xe rẻ hơn. 155 nguồn vẫn chờ duyệt. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-khotrithuc` |
 | Commit và tiêu đề PR mẫu | `featurebe/thokhang-khotrithuc: Thêm kho tri thức, duyệt nguồn và tìm kiếm cục bộ` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
-| Phối hợp trong buổi tới | Khang kiểm nguồn với nhóm và tích hợp truy vấn SKU. Đức Huy đối chiếu đời xe, Huỳnh hỗ trợ lọc SKU, Châu kiểm FAQ và giữ bộ B04 với Đức Huy, Minh Huy phối hợp chạy hàng đợi. |
+| Phối hợp trong buổi tới | Khang kiểm kết quả theo SKU với Huỳnh, Đức Huy đối chiếu đời xe và mục đích, Châu kiểm FAQ và giữ bộ B04 với Đức Huy, Minh Huy phối hợp chạy hàng đợi. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
@@ -27,16 +27,16 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 <a id="sau-merge-2912"></a>
 
-**Mốc mới nhất** · `featurebe/thokhang-rag` trên nền `9a8eb26` và thay đổi cục bộ. [Kết quả 2.1C](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) gồm 674/674 ca BE, 9.796 lần xác nhận, Pint 280 tệp. [Kiểm duyệt FAQ và hướng dẫn](../chat/RAG_ARTICLE_REVIEW.md). Chưa thay đổi FE hay tích hợp Gemini.
+**Mốc mới nhất** · 3.1A và 3.1B trên `featurebe/thokhang-rag`, nền `3984c04` cùng thay đổi cục bộ. [Kiểm thử](../chat/CHAT_TEST_REPORT.md) đạt 698/698 bài BE, 11.407 lần xác nhận, Pint 293 tệp. [Cách chạy 3.1](../chat/SHOPPING_ADVICE.md) dùng lại migration của giai đoạn 3, không cần thêm cột hay bảng. Chưa tích hợp Gemini và React.
 
-**Việc cần làm tiếp** · Cùng Đức Huy kiểm tra SKU khung 50 của Domane AL 2 Gen 4, cỡ 49 của Diverge E5 và đời xe thực tế. Chưa có cơ sở đổi 50 thành 49. Châu kiểm FAQ. Đọc và duyệt từng bản đủ căn cứ, đo lại đường công khai, thử thu hồi. Ghép bộ lọc ngân sách, màu, cỡ và tồn trên cùng SKU với Huỳnh. Giữ riêng B04.
+**Việc cần làm tiếp** · Cùng Đức Huy kiểm SKU khung 50 của Domane AL 2 Gen 4, cỡ 49 của Diverge E5 và đời xe. Xác nhận ánh xạ mục đích theo danh mục với Huỳnh. Châu kiểm FAQ. Đọc và duyệt từng nguồn đủ căn cứ, kiểm lại đường công khai. Tiếp tục giai đoạn 4 về tìm kiếm kết hợp sau khi đối chiếu dữ liệu. Giữ riêng B04.
 
 | Mã việc | Kết quả cục bộ sau sửa | Phần còn thiếu |
 | --- | --- | --- |
 | BE-TK-1 · Nền tảng | API, MySQL và scheduler hoạt động. Có lịch đồng bộ danh mục mỗi 5 phút. | Đã thấy GD trên API hiện chạy. Chưa có worker thường trực trong Compose. |
 | BE-TK-2 · Phiên, kho | Đã có năm [API phiên và tin](../chat/CHAT_API_DOCUMENTATION.md). Kho từ 79 lên 155 mã, nạp lại 0 bản mới, 0 lỗi. Có 24 bảng cỡ và 12 hồ sơ phụ kiện kèm cách chọn, cách dùng. | 23 bảng phủ hết cỡ trong danh mục. Còn thiếu khung Domane 50. Chưa có nguồn công khai. |
-| BE-TK-3, 6 · Truy hồi | Đã kiểm mẫu, năm, thị trường, thuộc tính và cỡ tại cả hai đường truy hồi. | Chưa ghép đủ bộ lọc SKU, tra đơn chính chủ, ngữ cảnh nhiều lượt và sinh câu có nguồn. |
-| BE-TK-4 · K12, A13 | [ChatMessageService](../../api/app/Services/Chat/ChatMessageService.php#L21) lưu được tin khách và chống gửi lặp. | Chưa có luồng trả lời hoặc chuyển nhân viên. FE chỉ nên báo đã lưu sau khi nhận `da_luu`. |
+| BE-TK-3, 6 · Truy hồi | [3.1A và 3.1B](../chat/SHOPPING_ADVICE.md) đọc ngân sách và chiều cao bằng chữ, tách yêu cầu bắt buộc, loại trừ và sở thích, chấm điểm sau khi lọc SKU. Kiểm giá hiện tại khi hỏi rẻ hơn chiếc trước. | Còn xử lý tham chiếu xa hơn, kiểm duyệt bảng cỡ, hiệu chỉnh điểm trên tập độc lập và tìm kiếm kết hợp. |
+| BE-TK-4 · K12, A13 | [ChatMessageService](../../api/app/Services/Chat/ChatMessageService.php) lưu cặp tin, chống gửi lặp, kiểm phiên bản và đọc lại giá, tồn. | Chưa ghép FE hoặc chuyển nhân viên. Gửi phiên bản để nhận phản hồi tư vấn qua API. |
 | BE-TK-5 · Đánh giá | Bộ phát triển tăng từ 200 lên 400 câu. Xem trước đúng 289/289 nguồn hạng 1, Hit@4 289/289 và 111/111 câu cần rỗng. p95 truy hồi một lượt 49,60 ms. | Công khai 0/289 khi chưa duyệt, `rag:audit --strict` trả 1. Chưa nghiệm thu B04 hoặc đo độ trễ hội thoại. |
 
 [Đối chiếu dữ liệu hãng](../chat/RAG_MANUFACTURER_REVIEW.md) gồm 24 xe và 12 phụ kiện. Có 20 xe có năm tham khảo, 4 xe Trek và 12 phụ kiện dùng mã trang hoặc mã sản phẩm để nhận diện. Năm xe 3D minh họa tách riêng khỏi 36 sản phẩm này. Tài liệu đối chiếu chưa phải xác nhận cấu hình SKU tại cửa hàng.
@@ -156,10 +156,10 @@ Bảng ghi riêng kết quả trên nhánh cá nhân và phần đã có trên `
 | --- | --- | --- |
 | `BE-TK-1` · Nền tảng | **Một phần** | Có Docker, MySQL, bảng RAG, `EmbeddingService` và kiểm thử đầu vào, cấu hình, vector, thời gian chờ. Cần lưu kết quả truy hồi trên MySQL mới. |
 | `BE-TK-2` · Phiên và nguồn | **Đã triển khai trên nhánh** | Đã có phiên, tin nhắn, nhập nguồn, chia đoạn, lập chỉ mục, duyệt, thay bản và thu hồi. Còn duyệt nội dung thực tế và rà lại với người phụ trách. |
-| `BE-TK-3` · Truy xuất | **Một phần** | Tìm kiếm cục bộ theo từ và cặp từ, kiểm lại nguồn, phiên bản và mẫu xe. Chưa ghép tra đơn đúng chủ, giá, tồn và sinh câu trả lời. |
+| `BE-TK-3` · Truy xuất | **Một phần** | Có truy hồi cục bộ, kiểm nguồn, tra đơn đúng chủ, giá và tồn. Còn tích hợp truy hồi ngữ nghĩa và sinh câu. |
 | `BE-TK-4` · Tiếp quản | **Một phần trên nhánh** | Có 5 API khách, kiểm tra quyền, chống gửi lặp và giới hạn yêu cầu. Còn chuyển nhân viên, nhận, trả lời và đóng phiên ở kênh quản trị. |
 | `BE-TK-5` · Đánh giá | **Còn thiếu** | Chưa có báo cáo B04 về độ đúng, nguồn, tốc độ và chi phí trên bộ câu hỏi giữ riêng. |
-| `BE-TK-6` · Tư vấn nhiều lượt | **Còn thiếu** | Cần duy trì tiêu chí qua nhiều lượt, kết hợp tìm từ khóa với ngữ nghĩa và bộ lọc SKU của Huỳnh. |
+| `BE-TK-6` · Tư vấn nhiều lượt | **Một phần** | Giữ tiêu chí theo phiên và truy vấn lại SKU khi đổi điều kiện. Cần xử lý tham chiếu thẻ và tích hợp tìm kiếm ngữ nghĩa. |
 
 ### Lỗi và phần còn vướng
 
@@ -312,7 +312,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Văn Thọ K
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Đọc báo cáo ngày 29/12.** Dòng “Kiểm tra chung” là kết quả đầu ngày. Dòng “Sau merge” mô tả lỗi tại BE `668fa96`. Đọc dòng “2.1C” và [hướng dẫn hiện tại](#hien-tai) để biết phần đã sửa.
+**Đọc báo cáo ngày 29/12.** Xem dòng “3.1A và 3.1B” và [hướng dẫn hiện tại](#hien-tai) để biết trạng thái mới nhất. Các dòng trước ghi nhận kết quả tại thời điểm kiểm tra.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -336,6 +336,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 29/12/2026 · **Củng cố 2.1B** | BE-TK-3, 5, 6 · K12 | Sửa đối chiếu mẫu, phiên bản, thông số và chiều cao. Thêm 90 câu phát triển, kiểm kết quả hạng 1 và ca từ chối. | Nền `159ab47`, thay đổi cục bộ | Không đổi FE | [Kết quả](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) · 663/663 ca, 8.181 lần xác nhận, Pint 276 tệp. | Đối chiếu SKU, duyệt từng nguồn đủ căn cứ, tích hợp truy vấn sản phẩm và giữ riêng B04. |
 | 29/12/2026 · **2.1B.3** | BE-TK-2, 3, 5, 6 · K12 | Đối chiếu 7 xe, 12 phụ kiện, bổ sung 12 bảng cỡ. Kiểm mã hãng và tách gợi ý khỏi dữ kiện hãng. Thêm 60 câu. | `featurebe/thokhang-rag` · nền `a68fc6f`, thay đổi cục bộ | Không đổi FE | [Kết quả](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) · 669/669 ca, 9.177 lần xác nhận, Pint 277 tệp. | Xác minh Domane 50 và Diverge 49 với Đức Huy, duyệt từng bản và ghép truy vấn SKU. |
 | 29/12/2026 · **2.1C** | BE-TK-2, 3, 5 · K12 | Thêm 42 FAQ, 34 hướng dẫn có nguồn và 200 câu thử. Chỉnh tìm kiếm bài, thêm tùy chọn `--top1`. | `featurebe/thokhang-rag` · nền `9a8eb26`, thay đổi cục bộ | Không đổi FE | [Kiểm thử](../chat/RAG_KNOWLEDGE_TEST_REPORT.md) · 674/674 ca, 9.796 lần xác nhận, Pint 280 tệp. | Châu và nhóm rà các luồng, Đức Huy kiểm cấu hình thực tế, Khang ghép bộ lọc SKU cùng Huỳnh. |
+| 29/12/2026 · **Giai đoạn 3** | BE-TK-3, 4, 6 · K12 | Tư vấn theo SKU, 3D, bảng cỡ, tra đơn, phiên bản bộ lọc và lịch sử. | `featurebe/thokhang-rag` · nền `3984c04`, thay đổi cục bộ | Không đổi FE | [Kiểm thử](../chat/CHAT_TEST_REPORT.md) · 686/686 ca, 10.621 lần xác nhận, Pint 288 tệp | Xác nhận dữ liệu với Huỳnh và Đức Huy, duyệt nguồn, thử lại truy vấn công khai. |
+| 29/12/2026 · **3.1A và 3.1B** | BE-TK-3, 5, 6 · K12 | Chuẩn hóa tiếng Việt, hiểu người được tặng xe, phân biệt sở thích và loại trừ, hỏi lại theo thẻ gần nhất, chấm điểm có giải thích. | `featurebe/thokhang-rag` · nền `3984c04`, thay đổi cục bộ | Không đổi FE | [Kiểm thử](../chat/CHAT_TEST_REPORT.md) · 698/698 bài, 11.407 lần xác nhận. Đối chiếu 240 tổ hợp, Pint 293 tệp. | Duyệt nguồn đủ căn cứ, đối chiếu mục đích đi học kết hợp đi tour, kiểm điểm với tập giữ riêng. |
 
 ### Nhật ký kiểm thử trên BE
 

@@ -17,6 +17,6 @@ final class ChatMessageResource extends JsonResource
             'noi_dung' => $this->noi_dung,
             'trang_thai' => $this->trang_thai,
             'thoi_gian_gui' => $this->thoi_gian_gui->toISOString(),
-        ];
+        ] + ($this->resource->tuVan ?? []);
     }
 }

@@ -22,7 +22,11 @@ class TinNhanChat extends Model
     protected $casts = [
         'du_lieu_goi_y' => 'array',
         'nguon_trich_dan' => 'array',
+        'thong_tin_tu_van' => 'array',
     ];
+
+    /** Chỉ dùng khi trả API. Giá và tồn lấy từ danh mục mỗi lần đọc. */
+    public ?array $tuVan = null;
 
     public function session(): BelongsTo
     {

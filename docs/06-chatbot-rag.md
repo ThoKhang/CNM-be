@@ -492,6 +492,8 @@ Ví dụ mô hình sinh câu “Mẫu Đi Học 01 dành cho đô thị [S1]. B�
 
 ## 6. Giao tiếp React và Laravel
 
+> Phần dưới mô tả thiết kế đích. Với [API giai đoạn 3](chat/CHAT_API_DOCUMENTATION.md), thêm `phien_ban_bo_loc` hiện tại vào tin nhắn để nhận tư vấn từ MySQL. Nếu bỏ trường này, máy chủ chỉ lưu tin. Khi chưa có bảng cỡ hợp lệ, yêu cầu theo chiều cao trả `thieu_nguon` và không gợi ý sản phẩm. Xem [ca thử thực tế](chat/SHOPPING_ADVICE.md).
+
 Tất cả đường dẫn dưới đây có tiền tố `/api/v1`, dùng quy tắc lỗi trong [hợp đồng chung](08-hop-dong-api.md).
 
 - `POST /chat/sessions` tạo phiên. `GET /chat/sessions` trả danh sách phiên của chủ có phân trang. `GET /chat/sessions/{id}/messages?after_id=120` tải tiếp theo ID tăng dần. Cần kiểm tra quyền cả khi tải lịch sử.

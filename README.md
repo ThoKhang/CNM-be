@@ -68,6 +68,19 @@ docker compose exec api php artisan rag:evaluate --preview --top1
 
 Với đủ 41 sản phẩm, kỳ vọng 155 mã gồm 41 hồ sơ, 24 bảng cỡ, 50 FAQ và 40 hướng dẫn. Một cảnh báo còn thiếu khung 50 của Trek Domane. Lịch mỗi 5 phút chỉ cập nhật danh mục và bảng cỡ. Sau khi đổi FAQ hoặc hướng dẫn phải chạy `rag:index` đầy đủ. Chạy lại cùng dữ liệu không thêm bản. Kho dùng MySQL cục bộ, quản trị viên [duyệt từng nguồn](docs/chat/RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi). Không cần khóa Gemini. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
 
+### Tư vấn xe từ MySQL · Giai đoạn 3 đến 3.1B
+
+Sau khi lấy code mới, chạy migration trên DB local nếu còn chờ. Có thể thử ngay khi chưa có khóa AI. [Hướng dẫn lọc xe, cỡ, 3D, so sánh, tra đơn và thử API](docs/chat/SHOPPING_ADVICE.md).
+
+```powershell
+docker compose exec api php artisan migrate
+docker compose exec api php artisan chat:advise "Xe đi học dưới 7 triệu màu đen"
+docker compose exec api php artisan chat:advise "Đi học dưới 18 triệu, ưu tiên Trek và thích màu đỏ"
+docker compose exec api php artisan chat:advise "Giant Escape 3 cao 1m70" --preview
+```
+
+Chỉ CLI được xem trước bảng cỡ nháp. Gửi thêm `phien_ban_bo_loc` theo [hợp đồng chat](docs/chat/CHAT_API_DOCUMENTATION.md) để nhận phản hồi của bot qua API.
+
 ## 3. Các lần tiếp theo
 
 | Khi nào | Lệnh trong thư mục `CNM-be` |

@@ -14,7 +14,7 @@ Nhánh `featurebe/thokhang-phienchat` tách từ `develop` tại `c64a506`. [Yê
 
 - **FE-TK-2** · Thay dữ liệu mẫu trong `Chat.tsx` bằng 5 API. Duy trì con trỏ theo từng phiên, bỏ phản hồi cũ khi đổi người hoặc đổi phiên, cho gửi lại cùng UUID. Chỉ hiện câu trả lời khi thực sự có tin từ bot hoặc nhân viên.
 - **BE-TK-2** · Giai đoạn 2 đã bổ sung [kho tri thức và quy trình duyệt](RAG_KNOWLEDGE_BASE.md). Đã kiểm tra nhập lặp, thu hồi và trích dẫn theo phiên bản. Khi ghép luồng trả lời, gọi lại `KnowledgeReader::resolve` ngay trước khi trả tin.
-- **BE-TK-3 và BE-TK-6** · Chốt bộ lọc SKU với Huỳnh, lấy giá và tồn từ MySQL. Tách tra đơn theo đúng chủ khỏi luồng gửi nội dung cho mô hình.
+- **BE-TK-3 và BE-TK-6** · [Giai đoạn 3 đến 3.1B](SHOPPING_ADVICE.md) ghép điều kiện SKU, truy vấn đơn theo chủ, chấm điểm có giải thích, xử lý yêu cầu rẻ hơn theo thẻ vừa trả trong phiên. Cần duyệt bảng cỡ, xác nhận mục đích, đánh giá độc lập và bổ sung truy hồi ngữ nghĩa.
 - **BE-TK-4** · Bổ sung lệnh chuyển người thật, phân công và đóng phiên, quyền quản trị, trạng thái đang xử lý và tình huống mất kết nối với nhà cung cấp. Đo B04 sau khi có luồng thật.
 
 ## Khôi phục
