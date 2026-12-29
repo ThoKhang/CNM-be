@@ -41,6 +41,10 @@ class DoiSoatService
             ]);
 
             return ['truoc' => $truoc, 'stripe' => null, 'sau' => $this->anh($tt->refresh()), 'ket_qua' => 'chua_ro'];
+        } catch (LoiYeuCauStripe $e) {
+            // Ghi thời điểm đã thử để lượt quét sau ưu tiên giao dịch khác.
+            ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update(['ngay_doi_soat' => now()]);
+            throw $e;
         }
 
         $kq = $this->ketQua->apDungPhien($phien);
