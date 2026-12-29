@@ -66,7 +66,13 @@ final class SearchKnowledge extends Command
                     default => 'Nằm giữa các cỡ '.implode(', ', $frames).'. Hỏi thêm và thử xe trước khi chọn.',
                 });
             }
-            foreach ($row['metadata']['tham_khao'] ?? [] as $link) {
+            $evidence = $row['metadata']['doi_chieu_ky_thuat'] ?? null;
+            if ($evidence) {
+                $this->line('Giới hạn tư vấn · '.$evidence['gioi_han']);
+                $this->line("Đối chiếu ngày {$evidence['ngay_doi_chieu']} · Hết hạn {$evidence['het_hieu_luc']}");
+            }
+            $links = array_merge($evidence['tai_lieu'] ?? [], $row['metadata']['tham_khao'] ?? []);
+            foreach (array_unique($links) as $link) {
                 $this->line('Tham khảo của bài hướng dẫn · '.$link);
             }
             if ($reference = $row['metadata']['tai_lieu'] ?? null) {

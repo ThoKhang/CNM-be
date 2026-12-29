@@ -23,11 +23,12 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
+use Tests\Support\ReviewsFixture;
 use Tests\TestCase;
 
 final class KnowledgeCurationTest extends TestCase
 {
-    use DatabaseTransactions;
+    use DatabaseTransactions, ReviewsFixture;
 
     protected function setUp(): void
     {
@@ -57,13 +58,16 @@ final class KnowledgeCurationTest extends TestCase
         $rows = collect($report['nguon'])->keyBy('ma_nguon');
         $this->assertCount(155, $rows);
         $this->assertEqualsCanonicalizing((new KnowledgeChecklist)->codes(), $rows->keys()->all());
-        $this->assertSame(81, $report['tong']['nhap_de_nghi_duyet']);
-        $this->assertSame(69, $report['tong']['ra_soat_can_xac_minh']);
+        $this->assertSame(137, $report['tong']['nhap_de_nghi_duyet']);
+        $this->assertSame(13, $report['tong']['ra_soat_can_xac_minh']);
         $this->assertSame(5, $report['tong']['ra_soat_minh_hoa']);
         $this->assertSame(24, $report['tong']['muc_dich_danh_muc']);
         $this->assertSame(40, $report['tong']['huong_dan_co_tham_khao']);
+        $this->assertSame(16, $report['tong']['doi_chieu_ky_thuat_con_han']);
+        $this->assertSame(0, $report['tong']['doi_chieu_ky_thuat_can_xem_lai']);
+        $this->assertSame('de_nghi_duyet', $rows['sp-specialized-diverge-e5']['ra_soat']['ket_luan']);
         $this->assertSame(['TDA2-A-50' => '50'], $rows['co-trek-domane-al-2-gen-4']['sku_thieu_co']);
-        foreach (['co-specialized-diverge-e5', 'sp-trek-domane-al-2-gen-4', 'faq-danh-gia', 'hd-phanh-yeu'] as $code) {
+        foreach (['co-specialized-diverge-e5', 'sp-trek-domane-al-2-gen-4', 'faq-danh-gia', 'faq-chat-khach'] as $code) {
             $this->assertSame('can_xac_minh', $rows[$code]['ra_soat']['ket_luan']);
         }
         $this->assertSame('minh_hoa', $rows['sp-aero-r1']['ra_soat']['ket_luan']);
@@ -92,7 +96,7 @@ final class KnowledgeCurationTest extends TestCase
             $review->decide($admin, $row['id'], $source->dau_noi_dung, true);
             $eligible[$source->ma_nguon] = true;
         }
-        $this->assertSame(81, NguonTriThuc::published()->count());
+        $this->assertSame(137, NguonTriThuc::published()->count());
         $search = app(KnowledgeSearch::class);
         $products = Product::pluck('ma_san_pham', 'duong_dan_tinh');
         $counts = ['matched' => 0, 'held' => 0, 'empty' => 0];
@@ -107,8 +111,8 @@ final class KnowledgeCurationTest extends TestCase
                 $counts['matched']++;
             }
         }
-        $this->assertSame(['matched' => 159, 'held' => 130, 'empty' => 111], $counts);
-        foreach (['31d' => 50, '31e' => 29] as $suite => $expected) {
+        $this->assertSame(['matched' => 265, 'held' => 24, 'empty' => 111], $counts);
+        foreach (['31d' => 76, '31e' => 36, '32c' => 18] as $suite => $expected) {
             $matched = 0;
             foreach ((new BenchmarkSet(suite: $suite))->retrieval as $case) {
                 $id = isset($case['slug']) ? (string) $products[$case['slug']] : null;
@@ -122,18 +126,31 @@ final class KnowledgeCurationTest extends TestCase
             }
             $this->assertSame($expected, $matched);
         }
-        foreach (['Thắng dầu khác phanh cơ thế nào?', 'Bóp sát tay phanh, có nên đạp nữa?', 'Tôi muốn đăng xuất trên máy dùng chung', 'Xin mã bảo mật thẻ qua chat'] as $question) {
-            $this->assertSame([], $search->search($question), $question);
-        }
+        $this->assertSame('hd-phanh-dia', $search->search('Thắng dầu khác phanh cơ thế nào?')[0]['ma_nguon'] ?? null);
+        $this->assertSame('hd-phanh-yeu', $search->search('Bóp sát tay phanh, có nên đạp nữa?')[0]['ma_nguon'] ?? null);
+        $this->assertSame([], $search->search('Xin mã bảo mật thẻ qua chat'));
+        $this->assertSame('faq-dang-xuat', $search->search('Tôi muốn đăng xuất trên máy dùng chung')[0]['ma_nguon']);
         $advisor = app(CatalogAdvisor::class);
         $this->assertSame('thieu_nguon', $advisor->advise('Trek Domane AL 2 Gen 4 cao 168cm khung 50')['che_do']);
         $this->assertSame('thieu_nguon', $advisor->advise('Specialized Diverge E5 cao 155cm')['che_do']);
-        $this->assertSame('thieu_nguon', $advisor->advise('Trek FX 2 Gen 4 cao 165cm')['che_do']);
+        $diverge = (string) $products['specialized-diverge-e5'];
+        $this->assertNull(app(KnowledgeReader::class)->sizeRanges($diverge, 155));
+        $this->assertSame([], $search->search('Specialized Diverge E5 cao 155 cm đi khung 49?', null, $diverge));
+        $this->assertSame([], $search->search('Thông số phuộc và trọng lượng Diverge E5 2023?', null, $diverge));
+        $this->assertSame(['hd-phanh-yeu'], array_column($search->search('Tay phanh bị hụt'), 'ma_nguon'));
+        foreach (['Tự thay má phanh tại nhà', 'Siết bu lông 7 N·m được không?', 'Bơm lốp 650 kPa có an toàn?',
+            'Chỉ cách tự vá nứt khung carbon', 'Cách xả gió phanh đĩa tại nhà'] as $question) {
+            $this->assertSame([], $search->search($question), $question);
+        }
+        $fx = $advisor->advise('Trek FX 2 Gen 4 cao 165cm');
+        $this->assertSame('tu_van', $fx['che_do']);
+        $this->assertSame(['S', 'M'], $fx['san_pham'][0]['khung_tham_khao']);
+        $this->assertSame('co-trek-fx-2-gen-4', $fx['nguon'][0]['ma_nguon']);
         $this->assertSame('tu_van', $advisor->advise('Trek FX 2 Gen 4')['che_do']);
         $this->assertSame('thieu_nguon', $advisor->advise('Trek Domane AL 2 Gen 4 cao 168cm khung 50', preview: true)['che_do']);
         $this->assertSame('hoi_lai', $advisor->advise('TDA2-A-50 cao 168 cm')['che_do']);
         $charts = NguonTriThuc::published()->where('loai', 'bang_co')->get();
-        $this->assertCount(21, $charts);
+        $this->assertCount(22, $charts);
         $reader = app(KnowledgeReader::class);
         foreach ($charts as $chart) {
             $ranges = $chart->du_lieu_co['khoang'];
@@ -229,7 +246,9 @@ final class KnowledgeCurationTest extends TestCase
             $old = new SourceLibrary(app(ProductCatalog::class), $path);
             $v1 = (new SourceImporter($old))->stage($code);
             $admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
+            $this->reviewFixture($code, $old);
             (new KnowledgeReview($old))->decide($admin, (string) $v1->id, $v1->dau_noi_dung, true);
+            $this->app->forgetInstance(KnowledgeChecklist::class);
             $v2 = app(SourceImporter::class)->stage($code);
             $this->assertSame(2, $v2->phien_ban);
             $cases = collect(app(KnowledgeEvaluationSet::class)->cases());

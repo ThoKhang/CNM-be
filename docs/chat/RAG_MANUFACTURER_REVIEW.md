@@ -1,5 +1,7 @@
 # Đối chiếu tư liệu hãng và cỡ xe · 2.1B.3
 
+> **3.2C · 29/12/2026** · [Phạm vi hiện tại và cách chạy](RAG_REVIEW_32C.md). Local đã duyệt 137 nguồn, còn 13 mã chờ xác minh và 5 mã minh họa. Các số liệu bên dưới ghi nhận lần kiểm trước.
+
 [Quy trình nhập và duyệt](RAG_KNOWLEDGE_BASE.md) · [Biên bản kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Danh mục mẫu](../../api/database/seeders/data/catalog.php) · [Hồ sơ hãng](../../api/resources/rag/references.json) · [Các khoảng chiều cao](../../api/resources/rag/sources.json)
 
 **29/12/2026** · Đã đối chiếu 36 hồ sơ sản phẩm và 24 bảng cỡ. 23 bảng đủ khung đang bán, một bảng còn thiếu cỡ 50. Năm xe showroom 3D chỉ để minh họa. Chưa duyệt nguồn công khai.

@@ -17,7 +17,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 
 ## 2. Danh sách API và người chịu trách nhiệm
 
-**Chat · cập nhật 27/12/2026** · [5 API phiên và tin nhắn phía khách](chat/CHAT_API_DOCUMENTATION.md) đã có trên nhánh `featurebe/thokhang-phienchat`. Hiện POST tin trả tin người dùng đã lưu. Nhận phản hồi bot, sửa tiêu chí, chuyển nhân viên và các route quản trị bên dưới là kế hoạch tiếp theo.
+**Chat · cập nhật 29/12/2026** · Đã có [phiên và tin nhắn phía khách](chat/CHAT_API_DOCUMENTATION.md), [tư vấn theo SKU](chat/SHOPPING_ADVICE.md) và [duyệt tri thức theo phiên bản](chat/RAG_RELEASE_32.md#hợp-đồng-api). `POST /admin/knowledge/release` yêu cầu phiên quản trị hoặc token admin có `knowledge:review`. Gửi danh sách phiên bản đã đối chiếu theo hợp đồng 3.2B, giới hạn 5 đợt/phút. Theo [3.2C](chat/RAG_REVIEW_32C.md), 16 bài kỹ thuật có thêm `metadata.doi_chieu_ky_thuat` khi đọc công khai và `ra_soat.doi_chieu_ky_thuat` khi xem phiếu còn hạn. Giữ cả cảnh báo và phạm vi áp dụng. Bài hết hạn đối chiếu trả 404. Chuyển nhân viên và quản trị hội thoại vẫn cần tích hợp.
 
 | Người | Nhóm | Đường dẫn đề xuất và dữ liệu trao đổi |
 | --- | --- | --- |

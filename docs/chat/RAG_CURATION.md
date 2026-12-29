@@ -1,5 +1,7 @@
 # 3.1C · Rà soát nguồn và thử tư vấn với một phần kho đã duyệt
 
+> **3.2C · 29/12/2026** · [Phạm vi hiện tại và cách chạy](RAG_REVIEW_32C.md). Local đã duyệt 137 nguồn, còn 13 mã chờ xác minh và 5 mã minh họa. Các số liệu bên dưới ghi nhận lần kiểm trước.
+
 **Ngày 29/12/2026** · Backend VELO7 · Nhánh `featurebe/thokhang-rag`, nền `a97b766`. Xem [phiếu biên tập theo mã](../../api/resources/rag/review.json), [hồ sơ hãng](RAG_MANUFACTURER_REVIEW.md), [FAQ và hướng dẫn](RAG_ARTICLE_REVIEW.md), [luồng duyệt qua API](RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi) và [bài thử MySQL](../../api/tests/Feature/KnowledgeCurationTest.php).
 
 ## 1. Đọc kết quả đúng cách

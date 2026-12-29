@@ -1,5 +1,7 @@
 # Kho tri thức của trợ lý xe đạp
 
+> **3.2C · 29/12/2026** · [Phạm vi hiện tại và cách chạy](RAG_REVIEW_32C.md). Local đã duyệt 137 nguồn, còn 13 mã chờ xác minh và 5 mã minh họa. Các số liệu bên dưới ghi nhận lần kiểm trước.
+
 [Đánh giá 3.1E](CHAT_RETRIEVAL_31E.md) cập nhật cách hiểu câu hỏi, đối chiếu thuộc tính và xếp hạng bài. Các bộ trong `resources/evaluation` nằm ngoài dữ liệu lập chỉ mục. Giai đoạn này giữ nguyên quy trình duyệt nguồn 3.1C bên dưới.
 
 **Giai đoạn 3.1C · BE-TK-2, 3, 5** · [Phiếu duyệt theo nguồn](RAG_CURATION.md) · [50 FAQ và 40 hướng dẫn](RAG_ARTICLE_REVIEW.md) · [Đối chiếu 36 sản phẩm và 24 bảng cỡ](RAG_MANUFACTURER_REVIEW.md) · [Kết quả kiểm thử](RAG_KNOWLEDGE_TEST_REPORT.md) · [Thiết kế RAG](../06-chatbot-rag.md) · [Phiên và tin nhắn](CHAT_API_DOCUMENTATION.md)
@@ -217,7 +219,7 @@ Nếu `sources.json` sai cấu trúc, `rag:index --catalog` tiếp tục xử l�
 
 ## 3. Duyệt và thu hồi
 
-Trước khi duyệt, đọc [kết luận 3.1C](RAG_CURATION.md) qua `rag:audit --review`. Ví dụ thao tác bên dưới dùng `faq-huy-don` để minh họa, vẫn cần người phụ trách xác minh. Khi đổi bài, chạy `docker compose exec api php artisan rag:index --source=faq-huy-don` để nạp nháp và xem ID sau dấu `#`.
+Trước khi duyệt, đọc [quy trình 3.2B](RAG_RELEASE_32.md) qua `rag:audit --review`. Ví dụ thao tác bên dưới dùng `faq-huy-don` để minh họa, vẫn cần người phụ trách xác minh. Khi đổi bài, chạy `docker compose exec api php artisan rag:index --source=faq-huy-don` để nạp nháp và xem ID sau dấu `#`.
 
 Dùng Postman với phiên đăng nhập quản trị của shop, cùng cookie, `Origin`, `Accept: application/json` và `X-XSRF-TOKEN` theo [hướng dẫn đăng nhập](../08-hop-dong-api.md). Với token Sanctum, tài khoản admin cần quyền `knowledge:review`. URL gốc trên máy phát triển là `http://localhost:8080/api/v1`.
 
@@ -225,11 +227,12 @@ Dùng Postman với phiên đăng nhập quản trị của shop, cùng cookie, 
 | --- | --- |
 | `GET /admin/knowledge?page=1` | Danh sách mới nhất trước, 25 phiên bản mỗi trang |
 | `GET /admin/knowledge/{id}` | Xem đoạn gốc, từ khóa đã chuẩn hóa, mẫu, hạn, `dau_noi_dung` và khuyến nghị nội bộ `ra_soat` |
-| `POST /admin/knowledge/{id}/publish` | Duyệt đúng nháp mới nhất còn hạn. Ghi người duyệt từ phiên. Bản cũ ngừng dùng trong cùng giao dịch |
+| `POST /admin/knowledge/release` | [Duyệt danh sách phiên bản](RAG_RELEASE_32.md#hợp-đồng-api) đã chọn. Kiểm từng mã trong một giao dịch. Sai một mã sẽ hoàn tác cả đợt |
+| `POST /admin/knowledge/{id}/publish` | Chỉ duyệt nháp mới nhất còn hạn và khớp phiếu `de_nghi_duyet`. Ghi người duyệt từ phiên. Bản cũ ngừng dùng trong cùng giao dịch |
 | `GET /chat/knowledge/{ma_nguon}/{phien_ban}` | Khách đọc đúng phiên bản công khai. Nháp, hết hạn, ẩn, thu hồi hoặc thay phiên bản trả 404 |
 | `POST /admin/knowledge/{id}/revoke` | Ngừng công khai bản đang dùng. Các trích dẫn cũ phải được kiểm tra lại |
 
-Cả hai POST dùng JSON `{"dau_noi_dung":"<sao chép đủ 64 ký tự từ GET chi tiết>" }`. Đường dẫn quản trị dùng ID bản ghi, còn đường đọc công khai dùng mã nguồn và số phiên bản. Ví dụ `GET /chat/knowledge/faq-huy-don/1`. Với 401, đăng nhập lại. Với 403, kiểm tra tài khoản, vai trò và quyền. Với 422, kiểm dữ liệu gửi. Với 409, tải lại đúng bản và đối chiếu thay đổi trước khi quyết định. Sau khi thu hồi, chạy lại lệnh với nội dung y hệt sẽ giữ bản đã thu hồi. Để xuất bản lại, biên tập nguồn, tạo bản mới và duyệt lại.
+Hai thao tác `publish` và `revoke` theo ID dùng JSON `{"dau_noi_dung":"<sao chép đủ 64 ký tự từ GET chi tiết>" }`. Đường dẫn quản trị dùng ID bản ghi, còn đường đọc công khai dùng mã nguồn và số phiên bản. Ví dụ `GET /chat/knowledge/faq-huy-don/1`. Với 401, đăng nhập lại. Với 403, kiểm tra tài khoản, vai trò và quyền. Với 422, kiểm dữ liệu gửi. Với 409, tải lại đúng bản và đối chiếu thay đổi trước khi quyết định. Sau khi thu hồi, chạy lại lệnh với nội dung y hệt sẽ giữ bản đã thu hồi. Để xuất bản lại, biên tập nguồn, tạo bản mới và duyệt lại.
 
 ### Khi dữ liệu thay đổi
 

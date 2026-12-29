@@ -6,38 +6,15 @@ use App\Models\PhienChat;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
-use App\Services\Chat\CatalogAdvisor;
 use App\Services\Rag\KnowledgeReview;
 use App\Services\Rag\SourceImporter;
-use Database\Seeders\ShopCatalogSeeder;
-use Database\Seeders\ShowroomBikeSeeder;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Support\ShoppingTestCase;
 
-final class ShoppingRankingTest extends TestCase
+final class ShoppingRankingTest extends ShoppingTestCase
 {
-    use DatabaseTransactions;
-
-    private CatalogAdvisor $advisor;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        Http::preventStrayRequests();
-        $this->seed(ShopCatalogSeeder::class);
-        $this->seed(ShowroomBikeSeeder::class);
-        $this->travelTo(now('UTC')->setDate(2026, 12, 29));
-        $this->advisor = app(CatalogAdvisor::class);
-    }
-
-    private function ask(string $query, array $filters = []): array
-    {
-        return $this->advisor->advise($query, $filters);
-    }
-
     private function skus(string $query): array
     {
         return array_column($this->ask($query)['san_pham'], 'ma_sku');

@@ -21,11 +21,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use InvalidArgumentException;
+use Tests\Support\ReviewsFixture;
 use Tests\TestCase;
 
 final class KnowledgeBaseTest extends TestCase
 {
-    use DatabaseTransactions;
+    use DatabaseTransactions, ReviewsFixture;
 
     private const ADMIN = '/api/v1/admin/knowledge';
 
@@ -72,6 +73,9 @@ final class KnowledgeBaseTest extends TestCase
 
     private function decide(NguonTriThuc $source, bool $publish = true): void
     {
+        if ($publish) {
+            $this->reviewFixture($source->ma_nguon);
+        }
         app(KnowledgeReview::class)->decide($this->admin, (string) $source->id, $source->dau_noi_dung, $publish);
     }
 
@@ -131,6 +135,7 @@ final class KnowledgeBaseTest extends TestCase
     {
         $source = $this->importer->stage('faq-test-rag');
         $path = self::ADMIN.'/'.$source->id;
+        $this->reviewFixture($source->ma_nguon);
         $this->getJson(self::ADMIN)->assertUnauthorized();
         $this->postJson($path.'/publish')->assertUnauthorized();
         $this->actingAs(User::factory()->create()->refresh());
@@ -247,6 +252,9 @@ final class KnowledgeBaseTest extends TestCase
     public function test_size_ranges_are_for_one_visible_model_and_one_version_only(): void
     {
         $this->seed(ShopCatalogSeeder::class);
+        // Danh mục thử của ca này chỉ bán hai cỡ S và M như bảng giả lập.
+        Product::where('duong_dan_tinh', 'giant-contend-3')->sole()
+            ->variants()->where('kich_thuoc_khung', 'L')->toBase()->update(['trang_thai_ban' => false]);
         $code = 'co-giant-contend-3';
         $this->write([['ma_nguon' => $code, 'khoang' => [
             ['khung' => 'S', 'tu' => 155, 'den' => 165], ['khung' => 'M', 'tu' => 165, 'den' => 175],

@@ -123,6 +123,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::controller(KnowledgeController::class)->prefix('knowledge')->name('knowledge.')
             ->middleware('can:review-knowledge')->where(['id' => '[1-9][0-9]{0,19}'])->group(function (): void {
                 Route::get('/', 'index')->name('index');
+                Route::post('/release', 'release')->middleware('throttle:5,1,knowledge-release-')->name('release');
                 Route::get('/{id}', 'preview')->name('preview');
                 Route::post('/{id}/{action}', 'decide')->whereIn('action', ['publish', 'revoke'])
                     ->middleware('throttle:30,1,knowledge-review-')->name('decide');

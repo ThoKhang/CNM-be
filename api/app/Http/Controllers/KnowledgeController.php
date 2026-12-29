@@ -36,7 +36,7 @@ final class KnowledgeController extends Controller
     {
         $source = NguonTriThuc::with('chunks')->findOrFail($id);
         try {
-            $note = (new KnowledgeChecklist)->preview($source, $library, $catalog);
+            $note = app(KnowledgeChecklist::class)->preview($source, $library, $catalog);
         } catch (InvalidArgumentException $exception) {
             // Vẫn cho phép kiểm tra và thu hồi khi tệp biên tập hỏng.
             $note = ['ket_luan' => 'khong_kha_dung', 'ghi_chu' => $exception->getMessage()];
@@ -55,6 +55,25 @@ final class KnowledgeController extends Controller
         $source = $review->decide($request->user(), $id, $validated['dau_noi_dung'], $action === 'publish');
 
         return response()->json(['data' => $this->summary($source)]);
+    }
+
+    public function release(Request $request, KnowledgeReview $review): JsonResponse
+    {
+        $validated = $request->validate([
+            'nguon' => ['required', 'array', 'list', 'min:1', 'max:150'],
+            'nguon.*' => ['required', 'array:id,ma_nguon,phien_ban,dau_noi_dung,dau_ra_soat'],
+            'nguon.*.id' => ['required', 'string', 'distinct:strict', 'regex:/\A[1-9][0-9]{0,19}\z/'],
+            'nguon.*.ma_nguon' => ['required', 'string', 'distinct:strict', 'max:100', 'regex:/\A[a-z0-9-]+\z/'],
+            'nguon.*.phien_ban' => ['required', 'integer:strict', 'min:1'],
+            'nguon.*.dau_noi_dung' => ['required', 'string', 'regex:/\A[a-f0-9]{64}\z/'],
+            'nguon.*.dau_ra_soat' => ['required', 'string', 'regex:/\A[a-f0-9]{64}\z/'],
+        ]);
+        $rows = $review->release($request->user(), $validated['nguon']);
+
+        return response()->json(['data' => array_map(fn ($source) => [
+            'id' => (string) $source->id, 'ma_nguon' => $source->ma_nguon,
+            'phien_ban' => $source->phien_ban, 'duong_dan' => $source->duong_dan,
+        ], $rows)])->header('Cache-Control', 'no-store');
     }
 
     private function summary(NguonTriThuc $source): array

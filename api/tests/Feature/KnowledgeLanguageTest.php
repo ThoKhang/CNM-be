@@ -49,6 +49,13 @@ final class KnowledgeLanguageTest extends TestCase
             array_map(LocalIndex::normalize(...), array_column($previous, 'question'))
         ));
         $this->assertSame([], array_intersect(array_column($extra->retrieval, 'id'), array_column([...$original->retrieval, ...$original->advice], 'id')));
+        $technical = new BenchmarkSet(suite: '32c');
+        $this->assertSame([], array_intersect(
+            array_map(LocalIndex::normalize(...), array_column($technical->retrieval, 'question')),
+            array_map(LocalIndex::normalize(...), array_column([...$previous, ...$extra->retrieval], 'question'))
+        ));
+        $this->assertSame([], array_intersect(array_column($technical->retrieval, 'id'),
+            array_column([...$original->retrieval, ...$original->advice, ...$extra->retrieval], 'id')));
         foreach ([['--suite' => '../rag/development'], ['--suite' => '31e', '--stdin' => true]] as $options) {
             $this->assertSame(2, Artisan::call('chat:benchmark', $options + ['--check' => true, '--json' => true]));
             $this->assertSame('invalid', json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['status']);
@@ -58,7 +65,7 @@ final class KnowledgeLanguageTest extends TestCase
     public function test_regression_requires_the_correct_first_source_and_exact_fields_for_every_case(): void
     {
         $this->index();
-        foreach (['31d' => [100, 80, 20], '31e' => [60, 36, 24]] as $suite => [$total, $positive, $negative]) {
+        foreach (['31d' => [100, 80, 20], '31e' => [60, 36, 24], '32c' => [32, 18, 14]] as $suite => [$total, $positive, $negative]) {
             $status = Artisan::call('chat:benchmark', ['--suite' => $suite, '--preview' => true, '--json' => true]);
             $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
             $failed = array_filter($report['results'], fn ($row) => $row['errors']);

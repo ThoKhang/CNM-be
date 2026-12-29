@@ -230,6 +230,7 @@ final readonly class ProductQuestion
                 $text = preg_replace('/\b(?:(?:dang )?(?:tinh|dinh) lay|(?:co )?on khong)\b/', ' ', $text);
             }
         } elseif ($this->fields) {
+            $text = preg_replace('/\bthong so(?: ky thuat)?\b/', ' ', $text);
             if (count($this->fields) > 1) {
                 $text = preg_replace('/\bcung\b/', ' ', $text);
             }

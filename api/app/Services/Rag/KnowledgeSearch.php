@@ -94,7 +94,7 @@ final class KnowledgeSearch
         foreach ($matches as $chunk) {
             $overlap = count(array_intersect($terms, explode(' ', $chunk->van_ban_tim)));
             if ($overlap < min(2, count($terms)) || $overlap / count($terms) < 0.6
-                || ($article && ! $article->accepts($chunk->van_ban_tim))
+                || ($article && ! $article->accepts($chunk->van_ban_tim, $chunk->noi_dung))
                 || array_any($phrases, fn ($phrase) => ! str_contains(' '.$chunk->van_ban_tim.' ', ' '.$phrase.' '))) {
                 continue;
             }

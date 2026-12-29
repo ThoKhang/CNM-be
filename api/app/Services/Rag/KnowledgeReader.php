@@ -108,7 +108,7 @@ final class KnowledgeReader
             $row = $rows->get($source->id);
 
             return $row !== null && $source->getRawOriginal() === (array) $row
-                && ! $source->het_hieu_luc?->lte(now('UTC'));
+                && $source->withinEvidenceWindow(now('UTC'));
         });
     }
 

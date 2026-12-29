@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\Rag\GuideEvidence;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -32,7 +34,18 @@ class NguonTriThuc extends Model
             return null;
         }
 
-        return array_diff_key($this->metadata, ['dau_tu_lieu' => true, 'tu_khoa' => true]);
+        $public = array_diff_key($this->metadata, ['dau_tu_lieu' => true, 'tu_khoa' => true, 'doi_chieu_ky_thuat' => true]);
+        if ($evidence = GuideEvidence::details($this->ma_nguon, $this->dau_noi_dung)) {
+            $public['doi_chieu_ky_thuat'] = $evidence;
+        }
+
+        return $public;
+    }
+
+    public function withinEvidenceWindow(CarbonInterface $at): bool
+    {
+        return ! $this->het_hieu_luc?->lte($at)
+            && GuideEvidence::permits($this->ma_nguon, $this->dau_noi_dung, $at);
     }
 
     public function needsChartReference(): bool

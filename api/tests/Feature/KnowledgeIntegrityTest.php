@@ -22,11 +22,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\ReviewsFixture;
 use Tests\TestCase;
 
 final class KnowledgeIntegrityTest extends TestCase
 {
-    use DatabaseTransactions;
+    use DatabaseTransactions, ReviewsFixture;
 
     private const FAQ = [
         'ma_nguon' => 'faq-thu', 'tieu_de' => 'Chọn xe nào?',
@@ -70,6 +71,8 @@ final class KnowledgeIntegrityTest extends TestCase
     {
         $draft = app(SourceImporter::class)->stage($code);
 
+        $this->reviewFixture($code);
+
         return app(KnowledgeReview::class)->decide($this->admin, (string) $draft->id, $draft->dau_noi_dung, true);
     }
 
@@ -106,6 +109,7 @@ final class KnowledgeIntegrityTest extends TestCase
         $first = $this->publish();
         $this->write([self::FAQ + ['het_hieu_luc' => now('UTC')->addMinute()->toDateTimeString()]]);
         $next = app(SourceImporter::class)->stage('faq-thu');
+        $this->reviewFixture('faq-thu');
         DoanTriThuc::retrieved(function ($chunk) use ($next) {
             if ($chunk->nguon_id === $next->id) {
                 $this->travel(2)->minutes();
