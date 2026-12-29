@@ -21,6 +21,7 @@ use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SocialLinkManagementController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
 use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
@@ -93,6 +94,7 @@ Route::controller(ProductController::class)
     ->group(function () {
         Route::get('/', 'show');
         Route::get('/related', 'related');
+        Route::get('/reviews', [ReviewController::class, 'productReviews']);
     });
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
@@ -106,6 +108,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
     Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');
     Route::post('/me/avatar', [ProfileController::class, 'uploadAvatar'])->name('me.avatar');
+    Route::get('/me/reviews', [ReviewController::class, 'myReviews'])->name('me.reviews');
+    Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::post('/auth/logout', [AuthSessionController::class, 'logout'])->name('auth.logout');
 
     Route::get('/me/addresses', [DiaChiController::class, 'index'])->name('me.addresses.index');
@@ -129,6 +133,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                     ->middleware('throttle:30,1,knowledge-review-')->name('decide');
             });
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/reviews', [ReviewController::class, 'adminIndex'])->name('reviews.index');
+        Route::get('/reviews/{id}', [ReviewController::class, 'adminShow'])->whereNumber('id')->name('reviews.show');
         Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])
             ->where('id', '[1-9][0-9]{0,19}');
         Route::controller(AdminTaxonomyController::class)
