@@ -6,8 +6,8 @@ namespace App\Services\ThanhToan\Stripe;
  * Lớp mỏng quanh Stripe API. Mọi kết quả trả về là mảng thuần để tầng nghiệp vụ và test
  * không phụ thuộc kiểu StripeObject.
  *
- * - LoiKetNoiStripe: chưa biết kết quả (mất mạng, timeout, 5xx, 429). Gửi lại với cùng khóa chống lặp.
- * - LoiYeuCauStripe: Stripe từ chối rõ ràng (4xx). Không gửi lại cùng nội dung.
+ * - LoiKetNoiStripe: chưa biết kết quả (mất mạng, timeout, 5xx, 429, 409 trùng khóa đang xử lý). Gửi lại với cùng khóa chống lặp.
+ * - LoiYeuCauStripe: Stripe từ chối rõ ràng (4xx còn lại). Không gửi lại cùng nội dung.
  */
 interface CongStripe
 {

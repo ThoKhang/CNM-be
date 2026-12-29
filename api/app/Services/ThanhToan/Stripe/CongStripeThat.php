@@ -58,7 +58,9 @@ class CongStripeThat implements CongStripe
         } catch (ApiConnectionException|RateLimitException $e) {
             throw new LoiKetNoiStripe($e->getMessage(), 0, $e);
         } catch (ApiErrorException $e) {
-            if (($e->getHttpStatus() ?? 500) >= 500) {
+            $http = $e->getHttpStatus() ?? 500;
+            // 409: yêu cầu khác đang giữ cùng khóa chống lặp (hai tab, hai lượt quét). Kết quả chưa biết, không phải bị từ chối.
+            if ($http >= 500 || $http === 409) {
                 throw new LoiKetNoiStripe($e->getMessage(), 0, $e);
             }
             throw new LoiYeuCauStripe($e->getMessage(), $e->getStripeCode());
