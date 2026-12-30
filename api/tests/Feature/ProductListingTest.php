@@ -102,22 +102,22 @@ class ProductListingTest extends TestCase
     {
         $this->seed([ShopCatalogSeeder::class, ShowroomBikeSeeder::class]);
         $this->assertSame(41, DB::table('san_pham')->count());
-        $this->assertSame(126, DB::table('bien_the_san_pham')->count());
+        $this->assertSame(129, DB::table('bien_the_san_pham')->count());
         $cases = [
             'Các biến thể cùng sản phẩm' => [
                 ['q' => 'Giant Contend 3', 'danh_muc' => ['xe-dap'], 'thuong_hieu' => ['giant']],
-                ['GCT3-A-S', 'GCT3-A-M', 'GCT3-A-L', 'GCT3-B-M'],
+                ['GCT3-A-S', 'GCT3-A-M', 'GCT3-A-L'],
             ],
             'Đúng mã SKU' => [
                 ['q' => 'GCT3-A-L'],
                 ['GCT3-A-L'],
             ],
             'Khớp mọi điều kiện trên cùng SKU' => [
-                ['q' => 'Giant Contend 3', 'mau' => ['Xanh dương'], 'khung' => ['M'], 'banh' => ['700C'], 'con_hang' => true],
-                ['GCT3-B-M'],
+                ['q' => 'Specialized Allez Sport', 'mau' => ['Xám bạc'], 'khung' => ['52'], 'banh' => ['700C'], 'con_hang' => true],
+                ['SALS-B-52'],
             ],
             'Màu và giá khớp ở hai SKU khác nhau' => [
-                ['q' => 'Giant Contend 3', 'mau' => ['Xanh dương'], 'gia_den' => 15000000],
+                ['q' => 'Specialized Allez Sport', 'mau' => ['Xám bạc'], 'gia_den' => 33000000],
                 [],
             ],
             'Loại SKU hết hàng' => [
@@ -125,8 +125,8 @@ class ProductListingTest extends TestCase
                 [],
             ],
             'Phụ kiện trong nhánh danh mục con' => [
-                ['q' => 'CPC21-B', 'danh_muc' => ['phu-kien'], 'thuong_hieu' => ['camelbak'], 'con_hang' => true],
-                ['CPC21-B'],
+                ['q' => 'CPC21-A', 'danh_muc' => ['phu-kien'], 'thuong_hieu' => ['camelbak'], 'con_hang' => true],
+                ['CPC21-A'],
             ],
             'Hai SKU Đi Học 01 trong dữ liệu showroom' => [
                 ['q' => 'DH01-DEN-', 'danh_muc' => ['xe-dap']],

@@ -31,8 +31,8 @@ docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
 
 Chạy seeder một lần, sau này chạy lại khi nhóm thêm mẫu mới. Nếu gặp `production`, kiểm tra đã chạy đúng hai tệp Compose ở trên. Seeder từ chối chạy ở môi trường triển khai. Thành viên cần tài khoản thử trên **DB mới trống** có thể chạy riêng `docker compose exec api php artisan db:seed --class=DatabaseSeeder`. Lệnh tạo tài khoản có thể đặt lại mật khẩu và trạng thái tài khoản thử trùng email, nên bỏ qua nếu đã có tài khoản.
 
-- Dữ liệu gốc nằm trong [catalog.php](../api/database/seeders/data/catalog.php). Mỗi xe có 4 biến thể, phụ kiện có 2. SKU là mã bán hàng duy nhất của một biến thể. Dùng slug và SKU để trao đổi giữa các máy vì số ID có thể khác.
-- Seeder bổ sung bản ghi thiếu, giữ giá, tồn kho, trạng thái, mô tả và lịch sử của bản ghi có sẵn. Mỗi SKU mới có tồn dương được ghi một lần `nhap_hang`. Nạp lại sau khi bán hết sẽ không làm đầy kho.
+- Dữ liệu gốc nằm trong [catalog.php](../api/database/seeders/data/catalog.php). Mỗi xe có 4–5 biến thể, phụ kiện có 2, kể cả SKU ngừng bán. SKU là mã bán hàng duy nhất của một biến thể. Dùng slug và SKU để trao đổi giữa các máy vì số ID có thể khác.
+- Seeder đổi màu cho 76 SKU nếu còn đúng màu mẫu cũ và ngừng bán 27 SKU không có màu tương ứng trong ảnh. Giữ giá, tồn kho, mô tả và lịch sử của bản ghi có sẵn. Ba SKU mới là `GTC2-C-M` (xám đậm), `SALS-C-52` (xanh nhạt) và `CQU3-C-M` (trắng), mỗi SKU có tồn đầu 5. Mỗi SKU mới có tồn dương được ghi một lần `nhap_hang`. Nạp lại sau khi bán hết sẽ không làm đầy kho.
 - Nếu trùng slug nhưng khác tên, khác hãng, khác nhóm, hoặc SKU trỏ tới cấu hình khác, cả đợt nạp bị hủy. Đối chiếu thông báo với [tệp dữ liệu](../api/database/seeders/data/catalog.php) và kiểm tra khóa trùng trong Workbench. Giữ nguyên đơn hàng, lịch sử và ID đang được tham chiếu. Không xóa volume để xử lý lỗi.
 - Có thể dùng cùng `ProductDemoSeeder` cũ trên DB thử riêng. Bộ cũ thêm xe giả và liên kết ảnh. Bộ mới chừa mã sản phẩm 11 và biến thể 101, 102 cho các bài thử cũ. Đừng nạp SQL đầy đủ vào DB chạy PHPUnit vì các bài thử cần dữ liệu ban đầu riêng.
 - Cấu trúc MySQL cần cả hai SQL nền và migration Laravel. Hai file nền trong `database/mysql` tự chạy khi Docker có volume mới. Tệp khôi phục được đặt riêng ở `database/snapshots` để tránh Docker nhập chồng.
@@ -58,12 +58,12 @@ JOIN bien_the_san_pham bt USING (ma_san_pham)
 ORDER BY dm.ten_danh_muc, sp.ten_san_pham, bt.ma_sku;
 ```
 
-Trên DB chỉ có bộ mẫu ngày 27/12/2026, kết quả là **7 hãng, 10 danh mục, 36 sản phẩm, 10 nổi bật, 120 SKU, 720 đơn vị tồn, 16 SKU hết hàng**. Có 104 dòng nhập kho. Máy có dữ liệu trước đó sẽ có tổng khác.
+Trên DB chỉ nạp `ShopCatalogSeeder`, kết quả là **7 hãng, 10 danh mục, 36 sản phẩm, 10 nổi bật, 123 SKU (96 đang bán), 735 đơn vị tồn, 16 SKU hết hàng**. Có 107 dòng nhập kho. Máy có dữ liệu trước đó sẽ có tổng khác.
 
 | Việc thử | Dữ liệu nên dùng |
 | --- | --- |
 | Xem chi tiết và bốn sản phẩm liên quan | [API Giant Contend 3](http://localhost:8080/api/v1/products/giant-contend-3) · [API liên quan](http://localhost:8080/api/v1/products/giant-contend-3/related) |
-| Kiểm tra hai màu có giá khác nhau | `GCT3-A-M` giá 14.990.000 đồng, `GCT3-B-M` giá 15.490.000 đồng |
+| Kiểm tra hai màu có giá khác nhau | `SALS-A-52` giá 32.990.000 đồng, `SALS-B-52` giá 33.490.000 đồng |
 | Thử giới hạn số lượng | `GCT3-A-M` chỉ còn 1 xe khi mới nạp |
 | Thử sản phẩm hết cả bốn biến thể | [Giant Revolt X Advanced Pro 2](http://localhost:8080/api/v1/products/giant-revolt-x-advanced-pro-2) |
 | Thử phụ kiện không có khung và bánh | [CamelBak Podium 24oz](http://localhost:8080/api/v1/products/camelbak-podium-24oz) |

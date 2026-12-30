@@ -110,6 +110,8 @@ final class ShoppingAdviceTest extends ShoppingTestCase
 
     public function test_color_size_wheel_price_and_stock_must_match_one_visible_variant(): void
     {
+        // Ca lọc cần thêm một màu chỉ có cỡ M, giá cao hơn màu chính.
+        DB::table('bien_the_san_pham')->where('ma_sku', 'GES3-B-M')->update(['trang_thai_ban' => true]);
         $query = 'Tìm xe đi học dưới 7 triệu màu đen khung M bánh 27.5';
         $this->assertSame('DH01-DEN-M-275', $this->ask($query)['san_pham'][0]['ma_sku']);
         $this->assertSame('khong_khop', $this->ask(str_replace('khung M', 'khung L', $query))['che_do']);
@@ -154,10 +156,15 @@ final class ShoppingAdviceTest extends ShoppingTestCase
         foreach ($products as $product) {
             $result = $this->ask($product->ten_san_pham);
             $this->assertSame([$product->duong_dan_tinh], $result['bo_loc']['mau_xe'], $product->ten_san_pham);
-            $expected = $product->variants->contains(fn ($v) => $v->so_luong_ton > 0) ? [$product->getKey()] : [];
+            $expected = $product->variants->contains(fn ($v) => $v->trang_thai_ban && $v->so_luong_ton > 0) ? [$product->getKey()] : [];
             $this->assertSame($expected, array_column($result['san_pham'], 'ma_san_pham'));
             foreach ($product->variants as $sku) {
                 $response = $this->ask($sku->ma_sku);
+                if (! $sku->trang_thai_ban) {
+                    $this->assertNotContains($sku->ma_sku, array_column($response['san_pham'], 'ma_sku'));
+
+                    continue;
+                }
                 $this->assertSame('sku', $response['che_do'], $sku->ma_sku);
                 $card = $response['san_pham'][0];
                 $this->assertSame($sku->getKey(), $card['ma_bien_the']);
@@ -253,7 +260,8 @@ final class ShoppingAdviceTest extends ShoppingTestCase
             ->assertJsonPath('data.phien_ban_bo_loc', 2);
         $this->assertArrayNotHasKey('co_3d', $chat->refresh()->bo_loc);
         $this->assertArrayNotHasKey('kich_thuoc_banh', $chat->bo_loc);
-        $bike = $this->ask('Giant Escape 3', $chat->bo_loc);
+        $this->assertSame([], $this->ask('Giant Escape 3', $chat->bo_loc)['san_pham']);
+        $bike = $this->ask('Giant Escape 3 bỏ màu', $chat->bo_loc);
         $this->assertSame(['di_hoc'], $bike['bo_loc']['muc_dich']);
         $this->assertSame('GES3-A-M', $bike['san_pham'][0]['ma_sku']);
         $bottle = $this->ask('CamelBak Podium 24oz bỏ màu', $before);

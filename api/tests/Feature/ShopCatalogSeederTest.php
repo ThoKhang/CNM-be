@@ -24,18 +24,18 @@ class ShopCatalogSeederTest extends TestCase
     {
         $this->seed(ShopCatalogSeeder::class);
         $this->assertDatabaseCount('san_pham', 36);
-        $this->assertDatabaseCount('bien_the_san_pham', 120);
-        $this->assertDatabaseCount('lich_su_ton_kho', 104);
+        $this->assertDatabaseCount('bien_the_san_pham', 123);
+        $this->assertDatabaseCount('lich_su_ton_kho', 107);
         $this->assertDatabaseCount('hinh_anh_san_pham', 0);
         $this->assertDatabaseCount('mo_hinh_3d_san_pham', 0);
-        $this->assertSame(720, (int) DB::table('bien_the_san_pham')->sum('so_luong_ton'));
+        $this->assertSame(735, (int) DB::table('bien_the_san_pham')->sum('so_luong_ton'));
         $this->assertSame(0, DB::table('bien_the_san_pham as b')
             ->leftJoin('lich_su_ton_kho as l', 'l.ma_bien_the', '=', 'b.ma_bien_the')
             ->whereRaw('b.so_luong_ton <> COALESCE(l.so_luong_sau, 0)')->count());
 
         $this->getJson('/api/v1/products/giant-contend-3')
             ->assertOk()->assertJsonPath('data.ten_san_pham', 'Giant Contend 3')
-            ->assertJsonCount(4, 'data.bien_the')->assertJsonPath('data.hinh_anh', []);
+            ->assertJsonCount(3, 'data.bien_the')->assertJsonPath('data.hinh_anh', []);
         $this->getJson('/api/v1/products/giant-contend-3/related')->assertOk()->assertJsonCount(4, 'data');
 
         $sku = ['ma_sku' => 'GCT3-A-S'];
@@ -43,10 +43,33 @@ class ShopCatalogSeederTest extends TestCase
         DB::table('bien_the_san_pham')->where($sku)->update($edits);
         $this->seed(ShopCatalogSeeder::class);
         $this->assertDatabaseHas('bien_the_san_pham', $sku + $edits);
-        $this->assertDatabaseCount('lich_su_ton_kho', 104);
-        $this->assertDatabaseCount('bien_the_san_pham', 120);
+        $this->assertDatabaseCount('lich_su_ton_kho', 107);
+        $this->assertDatabaseCount('bien_the_san_pham', 123);
         $this->seed(ProductDemoSeeder::class);
         $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => 101, 'ma_san_pham' => 11]);
+    }
+
+    public function test_photo_colors_upgrade_legacy_skus_without_restocking_or_losing_history(): void
+    {
+        $this->seed(ShopCatalogSeeder::class);
+        $this->assertSame(27, DB::table('bien_the_san_pham')->where('trang_thai_ban', false)->count());
+        foreach (['GTC2-C-M' => 'Xám đậm', 'SALS-C-52' => 'Xanh nhạt', 'CQU3-C-M' => 'Trắng'] as $sku => $color) {
+            $this->assertDatabaseHas('bien_the_san_pham', [
+                'ma_sku' => $sku, 'mau_sac' => $color, 'so_luong_ton' => 5, 'trang_thai_ban' => true,
+            ]);
+        }
+
+        DB::table('bien_the_san_pham')->where('ma_sku', 'GCT3-A-S')->update(['mau_sac' => 'Đen']);
+        DB::table('bien_the_san_pham')->where('ma_sku', 'GCT3-B-M')->update(['trang_thai_ban' => true]);
+        DB::table('bien_the_san_pham')->where('ma_sku', 'SALS-C-52')->update(['so_luong_ton' => 0]);
+        $history = DB::table('lich_su_ton_kho')->orderBy('ma_lich_su_ton_kho')->get();
+
+        $this->seed(ShopCatalogSeeder::class);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_sku' => 'GCT3-A-S', 'mau_sac' => 'Xám than']);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_sku' => 'GCT3-B-M', 'trang_thai_ban' => false, 'so_luong_ton' => 3]);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_sku' => 'SALS-C-52', 'so_luong_ton' => 0]);
+        $this->assertEquals($history, DB::table('lich_su_ton_kho')->orderBy('ma_lich_su_ton_kho')->get());
+        $this->getJson('/api/v1/products/giant-contend-3')->assertOk()->assertJsonMissing(['ma_sku' => 'GCT3-B-M']);
     }
 
     public function test_sku_collision_rolls_back_the_entire_catalog(): void
