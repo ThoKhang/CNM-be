@@ -374,6 +374,63 @@ final class GroundedAnswerTest extends ShoppingTestCase
         $this->assertSame(1, $this->calls);
     }
 
+    public function test_expiry_at_the_exact_deadline_while_generating_discards_both_messages_and_unlocks_the_session(): void
+    {
+        $this->publish();
+        [$id, $url, $payload] = $this->chat();
+        config(['chat.memory_minutes' => 1]);
+        $this->postJson($url, [
+            'ma_yeu_cau' => (string) Str::uuid(), 'noi_dung' => 'Đi học cao 170 cm dưới 10 triệu',
+            'phien_ban_bo_loc' => 0, 'phien_ban_ngu_canh' => 0,
+        ])->assertOk();
+        $this->travel(59)->seconds();
+        $this->onGenerate = function ($valid) {
+            $this->travel(1)->second();
+
+            return self::payload($valid);
+        };
+        $this->postJson($url, ['phien_ban_bo_loc' => 1, 'phien_ban_ngu_canh' => 1] + $payload)
+            ->assertConflict()->assertJsonPath('code', 'PHIEN_BAN_NGU_CANH_CU')->assertJsonMissingPath('data');
+        $this->assertSame(1, $this->calls);
+        $this->assertSame(2, PhienChat::findOrFail($id)->messages()->count());
+        $this->getJson(self::CHAT.'/'.$id)->assertOk()->assertJsonPath('data.bo_loc', [])
+            ->assertJsonPath('data.phien_ban_ngu_canh', 2)->assertJsonPath('data.phien_ban_bo_loc', 2);
+        $this->onGenerate = null;
+        $this->postJson($url, ['ma_yeu_cau' => (string) Str::uuid(), 'phien_ban_bo_loc' => 2, 'phien_ban_ngu_canh' => 2] + $payload)
+            ->assertOk()->assertJsonPath('data.nguon.0.ma_nguon', 'hd-gravel');
+        $this->assertNull(PhienChat::findOrFail($id)->bo_loc);
+        $this->assertSame(2, $this->calls);
+    }
+
+    public function test_timeout_returns_only_a_verified_quote_once_and_keeps_the_original_filter_deadline(): void
+    {
+        $this->publish();
+        [$id, $url, $payload] = $this->chat();
+        $this->postJson($url, ['ma_yeu_cau' => (string) Str::uuid(), 'noi_dung' => 'private-note-6f'])->assertCreated();
+        $this->postJson($url, [
+            'ma_yeu_cau' => (string) Str::uuid(), 'noi_dung' => 'Đi học cao 170 cm dưới 10 triệu', 'phien_ban_bo_loc' => 0,
+        ])->assertOk();
+        $state = $this->getJson(self::CHAT.'/'.$id)->assertOk()->json('data');
+        $this->travel(2)->minutes();
+        $this->onGenerate = fn () => Http::response('private-upstream-6f', 504);
+        $turn = ['phien_ban_bo_loc' => 1, 'phien_ban_ngu_canh' => 1] + $payload;
+        $reply = $this->postJson($url, $turn)->assertOk()->assertJsonPath('data.nguon.0.ma_nguon', 'hd-gravel')
+            ->assertJsonPath('data.san_pham', [])->assertJsonMissingPath('data.trace')->json('data');
+        $this->assertStringContainsString('[S1]', $reply['noi_dung']);
+        $this->assertStringNotContainsString('private-upstream-6f', $reply['noi_dung']);
+        $this->postJson($url, $turn)->assertOk()->assertJsonPath('data.ma_tin_nhan', $reply['ma_tin_nhan']);
+        $this->getJson(self::CHAT.'/'.$id)->assertOk()->assertJsonPath('data.bo_loc', $state['bo_loc'])
+            ->assertJsonPath('data.ngu_canh_het_han', $state['ngu_canh_het_han']);
+        $this->assertSame(5, PhienChat::findOrFail($id)->messages()->count());
+        $this->assertSame(1, $this->calls);
+        $this->assertSame(1, $this->queries);
+        foreach (Http::recorded() as [$request]) {
+            foreach (['private-note-6f', '170 cm', 'chieu_cao_cm', 'phien_ban_ngu_canh', 'ma_phien_chat', 'gia_den'] as $private) {
+                $this->assertStringNotContainsString($private, $request->body());
+            }
+        }
+    }
+
     public function test_forgetting_memory_during_generation_discards_result_even_for_a_legacy_client(): void
     {
         $this->publish();

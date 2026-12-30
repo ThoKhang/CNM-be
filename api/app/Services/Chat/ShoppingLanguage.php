@@ -40,6 +40,13 @@ final class ShoppingLanguage
         return self::differentRider($text) || self::restart($text) !== $text;
     }
 
+    /** Không suy ra đổi người từ một câu liên hệ như “gửi email cho người khác”. */
+    public static function explicitReset(string $text): bool
+    {
+        return self::restart($text) !== $text
+            || (bool) preg_match('~^(?:(?:toi|minh|em|hay|gio|bay gio|muon|can|mua|tim|xe|xe dap) )*(?:'.self::NEW_RIDER.')\b~', $text);
+    }
+
     public static function restart(string $text): string
     {
         // "Xóa bộ lọc màu" chỉ thay đổi màu, không xóa cả hồ sơ.

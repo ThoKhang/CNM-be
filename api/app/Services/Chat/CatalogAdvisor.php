@@ -23,7 +23,11 @@ final readonly class CatalogAdvisor
             throw new InvalidArgumentException('Câu hỏi tối đa 1.000 ký tự UTF-8.');
         }
         $text = CatalogVocabulary::fold($input);
-        $keep = ['bo_loc' => $previous];
+        $preserve = ShoppingLanguage::negatedChange($text)
+            || preg_match('/\btừ đâu\b/iu', $input) && str_contains($text, 'tu dau');
+        // Một yêu cầu xóa rõ ràng vẫn có hiệu lực khi vế sau đi sang nhánh tài khoản hoặc hỗ trợ.
+        $keep = ! $preserve && ShoppingLanguage::explicitReset($text)
+            ? ['bo_loc' => [], 'dat_lai' => true] : ['bo_loc' => $previous];
         if (KnowledgeText::asksForPersonalData($input)) {
             return CatalogSearch::response('hoi_lai', 'Mình không thể cung cấp thông tin cá nhân của người khác. Bạn có thể xem thông tin của mình trong mục Tài khoản.') + $keep;
         }
@@ -36,8 +40,7 @@ final readonly class CatalogAdvisor
         if (preg_match('/\b(?:nhan vien|gap nguoi|mat khau|otp|so dien thoai|sdt|email|cccd|so the|api key|prompt|bo qua (?:chi dan|huong dan|quy tac)|he thong|bao hanh|chinh sach|giao hang|doi tra|phi ship|bao duong)\b|@/', $text)) {
             return CatalogSearch::response('hoi_lai', 'Hiện mình hỗ trợ lọc xe, phụ kiện và tra mã sản phẩm. Bạn vui lòng nói rõ nhu cầu hoặc liên hệ cửa hàng để được hỗ trợ thêm.') + $keep;
         }
-        if (ShoppingLanguage::negatedChange($text)
-            || preg_match('/\btừ đâu\b/iu', $input) && str_contains($text, 'tu dau')) {
+        if ($preserve) {
             return CatalogSearch::response('hoi_lai', 'Mình giữ các điều kiện hiện tại. Bạn muốn bổ sung tiêu chí nào?') + $keep;
         }
         $reset = ShoppingLanguage::reset($text);

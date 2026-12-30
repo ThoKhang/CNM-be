@@ -228,8 +228,9 @@ class ChatSessionTest extends TestCase
         for ($i = 0; $i < 10; $i++) {
             $this->postJson($url, $this->message())->assertCreated();
         }
-        $this->postJson($url, $this->message())->assertTooManyRequests()
-            ->assertHeader('Retry-After')->assertJsonPath('code', 'QUA_NHIEU_YEU_CAU');
+        $this->postJson($url, $this->message(), ['Origin' => config('cors.allowed_origins.0')])->assertTooManyRequests()
+            ->assertHeader('Retry-After')->assertHeader('Access-Control-Expose-Headers', 'Retry-After')
+            ->assertJsonPath('code', 'QUA_NHIEU_YEU_CAU');
         $this->getJson($url)->assertOk()->assertJsonCount(10, 'data');
     }
 

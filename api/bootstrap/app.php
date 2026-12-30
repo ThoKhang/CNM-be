@@ -14,6 +14,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Console\Input\ArgvInput;
@@ -44,7 +45,19 @@ $app = Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['token', 'mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
+        $exceptions->dontFlash(['token', 'mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation', 'noi_dung', 'tieu_de_phien']);
+        $isConversation = static fn (Request $request): bool => $request->is('api/v1/chat/sessions', 'api/v1/chat/sessions/*');
+        $exceptions->report(function (Throwable $error) use ($isConversation) {
+            if (! app()->bound('request') || ! $isConversation(request())) {
+                return;
+            }
+            // QueryException có thể chứa tin nhắn đã ghép vào câu SQL. Không ghi cả chuỗi ngoại lệ.
+            $id = (string) Str::uuid();
+            request()->attributes->set('request_id', $id);
+            Log::error('chat.request_failed', ['request_id' => $id, 'exception_type' => $error::class]);
+
+            return false;
+        });
         $exceptions->context(function (): array {
             if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*')) {
                 return [];
@@ -55,7 +68,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
             return ['request_id' => $id];
         });
-        $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) use ($isConversation): Response {
+            if ($isConversation($request)) {
+                // Các lỗi xác thực, CSRF và giới hạn tốc độ có thể xảy ra trước EnsureChatCustomer.
+                $response->headers->set('Cache-Control', 'private, no-store');
+            }
             // Giữ nguyên mã truy vết của lỗi phân quyền, kể cả trên route sản phẩm.
             if ($request->is('api/*') && $response->getStatusCode() === 403 && $response instanceof JsonResponse) {
                 $requestId = $response->getData()->request_id ?? null;

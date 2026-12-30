@@ -120,6 +120,10 @@ docker compose exec -T api php artisan rag:embedding-evaluate --json
 
 Chỉ thêm `--live` khi đã kiểm tra giới hạn và chủ động muốn gửi câu thử thật. Từ 4E.1, đặt `RAG_EMBED_RPD` trong `.env` gốc để giới hạn số lượt theo ngày. Lệnh xem trước báo `remaining_day`, `reset_at_vn` và `blocked_by`. Nếu máy còn dùng `RAG_EMBED_24H`, đổi tên biến và giữ số cũ. Ứng dụng vẫn đọc biến cũ khi chưa có biến mới. Mốc đặt lại theo giờ Việt Nam là 14h hoặc 15h tùy mùa. Trang tư vấn chưa dùng kết quả truy hồi này.
 
+### Giai đoạn 6F · Kiểm định hội thoại nhiều lượt
+
+[Xem kết quả và lệnh chạy độc lập trên Docker](docs/chat/KIEM_DINH_HOI_THOAI_6F.md). Bài thử kiểm tra đổi người đi xe, thay giá giữa hai lần tìm, đọc lại nguồn bị thu hồi, tách phiên và xử lý lỗi. Có phép đo HTTP riêng qua cookie và XSRF, dùng MySQL tạm và tắt gọi Gemini.
+
 ### Giai đoạn 6E · Truy hồi tri thức theo ngữ cảnh
 
 [Xem hướng dẫn và thử chín lượt qua API](docs/chat/TRUY_HOI_THEO_NGU_CANH_6E.md). Sau “xe địa hình” và “chiếc thứ hai”, thử “còn khung và lốp thì sao?”, rồi “còn xe đầu tiên thì sao?”. Bot tra lại nguồn của đúng mẫu. Câu hỏi về cả dòng xe dùng bài hướng dẫn riêng. Ngữ cảnh đã lưu được xử lý tại máy chủ. Không cần thay đổi database hoặc cấu hình Gemini để thử các câu này.

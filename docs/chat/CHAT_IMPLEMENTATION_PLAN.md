@@ -12,7 +12,8 @@ Nhánh `featurebe/thokhang-phienchat` tách từ `develop` tại `c64a506`. [Yê
 6. **[Bộ nhớ theo phiên 6A và 6B](BO_NHO_HOI_THOAI_6AB.md)** · Đã ghép cập nhật nhu cầu từng lượt, thời hạn, xóa ngữ cảnh và chống ghi đè giữa hai tab. Đọc lại thẻ từ SKU hiện hành.
 7. **[Tham chiếu sản phẩm 6C](THAM_CHIEU_SAN_PHAM_6C.md)** · Đã hiểu câu chỉ vị trí và đại từ, hỏi lại khi thiếu mốc, đối chiếu cỡ và so sánh hai xe. Dùng SKU hiện hành và nguồn được duyệt.
 8. **[Chuyển chủ đề 6D](CHUYEN_CHU_DE_6D.md)** · Tách bộ lọc xe và phụ kiện, kiểm tra lại khi quay lại, đổi mẫu hoặc người đi xe.
-9. **[Truy hồi theo ngữ cảnh 6E](TRUY_HOI_THEO_NGU_CANH_6E.md)** · Dùng mẫu, vị trí, mục đích và ý định đã kiểm tra trong cùng phiên. Giữ truy hồi cần bộ nhớ ở máy chủ. Bước tiếp theo là đo độ trễ và rà dữ liệu riêng trước khi ghép giao diện.
+9. **[Truy hồi theo ngữ cảnh 6E](TRUY_HOI_THEO_NGU_CANH_6E.md)** · Dùng mẫu, vị trí, mục đích và ý định đã kiểm tra trong cùng phiên. Giữ truy hồi cần bộ nhớ ở máy chủ.
+10. **[Kiểm định hội thoại 6F](KIEM_DINH_HOI_THOAI_6F.md)** · Kiểm tra chuỗi 40 lượt, thay người lái, hạn bộ nhớ, nhật ký, quyền giữa các phiên và lỗi nhà cung cấp. Đo độ trễ API qua HTTP cục bộ. Cần đo lại khi có React và Gemini thật.
 
 ## Bàn giao và phần tiếp theo
 

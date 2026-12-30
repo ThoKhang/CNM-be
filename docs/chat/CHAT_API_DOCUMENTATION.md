@@ -164,5 +164,8 @@ Bot trả `tu_van` kèm nhãn `[S1]` và một phần tử trong `nguon` có `nh
 | 419 | `CSRF_KHONG_HOP_LE` | Kiểm tra phiên hiện hành và lấy lại CSRF trước khi thử lại |
 | 422 | `DU_LIEU_KHONG_HOP_LE` | Hiện `errors` bên cạnh trường tương ứng, bỏ trường ngoài hợp đồng |
 | 429 | `QUA_NHIEU_YEU_CAU` | Đợi theo `Retry-After`. Mỗi phút giới hạn 10 lần gửi tin và xóa bộ nhớ cộng chung theo IP và theo chủ cùng phiên, 10 lần tạo phiên và 120 lượt đọc riêng |
+| 500 | `LOI_HE_THONG` | Lưu mã truy vết. Đọc lại phiên và lịch sử trước khi người dùng thử lại cùng UUID và nội dung |
 
 Phản hồi lỗi có `message`, `code`, `errors` và `request_id`. Khi báo lỗi chỉ cần mã tra cứu và bước tái hiện đã che nội dung cá nhân.
+
+Từ [6F](KIEM_DINH_HOI_THOAI_6F.md), cả phản hồi lỗi trên nhóm đường dẫn `/api/v1/chat/sessions` dùng `Cache-Control: private, no-store`. Với lỗi hệ thống được Laravel ghi nhận, tìm sự kiện `chat.request_failed` theo `request_id`. Tránh đưa tin, tiêu đề, cookie hoặc thông tin cá nhân vào nhật ký phía trình duyệt. Khi chuyển người dùng hay phiên, hủy yêu cầu cũ và bỏ kết quả trả về muộn.
