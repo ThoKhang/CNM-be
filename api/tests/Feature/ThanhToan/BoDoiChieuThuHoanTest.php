@@ -183,4 +183,62 @@ class BoDoiChieuThuHoanTest extends CartDatabaseTestCase
         $this->assertSame($truoc, $this->anhDoiChieu($don));
         $this->assertSame(1, $this->stripe->soLanTaoHoanThat);
     }
+
+    public function test_huy_khi_stripe_chua_ro_giu_kho_va_van_ghi_nhan_khoan_thu_den_sau(): void
+    {
+        $don = $this->datTuGio();
+        $tt = $this->thanhToanMoi($this->khach, $don);
+        Sanctum::actingAs($this->khach, ['orders']);
+        $huy = fn () => $this->postJson('/api/v1/orders/'.$don->ma_hien_thi_don_hang.'/cancel', ['ly_do_huy' => 'Đổi ý']);
+
+        $this->stripe->loiLanToi = 'ket_noi';
+        $huy()->assertConflict()->assertJsonPath('code', 'THANH_TOAN_CHUA_RO');
+        $giua = $this->anhDoiChieu($don);
+        $this->assertSame([DonHang::CHO_THANH_TOAN, 3, 1], [$giua['don'], $giua['ton'], $giua['so_kho']]);
+
+        // Khách trả xong trên phiên còn mở: thu được chốt, kho không trả rồi giữ lại.
+        $this->guiWebhook($this->suKien('checkout.session.completed', $this->stripe->traTien($tt->ma_phien_stripe)))->assertOk();
+        $sau = $this->anhDoiChieu($don);
+        $this->assertSame([DonHang::CHO_XAC_NHAN, 3, 1, ['da_thu']], [$sau['don'], $sau['ton'], $sau['so_kho'], $sau['thu_thanh_toan']]);
+        $this->assertTrue((bool) $tt->refresh()->la_giao_dich_chot);
+    }
+
+    public function test_thu_va_hoan_khac_ngay_khop_dashboard_o_tung_ky_va_ca_hai_ky(): void
+    {
+        $tien = 6430000;
+        $ngayThu = now('Asia/Ho_Chi_Minh')->addDays(10)->setTime(23, 59, 50);
+        $ngayHoan = $ngayThu->copy()->addSeconds(20); // 00:00:10 hôm sau theo giờ Việt Nam, cùng ngày UTC.
+        [$ky1, $ky2] = [$ngayThu->toDateString(), $ngayHoan->toDateString()];
+
+        $don = $this->taoDon($this->khach, $tien, '+12 days');
+        $this->travelTo($ngayThu->copy()->utc());
+        $tt = $this->thanhToanMoi($this->khach, $don);
+        $thu = $this->suKien('checkout.session.completed', $this->stripe->traTien($tt->ma_phien_stripe));
+        $this->guiWebhook($thu)->assertOk();
+
+        $this->travelTo($ngayHoan->copy()->utc());
+        $hoan = $this->quanTri('POST', "payments/{$tt->ma_thanh_toan}/refund", ['khoa_yeu_cau' => 'hoan-khac-ky-01', 'ly_do' => 'Khách trả hàng'])->assertStatus(202);
+        $tong = fn (string $tu, string $den) => collect($this->quanTri('GET', "dashboard?tu_ngay={$tu}&den_ngay={$den}")->assertOk()->json('data.tong'))
+            ->only(['tong_thu', 'tong_hoan', 'thuc_thu'])->all();
+        // Đang chờ Stripe: chưa trừ doanh thu, chưa gửi thư hoàn.
+        $this->assertSame(['tong_thu' => $tien, 'tong_hoan' => 0, 'thuc_thu' => $tien], $tong($ky1, $ky2));
+        $this->assertSame(['da_thu'], $this->thuThanhToan());
+
+        $daHoan = $this->stripe->datTrangThaiHoan($hoan->json('data.ma_hoan_stripe'), 'succeeded');
+        $this->guiWebhook($this->suKien('refund.updated', $daHoan))->assertOk();
+        $doiChieu = function () use ($tong, $ky1, $ky2, $tien): void {
+            $this->assertSame(['tong_thu' => $tien, 'tong_hoan' => 0, 'thuc_thu' => $tien], $tong($ky1, $ky1));
+            $this->assertSame(['tong_thu' => 0, 'tong_hoan' => $tien, 'thuc_thu' => -$tien], $tong($ky2, $ky2));
+            $this->assertSame(['tong_thu' => $tien, 'tong_hoan' => $tien, 'thuc_thu' => 0], $tong($ky1, $ky2));
+            $this->assertSame(['da_thu', 'hoan_tien_thanh_cong'], $this->thuThanhToan());
+        };
+        $doiChieu();
+
+        // Sự kiện thu và hoàn đến lại sau cùng: trạng thái đã hoàn không lùi về đã thu.
+        $this->guiWebhook($thu)->assertOk();
+        $this->guiWebhook($this->suKien('checkout.session.completed', $this->stripe->doiTuongWebhook($tt->ma_phien_stripe)))->assertOk();
+        $this->guiWebhook($this->suKien('refund.updated', $daHoan))->assertOk();
+        $this->assertSame(ThanhToan::HOAN_TIEN, $tt->refresh()->trang_thai_thanh_toan);
+        $doiChieu();
+    }
 }
