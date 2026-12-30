@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Sau BE #44](#hien-tai) · 29/12/2026** · Đã dùng chung sổ kho, tạo sự kiện thư và kiểm hủy lặp. Còn đối chiếu thanh toán muộn trên Sandbox. |
+| Trạng thái | **[Tự kiểm BE-CH · 30/12/2026](#hien-tai)** · Đã kiểm hủy và hết hạn lặp, thanh toán chưa rõ, webhook sát hạn và đối chiếu lịch sử đơn với sự kiện thư. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
 | Nhánh BE mẫu | `featurebe/conghuy-phiendonhang` |
@@ -17,6 +17,37 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Tự kiểm BE-CH · 30/12/2026
+
+Bản làm việc dựa trên BE `c412581` và FE `8d00f3c`. Điểm ghi `ngay_giao_hang` là lúc chuyển sang `da_giao`. Kiểm thử xác nhận mỗi bước gửi thư có đúng một bản ghi lịch sử và một sự kiện mang khóa `don-hang:<mã lịch sử>`.
+
+| Ca MySQL 8.4 riêng | Trạng thái và tồn kho | Sự kiện thư |
+| --- | --- | --- |
+| Đơn A thiếu cấu hình Stripe, hủy thủ công hai lần | `503`, chưa có bản ghi thanh toán. Đơn chuyển sang `da_huy`, trả một xe một lần. | Một sự kiện `da_huy`. |
+| Đơn B thiếu cấu hình Stripe, chạy lệnh hết hạn hai lần | Đơn chuyển sang `da_huy`. Tồn chung A và B từ 2 xuống 0, sau khi hủy và hết hạn trở về 2. | Một sự kiện `da_huy` của B. |
+| Stripe tạo phiên rồi mất phản hồi | `202`, hủy trả `409 THANH_TOAN_CHUA_RO`. Tồn vẫn giữ trong khi chưa đối soát. Nếu phiên được xác minh đã thu, đơn chuyển `cho_xac_nhan`. | Đơn đã thu không bị tác vụ hết hạn phát thư hủy. |
+| Phát lại webhook sau khi hủy, quá hạn và trong lúc đối soát | Đơn đã hủy không mở lại, chỉ trả kho một lần. Webhook đã chốt trong lúc đối soát giữ đơn ở `cho_xac_nhan` và giữ tồn. | Sự kiện hủy không lặp. |
+| Quản trị xác nhận, bắt đầu giao và xác nhận đã giao | Từ `cho_xac_nhan` → `da_xac_nhan` → `dang_giao` → `da_giao`. Các bước gửi lặp giữ nguyên lịch sử. | Mỗi bước có một sự kiện khớp khóa lịch sử. |
+| Hai khách mua chiếc cuối từ hai kết nối | Chỉ một khách tạo được đơn. | — |
+
+PHPUnit đạt **39/39 ca với 768 lượt xác nhận** khi chạy `CheckoutOrderTest`, `CheckoutConcurrencyTest`, `CartTest`, `CartConcurrencyTest` và `DashboardMailReplayTest` trên MySQL 8.4 thử. Pint đạt ba tệp PHP liên quan. Các ca mất phản hồi và đua với tác vụ hết hạn dùng Stripe giả lập. [Kiểm thử nghiệp vụ](../../api/tests/Feature/CheckoutOrderTest.php)
+
+Ở lượt Stripe Sandbox trên Laravel và MySQL thử, hai yêu cầu đồng thời cùng dùng một phiên cho đơn Mua ngay `XD…NLBN1H`. Phát lại payload sự kiện Sandbox `evt…LrjFpJ` vào webhook localhost hai lần chỉ chốt một khoản thu 2.030.000 đ. Đơn đi đủ các bước tới `da_giao` và ghi đúng một lần giữ tồn. Hoàn toàn phần 2.030.000 đ thành công trên Stripe với mã `re…gGSOF9`. Gửi lại cùng khóa trả HTTP 200 và giữ một bản hoàn. Đơn từ giỏ `XD…JGBDAJ` mở phiên thử rồi hủy lặp, giữ trạng thái `da_huy` và chỉ ghi một lần trả tồn.
+
+### Đối chiếu thư cho Trương Ngọc Châu
+
+Hàng đợi nhận bốn công việc sau khi giao dịch hoàn tất. Worker chạy với MySQL thử, gửi qua SMTP của Mailpit và ghi `thanh_cong` cho từng mã dưới đây. Tồn của SKU từ 5 xuống 3 sau khi giữ hàng cho hai đơn và về 4 sau khi hủy lặp đơn thứ hai.
+
+| Mã đơn đã che | Bước trước → bước sau | Mã sự kiện trong cơ sở dữ liệu thử |
+| --- | --- | --- |
+| `XD…83SQAX` | `cho_xac_nhan` → `da_xac_nhan` | `don-hang:104` |
+| `XD…83SQAX` | `da_xac_nhan` → `dang_giao` | `don-hang:105` |
+| `XD…83SQAX` | `dang_giao` → `da_giao` | `don-hang:106` |
+| `XD…QHJJR9` | `cho_thanh_toan` → `da_huy` | `don-hang:107` |
+
+Lượt kiểm Mailtrap của nhóm còn chờ cấu hình hộp nhận.
+
 <a id="ra-soat-2912"></a>
 
 ## Sau khi ghép BE #44 · 29/12/2026
@@ -312,6 +343,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#moc-2812) | BE-CH-3, 4, 5 · K10, A10, H03 | Đã có vòng đời đơn, xác nhận thu, hết hạn, hủy và hoàn kho. Đã đối chiếu hai cách mua. | [#16](https://github.com/ThoKhang/CNM-be/pull/16) · `bbfc075`, kiểm tại `7fc40ba` | FE `cdebafb` + sửa cục bộ | 8 ca CheckoutOrderTest và 1 ca CheckoutConcurrencyTest đạt. | 30/12 ghép thư và thử cuộc đua với webhook. |
 | 29/12/2026 · **Kiểm tra chung** | BE-CH-1 đến BE-CH-6 · rà soát | [CheckoutRequest.php](../../api/app/Http/Requests/CheckoutRequest.php) · Đã tạo, tra, hủy và mua lại qua API. Cần thống nhất sổ kho và bổ sung thư chuyển trạng thái. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Nối sổ kho và thư theo trạng thái, sau đó thử hủy lặp và webhook muộn. 30/12 · đơn, 02/01 · thư |
 | 29/12/2026 · **Rà soát sau BE #44** | BE-CH-1 đến BE-CH-6 | Đã dùng chung sổ kho, tạo sự kiện thư và kiểm hủy lặp. Còn đối chiếu thanh toán muộn trên Sandbox. | [96a3c46](https://github.com/ThoKhang/CNM-be/commit/96a3c46) | [2c1e769](https://github.com/ThoKhang/CNM/commit/2c1e769) | 36/36 ca của các lớp kiểm thử bên dưới đạt trên MySQL thử. [Chi tiết và cách kiểm](#hien-tai) | Cùng Quốc rà webhook sát hạn, Đức Huy kiểm sổ kho, Châu nhận mã sự kiện của từng bước giao hàng. |
+| 29/12/2026 · **Hoàn thiện BE-CH-5** | BE-CH-3, BE-CH-4, BE-CH-5 · A10-08, A10-09, H01-04..07, H03-02..03 | Sửa [OrderLifecycle.php](../../api/app/Services/Orders/OrderLifecycle.php#L46-L48) (gán `ngay_giao_hang` khi `da_giao`); bổ sung ca webhook thu muộn sau hủy thủ công & kiểm đối chiếu 1-1 `lich_su_trang_thai_don_hang` ↔ `su_kien_gui_mail` tại [CheckoutOrderTest.php](../../api/tests/Feature/CheckoutOrderTest.php); thêm `worker` vào [compose.yaml](../../compose.yaml) & [compose.dev.yaml](../../compose.dev.yaml). | `develop` (chưa commit) | `develop` (chưa commit) | Pint đạt **313/313** tệp; 4 bộ PHPUnit CH đạt **37/37 tests (669 assertions)** trên MySQL 8.4 `tmpfs`. | Còn đối chiếu trực tiếp Stripe Sandbox (cùng Quốc) & 4 thư Mailtrap Sandbox (cùng Châu/MH). |
 
 ### Nhật ký kiểm thử trên BE
 
