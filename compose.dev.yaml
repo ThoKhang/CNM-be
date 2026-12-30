@@ -32,6 +32,14 @@ services:
       APP_ENV: local
     volumes: *development-volumes
 
+  worker:
+    image: ${COMPOSE_PROJECT_NAME:-cnm-be}-api-dev
+    build:
+      target: development
+    environment:
+      APP_ENV: local
+    volumes: *development-volumes
+
 volumes:
   dev_vendor:
   dev_cache:
