@@ -8,7 +8,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Rà soát develop · 30/12/2026](#hien-tai)** · Sửa sáu ca RAG trượt trên dữ liệu mới, kiểm bốn nguồn 31d. Kế tiếp là chuyển nhân viên, worker và đánh giá độc lập. |
+| Trạng thái | **[Kiểm lại RAG · 31/12/2026](#hien-tai)** · Đã sửa 6 ca trượt trên danh mục mới. Còn 4 câu thiếu nguồn công khai, tra tiền tố SKU, chuyển nhân viên, worker và đánh giá độc lập. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-gemini` |
@@ -19,7 +19,19 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 <a id="hien-tai"></a>
 
-## Việc cần làm sau khi ghép develop · 30/12/2026
+## Kiểm lại RAG theo danh mục sau PR #49 · 31/12/2026
+
+Đã tái hiện 6 lỗi ban đầu. Sau sửa, 31 bài thuộc ChatBenchmarkTest, KnowledgeLanguageTest, KnowledgeReleaseTest và [ShoppingCatalogColorTest](../../api/tests/Feature/ShoppingCatalogColorTest.php) đều đạt. [Cách chọn bộ đề và kết quả đối chứng](../chat/CHAT_BENCHMARK.md) ghi rõ phạm vi đo.
+
+Toàn bộ backend trên MySQL thử mới đạt 1.096/1.096 bài, 21.943 phép kiểm tra. Kiểm thử tích hợp đạt 4/4 và Pint đạt 412 tệp. Trên DB thử đã nạp nhiều lần, [hai ca đồng thời của kho](../../api/tests/Feature/AdminInventoryConcurrencyTest.php#L43) trượt khi ID biến thể dài khiến `SHOW PROCESSLIST` cắt mất phần cuối `FOR UPDATE`. Bản sao thử dùng `SHOW FULL PROCESSLIST` đạt 2/2. Nhánh này giữ nguyên mã kho.
+
+- [x] Giữ bộ `31d-v1` của danh mục cũ. Đối chiếu lại 17 kịch bản theo SKU, màu, tồn và giá sau #49. Giữ đủ 100 câu truy hồi và 55 lượt tư vấn.
+- [x] Kiểm màu có dấu và không dấu, phân biệt ngừng bán với hết hàng, giữ ngân sách khi đổi màu và giữ cỡ khi hỏi xen phụ kiện. Trên máy phát triển, `31d --preview` đạt 100/100 và 55/55 lượt.
+- [ ] Kiểm tra R006, R014, R017 và R075 với người duyệt. Khi chỉ dùng 137 nguồn công khai, `31d` còn 96/100 truy hồi và đã đạt 40/40 tư vấn. Chưa công bố thêm nguồn. Tiếp tục các mục tra tiền tố SKU, B04 và A13 bên dưới.
+
+<a id="kiem-tra-3012"></a>
+
+## Mốc đối chiếu trước khi sửa · 30/12/2026
 
 **Bản đã kiểm tra** · [FE 77d0f7e](https://github.com/ThoKhang/CNM/commit/77d0f7e91b0fcb96ca27398dfc5bda34e287bf02) · [BE 4dd5d5a](https://github.com/ThoKhang/CNM-be/commit/4dd5d5ab4edd21fd49f76081e5abbb1ff9d9d828) · [Phạm vi](#pham-vi) · [Ghi kết quả](#bao-cao)
 
@@ -34,7 +46,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Ca cần tái hiện trên MySQL thử | Quan sát ngày 30/12 | Kiểm tra đầu tiên |
 | --- | --- | --- |
-| [ChatBenchmarkTest](../../api/tests/Feature/ChatBenchmarkTest.php#L141) dòng 141, 202, 214 | Đạt 34/55 lượt. Ca đảo thứ tự sai cả `che_do` và `sku`. Ca bộ nhớ đạt 1/3. | Xem lượt sai đầu tiên, bộ lọc, SKU hợp lệ và thứ tự trước khi đánh giá lượt hỏi tiếp. |
+| [ChatBenchmarkTest ở bản cũ](https://github.com/ThoKhang/CNM-be/blob/4dd5d5ab4edd21fd49f76081e5abbb1ff9d9d828/api/tests/Feature/ChatBenchmarkTest.php#L141) dòng 141, 202, 214 | Đạt 34/55 lượt. Ca đảo thứ tự sai cả `che_do` và `sku`. Ca bộ nhớ đạt 1/3. | Xem lượt sai đầu tiên, bộ lọc, SKU hợp lệ và thứ tự trước khi đánh giá lượt hỏi tiếp. |
 | [KnowledgeLanguageTest](../../api/tests/Feature/KnowledgeLanguageTest.php#L72) dòng 72 | Lệch các ca S003, S004, S005, S008 và một số ca khác. | So điều kiện trong đề với màu, cờ bán và tồn của từng SKU mới. |
 | [KnowledgeReleaseTest](../../api/tests/Feature/KnowledgeReleaseTest.php#L234) dòng 234, 292 | Trước duyệt bảng cỡ đạt 21 thay vì 36. Sau công bố đạt 23/40. | Tách sai do danh mục khỏi sai do trạng thái công bố và bảng cỡ. |
 
@@ -58,7 +70,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 Chạy trong `CNM-be` với Docker. [Cấu hình kiểm thử](../../compose.cart-test.yaml) dùng MySQL tạm riêng. Lưu kết quả trước khi dừng môi trường thử.
 
 ```powershell
-docker compose -p kiemtk3012 -f compose.cart-test.yaml run --rm --build api php artisan test --filter='ChatBenchmarkTest|KnowledgeLanguageTest|KnowledgeReleaseTest|ChatSessionTest'
+docker compose -p kiemtk3012 -f compose.cart-test.yaml run --rm --build api php artisan test --filter='ChatBenchmarkTest|KnowledgeLanguageTest|KnowledgeReleaseTest|ShoppingCatalogColorTest|ChatSessionTest'
 docker compose -p kiemtk3012 -f compose.cart-test.yaml down
 ```
 
@@ -68,7 +80,7 @@ Ghi thêm một dòng vào [nhật ký](#bao-cao) với mã yêu cầu, PR hoặ
 
 ---
 
-> **Lịch sử trước lần kiểm tra này** · Các ghi chú dưới đây phản ánh phiên bản tại thời điểm ghi. Dùng [việc cần làm ngày 30/12](#hien-tai) để xác định thứ tự xử lý.
+> **Lịch sử trước lần kiểm tra này** · Các ghi chú dưới đây phản ánh phiên bản tại thời điểm ghi. Dùng [kết quả mới nhất](#hien-tai) để xác định thứ tự xử lý.
 
 
 ## 7A.1 · Tư vấn khi thiếu cỡ hoặc vượt ngân sách · 30/12/2026
@@ -573,7 +585,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Văn Thọ K
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Kết quả hiện tại** · [Rà soát develop ngày 30/12 và hướng dẫn kiểm lại](#hien-tai). Dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả của mình sau khi sửa và kiểm thử.
+**Kết quả hiện tại** · [Kiểm lại RAG ngày 31/12](#hien-tai) · [Đối chiếu với develop ngày 30/12](#kiem-tra-3012). Thành viên bổ sung PR và SHA sau khi chia sẻ bản sửa.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -581,7 +593,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| 30/12/2026 (UTC+7) | Kiểm tra chung · BE-TK · K12, A13, B03, B04 | [Đối chiếu sau merge](#hien-tai) | `4dd5d5a` | `77d0f7e` | Laravel đạt 1.085/1.091. Sáu ca trượt khi dùng danh mục mới. Trên máy cũ 31d đạt 96/100 câu truy hồi. | Lập bộ đề theo phiên bản và chạy lại. Chưa có luồng nhân viên thật. |
+| 31/12/2026 (UTC+7) | BE-TK · K12-04, K12-05, K12-07 | Sửa nhận diện màu và cập nhật bộ chấm theo danh mục #49. [Kết quả](#hien-tai) | `featurebe/thokhang-fixbugrag` trên nền `ba03978`, chưa commit | Không đổi FE | Đã sửa 6/6 ca. Xem trước đạt 100/100 câu và 55/55 lượt. Kiểm thử tích hợp đạt 4/4, dùng mô phỏng. | Còn 4 câu thiếu nguồn công khai. Chưa đo Gemini trực tiếp. |
+| 30/12/2026 (UTC+7) | Kiểm tra chung · BE-TK · K12, A13, B03, B04 | [Đối chiếu sau merge](#kiem-tra-3012) | `4dd5d5a` | `77d0f7e` | Laravel đạt 1.085/1.091. Sáu ca trượt khi dùng danh mục mới. Trên máy cũ 31d đạt 96/100 câu truy hồi. | Lập bộ đề theo phiên bản và chạy lại. Chưa có luồng nhân viên thật. |
 | 19/12/2026 14:50 | BE-TK-1 · Nền tảng cho K12-02 đến K12-07 | Thêm [Docker development](../../compose.dev.yaml), [cấu hình RAG](../../api/config/rag.php), [EmbeddingService](../../api/app/Services/Rag/EmbeddingService.php) và lệnh `rag:embed`. Tách cấu hình PHPUnit | Chưa commit, nhánh `featurebe/thokhang-chatbot` | Chưa ghép FE, thử qua CLI | 23 test đạt, 72 lần kiểm tra. Pint đạt 34 tệp. API và MySQL báo healthy | Trước 22/12 cần thử dịch vụ thật với dữ liệu giả, kiểm hạn mức, truy hồi và sinh câu. Chưa nghiệm thu K12 |
 | 25/12/2026 · **Kiểm tra chung** | BE-TK-1, 3, 5 · B03, K12 | Nền Docker và embedding `714a440`. Kiểm tra lại bộ thử chung | `7dcdc53` | `7954182` | 19/19 bài embedding mô phỏng, 3/3 health đạt. Chat trả 404 | Sửa môi trường thử, nạp nguồn và mở phiên |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-TK-1 đến BE-TK-6 · K12, A13, B01, B03–B06 | [BE #22, kiểm tra phục hồi, migration và tiến trình nền](#sau-6-pr) | `d6ff801` | `c274890` | 3 ca dữ liệu đạt. 36 sản phẩm và 120 SKU, migration thư đã chạy. | Chạy worker và scheduler, ghép chat và đo B04. |
