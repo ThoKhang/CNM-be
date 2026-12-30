@@ -108,6 +108,17 @@ services:
     environment: *api-environment
     command: [php, artisan, schedule:work]
 
+  worker:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment: *api-environment
+    volumes:
+      - uploads:/var/www/html/storage/app
+    command: ["php", "artisan", "queue:work", "--queue=default,rag-index", "--tries=3", "--timeout=90", "--sleep=3"]
+
 volumes:
   mysql_data:
   uploads:
