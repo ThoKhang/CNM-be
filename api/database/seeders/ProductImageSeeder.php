@@ -16,9 +16,12 @@ class ProductImageSeeder extends Seeder
         $catalog = require __DIR__.'/data/catalog.php';
         $legacy = file(__DIR__.'/data/legacy-images.txt', FILE_IGNORE_NEW_LINES);
         $gallery = [];
-        $csv = fopen(base_path('database/seeders/data/images.csv'), 'r');
+        $csv = fopen(database_path('seeders/data/images.csv'), 'r');
         fgetcsv($csv, escape: '');
         while (($row = fgetcsv($csv, escape: '')) !== false) {
+            if (count($row) !== 5) {
+                throw new RuntimeException('Dòng images.csv không đủ hoặc thừa cột.');
+            }
             [$slug,$number,,$hash,$old] = $row;
             $path = "/catalog/$slug/{$slug}_img$number.jpg";
             $file = public_path($path);
@@ -85,6 +88,14 @@ class ProductImageSeeder extends Seeder
                 }
                 if ($cover && in_array($cover->duong_dan_anh, $legacy, true) && str_contains($cover->duong_dan_anh, '_img1.') && $cover->thu_tu_hien_thi === 1 && $cover->duong_dan_anh !== $photos[1][0] && ! isset($images[$photos[1][0]]) && ! $photos[1][1]) {
                     (clone $table)->where('ma_hinh_anh', $cover->ma_hinh_anh)->update(['la_anh_chinh' => false]);
+                }
+                // SKU có thể vẫn tham chiếu img1 sau khi liên kết bìa chung bị xóa.
+                $first = $images->get($photos[1][0]);
+                if (isset($mapping[$slug]) && $first && ! $cover && $first->whereNull('ma_bien_the')->isEmpty()) {
+                    $pending[] = [
+                        'ma_san_pham' => $product->ma_san_pham, 'ma_bien_the' => null,
+                        'duong_dan_anh' => $photos[1][0], 'thu_tu_hien_thi' => 1, 'la_anh_chinh' => false,
+                    ];
                 }
                 if ($pending) {
                     (clone $table)->insert($pending);

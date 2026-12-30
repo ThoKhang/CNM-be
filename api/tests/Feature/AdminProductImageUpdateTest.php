@@ -46,11 +46,11 @@ class AdminProductImageUpdateTest extends TestCase
             ->where('la_anh_chinh', true)->soleValue('ma_hinh_anh');
     }
 
-    private function add(?int $sku = null, bool $primary = false): string
+    private function add(?int $sku = null, bool $primary = false, string $path = '/images/extra.jpg'): string
     {
         return DB::table('hinh_anh_san_pham')->insertGetId([
             'ma_san_pham' => 11, 'ma_bien_the' => $sku, 'la_anh_chinh' => $primary,
-            'duong_dan_anh' => '/images/extra.jpg', 'thu_tu_hien_thi' => 5,
+            'duong_dan_anh' => $path, 'thu_tu_hien_thi' => 5,
         ]);
     }
 
@@ -60,6 +60,8 @@ class AdminProductImageUpdateTest extends TestCase
         $url = self::URL.'/'.$this->common;
         $this->patchJson($url, $body)->assertUnauthorized();
         $this->login('user');
+        $this->patchJson($url, $body)->assertForbidden();
+        Sanctum::actingAs(User::factory()->create(['vai_tro' => 'admin', 'trang_thai_hoat_dong' => false])->refresh());
         $this->patchJson($url, $body)->assertForbidden();
         $this->login();
         $other = Product::where('duong_dan_tinh', 'city-s1')->firstOrFail();
@@ -173,7 +175,7 @@ class AdminProductImageUpdateTest extends TestCase
     {
         $this->login();
         $a = $this->add();
-        $b = $this->add(101);
+        $b = $this->add(101, path: '/images/second.jpg');
         foreach ([$b, $a] as $id) {
             $this->patchJson(self::URL.'/'.$id, ['ma_bien_the' => '101', 'thu_tu_hien_thi' => 0])->assertOk();
         }
@@ -213,6 +215,21 @@ class AdminProductImageUpdateTest extends TestCase
         $this->assertSame($before['hinh_anh'][0], $restored['hinh_anh'][0]);
         $this->assertSame($after['bien_the'][0], $restored['bien_the'][0]);
         $this->assertSame([], $restored['bien_the'][1]['hinh_anh']);
+    }
+
+    public function test_move_to_duplicate_path_cannot_replace_the_destination_cover(): void
+    {
+        $this->login();
+        $source = $this->add(102, true);
+        $this->add(101);
+        $this->add();
+        $rows = DB::table('hinh_anh_san_pham')->orderBy('ma_hinh_anh');
+        $before = $rows->get();
+        foreach ([101, null] as $target) {
+            $this->patchJson(self::URL.'/'.$source, ['ma_bien_the' => $target, 'la_anh_chinh' => true])
+                ->assertUnprocessable()->assertJsonValidationErrors('ma_bien_the');
+            $this->assertEquals($before, $rows->get());
+        }
     }
 
     public static function failures(): iterable

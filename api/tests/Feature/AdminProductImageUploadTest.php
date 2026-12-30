@@ -100,6 +100,8 @@ class AdminProductImageUploadTest extends TestCase
         $this->post(self::URL, $body)->assertUnauthorized();
         $this->login('user');
         $this->post(self::URL, $body)->assertForbidden();
+        Sanctum::actingAs(User::factory()->create(['vai_tro' => 'admin', 'trang_thai_hoat_dong' => false])->refresh());
+        $this->post(self::URL, $body)->assertForbidden();
         $this->login();
         $this->post('/api/v1/admin/products/999999/images', $body)->assertNotFound();
         $this->assertEmpty(Storage::disk('public')->allFiles());

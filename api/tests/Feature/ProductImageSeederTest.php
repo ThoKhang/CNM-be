@@ -7,9 +7,13 @@ use App\Models\ProductImage;
 use App\Models\User;
 use Database\Seeders\ProductImageSeeder;
 use Database\Seeders\ShopCatalogSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ProductImageSeederTest extends TestCase
@@ -166,6 +170,139 @@ class ProductImageSeederTest extends TestCase
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('TM53-A-M', $e->getMessage());
             $this->assertDatabaseCount('hinh_anh_san_pham', 0);
+        }
+    }
+
+    public function test_database_rejects_two_covers_for_the_same_sku(): void
+    {
+        $this->seed(ProductImageSeeder::class);
+        $id = DB::table('bien_the_san_pham')->where('ma_sku', 'GTC2-C-M')->value('ma_bien_the');
+        $scope = DB::table('hinh_anh_san_pham')->where('ma_bien_the', $id)->orderBy('ma_hinh_anh');
+        $before = $scope->get();
+        $this->assertCount(2, $before);
+        try {
+            (clone $scope)->where('la_anh_chinh', false)->update(['la_anh_chinh' => true]);
+            $this->fail('Expected duplicate cover');
+        } catch (QueryException $e) {
+            $this->assertSame(1062, $e->errorInfo[1]);
+            $this->assertEquals($before, $scope->get());
+        }
+    }
+
+    public static function conflicts(): iterable
+    {
+        yield 'missing slug' => ['slug', 'trek-marlin-5-gen-3'];
+        yield 'missing SKU' => ['missing', 'TM53-A-M'];
+        yield 'wrong product' => ['foreign', 'TM53-A-M'];
+    }
+
+    #[DataProvider('conflicts')]
+    public function test_catalog_conflict_rolls_back_previous_products(string $case, string $expected): void
+    {
+        $sku = DB::table('bien_the_san_pham')->where('ma_sku', 'TM53-A-M');
+        match ($case) {
+            'slug' => DB::table('san_pham')->where('duong_dan_tinh', $expected)->update(['duong_dan_tinh' => 'missing']),
+            'missing' => $sku->update(['ma_sku' => 'RENAMED-M']),
+            'foreign' => $sku->update(['ma_san_pham' => Product::where('duong_dan_tinh', 'giant-contend-3')->sole()->getKey()]),
+        };
+        try {
+            $this->seed(ProductImageSeeder::class);
+            $this->fail('Expected catalog conflict');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString($expected, $e->getMessage());
+            $this->assertDatabaseCount('hinh_anh_san_pham', 0);
+        }
+    }
+
+    public static function badFiles(): iterable
+    {
+        yield 'missing JPEG' => ['missing', 'Ảnh không hợp lệ'];
+        yield 'wrong hash' => ['hash', 'Ảnh không hợp lệ'];
+        yield 'invalid number' => ['number', 'Ảnh không hợp lệ'];
+        yield 'missing column' => ['column', 'images.csv'];
+    }
+
+    #[DataProvider('badFiles')]
+    public function test_invalid_manifest_or_file_never_writes(string $case, string $error): void
+    {
+        $disk = Storage::fake('manifest');
+        $file = 'seeders/data/images.csv';
+        $lines = file(database_path($file));
+        if ($case === 'missing') {
+            app()->usePublicPath($disk->path('public'));
+        } else {
+            $row = str_getcsv($lines[1], escape: '');
+            match ($case) {
+                'hash' => $row[3] = str_repeat('0', 64),
+                'number' => $row[1] = '0',
+                'column' => array_pop($row),
+            };
+            $lines[1] = implode(',', $row)."\n";
+            $disk->put($file, implode('', $lines));
+            app()->useDatabasePath($disk->path(''));
+        }
+        try {
+            $this->seed(ProductImageSeeder::class);
+            $this->fail('Expected invalid manifest');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString($error, $e->getMessage());
+            $this->assertDatabaseCount('hinh_anh_san_pham', 0);
+        }
+    }
+
+    public function test_shared_gallery_stays_isolated_after_admin_changes_and_reseed(): void
+    {
+        $disk = Storage::fake('public');
+        $this->seed(ProductImageSeeder::class);
+        Sanctum::actingAs(User::factory()->create(['vai_tro' => 'admin'])->refresh());
+        $detail = '/api/v1/products/cannondale-quick-3';
+        $data = $this->getJson($detail)->assertOk()->json('data');
+        $admin = '/api/v1/admin/products/'.$data['ma_san_pham'].'/images';
+        $variants = collect($data['bien_the'])->keyBy('ma_sku');
+        $small = $variants['CQU3-A-S'];
+        $paths = array_column($small['hinh_anh'], 'duong_dan_anh');
+        foreach (['CQU3-A-M', 'CQU3-A-L'] as $code) {
+            $this->assertSame($paths, array_column($variants[$code]['hinh_anh'], 'duong_dan_anh'));
+        }
+        $this->assertEmpty(array_intersect($paths, array_column($variants['CQU3-B-M']['hinh_anh'], 'duong_dan_anh')));
+        $upload = $this->post($admin, ['hinh_anh' => [UploadedFile::fake()->image('manual.jpg')]],
+            ['Accept' => 'application/json'])->assertCreated()->json('data.0');
+        $this->patchJson($admin.'/'.$upload['ma_hinh_anh'], [
+            'ma_bien_the' => $small['ma_bien_the'], 'la_anh_chinh' => true, 'thu_tu_hien_thi' => 42,
+        ])->assertOk();
+        $this->deleteJson($admin.'/'.$small['hinh_anh'][1]['ma_hinh_anh'])->assertNoContent();
+        $this->deleteJson($admin.'/'.$data['hinh_anh'][0]['ma_hinh_anh'])->assertNoContent();
+        $changed = $this->getJson($detail)->assertOk()->json('data');
+        $this->assertSame([], $changed['hinh_anh']);
+        $this->assertSame(array_slice($data['bien_the'], 1), array_slice($changed['bien_the'], 1));
+
+        $this->seed(ProductImageSeeder::class);
+        $again = $this->getJson($detail)->assertOk()->json('data');
+        $this->assertSame($paths[0], $again['hinh_anh'][0]['duong_dan_anh']);
+        $this->assertTrue($again['hinh_anh'][0]['la_anh_chinh']);
+        $photos = $again['bien_the'][0]['hinh_anh'];
+        $this->assertSame($upload['ma_hinh_anh'], $photos[0]['ma_hinh_anh']);
+        $this->assertSame(42, $photos[0]['thu_tu_hien_thi']);
+        $this->assertTrue($photos[0]['la_anh_chinh']);
+        $this->assertSame($paths, array_column(array_slice($photos, 1), 'duong_dan_anh'));
+        $this->assertSame(array_slice($data['bien_the'], 1), array_slice($again['bien_the'], 1));
+        $this->assertCount(1, $disk->allFiles());
+        $this->seed(ProductImageSeeder::class);
+        $this->getJson($detail)->assertOk()->assertExactJson(['data' => $again]);
+    }
+
+    public function test_k06_loads_images_in_two_queries_regardless_of_sku_count(): void
+    {
+        $this->seed(ProductImageSeeder::class);
+        DB::enableQueryLog();
+        try {
+            foreach (['camelbak-podium-24oz' => 1, 'giant-tcr-advanced-2-kom' => 5] as $slug => $count) {
+                DB::flushQueryLog();
+                $this->getJson('/api/v1/products/'.$slug)->assertOk()->assertJsonCount($count, 'data.bien_the');
+                $this->assertCount(2, collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'hinh_anh_san_pham')));
+            }
+        } finally {
+            DB::disableQueryLog();
         }
     }
 

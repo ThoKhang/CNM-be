@@ -264,13 +264,46 @@ Khi tích hợp GLB vào API chi tiết, kiểm tra tệp tồn tại, đưa ra 
 
 ## BE-DH-3 · Catalog JPG cho K06 và A08
 
-Trên Docker local, chạy từ CNM-be sau migration. Máy có đủ 36 mẫu chỉ chạy lệnh thứ hai.
+Trên Docker local, chạy từ CNM-be sau migration. Máy đã có đủ 36 mẫu và các SKU đúng màu chỉ chạy lệnh thứ hai. Lệnh đầu dành cho dữ liệu mẫu mới hoặc đợt nâng cấp đã được duyệt.
 
 ```powershell
 docker compose exec api php artisan db:seed --class=ShopCatalogSeeder
 docker compose exec api php artisan db:seed --class=ProductImageSeeder
 ```
 
-179 JPEG cho 36 mẫu trong `api/public/catalog/{slug}/{slug}_imgN.jpg`. img1 là toàn cảnh, sau đó là góc khác và chi tiết. Đánh số liên tục từ 1. Khi bổ sung hãy cập nhật [danh sách nguồn, thứ tự và SHA-256](../api/database/seeders/data/images.csv). Seeder đọc file trong repo, kiểm tra hash rồi đồng bộ trong transaction. Giữ bản sao bảng hinh_anh_san_pham trước khi chuyển bộ. Chỉ những đường dẫn thuộc danh sách legacy-images.txt mới được thay thế hoặc loại bỏ. Ảnh cũ gắn SKU thiếu ánh xạ sẽ khiến giao dịch dừng. Chạy lại phục hồi ảnh seed bị xóa nếu còn trong danh sách.
+### Ảnh chung và ảnh theo màu
+
+Bộ mẫu có 179 đường dẫn JPEG cho 36 sản phẩm trong `api/public/catalog/{slug}/{slug}_imgN.jpg`. [images.csv](../api/database/seeders/data/images.csv) ghi số ảnh liên tục từ 1, tên nguồn, SHA-256 và tên tệp cũ. [catalog.php](../api/database/seeders/data/catalog.php) xác định mã SKU và màu. [product-image-variants.php](../api/database/seeders/data/product-image-variants.php) ánh xạ từng màu của mẫu nhiều màu sang các số ảnh đã xác minh. Không dùng ID tự tăng của máy cá nhân.
+
+- 27 mẫu một màu dùng chung cả bộ ảnh. Với 9 mẫu nhiều màu, giữ img1 làm bìa chung. Các cỡ cùng màu có các dòng riêng trỏ đến cùng tệp. Một đường dẫn chỉ xuất hiện một lần trong mỗi phạm vi của sản phẩm.
+- Phần tử đầu của nhóm màu là ảnh chính mặc định. K06 xếp ảnh chính trước, sau đó theo `thu_tu_hien_thi` và mã ảnh tăng dần. Ví dụ GTC2-C-M chỉ có ảnh cận cảnh, chọn 7 trước 6. Giữ số tệp gốc, kể cả bộ Specialized Diverge E5 và Trek Domane AL 2 Gen 4.
+- K06 trả ảnh chung ở `data.hinh_anh`, ảnh riêng ở `data.bien_the[].hinh_anh`. Khi chọn SKU, ưu tiên ảnh riêng. Nếu danh sách riêng rỗng, dùng ảnh chung. Khi ghép hai danh sách cần kiểm tra URL trùng và màu của bìa chung.
+
+### Bổ sung SKU hoặc ảnh
+
+1. Đối chiếu trực quan màu khung hoặc thân sản phẩm. SKU mới cùng màu của mẫu đã ánh xạ dùng lại nhóm hiện có khi mã và màu trong catalog khớp dữ liệu của đúng sản phẩm. SKU tự tạo ngoài catalog được quản lý qua A08.
+2. Khi thêm màu mới, cập nhật catalog và nhóm màu tương ứng. Khi thêm JPEG, cập nhật cả tệp và manifest, kiểm tra SHA-256 và số ảnh. Mỗi số ảnh của mẫu nhiều màu phải thuộc đúng một nhóm. Không suy đoán theo thứ tự tệp. Nếu chưa rõ màu, giữ ảnh chờ đối chiếu ngoài đợt nạp, không gán đại vào một nhóm. Không công bố màu mới khi chưa có bộ ảnh đã xác minh.
+3. Sao lưu bảng sản phẩm, biến thể và ảnh trước khi nâng cấp. Thử trên MySQL tách biệt trước khi chạy lệnh ở trên. Không bật lại SKU ngừng bán. Seeder kiểm tra JPEG và hash trước khi ghi, khóa theo sản phẩm và hoàn tác cả giao dịch nếu gặp xung đột. Nếu báo sai SKU, màu hoặc liên kết thủ công, đối chiếu bản sao và A08 trước khi chạy lại.
+4. Ảnh admin tải lên thuộc `/storage/products/`, tách khỏi ảnh catalog. Seeder giữ ảnh tải lên, bìa và thứ tự đã chỉnh trên liên kết hiện hữu. Khi chuyển dữ liệu cũ, chỉ chuyển ảnh chung phụ còn đúng thứ tự mẫu sang SKU. Nếu không thể xác định an toàn, seeder dừng để đối chiếu. Một liên kết mẫu bị xóa có thể được tạo lại khi nạp. Không xóa tệp vật lý để gỡ liên kết. Chỉ các đường dẫn cũ trong [legacy-images.txt](../api/database/seeders/data/legacy-images.txt) mới thuộc diện dọn ảnh cũ.
+
+### Kiểm tra sau khi nạp
+
+Chạy lại riêng `ProductImageSeeder` trên bản thử. So sánh mã ảnh, SKU, đường dẫn, cờ chính và thứ tự giữa hai lần. Trên bộ mẫu nguyên trạng, truy vấn đầu trả 246 liên kết, 179 đường dẫn, 137 ảnh chung, 109 liên kết riêng cho 39 SKU. Hai truy vấn sau trả rỗng. Khi admin đã sửa, đối chiếu thêm bản sao trước khi kết luận. A08 cho phép một phạm vi không có ảnh chính.
+
+```sql
+SELECT COUNT(*) AS lien_ket, COUNT(DISTINCT duong_dan_anh) AS duong_dan,
+       SUM(ma_bien_the IS NULL) AS chung, COUNT(ma_bien_the) AS rieng,
+       COUNT(DISTINCT ma_bien_the) AS sku
+FROM hinh_anh_san_pham WHERE duong_dan_anh LIKE '/catalog/%';
+
+SELECT ma_san_pham, ma_bien_the, duong_dan_anh
+FROM hinh_anh_san_pham GROUP BY ma_san_pham, ma_bien_the, duong_dan_anh
+HAVING COUNT(*) > 1;
+
+SELECT ma_san_pham, ma_bien_the FROM hinh_anh_san_pham
+GROUP BY ma_san_pham, ma_bien_the HAVING SUM(la_anh_chinh) <> 1;
+```
+
+Gọi `GET /api/v1/products/giant-tcr-advanced-2-kom` để kiểm tra các cỡ cùng màu và `GET /api/v1/products/giant-contend-3` để kiểm tra ảnh chung. Mở các URL trong phản hồi. Với phiên admin, đối chiếu thêm `GET /api/v1/admin/products/{product}/images?ma_bien_the={id}` và `?pham_vi=chung`.
 
 Giới hạn khi chuyển bộ cũ: JPEG trùng đường dẫn được giữ theo vị trí, nên ID có thể đại diện nội dung mới. Ảnh bìa cũ ở vị trí mặc định được coi là lựa chọn của seed. Hai ảnh Domane số 2 và 5 trùng byte. Bộ ảnh dùng theo thư mục do người cung cấp phân loại.
