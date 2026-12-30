@@ -35,6 +35,30 @@ Khi chưa có bảng đã duyệt, câu đầu trả `thieu_nguon`. Với kho 15
 
 Nếu chưa có bản nháp, làm theo [quy trình nhập và duyệt](RAG_KNOWLEDGE_BASE.md). Chỉ bật `--preview` trong Artisan để đối chiếu. API từ chối trường xem trước. Không duyệt tự động để vượt qua kiểm thử. Thông số nhà sản xuất, năm và thị trường vẫn cần người phụ trách đối chiếu với cấu hình bán thực tế.
 
+### Hỏi tiếp về chiều cao và màu xe khi thiếu bảng cỡ
+
+Mở một cuộc trò chuyện mới tại [Tư vấn](http://localhost:5173/tu-van) với dữ liệu mẫu của nhóm. Gửi từng câu trong cùng phiên.
+
+| Câu hỏi | Kết quả cần kiểm tra |
+| --- | --- |
+| Đi học dưới 7 triệu | Hai thẻ Đi Học 01 và City S1 Classic nếu đúng các SKU mẫu còn hàng. |
+| Tôi cao 1m75, tôi nên đi xe nào? | Giữ mức dưới 7 triệu và mục đích đi học. Giải thích vì sao cần thử xe. Không khẳng định cỡ M hay S vừa người cao 175 cm. |
+| Tôi là học sinh, tôi muốn có một chiếc xe đẹp để đi học | Nêu màu từ danh mục, phân biệt mẫu minh họa và hỏi khách thích đen hay xanh nhạt. |
+| Tôi thích màu đen | Tập trung vào Đi Học 01 và giữ cảnh báo về cỡ khung. |
+| Tối đa 9 triệu | Chỉ đổi mức giá khi khách yêu cầu. Với bảng cỡ Giant Escape 3 đã duyệt và cấu hình còn bán, kiểm tra thẻ GES3-A-M và nguồn. |
+
+Ở các lượt thiếu bảng cỡ, [SizeGuidance](../../api/app/Services/Chat/SizeGuidance.php) chỉ mô tả nhãn khung và màu để tham khảo. Phản hồi vẫn là `thieu_nguon`, trường `san_pham` và `nguon` rỗng. Khung đã có bảng nhưng nằm ngoài khoảng chiều cao sẽ bị loại khỏi phần mô tả. Khi tải lại lịch sử hoặc gửi lại cùng mã, máy chủ kiểm tra các SKU được nhắc qua `doi_chieu_khung` trong metadata nội bộ. Nếu SKU bị ẩn, hết hàng hoặc thay đổi giá, máy chủ ẩn mô tả cũ. Xem [kiểm thử hội thoại](../../api/tests/Feature/ConversationSizeGuidanceTest.php).
+
+### 7A.1 · Kiểm tra ngân sách và phương án thay thế
+
+1. Thử ba câu đầu của bảng trên. Chọn **Chiếc thứ hai** bằng cách nhập tin nhắn. Với dữ liệu mẫu chưa thay đổi, kết quả phải là City S1 Classic. Hỏi tiếp về độ vừa vẫn cần nguồn cho đúng mẫu và khung.
+2. Gửi **Xem lại danh sách**, rồi **Xem xe ngoài ngân sách**. Máy chủ tìm phương án rẻ nhất bên ngoài giới hạn bằng bản sao bộ lọc. Các điều kiện bắt buộc khác như chiều cao, màu, hãng, mục đích và tồn kho vẫn áp dụng. Chỉ nhận xe có khung nằm trong khoảng của nguồn đã duyệt nếu khách khai chiều cao.
+3. Với bảng cỡ Giant Escape 3 đang hoạt động và SKU GES3-A-M còn giá 8.490.000 ₫, phản hồi ghi chênh 1.490.000 ₫. Kiểm tra `bo_loc.gia_den` vẫn là 7000000 và `gom_gia_den` vẫn là false. Giá đúng mốc “dưới” nằm ngoài khoảng, chênh 0 ₫. Giá đúng mốc “tối đa” nằm trong khoảng.
+4. Gửi **Giữ ngân sách** để tra lại trong mức cũ. Muốn đổi mức, gửi tổng mới như **Tối đa 8.490.000 ₫**. Khi không có xe đáp ứng, thử bỏ một điều kiện như **Bỏ lọc màu**. Kiểm tra chiều cao và giới hạn giá không đổi.
+5. Thu hồi bảng cỡ trong môi trường thử hoặc thay đổi giá SKU rồi đọc lại hội thoại. Giá chênh đã cũ và đề xuất hết hiệu lực phải biến mất. Nếu khách đã xóa bộ nhớ, tin nhắn vẫn còn nhưng các nút đổi mức phải ẩn.
+
+[Kiểm thử tự động](../../api/tests/Feature/ConversationBudgetTest.php) chạy trên MySQL thử riêng. Từ `CNM-be` chạy `docker compose -f compose.cart-test.yaml run --rm api php artisan test --filter=ConversationBudgetTest`. Xem thêm [các trường API](CHAT_API_DOCUMENTATION.md#7a1--xe-cần-thử-và-phương-án-ngoài-ngân-sách).
+
 ## 2. Cách xử lý một lượt
 
 1. [CatalogAdvisor](../../api/app/Services/Chat/CatalogAdvisor.php) tách thao tác tài khoản, tra đơn, từ chối yêu cầu chưa hỗ trợ và chuyển nhu cầu mua hàng sang bộ lọc. Luồng này dùng quy tắc tiếng Việt, chưa gọi mô hình, embedding hay API ngoài.
@@ -103,22 +127,27 @@ API trả `san_pham[].xep_hang` gồm `diem`, `diem_toi_da`, `chi_tiet`, `ly_do`
 
 ## 3. Nối API và kiểm tra hai tab
 
-Theo [cách gửi cookie và XSRF](CHAT_API_DOCUMENTATION.md), tạo phiên bằng `POST /api/v1/chat/sessions`. Lấy ID và `phien_ban_bo_loc` từ kết quả. Gửi từng lượt tới `POST /api/v1/chat/sessions/{id}/messages`.
+Theo [cách gửi cookie và XSRF](CHAT_API_DOCUMENTATION.md), tạo phiên bằng `POST /api/v1/chat/sessions`. Lấy ID, `phien_ban_bo_loc` và `phien_ban_ngu_canh` từ kết quả. Xem [bộ nhớ nhiều lượt](BO_NHO_HOI_THOAI_6AB.md) và [hỏi tiếp về vị trí, thông số, màu và cỡ](THAM_CHIEU_SAN_PHAM_6C.md). Gửi từng lượt tới `POST /api/v1/chat/sessions/{id}/messages`.
 
 ```json
 {
   "ma_yeu_cau": "612952df-3fc8-45bf-840f-41b39e1393a8",
   "phien_ban_bo_loc": 0,
+  "phien_ban_ngu_canh": 0,
   "noi_dung": "Tìm xe đi học dưới 7 triệu màu đen"
 }
 ```
 
-- Có phiên bản thì nhận HTTP 200 và tin bot. Đọc `data.che_do`, `noi_dung`, `san_pham`, `nguon`, `kiem_tra_luc` và `phien_ban_bo_loc`. Hiển thị thẻ và gắn nhãn xe minh họa. Khi máy chủ nhận cùng UUID và nội dung cùng chế độ thì trả tin đã lưu, không thêm bản ghi. Thiếu phiên bản thì API vẫn chỉ lưu tin người dùng theo hợp đồng cũ.
-- Lấy phiên bản từ phản hồi trước, đổi UUID và gửi “còn màu xanh nhạt?”. Kỳ vọng giữ mục đích đi học và mốc dưới 7 triệu. Dữ liệu ban đầu chuyển từ Đi Học 01 sang City S1 Classic. Phiên bản chỉ tăng khi tiêu chí thay đổi. `GET /api/v1/chat/sessions/{id}` trả bộ lọc hiện tại cho chủ phiên. Không gửi trực tiếp `bo_loc`, ID chủ hay nhãn người gửi.
-- Dùng UUID mới và phiên bản cũ ở tab khác phải trả HTTP 409. Đọc lại phiên, cho người dùng kiểm tra điều kiện trước khi gửi tiếp. “Từ 8 đến 6 triệu” phải hỏi lại và giữ bộ lọc. “Bỏ giới hạn giá”, “bỏ màu”, “bỏ chiều cao”, “bỏ khung”, “bỏ cỡ bánh”, “bỏ hãng” và “bỏ 3D” gỡ riêng từng tiêu chí. Khi đổi nhóm xe và phụ kiện, hệ thống bỏ điều kiện riêng của nhóm cũ, giữ ngân sách và màu nếu chưa đổi. “Tìm xe khác từ đầu” xóa lựa chọn cũ.
+- Có phiên bản thì nhận HTTP 200 và tin bot. Đọc `data.che_do`, `noi_dung`, `san_pham`, `nguon`, `kiem_tra_luc`, `phien_ban_bo_loc` và `phien_ban_ngu_canh`. Hiển thị thẻ và gắn nhãn xe minh họa. Khi máy chủ nhận cùng UUID và nội dung cùng chế độ thì trả tin đã lưu, không thêm bản ghi. Thiếu phiên bản thì API vẫn chỉ lưu tin người dùng theo hợp đồng cũ.
+- Lấy phiên bản từ phản hồi trước, đổi UUID và gửi “còn màu xanh nhạt?”. Kỳ vọng giữ mục đích đi học và mốc dưới 7 triệu. Dữ liệu ban đầu chuyển từ Đi Học 01 sang City S1 Classic. Phiên bản bộ lọc chỉ tăng khi tiêu chí thay đổi. Phiên bản ngữ cảnh tăng sau mỗi lượt bot. `GET /api/v1/chat/sessions/{id}` trả bộ lọc hiện tại cho chủ phiên. Không gửi trực tiếp `bo_loc`, ID chủ hay nhãn người gửi.
+- Dùng UUID mới và phiên bản cũ ở tab khác phải trả HTTP 409. Đọc lại phiên, cho người dùng kiểm tra điều kiện trước khi gửi tiếp. “Từ 8 đến 6 triệu” phải hỏi lại và giữ bộ lọc. “Bỏ giới hạn giá”, “bỏ màu”, “bỏ chiều cao”, “bỏ khung”, “bỏ cỡ bánh”, “bỏ hãng” và “bỏ 3D” gỡ riêng từng tiêu chí. Khi chuyển giữa xe và phụ kiện, câu lọc ngắn như “bơm tay” giữ màu và ngân sách. Lệnh “chuyển sang bơm tay” giữ màu, dùng ngân sách riêng trừ khi khách yêu cầu giữ ngân sách. [6D](CHUYEN_CHU_DE_6D.md) tạm lưu điều kiện nhóm kia trong phiên và tìm lại theo dữ liệu hiện hành khi khách quay lại. “Tìm xe khác từ đầu” xóa lựa chọn cũ.
 - `tu_van`, `so_sanh` và `sku` trả thẻ. `hoi_lai` yêu cầu làm rõ. `khong_khop` báo không có cấu hình thỏa điều kiện. `thieu_nguon` báo thiếu căn cứ xác nhận cỡ. `don_cua_toi` chỉ trả trạng thái tại lần tra cứu sau khi kiểm chủ đơn. `huong_dan_thao_tac` hướng khách tự xác nhận trên giao diện.
 - Hai tin người dùng và bot được ghi trong một giao dịch MySQL. `du_lieu_goi_y` lưu các ID sản phẩm. `thong_tin_tu_van` giữ mã biến thể theo thứ tự, thời điểm, chế độ và phiên bản bộ lọc. `nguon_trich_dan` giữ mã nguồn, phiên bản và mã đoạn. Lịch sử và gửi lại cùng UUID đọc mới giá và trạng thái của đúng SKU, loại thẻ ẩn hoặc nguồn bị thu hồi, trả `da_cap_nhat=true` cùng `cap_nhat_luc`. Các thẻ cũ có thể không còn thỏa ngân sách. Để tư vấn lại, gửi một lượt mới.
 - Tài khoản khách hàng chỉ tra đơn bằng đúng một mã đầy đủ từ mục đơn của mình. Mã của người khác và mã không tồn tại cho cùng thông báo. Mã có thể nằm trong tin gốc của chủ phiên, không sao chép sang tiêu đề tự tạo, bộ lọc hay phản hồi bot. Không ghi mã đơn thật vào ảnh kiểm thử.
+
+### Đối chiếu mục đích đã chọn
+
+Từ [6E](TRUY_HOI_THEO_NGU_CANH_6E.md), khi đã chọn một thẻ, “nó có hợp với nhu cầu của tôi không?” dùng mục đích đang lọc cùng mô tả có nguồn. “Nó có hợp đi đường mòn không?” chỉ kiểm tra giả định ở lượt này. Không đổi mục đích mua. Vẫn phải kiểm tra riêng bảng cỡ, giá và tồn kho.
 
 ## 4. Chạy kiểm thử tách biệt
 

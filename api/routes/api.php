@@ -66,6 +66,8 @@ Route::prefix('chat/sessions')->name('chat.')
     ->group(function (): void {
         Route::post('/', [ChatSessionController::class, 'store'])
             ->middleware('throttle:10,1,chat-create-')->name('sessions.store');
+        Route::delete('/{id}/memory', [ChatSessionController::class, 'destroyMemory'])
+            ->middleware('throttle:chat-messages')->name('memory.destroy');
         Route::post('/{id}/messages', [ChatMessageController::class, 'store'])
             ->middleware('throttle:chat-messages')->name('messages.store');
         Route::middleware('throttle:120,1,chat-read-')->group(function (): void {
@@ -123,6 +125,12 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::controller(KnowledgeController::class)->prefix('knowledge')->name('knowledge.')
             ->middleware('can:review-knowledge')->where(['id' => '[1-9][0-9]{0,19}'])->group(function (): void {
                 Route::get('/', 'index')->name('index');
+                Route::post('/semantic-search', 'semanticSearch')
+                    ->middleware('throttle:5,1,knowledge-semantic-')->name('semantic-search');
+                Route::post('/answer', 'answer')
+                    ->middleware('throttle:5,1,knowledge-semantic-')->name('answer');
+                Route::post('/hybrid-search', 'hybridSearch')
+                    ->middleware('throttle:5,1,knowledge-semantic-')->name('hybrid-search');
                 Route::post('/release', 'release')->middleware('throttle:5,1,knowledge-release-')->name('release');
                 Route::get('/{id}', 'preview')->name('preview');
                 Route::post('/{id}/{action}', 'decide')->whereIn('action', ['publish', 'revoke'])

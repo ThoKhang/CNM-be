@@ -88,6 +88,21 @@ class ChatSessionTest extends TestCase
         $this->getJson($url)->assertNotFound();
     }
 
+    public function test_guest_memory_cannot_be_cleared_from_a_different_cookie_or_after_login(): void
+    {
+        $name = config('session.cookie');
+        $created = $this->withCredentials()->postJson(self::URL)->assertCreated();
+        $cookie = $created->getCookie($name)->getValue();
+        $url = self::URL.'/'.$created->json('data.ma_phien_chat');
+        $versions = ['phien_ban_bo_loc' => 0, 'phien_ban_ngu_canh' => 0];
+        $this->withCookie($name, $cookie)->postJson("$url/messages", $this->message('Đi học dưới 8 triệu') + $versions)->assertOk();
+        $this->getJson($url)->assertOk()->assertJsonPath('data.bo_loc.gia_den', 8000000);
+        $current = ['phien_ban_bo_loc' => 1, 'phien_ban_ngu_canh' => 1];
+        $this->withCookie($name, Str::random(40))->deleteJson("$url/memory", $current)->assertNotFound();
+        $this->withCookie($name, $cookie)->actingAs($this->customer())->deleteJson("$url/memory", $current)->assertNotFound();
+        $this->assertSame(8000000, PhienChat::sole()->bo_loc['gia_den']);
+    }
+
     public function test_other_account_cannot_read_or_write_even_when_it_knows_the_session_id(): void
     {
         $this->actingAs($this->customer());
@@ -213,8 +228,9 @@ class ChatSessionTest extends TestCase
         for ($i = 0; $i < 10; $i++) {
             $this->postJson($url, $this->message())->assertCreated();
         }
-        $this->postJson($url, $this->message())->assertTooManyRequests()
-            ->assertHeader('Retry-After')->assertJsonPath('code', 'QUA_NHIEU_YEU_CAU');
+        $this->postJson($url, $this->message(), ['Origin' => config('cors.allowed_origins.0')])->assertTooManyRequests()
+            ->assertHeader('Retry-After')->assertHeader('Access-Control-Expose-Headers', 'Retry-After')
+            ->assertJsonPath('code', 'QUA_NHIEU_YEU_CAU');
         $this->getJson($url)->assertOk()->assertJsonCount(10, 'data');
     }
 

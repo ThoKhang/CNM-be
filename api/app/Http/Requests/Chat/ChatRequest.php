@@ -18,10 +18,16 @@ final class ChatRequest extends FormRequest
                 'after_id' => ['sometimes', 'regex:/^(0|[1-9][0-9]{0,19})$/D', 'max:20'],
                 'per_page' => $size,
             ],
+            'chat.memory.destroy' => [
+                'phien_ban_bo_loc' => ['required', 'integer:strict', 'between:0,9007199254740991'],
+                'phien_ban_ngu_canh' => ['required', 'integer:strict', 'between:0,9007199254740991'],
+            ],
             'chat.messages.store' => [
+                'phien_ban_ngu_canh' => ['sometimes', 'integer:strict', 'between:0,9007199254740991'],
                 'ma_yeu_cau' => ['required', 'string', 'size:36', 'uuid'],
                 'noi_dung' => ['required', 'string', 'max:1000'],
-                'phien_ban_bo_loc' => ['sometimes', 'integer', 'between:0,9007199254740991'],
+                'phien_ban_bo_loc' => ['required_with:xac_nhan_cong_khai,phien_ban_ngu_canh', 'integer', 'between:0,9007199254740991'],
+                'xac_nhan_cong_khai' => ['sometimes', 'boolean:strict', 'accepted'],
             ],
             default => [],
         };
@@ -34,7 +40,7 @@ final class ChatRequest extends FormRequest
                 $validator->errors()->add('request', 'Yêu cầu chứa trường không được phép.');
             }
 
-            if ($this->isMethod('POST') && $this->query->count()) {
+            if (! $this->isMethod('GET') && $this->query->count()) {
                 $validator->errors()->add('request', 'Hãy gửi dữ liệu trong nội dung yêu cầu.');
             }
         }];

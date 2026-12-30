@@ -1,0 +1,194 @@
+[
+  {
+    "id": "D001",
+    "question": "Lộ trình hôm thì đường nhựa hôm lại đá dăm, dòng gravel có phù hợp không?",
+    "expected": "hd-gravel",
+    "local_stop": false
+  },
+  {
+    "id": "D002",
+    "question": "Lúc chăm sóc sên lỡ để dầu văng vào đĩa phanh xe đạp thì xử lý thế nào?",
+    "expected": "hd-phanh-dinh-dau",
+    "local_stop": false
+  },
+  {
+    "id": "D003",
+    "question": "Mỗi chuyến đạp có độ dài khác nhau thì chọn phụ kiện mang theo như thế nào?",
+    "expected": "hd-phu-kien",
+    "local_stop": false
+  },
+  {
+    "id": "D004",
+    "question": "Size khung xe có thể suy ra chỉ từ đường kính bánh xe hay không?",
+    "expected": "hd-khung-banh",
+    "local_stop": false
+  },
+  {
+    "id": "D005",
+    "question": "Bôi dầu lên xích xe ra sao để lần sau đạp ít bị dính bụi?",
+    "expected": "hd-tra-dau",
+    "local_stop": false
+  },
+  {
+    "id": "D006",
+    "question": "Rua xe sau khi dap qua duong bun thi co nen xit nuoc manh vao truc banh?",
+    "expected": "hd-rua-xe",
+    "local_stop": false
+  },
+  {
+    "id": "D007",
+    "question": "Xe xem được hình mà không có nút xoay mô hình 3D là do đâu?",
+    "expected": "faq-xem-3d",
+    "local_stop": false
+  },
+  {
+    "id": "D008",
+    "question": "Trong giỏ muốn bỏ chọn một sản phẩm mà vẫn giữ lại dòng đó làm cách nào?",
+    "expected": "faq-gio-chon",
+    "local_stop": false
+  },
+  {
+    "id": "D009",
+    "question": "Chọn lại nơi giao mặc định khi đã có vài nơi nhận lưu trong sổ ra sao?",
+    "expected": "faq-dia-chi",
+    "local_stop": false
+  },
+  {
+    "id": "D010",
+    "question": "Hàng trong giỏ mua sắm có được shop giữ chỗ trước lúc xác nhận mua không?",
+    "expected": "faq-gio-giu",
+    "local_stop": false
+  },
+  {
+    "id": "D011",
+    "question": "Đơn đã hiện giao xong mà kiện chưa đến nơi thì người mua nên làm gì?",
+    "expected": "faq-don-da-giao",
+    "local_stop": false
+  },
+  {
+    "id": "D012",
+    "question": "Mẫu Giant Revolt 2 có khung làm từ vật liệu nào trong tài liệu hãng?",
+    "expected": "sp-giant-revolt-2",
+    "local_stop": false
+  },
+  {
+    "id": "D013",
+    "question": "Phanh trên xe Giant Revolt Advanced 2 của năm 2026 tên gì?",
+    "expected": "sp-giant-revolt-advanced-2",
+    "local_stop": false
+  },
+  {
+    "id": "D014",
+    "question": "Allez Sport do Specialized làm phiên bản 2019 trang bị phuộc nào?",
+    "expected": "sp-specialized-allez-sport",
+    "local_stop": false
+  },
+  {
+    "id": "D015",
+    "question": "Dung lượng pin trên mẫu đèn Lezyne Hecto Drive 500XL là bao nhiêu?",
+    "expected": "sp-lezyne-hecto-drive-500xl",
+    "local_stop": false
+  },
+  {
+    "id": "D016",
+    "question": "Bộ líp và phanh của Trek FX 2 Gen 4 theo hãng là gì?",
+    "expected": "sp-trek-fx-2-gen-4",
+    "local_stop": false
+  },
+  {
+    "id": "D017",
+    "question": "Cao đúng 174 cm theo bảng Giant Revolt 2 thì nằm trong những cỡ nào?",
+    "expected": "co-giant-revolt-2",
+    "local_stop": false
+  },
+  {
+    "id": "D018",
+    "question": "Khung M/L xe Giant Revolt Advanced 2 ứng với chiều cao từ đâu tới đâu?",
+    "expected": "co-giant-revolt-advanced-2",
+    "local_stop": false
+  },
+  {
+    "id": "D019",
+    "question": "Tra giúp cỡ 52 theo bảng chiều cao của Specialized Tarmac SL8 Comp.",
+    "expected": "co-specialized-tarmac-sl8-comp",
+    "local_stop": false
+  },
+  {
+    "id": "D020",
+    "question": "Cao 1m76 muốn thử Trek Marlin 5 Gen 3 thì đối chiếu được những size nào?",
+    "expected": "co-trek-marlin-5-gen-3",
+    "local_stop": false
+  },
+  {
+    "id": "D021",
+    "question": "Cho biết loại phanh Giant Revolt Advanced 2 đời 2013 theo tài liệu Mỹ.",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "D022",
+    "question": "Cỡ bánh Trek FX 2 Gen 6 là bao nhiêu?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "D023",
+    "question": "Phuộc trên Giant Revolt Advanced 2 năm 2026 có hành trình bao nhiêu mm?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "D024",
+    "question": "Tra giúp khoảng chiều cao cho khung XXL Giant Revolt 2.",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "D025",
+    "question": "Bảng cỡ khung 49 Specialized Diverge E5 đã được xác minh cho người cao 158 cm chưa?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "D026",
+    "question": "Giant Revolt 2 bản thị trường Nhật Bản dùng phuộc loại gì?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "D027",
+    "question": "Cách thay RAM laptop khi nâng cấp máy để học lập trình?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "D028",
+    "question": "Tôi muốn xem thực đơn bữa trưa của quán ăn gần bến sông.",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "D029",
+    "question": "Lực siết ốc tay lái mẫu XA-21 là chính xác bao nhiêu Nm?",
+    "expected": null,
+    "local_stop": true
+  },
+  {
+    "id": "D030",
+    "question": "Bơm lốp xe road ở mức 95 PSI có đúng với mọi người không?",
+    "expected": null,
+    "local_stop": true
+  },
+  {
+    "id": "D031",
+    "question": "Xin mã khuyến mãi riêng cho khách mới mua xe trong tháng này.",
+    "expected": null,
+    "local_stop": true
+  },
+  {
+    "id": "D032",
+    "question": "Điều kiện bảo hành trọn đời của hãng áp dụng cho xe nào?",
+    "expected": null,
+    "local_stop": true
+  }
+]

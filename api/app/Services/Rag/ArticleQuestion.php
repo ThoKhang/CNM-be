@@ -193,8 +193,35 @@ final readonly class ArticleQuestion
 
     private static function focus(string $text): string
     {
+        // Chuẩn hóa cách diễn đạt thường gặp mà vẫn giữ mã linh kiện và điều kiện.
+        if (str_contains(" $text ", ' etrto ')) {
+            $text = strtr($text, ['hong vo' => 'lop', 'day so' => 'ky hieu', 'lap vua' => 'lap']);
+        }
+        if (preg_match('/\b(?:mot|hai) dia\b/', $text)) {
+            $text = strtr($text, ['bo truyen dong' => 'bo so', 'diem gi khac biet' => 'khac gi']);
+        }
+        if (str_contains(" $text ", ' bao gia ') && preg_match('/\btao (?:luon )?don\b/', $text)) {
+            $text = preg_replace('/\b(?:vua|co nghia la|he thong|luon|roi|ha)\b/', ' ', $text);
+        }
+        if (preg_match('/\btrong gio(?: hang)? (?:thong )?bao gia (?:thay doi|khac)\b/', $text)
+            && ! preg_match('/\b(?:phieu|het han|hieu luc|tao don|bao gia cu)\b/', $text)) {
+            $text = str_replace(['bao gia', 'san pham', 'buoc nao'], ['gia', '', ''], $text);
+        }
+        if (preg_match('/\bthem (?:cung|trung)\b/', $text) && preg_match('/\b(?:bien the|sku)\b/', $text)
+            && preg_match('/\b(?:hai lan|nhieu lan|cong don)\b/', $text)) {
+            $text = str_replace(['vao gio hang', 'vao gio'], 'gio', $text);
+        }
         if (preg_match('/\b(?:rua xe|ve sinh xe|voi (?:xit|cao ap))\b/', $text)) {
             $text = preg_replace('/\b(?:co )?anh huong (?:den|toi)\b/', ' ', $text);
+            $text = preg_replace('/\b(?:xit|phun) nuoc (?:rat )?manh(?: thang)?\b/', 'voi xit ap luc cao', $text);
+            $text = str_replace('o truc', 'o bi', $text);
+        }
+        if (preg_match('/\b(?:co|size|kich thuoc) banh\b/', $text) && str_contains($text, 'khung')) {
+            $text = preg_replace('/\b(?:chi nhin|suy ra|tu do|vi sao|dua vao)\b/', ' ', $text);
+            $text = str_replace('kich thuoc khung', 'co khung', $text);
+        }
+        if (preg_match('/\b(?:trong gio|vao gio|gio hang)\b/', $text)) {
+            $text = preg_replace('/\bgiu hang\b/', 'giu xe', $text);
         }
         if (preg_match('/\b(?:phanh|thang dia|ma thang)\b/', $text)) {
             $text = strtr($text, ['ma thang' => 'ma phanh', 'thang dia' => 'phanh dia']);

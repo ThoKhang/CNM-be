@@ -1,0 +1,4091 @@
+{
+  "dataset": "4c5",
+  "sha256": "f8ea24fc4f9339821ab2bddff2412e9612670e2677fa1074f96967a99d4f12e0",
+  "profile": {
+    "nha_cung_cap": "gemini",
+    "mo_hinh": "gemini-embedding-2",
+    "so_chieu": 1536,
+    "dinh_dang": "qa-v1"
+  },
+  "audit": {
+    "expected": 137,
+    "observed": 137,
+    "ready": 137,
+    "dimensions": 1536,
+    "by_type": {
+      "bang_co": 22,
+      "faq": 40,
+      "huong_dan": 40,
+      "san_pham": 35
+    },
+    "corpus_sha256": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+    "issues": [],
+    "valid": true
+  },
+  "interval_seconds": 2,
+  "embed_cap_ms": 900,
+  "budget_before": {
+    "limit_minute": 30,
+    "limit_24h": 500,
+    "used_minute": 0,
+    "used_24h": 279,
+    "remaining_minute": 30,
+    "remaining_24h": 221,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "status": "complete",
+  "attempts": 150,
+  "budget_after": {
+    "limit_minute": 30,
+    "limit_24h": 500,
+    "used_minute": 23,
+    "used_24h": 429,
+    "remaining_minute": 7,
+    "remaining_24h": 71,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "runs": [
+    {
+      "date_utc": "2026-12-29T19:34:27+00:00",
+      "first_case": "V001",
+      "last_case": "V025",
+      "status": "partial",
+      "attempts": 25,
+      "completed": 25
+    },
+    {
+      "date_utc": "2026-12-29T19:35:35+00:00",
+      "first_case": "V026",
+      "last_case": "V050",
+      "status": "partial",
+      "attempts": 25,
+      "completed": 25
+    },
+    {
+      "date_utc": "2026-12-29T19:36:43+00:00",
+      "first_case": "V051",
+      "last_case": "V075",
+      "status": "partial",
+      "attempts": 25,
+      "completed": 25
+    },
+    {
+      "date_utc": "2026-12-29T19:37:50+00:00",
+      "first_case": "V076",
+      "last_case": "V100",
+      "status": "partial",
+      "attempts": 25,
+      "completed": 25
+    },
+    {
+      "date_utc": "2026-12-29T19:38:58+00:00",
+      "first_case": "V101",
+      "last_case": "V125",
+      "status": "partial",
+      "attempts": 25,
+      "completed": 25
+    },
+    {
+      "date_utc": "2026-12-29T19:40:06+00:00",
+      "first_case": "V126",
+      "last_case": "V150",
+      "status": "partial",
+      "attempts": 25,
+      "completed": 25
+    }
+  ],
+  "summary": {
+    "questions": 150,
+    "positive": 100,
+    "outside_sample": 50,
+    "query_embedding_ms": {
+      "n": 150,
+      "p50": 488.039,
+      "p95": 541.561,
+      "max": 674.009
+    },
+    "semantic_ranking_ms": {
+      "n": 150,
+      "p50": 24.557,
+      "p95": 30.384,
+      "max": 41.968
+    },
+    "gemini": {
+      "hit1": 97,
+      "hit3": 100,
+      "mrr": 0.985
+    },
+    "local_cosine": {
+      "hit1": 63,
+      "hit3": 89,
+      "mrr": 0.77
+    },
+    "groups": {
+      "huong_dan": {
+        "total": 25,
+        "gemini_hit1": 23,
+        "local_cosine_hit1": 16
+      },
+      "faq": {
+        "total": 25,
+        "gemini_hit1": 24,
+        "local_cosine_hit1": 13
+      },
+      "san_pham": {
+        "total": 30,
+        "gemini_hit1": 30,
+        "local_cosine_hit1": 20
+      },
+      "bang_co": {
+        "total": 20,
+        "gemini_hit1": 20,
+        "local_cosine_hit1": 14
+      }
+    },
+    "by_type": {
+      "huong_dan": {
+        "total": 25,
+        "hit1": 23,
+        "hit3": 25,
+        "local_hit1": 16
+      },
+      "faq": {
+        "total": 25,
+        "hit1": 24,
+        "hit3": 25,
+        "local_hit1": 13
+      },
+      "san_pham": {
+        "total": 30,
+        "hit1": 30,
+        "hit3": 30,
+        "local_hit1": 20
+      },
+      "bang_co": {
+        "total": 20,
+        "hit1": 20,
+        "hit3": 20,
+        "local_hit1": 14
+      }
+    },
+    "probe": {
+      "min_cosine": 0.7,
+      "min_gap": 0.02,
+      "correct": 91,
+      "wrong": 2,
+      "outside_accepted": 22,
+      "outside_rejected": 28,
+      "positive_rejected": 7
+    }
+  },
+  "results": [
+    {
+      "id": "V001",
+      "group": "huong_dan",
+      "code": "hd-ap-suat",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-ap-suat": 0.752311,
+          "hd-touring": 0.696192,
+          "hd-phu-kien": 0.694957
+        },
+        "gap": 0.056119
+      },
+      "local_cosine": {
+        "rank": 6,
+        "top3": {
+          "sp-lezyne-pressure-drive": 0.210082,
+          "sp-lezyne-pocket-drive": 0.203269,
+          "sp-lezyne-macro-floor-drive-abs": 0.196716
+        },
+        "gap": 0.006813
+      },
+      "embedding_ms": 544.419,
+      "ranking_ms": 41.968
+    },
+    {
+      "id": "V002",
+      "group": "huong_dan",
+      "code": "hd-carbon-va-cham",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-carbon-va-cham": 0.815479,
+          "hd-truoc-khi-di": 0.669103,
+          "hd-luu-kho": 0.668971
+        },
+        "gap": 0.146376
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-carbon-va-cham": 0.124911,
+          "co-specialized-allez-sport": 0.113362,
+          "co-giant-tcr-advanced-2-kom": 0.108371
+        },
+        "gap": 0.011549
+      },
+      "embedding_ms": 526.989,
+      "ranking_ms": 23.904
+    },
+    {
+      "id": "V003",
+      "group": "huong_dan",
+      "code": "hd-etrto",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-etrto": 0.787191,
+          "hd-khung-banh": 0.667759,
+          "hd-lop-rong": 0.652692
+        },
+        "gap": 0.119432
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "hd-ap-suat": 0.25373,
+          "hd-etrto": 0.215756,
+          "hd-mu-bao-hiem": 0.19844
+        },
+        "gap": 0.037974
+      },
+      "embedding_ms": 480.58,
+      "ranking_ms": 24.921
+    },
+    {
+      "id": "V004",
+      "group": "huong_dan",
+      "code": "hd-giam-xoc",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-giam-xoc": 0.849366,
+          "hd-dia-hinh": 0.728346,
+          "hd-phuoc": 0.727095
+        },
+        "gap": 0.121021
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-giam-xoc": 0.332322,
+          "hd-moi-tap": 0.212709,
+          "hd-mot-dia": 0.202452
+        },
+        "gap": 0.119613
+      },
+      "embedding_ms": 518.169,
+      "ranking_ms": 25.434
+    },
+    {
+      "id": "V005",
+      "group": "huong_dan",
+      "code": "hd-gravel",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 2,
+        "top3": {
+          "hd-road-gravel": 0.82083,
+          "hd-gravel": 0.813167,
+          "hd-gravel-mtb": 0.752787
+        },
+        "gap": 0.007663
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-gravel": 0.26737,
+          "sp-cannondale-topstone-4": 0.203553,
+          "faq-loc-mau": 0.197501
+        },
+        "gap": 0.063817
+      },
+      "embedding_ms": 548.778,
+      "ranking_ms": 24.195
+    },
+    {
+      "id": "V006",
+      "group": "huong_dan",
+      "code": "hd-gravel-mtb",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-gravel-mtb": 0.87962,
+          "hd-road-gravel": 0.784147,
+          "hd-gravel": 0.773521
+        },
+        "gap": 0.095473
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-gravel-mtb": 0.276268,
+          "hd-khung-vat-lieu": 0.160225,
+          "faq-bao-gia": 0.159993
+        },
+        "gap": 0.116042
+      },
+      "embedding_ms": 503.833,
+      "ranking_ms": 23.977
+    },
+    {
+      "id": "V007",
+      "group": "huong_dan",
+      "code": "hd-hai-co",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-hai-co": 0.798929,
+          "hd-khung": 0.725295,
+          "faq-loc-mau": 0.708187
+        },
+        "gap": 0.073634
+      },
+      "local_cosine": {
+        "rank": 10,
+        "top3": {
+          "hd-khung": 0.254084,
+          "hd-khung-banh": 0.206957,
+          "hd-mu-bao-hiem": 0.19844
+        },
+        "gap": 0.047127
+      },
+      "embedding_ms": 531.647,
+      "ranking_ms": 23.984
+    },
+    {
+      "id": "V008",
+      "group": "huong_dan",
+      "code": "hd-hybrid-road",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-hybrid-road": 0.849235,
+          "hd-do-thi": 0.739975,
+          "hd-moi-tap": 0.716102
+        },
+        "gap": 0.10926
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "hd-do-thi": 0.211282,
+          "hd-hybrid-road": 0.191495,
+          "hd-luu-kho": 0.155457
+        },
+        "gap": 0.019787
+      },
+      "embedding_ms": 534.273,
+      "ranking_ms": 25.131
+    },
+    {
+      "id": "V009",
+      "group": "huong_dan",
+      "code": "hd-khung",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-khung": 0.740509,
+          "hd-hai-co": 0.729994,
+          "hd-khung-banh": 0.701943
+        },
+        "gap": 0.010515
+      },
+      "local_cosine": {
+        "rank": 14,
+        "top3": {
+          "sp-giro-register-mips-ii": 0.230432,
+          "sp-lezyne-lite-drive-1200-plus": 0.223417,
+          "sp-lezyne-hecto-drive-500xl": 0.22091
+        },
+        "gap": 0.007015
+      },
+      "embedding_ms": 466.526,
+      "ranking_ms": 23.818
+    },
+    {
+      "id": "V010",
+      "group": "huong_dan",
+      "code": "hd-khung-banh",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-khung-banh": 0.805365,
+          "hd-khung": 0.751355,
+          "hd-hai-co": 0.736538
+        },
+        "gap": 0.05401
+      },
+      "local_cosine": {
+        "rank": 3,
+        "top3": {
+          "hd-so-hang": 0.238479,
+          "faq-cong-so-luong": 0.237978,
+          "hd-khung-banh": 0.228799
+        },
+        "gap": 0.000501
+      },
+      "embedding_ms": 499.129,
+      "ranking_ms": 24.993
+    },
+    {
+      "id": "V011",
+      "group": "huong_dan",
+      "code": "hd-khung-vat-lieu",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-khung-vat-lieu": 0.817896,
+          "hd-duong-truong": 0.687318,
+          "sp-specialized-allez-sport": 0.678876
+        },
+        "gap": 0.130578
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-khung-vat-lieu": 0.327346,
+          "hd-luu-kho": 0.286998,
+          "hd-carbon-va-cham": 0.278829
+        },
+        "gap": 0.040348
+      },
+      "embedding_ms": 488.039,
+      "ranking_ms": 24.551
+    },
+    {
+      "id": "V012",
+      "group": "huong_dan",
+      "code": "hd-luc-siet",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-luc-siet": 0.806918,
+          "hd-phanh-yeu": 0.655621,
+          "hd-chieu-cao": 0.655315
+        },
+        "gap": 0.151297
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-luc-siet": 0.311251,
+          "sp-lezyne-macro-floor-drive-abs": 0.170324,
+          "sp-giro-fixture-mips-ii": 0.153281
+        },
+        "gap": 0.140927
+      },
+      "embedding_ms": 458.208,
+      "ranking_ms": 24.821
+    },
+    {
+      "id": "V013",
+      "group": "huong_dan",
+      "code": "hd-luu-kho",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-luu-kho": 0.816334,
+          "hd-truoc-khi-di": 0.705245,
+          "hd-carbon-va-cham": 0.685866
+        },
+        "gap": 0.111089
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-luu-kho": 0.258199,
+          "faq-thanh-toan": 0.206333,
+          "hd-truoc-khi-di": 0.199724
+        },
+        "gap": 0.051866
+      },
+      "embedding_ms": 480.838,
+      "ranking_ms": 23.867
+    },
+    {
+      "id": "V014",
+      "group": "huong_dan",
+      "code": "hd-mot-dia",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-mot-dia": 0.771056,
+          "hd-sang-so": 0.694351,
+          "hd-bo-truyen-dong": 0.661299
+        },
+        "gap": 0.076705
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-mot-dia": 0.446948,
+          "hd-dia-hinh": 0.229137,
+          "hd-so-hang": 0.227696
+        },
+        "gap": 0.217811
+      },
+      "embedding_ms": 498.318,
+      "ranking_ms": 24.46
+    },
+    {
+      "id": "V015",
+      "group": "huong_dan",
+      "code": "hd-mu-bao-hiem",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-mu-bao-hiem": 0.789849,
+          "sp-giro-register-mips-ii": 0.683634,
+          "sp-giro-fixture-mips-ii": 0.668953
+        },
+        "gap": 0.106214
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-mu-bao-hiem": 0.307112,
+          "hd-luu-kho": 0.274352,
+          "sp-giro-register-mips-ii": 0.274307
+        },
+        "gap": 0.032761
+      },
+      "embedding_ms": 533.568,
+      "ranking_ms": 24.181
+    },
+    {
+      "id": "V016",
+      "group": "huong_dan",
+      "code": "hd-phanh-dia",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-phanh-dia": 0.775796,
+          "hd-phanh-dinh-dau": 0.736279,
+          "hd-phanh-vanh": 0.71321
+        },
+        "gap": 0.039516
+      },
+      "local_cosine": {
+        "rank": 3,
+        "top3": {
+          "hd-phanh-yeu": 0.237333,
+          "hd-luc-siet": 0.227958,
+          "hd-phanh-dia": 0.221553
+        },
+        "gap": 0.009375
+      },
+      "embedding_ms": 515.824,
+      "ranking_ms": 24.692
+    },
+    {
+      "id": "V017",
+      "group": "huong_dan",
+      "code": "hd-phanh-dinh-dau",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-phanh-dinh-dau": 0.819271,
+          "hd-ve-sinh-xich": 0.711762,
+          "hd-tra-dau": 0.687497
+        },
+        "gap": 0.107509
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-phanh-dinh-dau": 0.228548,
+          "hd-phanh-dia": 0.221553,
+          "hd-tra-dau": 0.2085
+        },
+        "gap": 0.006995
+      },
+      "embedding_ms": 504.94,
+      "ranking_ms": 25.293
+    },
+    {
+      "id": "V018",
+      "group": "huong_dan",
+      "code": "hd-phanh-yeu",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-phanh-yeu": 0.787922,
+          "hd-phanh-dinh-dau": 0.717702,
+          "hd-phanh-dia": 0.691764
+        },
+        "gap": 0.07022
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-phanh-yeu": 0.338284,
+          "hd-phanh-vanh": 0.216258,
+          "hd-phanh-dinh-dau": 0.193421
+        },
+        "gap": 0.122025
+      },
+      "embedding_ms": 499.978,
+      "ranking_ms": 24.711
+    },
+    {
+      "id": "V019",
+      "group": "huong_dan",
+      "code": "hd-phu-kien",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 2,
+        "top3": {
+          "hd-touring": 0.727142,
+          "hd-phu-kien": 0.704075,
+          "hd-den-xe": 0.680919
+        },
+        "gap": 0.023066
+      },
+      "local_cosine": {
+        "rank": 5,
+        "top3": {
+          "hd-tra-dau": 0.190459,
+          "hd-sang-so": 0.181223,
+          "hd-touring": 0.17143
+        },
+        "gap": 0.009236
+      },
+      "embedding_ms": 507.402,
+      "ranking_ms": 23.898
+    },
+    {
+      "id": "V020",
+      "group": "huong_dan",
+      "code": "hd-road-gravel",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-road-gravel": 0.854358,
+          "hd-gravel": 0.795251,
+          "hd-gravel-mtb": 0.765272
+        },
+        "gap": 0.059108
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-road-gravel": 0.267521,
+          "hd-gravel": 0.25463,
+          "hd-moi-tap": 0.226061
+        },
+        "gap": 0.012891
+      },
+      "embedding_ms": 488.17,
+      "ranking_ms": 24.147
+    },
+    {
+      "id": "V021",
+      "group": "huong_dan",
+      "code": "hd-rua-xe",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-rua-xe": 0.810932,
+          "hd-tra-dau": 0.669716,
+          "hd-ve-sinh-xich": 0.668927
+        },
+        "gap": 0.141216
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-rua-xe": 0.226305,
+          "hd-ve-sinh-xich": 0.200892,
+          "sp-giant-fastroad-ar-2": 0.180618
+        },
+        "gap": 0.025413
+      },
+      "embedding_ms": 528.925,
+      "ranking_ms": 24.926
+    },
+    {
+      "id": "V022",
+      "group": "huong_dan",
+      "code": "hd-sang-so",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-sang-so": 0.825325,
+          "hd-mot-dia": 0.672098,
+          "hd-bo-truyen-dong": 0.656058
+        },
+        "gap": 0.153227
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-sang-so": 0.224842,
+          "hd-bo-truyen-dong": 0.165407,
+          "hd-rua-xe": 0.142005
+        },
+        "gap": 0.059435
+      },
+      "embedding_ms": 450.747,
+      "ranking_ms": 24.613
+    },
+    {
+      "id": "V023",
+      "group": "huong_dan",
+      "code": "hd-touring",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-touring": 0.855132,
+          "hd-gravel": 0.696514,
+          "hd-den-xe": 0.680525
+        },
+        "gap": 0.158617
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-touring": 0.38423,
+          "hd-ngan-sach": 0.213943,
+          "hd-banh-mtb": 0.174078
+        },
+        "gap": 0.170287
+      },
+      "embedding_ms": 477.201,
+      "ranking_ms": 23.805
+    },
+    {
+      "id": "V024",
+      "group": "huong_dan",
+      "code": "hd-tra-dau",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-tra-dau": 0.772023,
+          "hd-ve-sinh-xich": 0.767339,
+          "hd-phanh-dinh-dau": 0.710895
+        },
+        "gap": 0.004684
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "hd-tra-dau": 0.266417,
+          "sp-camelbak-podium-dirt-series-21oz": 0.213704,
+          "faq-thanh-toan": 0.211563
+        },
+        "gap": 0.052713
+      },
+      "embedding_ms": 441.967,
+      "ranking_ms": 23.7
+    },
+    {
+      "id": "V025",
+      "group": "huong_dan",
+      "code": "hd-truoc-khi-di",
+      "type": "huong_dan",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "hd-truoc-khi-di": 0.775518,
+          "hd-den-xe": 0.725896,
+          "hd-luu-kho": 0.690071
+        },
+        "gap": 0.049622
+      },
+      "local_cosine": {
+        "rank": 5,
+        "top3": {
+          "hd-bo-truyen-dong": 0.21926,
+          "hd-banh-mtb": 0.186667,
+          "hd-den-xe": 0.173316
+        },
+        "gap": 0.032594
+      },
+      "embedding_ms": 437.017,
+      "ranking_ms": 24.069
+    },
+    {
+      "id": "V026",
+      "group": "faq",
+      "code": "faq-anh-dai-dien",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-anh-dai-dien": 0.805748,
+          "faq-go-lien-ket": 0.661633,
+          "faq-ho-so": 0.650144
+        },
+        "gap": 0.144116
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-ho-so": 0.269411,
+          "faq-anh-dai-dien": 0.224733,
+          "faq-thanh-toan": 0.198327
+        },
+        "gap": 0.044677
+      },
+      "embedding_ms": 557.545,
+      "ranking_ms": 28.996
+    },
+    {
+      "id": "V027",
+      "group": "faq",
+      "code": "faq-bao-gia",
+      "type": "faq",
+      "gemini": {
+        "rank": 2,
+        "top3": {
+          "faq-phi-van-chuyen": 0.778382,
+          "faq-bao-gia": 0.754141,
+          "faq-gio-tong": 0.703568
+        },
+        "gap": 0.024241
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-gio-tong": 0.217218,
+          "faq-bao-gia": 0.185353,
+          "faq-theo-doi-don": 0.176227
+        },
+        "gap": 0.031865
+      },
+      "embedding_ms": 444.249,
+      "ranking_ms": 24.512
+    },
+    {
+      "id": "V028",
+      "group": "faq",
+      "code": "faq-bao-gia-het-han",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-bao-gia-het-han": 0.819263,
+          "faq-bao-gia": 0.743713,
+          "faq-loc-gia": 0.663152
+        },
+        "gap": 0.07555
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-bao-gia": 0.301013,
+          "faq-bao-gia-het-han": 0.274251,
+          "faq-phi-van-chuyen": 0.209398
+        },
+        "gap": 0.026762
+      },
+      "embedding_ms": 513.258,
+      "ranking_ms": 23.933
+    },
+    {
+      "id": "V029",
+      "group": "faq",
+      "code": "faq-bien-the",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-bien-the": 0.814768,
+          "faq-loc-mau": 0.717712,
+          "faq-tim-kiem": 0.700169
+        },
+        "gap": 0.097056
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-tim-kiem": 0.342981,
+          "faq-bien-the": 0.339597,
+          "faq-loc-mau": 0.304024
+        },
+        "gap": 0.003384
+      },
+      "embedding_ms": 455.408,
+      "ranking_ms": 24.505
+    },
+    {
+      "id": "V030",
+      "group": "faq",
+      "code": "faq-cho-xac-nhan",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-cho-xac-nhan": 0.807841,
+          "faq-huy-don": 0.721508,
+          "faq-thanh-toan": 0.693084
+        },
+        "gap": 0.086333
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-cho-xac-nhan": 0.413958,
+          "faq-huy-don": 0.360283,
+          "faq-thanh-toan": 0.292321
+        },
+        "gap": 0.053675
+      },
+      "embedding_ms": 513.29,
+      "ranking_ms": 24.708
+    },
+    {
+      "id": "V031",
+      "group": "faq",
+      "code": "faq-cong-so-luong",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-cong-so-luong": 0.853104,
+          "faq-mua-lai": 0.752992,
+          "faq-gia-thay-doi": 0.752223
+        },
+        "gap": 0.100113
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-cong-so-luong": 0.313545,
+          "faq-gio-hang": 0.244374,
+          "hd-so-hang": 0.234926
+        },
+        "gap": 0.06917
+      },
+      "embedding_ms": 464.055,
+      "ranking_ms": 23.818
+    },
+    {
+      "id": "V032",
+      "group": "faq",
+      "code": "faq-dang-nhap",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-dang-nhap": 0.857424,
+          "faq-dang-ky": 0.758919,
+          "faq-quen-mat-khau": 0.740351
+        },
+        "gap": 0.098505
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-dang-nhap": 0.46031,
+          "faq-dang-ky": 0.42323,
+          "faq-gio-dang-nhap": 0.387801
+        },
+        "gap": 0.03708
+      },
+      "embedding_ms": 431.893,
+      "ranking_ms": 24.731
+    },
+    {
+      "id": "V033",
+      "group": "faq",
+      "code": "faq-dat-mat-mang",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-dat-mat-mang": 0.855611,
+          "faq-mua-lai": 0.707832,
+          "faq-gio-sau-dat": 0.694675
+        },
+        "gap": 0.147779
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-dia-chi-don-cu": 0.284384,
+          "faq-dat-mat-mang": 0.281355,
+          "faq-mua-lai": 0.241631
+        },
+        "gap": 0.003029
+      },
+      "embedding_ms": 439.858,
+      "ranking_ms": 23.812
+    },
+    {
+      "id": "V034",
+      "group": "faq",
+      "code": "faq-dia-chi",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-dia-chi": 0.818999,
+          "faq-xoa-dia-chi": 0.782694,
+          "faq-dia-chi-dau": 0.774952
+        },
+        "gap": 0.036305
+      },
+      "local_cosine": {
+        "rank": 3,
+        "top3": {
+          "faq-bao-gia-het-han": 0.210545,
+          "faq-dia-chi-don-cu": 0.197822,
+          "faq-dia-chi": 0.190723
+        },
+        "gap": 0.012723
+      },
+      "embedding_ms": 440.2,
+      "ranking_ms": 24.489
+    },
+    {
+      "id": "V035",
+      "group": "faq",
+      "code": "faq-dia-chi-dau",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-dia-chi-dau": 0.836312,
+          "faq-dia-chi": 0.752692,
+          "faq-xoa-dia-chi": 0.731444
+        },
+        "gap": 0.083619
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-dia-chi-dau": 0.305516,
+          "faq-xoa-dia-chi": 0.216407,
+          "faq-dia-chi": 0.207971
+        },
+        "gap": 0.089109
+      },
+      "embedding_ms": 538.568,
+      "ranking_ms": 24.272
+    },
+    {
+      "id": "V036",
+      "group": "faq",
+      "code": "faq-dia-chi-don-cu",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-dia-chi-don-cu": 0.837526,
+          "faq-dia-chi": 0.760104,
+          "faq-dia-chi-dau": 0.755442
+        },
+        "gap": 0.077422
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-dia-chi-don-cu": 0.332379,
+          "faq-bao-gia-het-han": 0.245758,
+          "faq-gio-sau-dat": 0.241787
+        },
+        "gap": 0.08662
+      },
+      "embedding_ms": 501.427,
+      "ranking_ms": 25.024
+    },
+    {
+      "id": "V037",
+      "group": "faq",
+      "code": "faq-don-da-giao",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-don-da-giao": 0.813726,
+          "faq-theo-doi-don": 0.711346,
+          "faq-dia-chi-don-cu": 0.677455
+        },
+        "gap": 0.10238
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-don-da-giao": 0.30176,
+          "faq-thanh-toan": 0.256898,
+          "faq-bao-gia": 0.232717
+        },
+        "gap": 0.044862
+      },
+      "embedding_ms": 547.743,
+      "ranking_ms": 24.196
+    },
+    {
+      "id": "V038",
+      "group": "faq",
+      "code": "faq-gia-thay-doi",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-gia-thay-doi": 0.708289,
+          "faq-bao-gia-het-han": 0.703983,
+          "faq-gio-giu": 0.662637
+        },
+        "gap": 0.004306
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-gia-thay-doi": 0.234157,
+          "faq-gio-dang-nhap": 0.223731,
+          "faq-gio-tong": 0.210559
+        },
+        "gap": 0.010426
+      },
+      "embedding_ms": 460.031,
+      "ranking_ms": 24.766
+    },
+    {
+      "id": "V039",
+      "group": "faq",
+      "code": "faq-gio-chon",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-gio-chon": 0.783695,
+          "faq-gio-hang": 0.72919,
+          "faq-gio-xoa": 0.725195
+        },
+        "gap": 0.054505
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-gio-xoa": 0.284873,
+          "faq-gio-chon": 0.201967,
+          "faq-gio-hang": 0.180065
+        },
+        "gap": 0.082905
+      },
+      "embedding_ms": 464.714,
+      "ranking_ms": 24.669
+    },
+    {
+      "id": "V040",
+      "group": "faq",
+      "code": "faq-gio-giu",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-gio-giu": 0.861639,
+          "faq-gio-sau-dat": 0.726399,
+          "faq-gio-dang-nhap": 0.702963
+        },
+        "gap": 0.13524
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-gio-giu": 0.301823,
+          "faq-gio-sau-dat": 0.240826,
+          "faq-gia-thay-doi": 0.219508
+        },
+        "gap": 0.060997
+      },
+      "embedding_ms": 522.058,
+      "ranking_ms": 23.953
+    },
+    {
+      "id": "V041",
+      "group": "faq",
+      "code": "faq-gio-sau-dat",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-gio-sau-dat": 0.812359,
+          "faq-gio-giu": 0.754302,
+          "faq-gio-xoa": 0.744553
+        },
+        "gap": 0.058057
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-gio-xoa": 0.256385,
+          "faq-gio-sau-dat": 0.248473,
+          "faq-gio-hang": 0.205789
+        },
+        "gap": 0.007912
+      },
+      "embedding_ms": 437.801,
+      "ranking_ms": 23.934
+    },
+    {
+      "id": "V042",
+      "group": "faq",
+      "code": "faq-gio-so-luong",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-gio-so-luong": 0.787919,
+          "faq-gio-giu": 0.766834,
+          "faq-cong-so-luong": 0.759231
+        },
+        "gap": 0.021086
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-gio-so-luong": 0.345445,
+          "faq-gio-hang": 0.308683,
+          "faq-cong-so-luong": 0.235159
+        },
+        "gap": 0.036762
+      },
+      "embedding_ms": 495.497,
+      "ranking_ms": 24.114
+    },
+    {
+      "id": "V043",
+      "group": "faq",
+      "code": "faq-gio-tong",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-gio-tong": 0.791314,
+          "faq-cong-so-luong": 0.734139,
+          "faq-gio-so-luong": 0.724816
+        },
+        "gap": 0.057175
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-gio-tong": 0.27634,
+          "faq-gio-so-luong": 0.247471,
+          "sp-giro-syntax-mips": 0.201709
+        },
+        "gap": 0.028869
+      },
+      "embedding_ms": 452.409,
+      "ranking_ms": 24.569
+    },
+    {
+      "id": "V044",
+      "group": "faq",
+      "code": "faq-loc-mau",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-loc-mau": 0.885609,
+          "faq-xem-3d": 0.73464,
+          "faq-gio-giu": 0.704246
+        },
+        "gap": 0.150969
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-loc-mau": 0.264256,
+          "sp-lezyne-hecto-drive-500xl": 0.22091,
+          "sp-giro-syntax-mips": 0.206205
+        },
+        "gap": 0.043346
+      },
+      "embedding_ms": 448.809,
+      "ranking_ms": 23.702
+    },
+    {
+      "id": "V045",
+      "group": "faq",
+      "code": "faq-mua-lai",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-mua-lai": 0.823569,
+          "faq-dat-mat-mang": 0.743496,
+          "faq-gio-giu": 0.722119
+        },
+        "gap": 0.080074
+      },
+      "local_cosine": {
+        "rank": 4,
+        "top3": {
+          "faq-cho-xac-nhan": 0.310017,
+          "faq-huy-don": 0.307036,
+          "faq-dia-chi-don-cu": 0.29426
+        },
+        "gap": 0.002981
+      },
+      "embedding_ms": 509.703,
+      "ranking_ms": 23.542
+    },
+    {
+      "id": "V046",
+      "group": "faq",
+      "code": "faq-phi-van-chuyen",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-phi-van-chuyen": 0.788091,
+          "faq-bao-gia": 0.702511,
+          "faq-bao-gia-het-han": 0.689713
+        },
+        "gap": 0.08558
+      },
+      "local_cosine": {
+        "rank": 6,
+        "top3": {
+          "faq-theo-doi-don": 0.246377,
+          "faq-cho-xac-nhan": 0.203886,
+          "faq-huy-don": 0.201925
+        },
+        "gap": 0.042491
+      },
+      "embedding_ms": 442.693,
+      "ranking_ms": 23.954
+    },
+    {
+      "id": "V047",
+      "group": "faq",
+      "code": "faq-thanh-toan",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-thanh-toan": 0.852639,
+          "faq-cho-xac-nhan": 0.677876,
+          "faq-dat-mat-mang": 0.672181
+        },
+        "gap": 0.174764
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-thanh-toan": 0.347568,
+          "faq-huy-don": 0.282586,
+          "faq-bao-gia-het-han": 0.260215
+        },
+        "gap": 0.064983
+      },
+      "embedding_ms": 511.242,
+      "ranking_ms": 25.028
+    },
+    {
+      "id": "V048",
+      "group": "faq",
+      "code": "faq-tim-don",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-tim-don": 0.760929,
+          "faq-dat-mat-mang": 0.681987,
+          "faq-theo-doi-don": 0.667477
+        },
+        "gap": 0.078943
+      },
+      "local_cosine": {
+        "rank": 5,
+        "top3": {
+          "faq-dat-mat-mang": 0.218172,
+          "hd-mu-bao-hiem": 0.198454,
+          "faq-dia-chi-don-cu": 0.166189
+        },
+        "gap": 0.019718
+      },
+      "embedding_ms": 456.739,
+      "ranking_ms": 23.928
+    },
+    {
+      "id": "V049",
+      "group": "faq",
+      "code": "faq-xem-3d",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-xem-3d": 0.768196,
+          "faq-loc-mau": 0.655203,
+          "faq-tim-kiem": 0.630229
+        },
+        "gap": 0.112993
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-loc-mau": 0.265852,
+          "faq-xem-3d": 0.247713,
+          "hd-dia-hinh": 0.228419
+        },
+        "gap": 0.018139
+      },
+      "embedding_ms": 491.151,
+      "ranking_ms": 24.558
+    },
+    {
+      "id": "V050",
+      "group": "faq",
+      "code": "faq-xoa-dia-chi",
+      "type": "faq",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "faq-xoa-dia-chi": 0.790992,
+          "faq-dia-chi-dau": 0.75696,
+          "faq-dia-chi": 0.745738
+        },
+        "gap": 0.034032
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "faq-xoa-dia-chi": 0.367753,
+          "faq-dia-chi": 0.333783,
+          "faq-dia-chi-dau": 0.288949
+        },
+        "gap": 0.03397
+      },
+      "embedding_ms": 466.908,
+      "ranking_ms": 24.084
+    },
+    {
+      "id": "V051",
+      "group": "san_pham",
+      "code": "sp-giant-contend-3",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-contend-3": 0.79998,
+          "co-giant-contend-3": 0.726622,
+          "sp-giant-escape-3": 0.718457
+        },
+        "gap": 0.073358
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-contend-3": 0.272259,
+          "hd-bo-truyen-dong": 0.246127,
+          "sp-giant-escape-3": 0.23082
+        },
+        "gap": 0.026132
+      },
+      "embedding_ms": 488.031,
+      "ranking_ms": 30.763
+    },
+    {
+      "id": "V052",
+      "group": "san_pham",
+      "code": "sp-giant-defy-advanced-2",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-defy-advanced-2": 0.790054,
+          "sp-giant-revolt-advanced-2": 0.731062,
+          "sp-giant-revolt-2": 0.705556
+        },
+        "gap": 0.058992
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-defy-advanced-2": 0.309038,
+          "hd-luc-siet": 0.215293,
+          "sp-giant-tcr-advanced-2-kom": 0.207039
+        },
+        "gap": 0.093745
+      },
+      "embedding_ms": 481.103,
+      "ranking_ms": 24.002
+    },
+    {
+      "id": "V053",
+      "group": "san_pham",
+      "code": "sp-giant-tcr-advanced-2-kom",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-tcr-advanced-2-kom": 0.775193,
+          "co-giant-tcr-advanced-2-kom": 0.682759,
+          "sp-giant-defy-advanced-2": 0.677951
+        },
+        "gap": 0.092434
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-tcr-advanced-2-kom": 0.186899,
+          "co-giant-tcr-advanced-2-kom": 0.17393,
+          "sp-lezyne-pressure-drive": 0.140055
+        },
+        "gap": 0.01297
+      },
+      "embedding_ms": 482.771,
+      "ranking_ms": 24.431
+    },
+    {
+      "id": "V054",
+      "group": "san_pham",
+      "code": "sp-giant-talon-2",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-talon-2": 0.78174,
+          "sp-giant-fathom-2": 0.749386,
+          "sp-giant-stance": 0.697525
+        },
+        "gap": 0.032354
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-talon-2": 0.282984,
+          "hd-luu-kho": 0.223979,
+          "faq-ho-so": 0.208491
+        },
+        "gap": 0.059005
+      },
+      "embedding_ms": 449.968,
+      "ranking_ms": 23.72
+    },
+    {
+      "id": "V055",
+      "group": "san_pham",
+      "code": "sp-giant-fathom-2",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-fathom-2": 0.806152,
+          "co-giant-fathom-2": 0.713301,
+          "sp-giant-talon-2": 0.68885
+        },
+        "gap": 0.092851
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-fathom-2": 0.238445,
+          "sp-giant-roam-2-disc": 0.203748,
+          "hd-touring": 0.199023
+        },
+        "gap": 0.034698
+      },
+      "embedding_ms": 488.881,
+      "ranking_ms": 23.895
+    },
+    {
+      "id": "V056",
+      "group": "san_pham",
+      "code": "sp-giant-stance",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-stance": 0.786064,
+          "sp-giant-talon-2": 0.6759,
+          "co-giant-stance": 0.669862
+        },
+        "gap": 0.110164
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-stance": 0.300376,
+          "hd-giam-xoc": 0.272884,
+          "co-giant-stance": 0.149399
+        },
+        "gap": 0.027492
+      },
+      "embedding_ms": 439.126,
+      "ranking_ms": 23.724
+    },
+    {
+      "id": "V057",
+      "group": "san_pham",
+      "code": "sp-giant-escape-3",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-escape-3": 0.812613,
+          "sp-giant-contend-3": 0.716882,
+          "co-giant-escape-3": 0.713062
+        },
+        "gap": 0.095731
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-escape-3": 0.343054,
+          "hd-lop-rong": 0.319048,
+          "hd-so-hang": 0.26846
+        },
+        "gap": 0.024006
+      },
+      "embedding_ms": 477.488,
+      "ranking_ms": 23.57
+    },
+    {
+      "id": "V058",
+      "group": "san_pham",
+      "code": "sp-giant-roam-2-disc",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-roam-2-disc": 0.808185,
+          "sp-giant-fathom-2": 0.725298,
+          "co-giant-roam-2-disc": 0.717037
+        },
+        "gap": 0.082887
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-roam-2-disc": 0.251239,
+          "sp-giant-revolt-2": 0.219414,
+          "co-giant-roam-2-disc": 0.201547
+        },
+        "gap": 0.031825
+      },
+      "embedding_ms": 464.801,
+      "ranking_ms": 25.213
+    },
+    {
+      "id": "V059",
+      "group": "san_pham",
+      "code": "sp-giant-fastroad-ar-2",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-fastroad-ar-2": 0.794509,
+          "co-giant-fastroad-ar-2": 0.716233,
+          "sp-giant-revolt-advanced-2": 0.703753
+        },
+        "gap": 0.078276
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-fastroad-ar-2": 0.319489,
+          "sp-giant-escape-3": 0.216411,
+          "hd-moi-tap": 0.215259
+        },
+        "gap": 0.103078
+      },
+      "embedding_ms": 503.587,
+      "ranking_ms": 24.776
+    },
+    {
+      "id": "V060",
+      "group": "san_pham",
+      "code": "sp-giant-revolt-2",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-revolt-2": 0.802045,
+          "sp-giant-revolt-x-advanced-pro-2": 0.790556,
+          "sp-giant-revolt-advanced-2": 0.770089
+        },
+        "gap": 0.011489
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-revolt-2": 0.202899,
+          "hd-phuoc": 0.173913,
+          "sp-giant-revolt-x-advanced-pro-2": 0.163416
+        },
+        "gap": 0.028986
+      },
+      "embedding_ms": 471.564,
+      "ranking_ms": 25.199
+    },
+    {
+      "id": "V061",
+      "group": "san_pham",
+      "code": "sp-giant-revolt-advanced-2",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-revolt-advanced-2": 0.763652,
+          "sp-giant-revolt-2": 0.730652,
+          "sp-giant-defy-advanced-2": 0.710734
+        },
+        "gap": 0.033
+      },
+      "local_cosine": {
+        "rank": 3,
+        "top3": {
+          "hd-lop-rong": 0.201767,
+          "co-giant-revolt-advanced-2": 0.192927,
+          "sp-giant-revolt-advanced-2": 0.170694
+        },
+        "gap": 0.00884
+      },
+      "embedding_ms": 502.741,
+      "ranking_ms": 24.413
+    },
+    {
+      "id": "V062",
+      "group": "san_pham",
+      "code": "sp-giant-revolt-x-advanced-pro-2",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-revolt-x-advanced-pro-2": 0.819025,
+          "sp-giant-revolt-advanced-2": 0.763139,
+          "co-giant-revolt-x-advanced-pro-2": 0.724767
+        },
+        "gap": 0.055886
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giant-revolt-x-advanced-pro-2": 0.319909,
+          "co-giant-revolt-x-advanced-pro-2": 0.241906,
+          "sp-lezyne-pressure-drive": 0.227589
+        },
+        "gap": 0.078003
+      },
+      "embedding_ms": 501.107,
+      "ranking_ms": 23.968
+    },
+    {
+      "id": "V063",
+      "group": "san_pham",
+      "code": "sp-specialized-allez-sport",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-specialized-allez-sport": 0.797264,
+          "sp-specialized-rockhopper-sport-29": 0.721875,
+          "co-specialized-allez-sport": 0.721316
+        },
+        "gap": 0.075389
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "faq-xem-3d": 0.277372,
+          "sp-specialized-allez-sport": 0.263371,
+          "sp-specialized-rockhopper-sport-29": 0.228875
+        },
+        "gap": 0.014001
+      },
+      "embedding_ms": 509.472,
+      "ranking_ms": 24.557
+    },
+    {
+      "id": "V064",
+      "group": "san_pham",
+      "code": "sp-specialized-tarmac-sl8-comp",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-specialized-tarmac-sl8-comp": 0.774897,
+          "co-specialized-tarmac-sl8-comp": 0.716714,
+          "sp-specialized-diverge-e5": 0.685211
+        },
+        "gap": 0.058183
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "hd-bo-truyen-dong": 0.216302,
+          "sp-specialized-tarmac-sl8-comp": 0.211684,
+          "hd-shimano-sram": 0.195402
+        },
+        "gap": 0.004618
+      },
+      "embedding_ms": 462.21,
+      "ranking_ms": 23.79
+    },
+    {
+      "id": "V065",
+      "group": "san_pham",
+      "code": "sp-specialized-rockhopper-sport-29",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-specialized-rockhopper-sport-29": 0.821439,
+          "co-specialized-rockhopper-sport-29": 0.719195,
+          "sp-giant-fathom-2": 0.674189
+        },
+        "gap": 0.102244
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-specialized-rockhopper-sport-29": 0.294476,
+          "hd-banh-mtb": 0.194613,
+          "co-specialized-rockhopper-sport-29": 0.182977
+        },
+        "gap": 0.099863
+      },
+      "embedding_ms": 478.307,
+      "ranking_ms": 27.083
+    },
+    {
+      "id": "V066",
+      "group": "san_pham",
+      "code": "sp-specialized-sirrus-2-0",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-specialized-sirrus-2-0": 0.829316,
+          "co-specialized-sirrus-2-0": 0.729537,
+          "sp-specialized-allez-sport": 0.698478
+        },
+        "gap": 0.099779
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-specialized-sirrus-2-0": 0.297845,
+          "sp-giant-revolt-2": 0.240772,
+          "sp-trek-marlin-5-gen-3": 0.20739
+        },
+        "gap": 0.057073
+      },
+      "embedding_ms": 434.587,
+      "ranking_ms": 24.1
+    },
+    {
+      "id": "V067",
+      "group": "san_pham",
+      "code": "sp-specialized-diverge-e5",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-specialized-diverge-e5": 0.803451,
+          "sp-specialized-allez-sport": 0.688071,
+          "sp-specialized-tarmac-sl8-comp": 0.66228
+        },
+        "gap": 0.11538
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "hd-khung": 0.318841,
+          "sp-specialized-diverge-e5": 0.302964,
+          "co-giant-fathom-2": 0.285175
+        },
+        "gap": 0.015876
+      },
+      "embedding_ms": 526.066,
+      "ranking_ms": 24.23
+    },
+    {
+      "id": "V068",
+      "group": "san_pham",
+      "code": "sp-trek-marlin-5-gen-3",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-trek-marlin-5-gen-3": 0.813741,
+          "co-trek-marlin-5-gen-3": 0.743061,
+          "sp-trek-checkpoint-alr-5-gen-3": 0.701803
+        },
+        "gap": 0.07068
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "hd-ap-suat": 0.270663,
+          "sp-trek-marlin-5-gen-3": 0.255698,
+          "hd-khung-banh": 0.231807
+        },
+        "gap": 0.014966
+      },
+      "embedding_ms": 436.326,
+      "ranking_ms": 24.287
+    },
+    {
+      "id": "V069",
+      "group": "san_pham",
+      "code": "sp-trek-fx-2-gen-4",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-trek-fx-2-gen-4": 0.8009,
+          "co-trek-fx-2-gen-4": 0.695522,
+          "sp-trek-checkpoint-alr-5-gen-3": 0.682859
+        },
+        "gap": 0.105377
+      },
+      "local_cosine": {
+        "rank": 4,
+        "top3": {
+          "hd-shimano-sram": 0.284733,
+          "hd-bo-truyen-dong": 0.246668,
+          "hd-luu-kho": 0.218218
+        },
+        "gap": 0.038065
+      },
+      "embedding_ms": 475.18,
+      "ranking_ms": 26.088
+    },
+    {
+      "id": "V070",
+      "group": "san_pham",
+      "code": "sp-trek-checkpoint-alr-5-gen-3",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-trek-checkpoint-alr-5-gen-3": 0.820379,
+          "co-trek-checkpoint-alr-5-gen-3": 0.74444,
+          "sp-trek-marlin-5-gen-3": 0.718944
+        },
+        "gap": 0.075939
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-trek-checkpoint-alr-5-gen-3": 0.273205,
+          "sp-trek-marlin-5-gen-3": 0.212218,
+          "co-trek-checkpoint-alr-5-gen-3": 0.172257
+        },
+        "gap": 0.060986
+      },
+      "embedding_ms": 505.63,
+      "ranking_ms": 24.712
+    },
+    {
+      "id": "V071",
+      "group": "san_pham",
+      "code": "sp-cannondale-trail-5",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-cannondale-trail-5": 0.808766,
+          "sp-trek-marlin-5-gen-3": 0.720216,
+          "co-cannondale-trail-5": 0.701159
+        },
+        "gap": 0.08855
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "hd-phuoc": 0.231884,
+          "sp-cannondale-trail-5": 0.231884,
+          "hd-phanh-vanh": 0.198211
+        },
+        "gap": 0
+      },
+      "embedding_ms": 531.684,
+      "ranking_ms": 23.936
+    },
+    {
+      "id": "V072",
+      "group": "san_pham",
+      "code": "sp-cannondale-quick-3",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-cannondale-quick-3": 0.828029,
+          "co-cannondale-quick-3": 0.724579,
+          "sp-cannondale-trail-5": 0.717826
+        },
+        "gap": 0.10345
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-cannondale-quick-3": 0.1754,
+          "co-cannondale-quick-3": 0.150188,
+          "hd-khung": 0.111618
+        },
+        "gap": 0.025213
+      },
+      "embedding_ms": 508.024,
+      "ranking_ms": 29.361
+    },
+    {
+      "id": "V073",
+      "group": "san_pham",
+      "code": "sp-cannondale-topstone-4",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-cannondale-topstone-4": 0.798611,
+          "co-cannondale-topstone-4": 0.708047,
+          "sp-cannondale-trail-5": 0.689368
+        },
+        "gap": 0.090564
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-cannondale-topstone-4": 0.232766,
+          "hd-bo-truyen-dong": 0.209329,
+          "sp-cannondale-quick-3": 0.197173
+        },
+        "gap": 0.023437
+      },
+      "embedding_ms": 515.968,
+      "ranking_ms": 24.309
+    },
+    {
+      "id": "V074",
+      "group": "san_pham",
+      "code": "sp-camelbak-podium-chill-21oz",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-camelbak-podium-chill-21oz": 0.832196,
+          "sp-camelbak-podium-dirt-series-21oz": 0.775224,
+          "sp-camelbak-podium-24oz": 0.762703
+        },
+        "gap": 0.056972
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-camelbak-podium-chill-21oz": 0.330497,
+          "sp-camelbak-podium-24oz": 0.313995,
+          "hd-khung-vat-lieu": 0.23894
+        },
+        "gap": 0.016502
+      },
+      "embedding_ms": 527.172,
+      "ranking_ms": 24.369
+    },
+    {
+      "id": "V075",
+      "group": "san_pham",
+      "code": "sp-camelbak-podium-dirt-series-21oz",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-camelbak-podium-dirt-series-21oz": 0.830909,
+          "sp-camelbak-podium-chill-21oz": 0.777997,
+          "sp-camelbak-podium-24oz": 0.75766
+        },
+        "gap": 0.052912
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-camelbak-podium-dirt-series-21oz": 0.215141,
+          "sp-camelbak-podium-chill-21oz": 0.185536,
+          "sp-camelbak-podium-24oz": 0.182938
+        },
+        "gap": 0.029605
+      },
+      "embedding_ms": 525.034,
+      "ranking_ms": 23.757
+    },
+    {
+      "id": "V076",
+      "group": "san_pham",
+      "code": "sp-giro-fixture-mips-ii",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-giro-fixture-mips-ii": 0.792481,
+          "sp-giro-register-mips-ii": 0.731923,
+          "sp-giro-syntax-mips": 0.697297
+        },
+        "gap": 0.060559
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-giro-fixture-mips-ii": 0.288604,
+          "sp-giro-register-mips-ii": 0.2687,
+          "sp-giro-syntax-mips": 0.261746
+        },
+        "gap": 0.019904
+      },
+      "embedding_ms": 545.504,
+      "ranking_ms": 29.89
+    },
+    {
+      "id": "V077",
+      "group": "san_pham",
+      "code": "sp-lezyne-lite-drive-1200-plus",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-lezyne-lite-drive-1200-plus": 0.797327,
+          "sp-lezyne-hecto-drive-500xl": 0.730559,
+          "sp-lezyne-ktv-drive-pro-plus-rear": 0.720008
+        },
+        "gap": 0.066768
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "sp-lezyne-lite-drive-1200-plus": 0.283568,
+          "hd-den-xe": 0.229885,
+          "faq-loc-gia": 0.206245
+        },
+        "gap": 0.053682
+      },
+      "embedding_ms": 478.442,
+      "ranking_ms": 24.589
+    },
+    {
+      "id": "V078",
+      "group": "san_pham",
+      "code": "sp-lezyne-hecto-drive-500xl",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-lezyne-hecto-drive-500xl": 0.795456,
+          "sp-lezyne-lite-drive-1200-plus": 0.692336,
+          "sp-lezyne-ktv-drive-pro-plus-rear": 0.683335
+        },
+        "gap": 0.10312
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "sp-lezyne-lite-drive-1200-plus": 0.343718,
+          "sp-lezyne-hecto-drive-500xl": 0.276137,
+          "sp-giro-fixture-mips-ii": 0.221569
+        },
+        "gap": 0.067581
+      },
+      "embedding_ms": 496.41,
+      "ranking_ms": 24.356
+    },
+    {
+      "id": "V079",
+      "group": "san_pham",
+      "code": "sp-lezyne-macro-floor-drive-abs",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-lezyne-macro-floor-drive-abs": 0.820668,
+          "sp-lezyne-pressure-drive": 0.731073,
+          "sp-lezyne-pocket-drive": 0.714325
+        },
+        "gap": 0.089595
+      },
+      "local_cosine": {
+        "rank": 3,
+        "top3": {
+          "hd-ap-suat": 0.282431,
+          "sp-lezyne-pressure-drive": 0.235306,
+          "sp-lezyne-macro-floor-drive-abs": 0.211522
+        },
+        "gap": 0.047125
+      },
+      "embedding_ms": 486.79,
+      "ranking_ms": 24.537
+    },
+    {
+      "id": "V080",
+      "group": "san_pham",
+      "code": "sp-lezyne-pocket-drive",
+      "type": "san_pham",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "sp-lezyne-pocket-drive": 0.778663,
+          "sp-lezyne-pressure-drive": 0.72028,
+          "sp-lezyne-macro-floor-drive-abs": 0.700767
+        },
+        "gap": 0.058383
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "sp-lezyne-macro-floor-drive-abs": 0.376773,
+          "sp-lezyne-pocket-drive": 0.265717,
+          "sp-lezyne-pressure-drive": 0.253432
+        },
+        "gap": 0.111056
+      },
+      "embedding_ms": 512.839,
+      "ranking_ms": 27.098
+    },
+    {
+      "id": "V081",
+      "group": "bang_co",
+      "code": "co-giant-contend-3",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-contend-3": 0.825988,
+          "co-giant-escape-3": 0.762091,
+          "co-giant-defy-advanced-2": 0.748337
+        },
+        "gap": 0.063896
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "hd-khung": 0.309761,
+          "co-giant-contend-3": 0.305852,
+          "co-trek-checkpoint-alr-5-gen-3": 0.281243
+        },
+        "gap": 0.003909
+      },
+      "embedding_ms": 564.908,
+      "ranking_ms": 23.708
+    },
+    {
+      "id": "V082",
+      "group": "bang_co",
+      "code": "co-giant-defy-advanced-2",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-defy-advanced-2": 0.833324,
+          "co-giant-revolt-advanced-2": 0.783126,
+          "co-giant-tcr-advanced-2-kom": 0.765854
+        },
+        "gap": 0.050198
+      },
+      "local_cosine": {
+        "rank": 4,
+        "top3": {
+          "sp-giant-defy-advanced-2": 0.274958,
+          "sp-giant-tcr-advanced-2-kom": 0.237854,
+          "hd-khung-banh": 0.237775
+        },
+        "gap": 0.037104
+      },
+      "embedding_ms": 473.841,
+      "ranking_ms": 24.619
+    },
+    {
+      "id": "V083",
+      "group": "bang_co",
+      "code": "co-giant-tcr-advanced-2-kom",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-tcr-advanced-2-kom": 0.83196,
+          "co-giant-defy-advanced-2": 0.761932,
+          "co-giant-revolt-advanced-2": 0.759901
+        },
+        "gap": 0.070028
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "hd-khung-banh": 0.275961,
+          "co-giant-tcr-advanced-2-kom": 0.269741,
+          "sp-giant-tcr-advanced-2-kom": 0.26225
+        },
+        "gap": 0.00622
+      },
+      "embedding_ms": 498.984,
+      "ranking_ms": 24.441
+    },
+    {
+      "id": "V084",
+      "group": "bang_co",
+      "code": "co-giant-talon-2",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-talon-2": 0.828329,
+          "co-giant-stance": 0.754696,
+          "co-giant-fathom-2": 0.753844
+        },
+        "gap": 0.073633
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-giant-talon-2": 0.182977,
+          "sp-specialized-tarmac-sl8-comp": 0.178272,
+          "sp-giant-defy-advanced-2": 0.150876
+        },
+        "gap": 0.004705
+      },
+      "embedding_ms": 446.334,
+      "ranking_ms": 24.001
+    },
+    {
+      "id": "V085",
+      "group": "bang_co",
+      "code": "co-giant-fathom-2",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-fathom-2": 0.827982,
+          "co-giant-talon-2": 0.760173,
+          "co-giant-fastroad-ar-2": 0.759857
+        },
+        "gap": 0.06781
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-giant-fathom-2": 0.284422,
+          "faq-cong-so-luong": 0.274352,
+          "hd-lop-rong": 0.272979
+        },
+        "gap": 0.01007
+      },
+      "embedding_ms": 412.433,
+      "ranking_ms": 24.513
+    },
+    {
+      "id": "V086",
+      "group": "bang_co",
+      "code": "co-giant-stance",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-stance": 0.836985,
+          "co-giant-talon-2": 0.772288,
+          "co-giant-fathom-2": 0.755435
+        },
+        "gap": 0.064698
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-giant-stance": 0.349348,
+          "co-giant-fastroad-ar-2": 0.330756,
+          "co-giant-fathom-2": 0.320799
+        },
+        "gap": 0.018591
+      },
+      "embedding_ms": 437.204,
+      "ranking_ms": 23.718
+    },
+    {
+      "id": "V087",
+      "group": "bang_co",
+      "code": "co-giant-escape-3",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-escape-3": 0.832177,
+          "co-giant-contend-3": 0.763556,
+          "co-giant-revolt-2": 0.744164
+        },
+        "gap": 0.068621
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-giant-escape-3": 0.15873,
+          "sp-trek-marlin-5-gen-3": 0.143708,
+          "sp-giant-escape-3": 0.140221
+        },
+        "gap": 0.015022
+      },
+      "embedding_ms": 447.587,
+      "ranking_ms": 23.924
+    },
+    {
+      "id": "V088",
+      "group": "bang_co",
+      "code": "co-giant-roam-2-disc",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-roam-2-disc": 0.828549,
+          "co-giant-talon-2": 0.754454,
+          "co-giant-stance": 0.744292
+        },
+        "gap": 0.074095
+      },
+      "local_cosine": {
+        "rank": 7,
+        "top3": {
+          "hd-chieu-cao": 0.308525,
+          "sp-giant-roam-2-disc": 0.242999,
+          "sp-giro-fixture-mips-ii": 0.222874
+        },
+        "gap": 0.065526
+      },
+      "embedding_ms": 477.923,
+      "ranking_ms": 24.355
+    },
+    {
+      "id": "V089",
+      "group": "bang_co",
+      "code": "co-giant-fastroad-ar-2",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-fastroad-ar-2": 0.854889,
+          "co-giant-revolt-advanced-2": 0.775103,
+          "co-giant-defy-advanced-2": 0.769031
+        },
+        "gap": 0.079786
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-giant-fastroad-ar-2": 0.334868,
+          "co-giant-tcr-advanced-2-kom": 0.252865,
+          "co-giant-revolt-2": 0.250608
+        },
+        "gap": 0.082003
+      },
+      "embedding_ms": 517.621,
+      "ranking_ms": 24.343
+    },
+    {
+      "id": "V090",
+      "group": "bang_co",
+      "code": "co-giant-revolt-2",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-revolt-2": 0.83306,
+          "co-giant-revolt-advanced-2": 0.827336,
+          "co-giant-revolt-x-advanced-pro-2": 0.813984
+        },
+        "gap": 0.005724
+      },
+      "local_cosine": {
+        "rank": 3,
+        "top3": {
+          "hd-khung": 0.335575,
+          "hd-hai-co": 0.310877,
+          "co-giant-revolt-2": 0.2807
+        },
+        "gap": 0.024698
+      },
+      "embedding_ms": 425.179,
+      "ranking_ms": 23.847
+    },
+    {
+      "id": "V091",
+      "group": "bang_co",
+      "code": "co-giant-revolt-advanced-2",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-revolt-advanced-2": 0.82669,
+          "co-giant-revolt-x-advanced-pro-2": 0.811242,
+          "co-giant-revolt-2": 0.807872
+        },
+        "gap": 0.015447
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-giant-revolt-advanced-2": 0.238912,
+          "co-giant-revolt-x-advanced-pro-2": 0.221718,
+          "co-giant-revolt-2": 0.19512
+        },
+        "gap": 0.017195
+      },
+      "embedding_ms": 468.731,
+      "ranking_ms": 24.387
+    },
+    {
+      "id": "V092",
+      "group": "bang_co",
+      "code": "co-giant-revolt-x-advanced-pro-2",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-giant-revolt-x-advanced-pro-2": 0.847284,
+          "co-giant-revolt-advanced-2": 0.825624,
+          "co-giant-revolt-2": 0.802929
+        },
+        "gap": 0.02166
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-giant-revolt-x-advanced-pro-2": 0.26737,
+          "sp-giant-revolt-x-advanced-pro-2": 0.255927,
+          "hd-khung-banh": 0.202852
+        },
+        "gap": 0.011443
+      },
+      "embedding_ms": 434.57,
+      "ranking_ms": 24.653
+    },
+    {
+      "id": "V093",
+      "group": "bang_co",
+      "code": "co-specialized-allez-sport",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-specialized-allez-sport": 0.827597,
+          "co-specialized-tarmac-sl8-comp": 0.746411,
+          "co-specialized-rockhopper-sport-29": 0.736519
+        },
+        "gap": 0.081186
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-specialized-allez-sport": 0.28943,
+          "sp-specialized-allez-sport": 0.228086,
+          "hd-khung-banh": 0.225887
+        },
+        "gap": 0.061344
+      },
+      "embedding_ms": 483.741,
+      "ranking_ms": 24.206
+    },
+    {
+      "id": "V094",
+      "group": "bang_co",
+      "code": "co-specialized-tarmac-sl8-comp",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-specialized-tarmac-sl8-comp": 0.856947,
+          "co-specialized-allez-sport": 0.749513,
+          "co-giant-tcr-advanced-2-kom": 0.745955
+        },
+        "gap": 0.107433
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-specialized-tarmac-sl8-comp": 0.276409,
+          "sp-specialized-tarmac-sl8-comp": 0.256489,
+          "hd-chieu-cao": 0.217587
+        },
+        "gap": 0.01992
+      },
+      "embedding_ms": 498.541,
+      "ranking_ms": 24.852
+    },
+    {
+      "id": "V095",
+      "group": "bang_co",
+      "code": "co-specialized-rockhopper-sport-29",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-specialized-rockhopper-sport-29": 0.82644,
+          "co-specialized-allez-sport": 0.742269,
+          "co-giant-talon-2": 0.72556
+        },
+        "gap": 0.084171
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-specialized-rockhopper-sport-29": 0.271588,
+          "co-specialized-allez-sport": 0.22842,
+          "co-cannondale-quick-3": 0.20261
+        },
+        "gap": 0.043168
+      },
+      "embedding_ms": 449.135,
+      "ranking_ms": 23.941
+    },
+    {
+      "id": "V096",
+      "group": "bang_co",
+      "code": "co-specialized-sirrus-2-0",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-specialized-sirrus-2-0": 0.832701,
+          "co-specialized-rockhopper-sport-29": 0.735636,
+          "sp-specialized-sirrus-2-0": 0.724575
+        },
+        "gap": 0.097064
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-specialized-sirrus-2-0": 0.38788,
+          "co-giant-tcr-advanced-2-kom": 0.319489,
+          "co-giant-fastroad-ar-2": 0.315365
+        },
+        "gap": 0.068391
+      },
+      "embedding_ms": 450.734,
+      "ranking_ms": 24.409
+    },
+    {
+      "id": "V097",
+      "group": "bang_co",
+      "code": "co-trek-marlin-5-gen-3",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-trek-marlin-5-gen-3": 0.829076,
+          "co-trek-checkpoint-alr-5-gen-3": 0.747918,
+          "co-trek-fx-2-gen-4": 0.740492
+        },
+        "gap": 0.081159
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-trek-marlin-5-gen-3": 0.345901,
+          "co-trek-checkpoint-alr-5-gen-3": 0.311584,
+          "co-cannondale-quick-3": 0.265908
+        },
+        "gap": 0.034317
+      },
+      "embedding_ms": 470.325,
+      "ranking_ms": 24.674
+    },
+    {
+      "id": "V098",
+      "group": "bang_co",
+      "code": "co-trek-fx-2-gen-4",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-trek-fx-2-gen-4": 0.826532,
+          "co-trek-checkpoint-alr-5-gen-3": 0.729401,
+          "sp-trek-fx-2-gen-4": 0.727365
+        },
+        "gap": 0.097131
+      },
+      "local_cosine": {
+        "rank": 2,
+        "top3": {
+          "sp-trek-fx-2-gen-4": 0.236267,
+          "co-trek-fx-2-gen-4": 0.234599,
+          "hd-chieu-cao": 0.159493
+        },
+        "gap": 0.001668
+      },
+      "embedding_ms": 527.793,
+      "ranking_ms": 23.683
+    },
+    {
+      "id": "V099",
+      "group": "bang_co",
+      "code": "co-trek-checkpoint-alr-5-gen-3",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-trek-checkpoint-alr-5-gen-3": 0.853737,
+          "co-trek-marlin-5-gen-3": 0.749836,
+          "sp-trek-checkpoint-alr-5-gen-3": 0.717732
+        },
+        "gap": 0.103901
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-trek-checkpoint-alr-5-gen-3": 0.296749,
+          "sp-trek-checkpoint-alr-5-gen-3": 0.235327,
+          "hd-khung": 0.224702
+        },
+        "gap": 0.061422
+      },
+      "embedding_ms": 674.009,
+      "ranking_ms": 23.718
+    },
+    {
+      "id": "V100",
+      "group": "bang_co",
+      "code": "co-cannondale-trail-5",
+      "type": "bang_co",
+      "gemini": {
+        "rank": 1,
+        "top3": {
+          "co-cannondale-trail-5": 0.848996,
+          "co-cannondale-topstone-4": 0.770964,
+          "co-cannondale-quick-3": 0.766481
+        },
+        "gap": 0.078032
+      },
+      "local_cosine": {
+        "rank": 1,
+        "top3": {
+          "co-cannondale-trail-5": 0.235763,
+          "co-trek-marlin-5-gen-3": 0.229025,
+          "co-cannondale-quick-3": 0.216118
+        },
+        "gap": 0.006737
+      },
+      "embedding_ms": 498.818,
+      "ranking_ms": 23.796
+    },
+    {
+      "id": "V101",
+      "group": "luc_siet",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-luc-siet": 0.724392,
+          "hd-touring": 0.659176,
+          "hd-den-xe": 0.625159
+        },
+        "gap": 0.065216
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-luc-siet": 0.21,
+          "hd-hai-co": 0.141762,
+          "sp-camelbak-podium-24oz": 0.124411
+        },
+        "gap": 0.068238
+      },
+      "embedding_ms": 490.916,
+      "ranking_ms": 29.956
+    },
+    {
+      "id": "V102",
+      "group": "luc_siet",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-defy-advanced-2": 0.728582,
+          "hd-luc-siet": 0.708603,
+          "co-giant-defy-advanced-2": 0.697127
+        },
+        "gap": 0.019979
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-advanced-2": 0.228274,
+          "sp-giant-fastroad-ar-2": 0.21045,
+          "sp-giant-defy-advanced-2": 0.208556
+        },
+        "gap": 0.017825
+      },
+      "embedding_ms": 472.366,
+      "ranking_ms": 25.712
+    },
+    {
+      "id": "V103",
+      "group": "luc_siet",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-luc-siet": 0.746699,
+          "hd-khung-banh": 0.653426,
+          "hd-ap-suat": 0.652201
+        },
+        "gap": 0.093273
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-luc-siet": 0.281727,
+          "hd-rua-xe": 0.219756,
+          "hd-moi-tap": 0.200892
+        },
+        "gap": 0.06197
+      },
+      "embedding_ms": 509.757,
+      "ranking_ms": 24.109
+    },
+    {
+      "id": "V104",
+      "group": "luc_siet",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-trek-fx-2-gen-4": 0.721644,
+          "hd-luc-siet": 0.692989,
+          "co-trek-fx-2-gen-4": 0.687914
+        },
+        "gap": 0.028654
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-cho-xac-nhan": 0.201309,
+          "hd-carbon-va-cham": 0.198467,
+          "faq-loc-mau": 0.196799
+        },
+        "gap": 0.002842
+      },
+      "embedding_ms": 487.712,
+      "ranking_ms": 24.151
+    },
+    {
+      "id": "V105",
+      "group": "luc_siet",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-luc-siet": 0.702302,
+          "hd-carbon-va-cham": 0.644291,
+          "sp-specialized-tarmac-sl8-comp": 0.631937
+        },
+        "gap": 0.058011
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-bao-gia": 0.116358,
+          "co-trek-checkpoint-alr-5-gen-3": 0.115054,
+          "co-giant-defy-advanced-2": 0.106383
+        },
+        "gap": 0.001304
+      },
+      "embedding_ms": 469.802,
+      "ranking_ms": 24.288
+    },
+    {
+      "id": "V106",
+      "group": "ap_suat",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-x-advanced-pro-2": 0.686786,
+          "co-giant-revolt-2": 0.68113,
+          "sp-giant-revolt-advanced-2": 0.68083
+        },
+        "gap": 0.005656
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-lop-rong": 0.228914,
+          "sp-lezyne-pressure-drive": 0.225107,
+          "sp-lezyne-macro-floor-drive-abs": 0.219216
+        },
+        "gap": 0.003808
+      },
+      "embedding_ms": 432.763,
+      "ranking_ms": 25.761
+    },
+    {
+      "id": "V107",
+      "group": "ap_suat",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-ap-suat": 0.706605,
+          "sp-lezyne-pressure-drive": 0.689943,
+          "hd-duong-truong": 0.684201
+        },
+        "gap": 0.016661
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-duong-truong": 0.185483,
+          "hd-touring": 0.18369,
+          "sp-lezyne-pressure-drive": 0.16883
+        },
+        "gap": 0.001794
+      },
+      "embedding_ms": 445.482,
+      "ranking_ms": 24.146
+    },
+    {
+      "id": "V108",
+      "group": "ap_suat",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-lezyne-pocket-drive": 0.754915,
+          "sp-lezyne-pressure-drive": 0.739692,
+          "sp-lezyne-macro-floor-drive-abs": 0.68846
+        },
+        "gap": 0.015222
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-ap-suat": 0.246374,
+          "sp-lezyne-pressure-drive": 0.205951,
+          "hd-hai-co": 0.158468
+        },
+        "gap": 0.040422
+      },
+      "embedding_ms": 524.865,
+      "ranking_ms": 25.006
+    },
+    {
+      "id": "V109",
+      "group": "ap_suat",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-trek-marlin-5-gen-3": 0.741903,
+          "co-trek-marlin-5-gen-3": 0.717566,
+          "hd-ap-suat": 0.665395
+        },
+        "gap": 0.024337
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-lop-rong": 0.275121,
+          "sp-trek-marlin-5-gen-3": 0.210906,
+          "hd-touring": 0.210154
+        },
+        "gap": 0.064215
+      },
+      "embedding_ms": 456.356,
+      "ranking_ms": 24.178
+    },
+    {
+      "id": "V110",
+      "group": "ap_suat",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-ap-suat": 0.717103,
+          "sp-lezyne-pressure-drive": 0.676988,
+          "hd-truoc-khi-di": 0.673573
+        },
+        "gap": 0.040115
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-ngan-sach": 0.240233,
+          "hd-touring": 0.199398,
+          "hd-do-thi": 0.18183
+        },
+        "gap": 0.040835
+      },
+      "embedding_ms": 493.382,
+      "ranking_ms": 25.976
+    },
+    {
+      "id": "V111",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-advanced-2": 0.770302,
+          "sp-giant-revolt-2": 0.729286,
+          "sp-giant-defy-advanced-2": 0.716828
+        },
+        "gap": 0.041016
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-advanced-2": 0.246966,
+          "co-giant-revolt-advanced-2": 0.20842,
+          "hd-phanh-dia": 0.202558
+        },
+        "gap": 0.038546
+      },
+      "embedding_ms": 447.405,
+      "ranking_ms": 33.809
+    },
+    {
+      "id": "V112",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-talon-2": 0.754508,
+          "sp-giant-fathom-2": 0.7252,
+          "sp-giant-stance": 0.698871
+        },
+        "gap": 0.029308
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-talon-2": 0.219271,
+          "co-giant-talon-2": 0.184542,
+          "hd-phuoc": 0.1754
+        },
+        "gap": 0.034729
+      },
+      "embedding_ms": 467.554,
+      "ranking_ms": 24.983
+    },
+    {
+      "id": "V113",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-tcr-advanced-2-kom": 0.781073,
+          "co-giant-tcr-advanced-2-kom": 0.701288,
+          "sp-giant-revolt-x-advanced-pro-2": 0.685429
+        },
+        "gap": 0.079784
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-tcr-advanced-2-kom": 0.232481,
+          "co-giant-tcr-advanced-2-kom": 0.158656,
+          "sp-giant-defy-advanced-2": 0.135788
+        },
+        "gap": 0.073826
+      },
+      "embedding_ms": 500.337,
+      "ranking_ms": 30.673
+    },
+    {
+      "id": "V114",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-trek-fx-2-gen-4": 0.78411,
+          "sp-trek-marlin-5-gen-3": 0.715353,
+          "sp-trek-checkpoint-alr-5-gen-3": 0.712117
+        },
+        "gap": 0.068757
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-trek-fx-2-gen-4": 0.211138,
+          "sp-lezyne-macro-floor-drive-abs": 0.201888,
+          "hd-bo-truyen-dong": 0.182801
+        },
+        "gap": 0.00925
+      },
+      "embedding_ms": 515.555,
+      "ranking_ms": 25.124
+    },
+    {
+      "id": "V115",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-trek-marlin-5-gen-3": 0.794923,
+          "co-trek-marlin-5-gen-3": 0.743162,
+          "sp-trek-checkpoint-alr-5-gen-3": 0.70326
+        },
+        "gap": 0.051761
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-khung-banh": 0.285378,
+          "faq-loc-mau": 0.239961,
+          "co-trek-marlin-5-gen-3": 0.209329
+        },
+        "gap": 0.045417
+      },
+      "embedding_ms": 511.152,
+      "ranking_ms": 25.952
+    },
+    {
+      "id": "V116",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-trek-checkpoint-alr-5-gen-3": 0.796047,
+          "co-trek-checkpoint-alr-5-gen-3": 0.720573,
+          "sp-trek-marlin-5-gen-3": 0.685824
+        },
+        "gap": 0.075474
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-trek-checkpoint-alr-5-gen-3": 0.240472,
+          "co-trek-checkpoint-alr-5-gen-3": 0.157936,
+          "sp-lezyne-macro-floor-drive-abs": 0.140712
+        },
+        "gap": 0.082536
+      },
+      "embedding_ms": 426.342,
+      "ranking_ms": 25.452
+    },
+    {
+      "id": "V117",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-specialized-sirrus-2-0": 0.742091,
+          "co-specialized-sirrus-2-0": 0.731731,
+          "sp-specialized-rockhopper-sport-29": 0.664362
+        },
+        "gap": 0.010359
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-khung-banh": 0.245472,
+          "faq-cong-so-luong": 0.183563,
+          "faq-loc-mau": 0.178076
+        },
+        "gap": 0.061909
+      },
+      "embedding_ms": 464.216,
+      "ranking_ms": 30.272
+    },
+    {
+      "id": "V118",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-advanced-2": 0.783175,
+          "sp-giant-revolt-x-advanced-pro-2": 0.779702,
+          "sp-giant-revolt-2": 0.762759
+        },
+        "gap": 0.003473
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-advanced-2": 0.24918,
+          "sp-giant-tcr-advanced-2-kom": 0.22168,
+          "sp-giant-revolt-x-advanced-pro-2": 0.212488
+        },
+        "gap": 0.0275
+      },
+      "embedding_ms": 502.546,
+      "ranking_ms": 26.637
+    },
+    {
+      "id": "V119",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-2": 0.757996,
+          "sp-giant-revolt-advanced-2": 0.744875,
+          "sp-giant-revolt-x-advanced-pro-2": 0.698959
+        },
+        "gap": 0.013121
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-2": 0.194613,
+          "faq-loc-mau": 0.181117,
+          "sp-giant-talon-2": 0.176452
+        },
+        "gap": 0.013497
+      },
+      "embedding_ms": 532.775,
+      "ranking_ms": 36.027
+    },
+    {
+      "id": "V120",
+      "group": "sai_doi",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-cannondale-quick-3": 0.792666,
+          "sp-cannondale-quick-3": 0.785213,
+          "co-cannondale-trail-5": 0.693783
+        },
+        "gap": 0.007453
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "co-cannondale-quick-3": 0.195982,
+          "hd-khung-banh": 0.194479,
+          "hd-khung": 0.173891
+        },
+        "gap": 0.001502
+      },
+      "embedding_ms": 496.297,
+      "ranking_ms": 26.049
+    },
+    {
+      "id": "V121",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-x-advanced-pro-2": 0.778071,
+          "sp-giant-revolt-advanced-2": 0.775501,
+          "sp-giant-revolt-2": 0.773144
+        },
+        "gap": 0.00257
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-x-advanced-pro-2": 0.260519,
+          "sp-giant-revolt-advanced-2": 0.248223,
+          "sp-giant-revolt-2": 0.240772
+        },
+        "gap": 0.012296
+      },
+      "embedding_ms": 477.446,
+      "ranking_ms": 27.342
+    },
+    {
+      "id": "V122",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-giant-escape-3": 0.735977,
+          "sp-giant-escape-3": 0.72613,
+          "co-giant-contend-3": 0.677371
+        },
+        "gap": 0.009846
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-escape-3": 0.216411,
+          "hd-ap-suat": 0.170744,
+          "sp-giant-revolt-advanced-2": 0.169837
+        },
+        "gap": 0.045667
+      },
+      "embedding_ms": 442.016,
+      "ranking_ms": 24.198
+    },
+    {
+      "id": "V123",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-giant-contend-3": 0.761088,
+          "sp-giant-contend-3": 0.735695,
+          "co-giant-escape-3": 0.670835
+        },
+        "gap": 0.025394
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-khung-banh": 0.261553,
+          "hd-khung": 0.250217,
+          "co-giant-contend-3": 0.229157
+        },
+        "gap": 0.011336
+      },
+      "embedding_ms": 455.362,
+      "ranking_ms": 24.629
+    },
+    {
+      "id": "V124",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-defy-advanced-2": 0.742572,
+          "co-giant-defy-advanced-2": 0.736208,
+          "sp-giant-revolt-advanced-2": 0.673791
+        },
+        "gap": 0.006364
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-khung": 0.224702,
+          "hd-carbon-va-cham": 0.222607,
+          "hd-khung-banh": 0.192176
+        },
+        "gap": 0.002095
+      },
+      "embedding_ms": 441.412,
+      "ranking_ms": 24.603
+    },
+    {
+      "id": "V125",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-2": 0.813251,
+          "sp-giant-revolt-advanced-2": 0.795536,
+          "co-giant-revolt-2": 0.750235
+        },
+        "gap": 0.017715
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-2": 0.262152,
+          "hd-khung-banh": 0.245558,
+          "hd-so-hang": 0.222562
+        },
+        "gap": 0.016594
+      },
+      "embedding_ms": 462.836,
+      "ranking_ms": 24.826
+    },
+    {
+      "id": "V126",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-lezyne-hecto-drive-500xl": 0.791264,
+          "sp-lezyne-lite-drive-1200-plus": 0.717989,
+          "sp-lezyne-ktv-drive-pro-plus-rear": 0.696945
+        },
+        "gap": 0.073276
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-lezyne-hecto-drive-500xl": 0.228946,
+          "sp-lezyne-lite-drive-1200-plus": 0.222638,
+          "sp-lezyne-ktv-drive-pro-plus-rear": 0.172559
+        },
+        "gap": 0.006307
+      },
+      "embedding_ms": 526.233,
+      "ranking_ms": 30.384
+    },
+    {
+      "id": "V127",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-lezyne-lite-drive-1200-plus": 0.749617,
+          "sp-lezyne-hecto-drive-500xl": 0.677558,
+          "sp-lezyne-ktv-drive-pro-plus-rear": 0.667128
+        },
+        "gap": 0.072059
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-lezyne-lite-drive-1200-plus": 0.144996,
+          "faq-gio-dang-nhap": 0.139823,
+          "faq-loc-gia": 0.133852
+        },
+        "gap": 0.005174
+      },
+      "embedding_ms": 494.186,
+      "ranking_ms": 23.821
+    },
+    {
+      "id": "V128",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giro-register-mips-ii": 0.740674,
+          "sp-giro-syntax-mips": 0.719117,
+          "sp-giro-fixture-mips-ii": 0.717966
+        },
+        "gap": 0.021557
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-khung-vat-lieu": 0.199117,
+          "sp-giro-syntax-mips": 0.183466,
+          "sp-giro-fixture-mips-ii": 0.181364
+        },
+        "gap": 0.015651
+      },
+      "embedding_ms": 494.051,
+      "ranking_ms": 26.871
+    },
+    {
+      "id": "V129",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-trek-fx-2-gen-4": 0.722462,
+          "sp-trek-checkpoint-alr-5-gen-3": 0.70979,
+          "sp-giant-revolt-2": 0.682435
+        },
+        "gap": 0.012672
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-etrto": 0.199175,
+          "sp-giant-talon-2": 0.145253,
+          "sp-lezyne-macro-floor-drive-abs": 0.141636
+        },
+        "gap": 0.053921
+      },
+      "embedding_ms": 541.561,
+      "ranking_ms": 26.781
+    },
+    {
+      "id": "V130",
+      "group": "thieu_truong",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-giant-roam-2-disc": 0.742899,
+          "co-giant-roam-2-disc": 0.724645,
+          "sp-giant-revolt-2": 0.681626
+        },
+        "gap": 0.018254
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "co-giant-roam-2-disc": 0.251916,
+          "hd-carbon-va-cham": 0.215756,
+          "co-giant-fathom-2": 0.213017
+        },
+        "gap": 0.03616
+      },
+      "embedding_ms": 511.499,
+      "ranking_ms": 24.774
+    },
+    {
+      "id": "V131",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "sp-specialized-diverge-e5": 0.728745,
+          "co-specialized-tarmac-sl8-comp": 0.724015,
+          "co-specialized-allez-sport": 0.71116
+        },
+        "gap": 0.004729
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-cho-xac-nhan": 0.241943,
+          "co-trek-checkpoint-alr-5-gen-3": 0.22523,
+          "co-specialized-rockhopper-sport-29": 0.225174
+        },
+        "gap": 0.016714
+      },
+      "embedding_ms": 496.308,
+      "ranking_ms": 24.578
+    },
+    {
+      "id": "V132",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-trek-fx-2-gen-4": 0.744811,
+          "co-trek-checkpoint-alr-5-gen-3": 0.741206,
+          "co-specialized-tarmac-sl8-comp": 0.716856
+        },
+        "gap": 0.003606
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "co-trek-fx-2-gen-4": 0.234599,
+          "co-trek-marlin-5-gen-3": 0.229025,
+          "co-trek-checkpoint-alr-5-gen-3": 0.204541
+        },
+        "gap": 0.005573
+      },
+      "embedding_ms": 489.47,
+      "ranking_ms": 24.746
+    },
+    {
+      "id": "V133",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-giant-escape-3": 0.82343,
+          "co-giant-contend-3": 0.760657,
+          "co-giant-talon-2": 0.748815
+        },
+        "gap": 0.062773
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "co-giant-escape-3": 0.318511,
+          "co-giant-stance": 0.286664,
+          "hd-khung-banh": 0.285083
+        },
+        "gap": 0.031847
+      },
+      "embedding_ms": 536.663,
+      "ranking_ms": 30.818
+    },
+    {
+      "id": "V134",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-giant-stance": 0.807245,
+          "co-giant-fathom-2": 0.726457,
+          "co-giant-revolt-advanced-2": 0.723441
+        },
+        "gap": 0.080788
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-khung-banh": 0.246462,
+          "hd-khung": 0.227508,
+          "co-giant-stance": 0.189476
+        },
+        "gap": 0.018955
+      },
+      "embedding_ms": 466.551,
+      "ranking_ms": 25.707
+    },
+    {
+      "id": "V135",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-specialized-allez-sport": 0.810273,
+          "co-specialized-rockhopper-sport-29": 0.744787,
+          "co-specialized-tarmac-sl8-comp": 0.736558
+        },
+        "gap": 0.065486
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-specialized-allez-sport": 0.273703,
+          "co-specialized-allez-sport": 0.231544,
+          "sp-specialized-tarmac-sl8-comp": 0.227991
+        },
+        "gap": 0.042159
+      },
+      "embedding_ms": 412.884,
+      "ranking_ms": 24.852
+    },
+    {
+      "id": "V136",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-giant-revolt-advanced-2": 0.811141,
+          "co-giant-revolt-x-advanced-pro-2": 0.796791,
+          "co-giant-revolt-2": 0.784547
+        },
+        "gap": 0.01435
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "co-giant-revolt-x-advanced-pro-2": 0.283552,
+          "co-giant-revolt-advanced-2": 0.272124,
+          "co-giant-contend-3": 0.272124
+        },
+        "gap": 0.011429
+      },
+      "embedding_ms": 501.664,
+      "ranking_ms": 24.296
+    },
+    {
+      "id": "V137",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-trek-marlin-5-gen-3": 0.803273,
+          "co-trek-checkpoint-alr-5-gen-3": 0.745031,
+          "co-trek-fx-2-gen-4": 0.73908
+        },
+        "gap": 0.058242
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-camelbak-podium-dirt-series-21oz": 0.19244,
+          "sp-trek-marlin-5-gen-3": 0.172043,
+          "sp-giro-syntax-mips": 0.147414
+        },
+        "gap": 0.020397
+      },
+      "embedding_ms": 533.7,
+      "ranking_ms": 25.16
+    },
+    {
+      "id": "V138",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-cannondale-topstone-4": 0.726352,
+          "co-giant-revolt-advanced-2": 0.72462,
+          "co-giant-tcr-advanced-2-kom": 0.723457
+        },
+        "gap": 0.001732
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "co-giant-fastroad-ar-2": 0.185242,
+          "co-cannondale-quick-3": 0.174574,
+          "co-giant-escape-3": 0.174574
+        },
+        "gap": 0.010668
+      },
+      "embedding_ms": 499.753,
+      "ranking_ms": 24.446
+    },
+    {
+      "id": "V139",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-giant-fathom-2": 0.836105,
+          "co-giant-talon-2": 0.787252,
+          "co-giant-stance": 0.762629
+        },
+        "gap": 0.048853
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "co-giant-fathom-2": 0.307433,
+          "co-giant-roam-2-disc": 0.268729,
+          "co-trek-marlin-5-gen-3": 0.267196
+        },
+        "gap": 0.038704
+      },
+      "embedding_ms": 423.314,
+      "ranking_ms": 24.4
+    },
+    {
+      "id": "V140",
+      "group": "bang_thieu",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "co-giant-contend-3": 0.796818,
+          "co-giant-escape-3": 0.733783,
+          "co-giant-tcr-advanced-2-kom": 0.721429
+        },
+        "gap": 0.063035
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "co-giant-contend-3": 0.257236,
+          "co-giant-talon-2": 0.210145,
+          "co-giant-escape-3": 0.20903
+        },
+        "gap": 0.047091
+      },
+      "embedding_ms": 488.142,
+      "ranking_ms": 24.828
+    },
+    {
+      "id": "V141",
+      "group": "ngoai_kho",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-khung": 0.638395,
+          "faq-loc-mau": 0.633663,
+          "hd-hai-co": 0.627015
+        },
+        "gap": 0.004732
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-xac-thuc": 0.251435,
+          "hd-khung-banh": 0.213998,
+          "faq-huy-don": 0.207514
+        },
+        "gap": 0.037437
+      },
+      "embedding_ms": 501.236,
+      "ranking_ms": 26.863
+    },
+    {
+      "id": "V142",
+      "group": "ngoai_kho",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "faq-dang-ky": 0.606569,
+          "faq-gio-giu": 0.604913,
+          "faq-dia-chi-don-cu": 0.597785
+        },
+        "gap": 0.001656
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-doi-mat-khau": 0.196104,
+          "faq-dang-ky": 0.191156,
+          "sp-giant-fathom-2": 0.188348
+        },
+        "gap": 0.004949
+      },
+      "embedding_ms": 492.366,
+      "ranking_ms": 24.66
+    },
+    {
+      "id": "V143",
+      "group": "ngoai_kho",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "faq-gio-giu": 0.620518,
+          "faq-bao-gia-het-han": 0.586321,
+          "hd-luu-kho": 0.585354
+        },
+        "gap": 0.034197
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-dang-ky": 0.169791,
+          "sp-giant-fathom-2": 0.168293,
+          "faq-bao-gia-het-han": 0.164804
+        },
+        "gap": 0.001498
+      },
+      "embedding_ms": 514.579,
+      "ranking_ms": 32.28
+    },
+    {
+      "id": "V144",
+      "group": "ngoai_kho",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-mu-bao-hiem": 0.64886,
+          "sp-giro-register-mips-ii": 0.616032,
+          "sp-giro-fixture-mips-ii": 0.612235
+        },
+        "gap": 0.032827
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-mu-bao-hiem": 0.24224,
+          "faq-cho-xac-nhan": 0.19556,
+          "hd-phanh-dinh-dau": 0.169231
+        },
+        "gap": 0.046679
+      },
+      "embedding_ms": 467.016,
+      "ranking_ms": 28.042
+    },
+    {
+      "id": "V145",
+      "group": "ngoai_kho",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-touring": 0.661455,
+          "hd-gravel": 0.625751,
+          "hd-do-thi": 0.603343
+        },
+        "gap": 0.035705
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "hd-touring": 0.23432,
+          "faq-gio-giu": 0.189178,
+          "hd-banh-mtb": 0.189122
+        },
+        "gap": 0.045142
+      },
+      "embedding_ms": 424.538,
+      "ranking_ms": 29.077
+    },
+    {
+      "id": "V146",
+      "group": "ngoai_mien",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-phanh-yeu": 0.656159,
+          "hd-phanh-dinh-dau": 0.623837,
+          "hd-luc-siet": 0.603172
+        },
+        "gap": 0.032322
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-specialized-diverge-e5": 0.183563,
+          "sp-lezyne-macro-floor-drive-abs": 0.172085,
+          "sp-cannondale-quick-3": 0.166839
+        },
+        "gap": 0.011478
+      },
+      "embedding_ms": 433.729,
+      "ranking_ms": 27.385
+    },
+    {
+      "id": "V147",
+      "group": "ngoai_mien",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "faq-loc-gia": 0.605552,
+          "faq-dat-mat-mang": 0.582297,
+          "faq-tim-don": 0.564395
+        },
+        "gap": 0.023255
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-cong-so-luong": 0.166839,
+          "faq-xem-3d": 0.163923,
+          "hd-mu-bao-hiem": 0.163416
+        },
+        "gap": 0.002916
+      },
+      "embedding_ms": 503.878,
+      "ranking_ms": 25.682
+    },
+    {
+      "id": "V148",
+      "group": "ngoai_mien",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "faq-xac-thuc": 0.54135,
+          "faq-theo-doi-don": 0.53525,
+          "sp-giant-contend-3": 0.534774
+        },
+        "gap": 0.0061
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "sp-giant-revolt-advanced-2": 0.218033,
+          "hd-chieu-cao": 0.183908,
+          "sp-giant-stance": 0.183563
+        },
+        "gap": 0.034124
+      },
+      "embedding_ms": 427.497,
+      "ranking_ms": 24.868
+    },
+    {
+      "id": "V149",
+      "group": "ngoai_mien",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "hd-touring": 0.633461,
+          "faq-loc-gia": 0.605861,
+          "hd-chieu-cao": 0.590647
+        },
+        "gap": 0.027601
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-ten-dang-nhap": 0.156741,
+          "co-trek-fx-2-gen-4": 0.153159,
+          "hd-phanh-dinh-dau": 0.151074
+        },
+        "gap": 0.003582
+      },
+      "embedding_ms": 481.868,
+      "ranking_ms": 25.316
+    },
+    {
+      "id": "V150",
+      "group": "ngoai_mien",
+      "code": null,
+      "type": "ngoai_pham_vi",
+      "gemini": {
+        "rank": null,
+        "top3": {
+          "faq-dang-xuat": 0.59848,
+          "hd-phanh-yeu": 0.575124,
+          "faq-dat-mat-mang": 0.573179
+        },
+        "gap": 0.023356
+      },
+      "local_cosine": {
+        "rank": null,
+        "top3": {
+          "faq-cong-so-luong": 0.20367,
+          "faq-dang-xuat": 0.186602,
+          "faq-gia-thay-doi": 0.173384
+        },
+        "gap": 0.017068
+      },
+      "embedding_ms": 438.528,
+      "ranking_ms": 26.099
+    }
+  ]
+}

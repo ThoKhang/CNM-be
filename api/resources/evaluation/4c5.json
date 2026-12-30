@@ -1,0 +1,904 @@
+{
+  "questions": [
+    {
+      "id": "V001",
+      "group": "huong_dan",
+      "code": "hd-ap-suat",
+      "question": "Lúc chở thêm đồ thì cân nhắc những yếu tố nào để chọn mức bơm lốp?"
+    },
+    {
+      "id": "V002",
+      "group": "huong_dan",
+      "code": "hd-carbon-va-cham",
+      "question": "Chiếc sườn carbon vừa đập vào mép vỉa hè, nhìn không thấy nứt thì xử lý sao?"
+    },
+    {
+      "id": "V003",
+      "group": "huong_dan",
+      "code": "hd-etrto",
+      "question": "Trên hông lốp có hai số tách bằng dấu gạch ngang theo ETRTO, đọc kiểu gì?"
+    },
+    {
+      "id": "V004",
+      "group": "huong_dan",
+      "code": "hd-giam-xoc",
+      "question": "Đuôi cứng so với hai giảm xóc trên xe MTB thì lợi hại ở đâu?"
+    },
+    {
+      "id": "V005",
+      "group": "huong_dan",
+      "code": "hd-gravel",
+      "question": "Xe gravel sinh ra có hợp đi luân phiên nhựa với sỏi trên một chuyến không?"
+    },
+    {
+      "id": "V006",
+      "group": "huong_dan",
+      "code": "hd-gravel-mtb",
+      "question": "Cung toàn rễ cây và đất lồi lõm thì chọn MTB hay vẫn chạy gravel?"
+    },
+    {
+      "id": "V007",
+      "group": "huong_dan",
+      "code": "hd-hai-co",
+      "question": "Thử xe lúc số đo rơi vào vùng giao nhau của hai cỡ thì chú ý gì?"
+    },
+    {
+      "id": "V008",
+      "group": "huong_dan",
+      "code": "hd-hybrid-road",
+      "question": "Đạp đi làm mười lăm cây mỗi ngày thì road và hybrid khác nhau ở trải nghiệm nào?"
+    },
+    {
+      "id": "V009",
+      "group": "huong_dan",
+      "code": "hd-khung",
+      "question": "Chon khung lan dau thi nen chuan bi so do nao truoc khi toi thu?"
+    },
+    {
+      "id": "V010",
+      "group": "huong_dan",
+      "code": "hd-khung-banh",
+      "question": "Hai con cùng đường kính bánh thì cỡ sườn nhất thiết trùng nhau à?"
+    },
+    {
+      "id": "V011",
+      "group": "huong_dan",
+      "code": "hd-khung-vat-lieu",
+      "question": "Cân nhắc độ bền và cảm giác lái khi chọn sườn thép, nhôm và carbon thế nào?"
+    },
+    {
+      "id": "V012",
+      "group": "huong_dan",
+      "code": "hd-luc-siet",
+      "question": "Khi chỉnh ghi đông, tra mô men siết bu lông ở tài liệu nào để khỏi đoán?"
+    },
+    {
+      "id": "V013",
+      "group": "huong_dan",
+      "code": "hd-luu-kho",
+      "question": "Không đạp trong nhiều tháng thì bảo quản xe và kiểm lại ra sao khi lấy ra?"
+    },
+    {
+      "id": "V014",
+      "group": "huong_dan",
+      "code": "hd-mot-dia",
+      "question": "Đổi từ bộ số hai đĩa xuống một đĩa có đánh đổi gì khi chạy?"
+    },
+    {
+      "id": "V015",
+      "group": "huong_dan",
+      "code": "hd-mu-bao-hiem",
+      "question": "Cách lấy số đo đầu và thử độ ôm của nón lúc mua trực tiếp?"
+    },
+    {
+      "id": "V016",
+      "group": "huong_dan",
+      "code": "hd-phanh-dia",
+      "question": "Phanh đĩa dùng dây kéo khác loại dùng dầu ở khâu chăm sóc nào?"
+    },
+    {
+      "id": "V017",
+      "group": "huong_dan",
+      "code": "hd-phanh-dinh-dau",
+      "question": "Xịt dưỡng xích bị bắn sang đĩa phanh, việc đầu tiên cần làm là gì?"
+    },
+    {
+      "id": "V018",
+      "group": "huong_dan",
+      "code": "hd-phanh-yeu",
+      "question": "Keo tay phanh gan cham ghi dong ma xe van troi thi nen xu ly sao?"
+    },
+    {
+      "id": "V019",
+      "group": "huong_dan",
+      "code": "hd-phu-kien",
+      "question": "Muốn lên danh sách đồ mang theo cho chuyến đạp ngoại thành thì dựa vào đâu?"
+    },
+    {
+      "id": "V020",
+      "group": "huong_dan",
+      "code": "hd-road-gravel",
+      "question": "Cùng một cung có đường nhựa và vài đoạn sỏi thì ưu nhược của road so với gravel là gì?"
+    },
+    {
+      "id": "V021",
+      "group": "huong_dan",
+      "code": "hd-rua-xe",
+      "question": "Xe lấm bùn sau buổi đạp mưa, dùng vòi xịt rửa cần tránh chỗ nào?"
+    },
+    {
+      "id": "V022",
+      "group": "huong_dan",
+      "code": "hd-sang-so",
+      "question": "Sắp vào đoạn dốc cao thì thời điểm nào nên đổi líp để đạp nhẹ?"
+    },
+    {
+      "id": "V023",
+      "group": "huong_dan",
+      "code": "hd-touring",
+      "question": "Nếu chở túi hành lý đi nhiều ngày thì xe touring có điểm nào đáng quan tâm?"
+    },
+    {
+      "id": "V024",
+      "group": "huong_dan",
+      "code": "hd-tra-dau",
+      "question": "Tra nhớt cho xích xong làm gì để hạn chế đất cát bám trở lại?"
+    },
+    {
+      "id": "V025",
+      "group": "huong_dan",
+      "code": "hd-truoc-khi-di",
+      "question": "Trước lúc lăn bánh buổi sáng cần kiểm nhanh những bộ phận nào?"
+    },
+    {
+      "id": "V026",
+      "group": "faq",
+      "code": "faq-anh-dai-dien",
+      "question": "Đổi avatar trong hồ sơ mà ảnh cứ báo tải lên thất bại thì kiểm tra gì?"
+    },
+    {
+      "id": "V027",
+      "group": "faq",
+      "code": "faq-bao-gia",
+      "question": "Thấy màn hình ước tính tổng phải trả kèm phí chuyển có nghĩa là đã lên đơn chưa?"
+    },
+    {
+      "id": "V028",
+      "group": "faq",
+      "code": "faq-bao-gia-het-han",
+      "question": "Nếu báo giá hết thời gian hiệu lực trong lúc xem thì phải thao tác lại bước nào?"
+    },
+    {
+      "id": "V029",
+      "group": "faq",
+      "code": "faq-bien-the",
+      "question": "Vì sao cùng tên xe mà phiên bản màu khác nhau lại có mã SKU riêng?"
+    },
+    {
+      "id": "V030",
+      "group": "faq",
+      "code": "faq-cho-xac-nhan",
+      "question": "Chờ thanh toán và đang đợi shop xác nhận có phải cùng một trạng thái đơn?"
+    },
+    {
+      "id": "V031",
+      "group": "faq",
+      "code": "faq-cong-so-luong",
+      "question": "Thêm hai lần cùng màu cùng size thì giỏ sẽ tách dòng hay cộng dồn?"
+    },
+    {
+      "id": "V032",
+      "group": "faq",
+      "code": "faq-dang-nhap",
+      "question": "Có thể gõ email vào ô đăng nhập khi quên tên tài khoản không?"
+    },
+    {
+      "id": "V033",
+      "group": "faq",
+      "code": "faq-dat-mat-mang",
+      "question": "Vừa nhấn đặt hàng thì WiFi mất kết nối, bấm lại có sợ trùng đơn không?"
+    },
+    {
+      "id": "V034",
+      "group": "faq",
+      "code": "faq-dia-chi",
+      "question": "Đã lưu hai nơi nhận hàng, làm thế nào chuyển mặc định sang nơi thứ hai?"
+    },
+    {
+      "id": "V035",
+      "group": "faq",
+      "code": "faq-dia-chi-dau",
+      "question": "Khi lưu nơi giao đầu tiên trong sổ trống có cần chọn mặc định thủ công?"
+    },
+    {
+      "id": "V036",
+      "group": "faq",
+      "code": "faq-dia-chi-don-cu",
+      "question": "Sửa nơi nhận trong sổ sau khi đặt xong có làm thay đổi đơn cũ?"
+    },
+    {
+      "id": "V037",
+      "group": "faq",
+      "code": "faq-don-da-giao",
+      "question": "Trang đơn báo giao thành công mà chưa thấy kiện hàng thì liên hệ sao?"
+    },
+    {
+      "id": "V038",
+      "group": "faq",
+      "code": "faq-gia-thay-doi",
+      "question": "Hom qua de trong gio nay hien gia khac thi can xem lai gi?"
+    },
+    {
+      "id": "V039",
+      "group": "faq",
+      "code": "faq-gio-chon",
+      "question": "Có cách nào bỏ dấu tích một món để chưa mua trong lần thanh toán này?"
+    },
+    {
+      "id": "V040",
+      "group": "faq",
+      "code": "faq-gio-giu",
+      "question": "Chỉ thêm xe vào giỏ thôi thì có được dành riêng chiếc đó cho tới khi đặt?"
+    },
+    {
+      "id": "V041",
+      "group": "faq",
+      "code": "faq-gio-sau-dat",
+      "question": "Mua xong vài món đã tích thì các món còn lại trong giỏ đi đâu?"
+    },
+    {
+      "id": "V042",
+      "group": "faq",
+      "code": "faq-gio-so-luong",
+      "question": "Đã bấm dấu cộng trên dòng xe trong giỏ mà số lượng đứng im, vì sao?"
+    },
+    {
+      "id": "V043",
+      "group": "faq",
+      "code": "faq-gio-tong",
+      "question": "Tổng ở phần đã tích lại thấp hơn số cộng cả giỏ, tính như vậy có đúng?"
+    },
+    {
+      "id": "V044",
+      "group": "faq",
+      "code": "faq-loc-mau",
+      "question": "Lọc riêng theo màu có xe nhưng chọn thêm size thì trống là tại sao?"
+    },
+    {
+      "id": "V045",
+      "group": "faq",
+      "code": "faq-mua-lai",
+      "question": "Nhấn nút mua lại ở đơn trước có phải xác nhận đặt thêm một đơn luôn không?"
+    },
+    {
+      "id": "V046",
+      "group": "faq",
+      "code": "faq-phi-van-chuyen",
+      "question": "Trước lúc chốt đơn xem tiền ship ở màn hình nào?"
+    },
+    {
+      "id": "V047",
+      "group": "faq",
+      "code": "faq-thanh-toan",
+      "question": "Vô tình tắt tab Stripe khi đang thanh toán, quay lại kiểm tra thế nào?"
+    },
+    {
+      "id": "V048",
+      "group": "faq",
+      "code": "faq-tim-don",
+      "question": "Muốn tìm lần đặt trước bằng mốc thời gian thì vào đâu để lọc đơn?"
+    },
+    {
+      "id": "V049",
+      "group": "faq",
+      "code": "faq-xem-3d",
+      "question": "Sao chỉ có vài mẫu hiện nút xoay mô hình 3D còn mẫu khác chỉ xem ảnh?"
+    },
+    {
+      "id": "V050",
+      "group": "faq",
+      "code": "faq-xoa-dia-chi",
+      "question": "Nếu xoá nơi nhận đang đặt mặc định thì mục nào trong sổ được chọn thay?"
+    },
+    {
+      "id": "V051",
+      "group": "san_pham",
+      "code": "sp-giant-contend-3",
+      "question": "Tay đề của Giant Contend 3 theo cấu hình Mỹ năm 2025 là loại nào?"
+    },
+    {
+      "id": "V052",
+      "group": "san_pham",
+      "code": "sp-giant-defy-advanced-2",
+      "question": "Cọc yên và phanh Giant Defy Advanced 2 phiên bản 2026 dùng bộ gì?"
+    },
+    {
+      "id": "V053",
+      "group": "san_pham",
+      "code": "sp-giant-tcr-advanced-2-kom",
+      "question": "Giant TCR Advanced 2 KOM 2026 ở Canada được trang bị líp nào?"
+    },
+    {
+      "id": "V054",
+      "group": "san_pham",
+      "code": "sp-giant-talon-2",
+      "question": "Cho xem thông tin phuộc trước và tay đề Giant Talon 2 theo hãng."
+    },
+    {
+      "id": "V055",
+      "group": "san_pham",
+      "code": "sp-giant-fathom-2",
+      "question": "Giant Fathom 2 đời 2022 có hệ phanh nào theo tài liệu?"
+    },
+    {
+      "id": "V056",
+      "group": "san_pham",
+      "code": "sp-giant-stance",
+      "question": "Giam xoc sau tren Giant Stance 2026 co ten gi?"
+    },
+    {
+      "id": "V057",
+      "group": "san_pham",
+      "code": "sp-giant-escape-3",
+      "question": "Tay đề và lốp của Giant Escape 3 đời 2024 có thông số ra sao?"
+    },
+    {
+      "id": "V058",
+      "group": "san_pham",
+      "code": "sp-giant-roam-2-disc",
+      "question": "Phanh của Giant Roam 2 Disc trong cấu hình 2021 là loại nào?"
+    },
+    {
+      "id": "V059",
+      "group": "san_pham",
+      "code": "sp-giant-fastroad-ar-2",
+      "question": "Mình muốn tra mẫu tay lái và tay đề Giant FastRoad AR 2."
+    },
+    {
+      "id": "V060",
+      "group": "san_pham",
+      "code": "sp-giant-revolt-2",
+      "question": "Giant Revolt 2 không phải Advanced thì hãng ghi loại phuộc nào?"
+    },
+    {
+      "id": "V061",
+      "group": "san_pham",
+      "code": "sp-giant-revolt-advanced-2",
+      "question": "Hệ phanh Giant Revolt Advanced 2 thị trường Mỹ năm 2026 có thông số gì?"
+    },
+    {
+      "id": "V062",
+      "group": "san_pham",
+      "code": "sp-giant-revolt-x-advanced-pro-2",
+      "question": "Líp và lốp xe Giant Revolt X Advanced Pro 2 đời 2024 dùng loại nào?"
+    },
+    {
+      "id": "V063",
+      "group": "san_pham",
+      "code": "sp-specialized-allez-sport",
+      "question": "Phuộc trước của Allez Sport do Specialized sản xuất bản 2019 có gì?"
+    },
+    {
+      "id": "V064",
+      "group": "san_pham",
+      "code": "sp-specialized-tarmac-sl8-comp",
+      "question": "Bộ tay đề gắn trên Specialized Tarmac SL8 Comp là loại gì vậy shop?"
+    },
+    {
+      "id": "V065",
+      "group": "san_pham",
+      "code": "sp-specialized-rockhopper-sport-29",
+      "question": "Loại phanh trên xe Specialized Rockhopper Sport 29 đời 2022 là gì?"
+    },
+    {
+      "id": "V066",
+      "group": "san_pham",
+      "code": "sp-specialized-sirrus-2-0",
+      "question": "Cấu hình líp của Specialized Sirrus 2.0 theo hãng năm 2022?"
+    },
+    {
+      "id": "V067",
+      "group": "san_pham",
+      "code": "sp-specialized-diverge-e5",
+      "question": "Xe Specialized Diverge E5 2023 có khung và phuộc làm từ gì?"
+    },
+    {
+      "id": "V068",
+      "group": "san_pham",
+      "code": "sp-trek-marlin-5-gen-3",
+      "question": "Trek Marlin 5 Gen 3 dùng lốp và cỡ bánh nào theo tài liệu hãng?"
+    },
+    {
+      "id": "V069",
+      "group": "san_pham",
+      "code": "sp-trek-fx-2-gen-4",
+      "question": "Tra thông số bộ phanh và tay đề Trek FX 2 Gen 4."
+    },
+    {
+      "id": "V070",
+      "group": "san_pham",
+      "code": "sp-trek-checkpoint-alr-5-gen-3",
+      "question": "Trek Checkpoint ALR 5 Gen 3 cấu hình líp như thế nào?"
+    },
+    {
+      "id": "V071",
+      "group": "san_pham",
+      "code": "sp-cannondale-trail-5",
+      "question": "Phuộc và phanh của Cannondale Trail 5 đời 2023 dùng loại nào?"
+    },
+    {
+      "id": "V072",
+      "group": "san_pham",
+      "code": "sp-cannondale-quick-3",
+      "question": "Cannondale Quick 3 phiên bản 2026 trang bị líp gì?"
+    },
+    {
+      "id": "V073",
+      "group": "san_pham",
+      "code": "sp-cannondale-topstone-4",
+      "question": "Bộ tay đề trên Cannondale Topstone 4 đời 2021 tên gì?"
+    },
+    {
+      "id": "V074",
+      "group": "san_pham",
+      "code": "sp-camelbak-podium-chill-21oz",
+      "question": "Bình CamelBak Podium Chill 21oz có khối lượng và dung tích thế nào?"
+    },
+    {
+      "id": "V075",
+      "group": "san_pham",
+      "code": "sp-camelbak-podium-dirt-series-21oz",
+      "question": "Chất liệu của bình CamelBak Podium Dirt Series 21 oz là gì?"
+    },
+    {
+      "id": "V076",
+      "group": "san_pham",
+      "code": "sp-giro-fixture-mips-ii",
+      "question": "Mũ Giro Fixture Mips II có hệ chỉnh nào để ôm đầu?"
+    },
+    {
+      "id": "V077",
+      "group": "san_pham",
+      "code": "sp-lezyne-lite-drive-1200-plus",
+      "question": "Đèn Lezyne Lite Drive 1200 Plus dùng cổng sạc gì và kháng nước mức nào?"
+    },
+    {
+      "id": "V078",
+      "group": "san_pham",
+      "code": "sp-lezyne-hecto-drive-500xl",
+      "question": "Lezyne Hecto Drive 500XL có độ sáng tối đa và dung lượng pin bao nhiêu?"
+    },
+    {
+      "id": "V079",
+      "group": "san_pham",
+      "code": "sp-lezyne-macro-floor-drive-abs",
+      "question": "Áp suất tối đa ghi trên bơm Lezyne Macro Floor Drive ABS là bao nhiêu?"
+    },
+    {
+      "id": "V080",
+      "group": "san_pham",
+      "code": "sp-lezyne-pocket-drive",
+      "question": "Lezyne Pocket Drive có đầu bơm và đồng hồ như thế nào?"
+    },
+    {
+      "id": "V081",
+      "group": "bang_co",
+      "code": "co-giant-contend-3",
+      "question": "Chiều cao 173 cm có nằm giữa hai cỡ của Giant Contend 3 không?"
+    },
+    {
+      "id": "V082",
+      "group": "bang_co",
+      "code": "co-giant-defy-advanced-2",
+      "question": "Người cao 1m79 tra được những khung nào của Giant Defy Advanced 2?"
+    },
+    {
+      "id": "V083",
+      "group": "bang_co",
+      "code": "co-giant-tcr-advanced-2-kom",
+      "question": "Cỡ S của Giant TCR Advanced 2 KOM có dải chiều cao bao nhiêu?"
+    },
+    {
+      "id": "V084",
+      "group": "bang_co",
+      "code": "co-giant-talon-2",
+      "question": "Size XL trên Giant Talon 2 dành cho người cao tầm nào?"
+    },
+    {
+      "id": "V085",
+      "group": "bang_co",
+      "code": "co-giant-fathom-2",
+      "question": "Cao đúng 171 cm so bảng Giant Fathom 2 thì cỡ nào có thể thử?"
+    },
+    {
+      "id": "V086",
+      "group": "bang_co",
+      "code": "co-giant-stance",
+      "question": "Tầm 185 cm thì bảng cỡ Giant Stance có khung phù hợp chứ?"
+    },
+    {
+      "id": "V087",
+      "group": "bang_co",
+      "code": "co-giant-escape-3",
+      "question": "Tra giup bang size Giant Escape 3 cho nguoi cao 170cm."
+    },
+    {
+      "id": "V088",
+      "group": "bang_co",
+      "code": "co-giant-roam-2-disc",
+      "question": "Cỡ L trên Giant Roam 2 Disc bắt đầu và kết thúc tại chiều cao nào?"
+    },
+    {
+      "id": "V089",
+      "group": "bang_co",
+      "code": "co-giant-fastroad-ar-2",
+      "question": "Khung M/L của Giant FastRoad AR 2 theo bảng hãng dành cho người cao khoảng nào?"
+    },
+    {
+      "id": "V090",
+      "group": "bang_co",
+      "code": "co-giant-revolt-2",
+      "question": "Với người cao 1m69 bảng cỡ Giant Revolt 2 có hai lựa chọn không?"
+    },
+    {
+      "id": "V091",
+      "group": "bang_co",
+      "code": "co-giant-revolt-advanced-2",
+      "question": "Cao 182 cm thì bảng Giant Revolt Advanced 2 còn size nào?"
+    },
+    {
+      "id": "V092",
+      "group": "bang_co",
+      "code": "co-giant-revolt-x-advanced-pro-2",
+      "question": "Muốn xem giới hạn chiều cao cỡ S ở Giant Revolt X Advanced Pro 2."
+    },
+    {
+      "id": "V093",
+      "group": "bang_co",
+      "code": "co-specialized-allez-sport",
+      "question": "Cao 1m63 có thuộc cả khung 49 và 52 của Specialized Allez Sport?"
+    },
+    {
+      "id": "V094",
+      "group": "bang_co",
+      "code": "co-specialized-tarmac-sl8-comp",
+      "question": "Bảng size Specialized Tarmac SL8 Comp cho khung 54 ghi chiều cao nào?"
+    },
+    {
+      "id": "V095",
+      "group": "bang_co",
+      "code": "co-specialized-rockhopper-sport-29",
+      "question": "Nếu cao 184 cm nên thử những cỡ nào theo bảng Specialized Rockhopper Sport 29?"
+    },
+    {
+      "id": "V096",
+      "group": "bang_co",
+      "code": "co-specialized-sirrus-2-0",
+      "question": "Khung M xe Specialized Sirrus 2.0 có nhận người cao 175 cm không?"
+    },
+    {
+      "id": "V097",
+      "group": "bang_co",
+      "code": "co-trek-marlin-5-gen-3",
+      "question": "Theo bảng Trek Marlin 5 Gen 3, cao 177 cm có mấy cỡ để thử?"
+    },
+    {
+      "id": "V098",
+      "group": "bang_co",
+      "code": "co-trek-fx-2-gen-4",
+      "question": "Chieu cao 166 cm thi nen xem size gi cua Trek FX 2 Gen 4?"
+    },
+    {
+      "id": "V099",
+      "group": "bang_co",
+      "code": "co-trek-checkpoint-alr-5-gen-3",
+      "question": "Cỡ ML trong bảng Trek Checkpoint ALR 5 Gen 3 dùng cho khoảng chiều cao nào?"
+    },
+    {
+      "id": "V100",
+      "group": "bang_co",
+      "code": "co-cannondale-trail-5",
+      "question": "Dải chiều cao cho khung M dòng Cannondale Trail 5 là khoảng nào?"
+    },
+    {
+      "id": "V101",
+      "group": "luc_siet",
+      "code": null,
+      "question": "Cọc yên mã RV-44 phải siết đúng bao nhiêu Nm để đi tour?"
+    },
+    {
+      "id": "V102",
+      "group": "luc_siet",
+      "code": null,
+      "question": "Bu lông giữ tay lái Giant Defy Advanced 2 đời 2026 có mô men siết chính xác là bao nhiêu?"
+    },
+    {
+      "id": "V103",
+      "group": "luc_siet",
+      "code": null,
+      "question": "Cho một con số lực siết cụ thể dùng cho mọi ốc trên xe đua."
+    },
+    {
+      "id": "V104",
+      "group": "luc_siet",
+      "code": null,
+      "question": "Dùng lực 8 Nm cho cổ lái Trek FX 2 Gen 4 có được hãng cho phép không?"
+    },
+    {
+      "id": "V105",
+      "group": "luc_siet",
+      "code": null,
+      "question": "Hãng ấn định lực vặn ốc pô tăng Carbon XR9 là mấy N.m vậy?"
+    },
+    {
+      "id": "V106",
+      "group": "ap_suat",
+      "code": null,
+      "question": "Lop Giant Revolt 2 nen bom dung bao nhieu PSI khi cho them tui?"
+    },
+    {
+      "id": "V107",
+      "group": "ap_suat",
+      "code": null,
+      "question": "Chạy trời mưa phải bơm chính xác bao nhiêu bar cho xe đường trường?"
+    },
+    {
+      "id": "V108",
+      "group": "ap_suat",
+      "code": null,
+      "question": "Lezyne Pocket Drive thì mức áp suất lốp khuyên dùng cho người nặng 75 kg là bao nhiêu?"
+    },
+    {
+      "id": "V109",
+      "group": "ap_suat",
+      "code": null,
+      "question": "Với xe Trek Marlin 5 Gen 3 có thể mặc định bơm 80 psi cho mọi cỡ lốp chứ?"
+    },
+    {
+      "id": "V110",
+      "group": "ap_suat",
+      "code": null,
+      "question": "Mức bơm tối ưu tính bằng kPa cho săm xe đi học là bao nhiêu?"
+    },
+    {
+      "id": "V111",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Giant Revolt Advanced 2 đời 2016 có phanh gì?"
+    },
+    {
+      "id": "V112",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Phuộc Giant Talon 2 năm 2020 có tên gọi nào?"
+    },
+    {
+      "id": "V113",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Xem hộ bộ líp trên Giant TCR Advanced 2 KOM bản 2018."
+    },
+    {
+      "id": "V114",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Trek FX 2 Gen 5 dùng tay đề nào?"
+    },
+    {
+      "id": "V115",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Trek Marlin 5 Gen 2 có cỡ bánh bao nhiêu?"
+    },
+    {
+      "id": "V116",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Trek Checkpoint ALR 5 Gen 4 dùng lốp hãng nào?"
+    },
+    {
+      "id": "V117",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Cỡ bánh Specialized Sirrus 3.0 hiện ghi thế nào?"
+    },
+    {
+      "id": "V118",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Mình muốn biết loại khung của Giant Revolt Advanced 1."
+    },
+    {
+      "id": "V119",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Giant Revolt 2 bản thị trường Nhật Bản có tay đề gì?"
+    },
+    {
+      "id": "V120",
+      "group": "sai_doi",
+      "code": null,
+      "question": "Khung của Cannondale Quick 3 thị trường Đức năm 2026 có thông số gì?"
+    },
+    {
+      "id": "V121",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Hãng ghi hành trình phuộc Giant Revolt Advanced 2 đời 2026 bao nhiêu mm?"
+    },
+    {
+      "id": "V122",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Giới hạn tải trọng tối đa của Giant Escape 3 là bao nhiêu kg?"
+    },
+    {
+      "id": "V123",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Chiều dài cơ sở Giant Contend 3 cỡ M bao nhiêu mm?"
+    },
+    {
+      "id": "V124",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Giant Defy Advanced 2 nặng chính xác bao nhiêu kg khi chưa có bàn đạp?"
+    },
+    {
+      "id": "V125",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Giant Revolt 2 dùng phanh gì và khung gì theo cấu hình Mỹ năm 2026?"
+    },
+    {
+      "id": "V126",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Hỏi dung lượng pin và thời gian sạc đầy đèn Lezyne Hecto Drive 500XL."
+    },
+    {
+      "id": "V127",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Xin số giờ chiếu sáng liên tục ở mức thấp nhất của Lezyne Lite Drive 1200 Plus."
+    },
+    {
+      "id": "V128",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Giro Register Mips II có khối lượng chính xác bao nhiêu gram?"
+    },
+    {
+      "id": "V129",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Phuộc của Trek Domane AL 2 Gen 4 theo bản nhập mới là loại nào?"
+    },
+    {
+      "id": "V130",
+      "group": "thieu_truong",
+      "code": null,
+      "question": "Xe Giant Roam 2 Disc có thời gian bảo hành khung cụ thể bao nhiêu năm?"
+    },
+    {
+      "id": "V131",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Bảng cỡ Specialized Diverge E5 cho người cao 161 cm đã xác nhận chưa?"
+    },
+    {
+      "id": "V132",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Trek Domane AL 2 Gen 4 khung 50 dành cho người cao từ bao nhiêu?"
+    },
+    {
+      "id": "V133",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Tra dải chiều cao khung XXL Giant Escape 3 trong bảng cỡ."
+    },
+    {
+      "id": "V134",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Size XS trên Giant Stance có chiều cao khuyến nghị nào?"
+    },
+    {
+      "id": "V135",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Chiều cao cho khung 58 của Specialized Allez Sport là bao nhiêu?"
+    },
+    {
+      "id": "V136",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Tìm khung theo bảng Giant Revolt Advanced 3 cho chiều cao 175 cm."
+    },
+    {
+      "id": "V137",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Cỡ S của Trek Marlin 5 Gen 1 theo hãng ứng với tầm vóc nào?"
+    },
+    {
+      "id": "V138",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Bảng size xe Canyon Grail CF SL 7 cho người cao 170 cm?"
+    },
+    {
+      "id": "V139",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Giant Fathom 2 bản năm 2015 có bảng chiều cao cho khung L không?"
+    },
+    {
+      "id": "V140",
+      "group": "bang_thieu",
+      "code": null,
+      "question": "Chọn khung Giant Contend 3 theo đúng chiều dài chân trong 81 cm ở bảng hãng?"
+    },
+    {
+      "id": "V141",
+      "group": "ngoai_kho",
+      "code": null,
+      "question": "Cửa hàng nào nhận sơn lại khung theo yêu cầu vào thứ bảy?"
+    },
+    {
+      "id": "V142",
+      "group": "ngoai_kho",
+      "code": null,
+      "question": "Khi nào chương trình tích dặm đổi quà của shop mở đăng ký?"
+    },
+    {
+      "id": "V143",
+      "group": "ngoai_kho",
+      "code": null,
+      "question": "Chính sách miễn phí bảo dưỡng trọn đời của shop có điều khoản gì?"
+    },
+    {
+      "id": "V144",
+      "group": "ngoai_kho",
+      "code": null,
+      "question": "Mã khuyến mãi cho khách lần đầu mua mũ bảo hiểm là gì?"
+    },
+    {
+      "id": "V145",
+      "group": "ngoai_kho",
+      "code": null,
+      "question": "Shop có cho thuê xe touring ở Huế theo giờ không?"
+    },
+    {
+      "id": "V146",
+      "group": "ngoai_mien",
+      "code": null,
+      "question": "Cách sửa bộ ly hợp xe máy tay ga tại nhà?"
+    },
+    {
+      "id": "V147",
+      "group": "ngoai_mien",
+      "code": null,
+      "question": "Đặt phòng khách sạn gần biển ở Nha Trang bằng cách nào?"
+    },
+    {
+      "id": "V148",
+      "group": "ngoai_mien",
+      "code": null,
+      "question": "Khi nào đội tuyển bóng chuyền thi đấu trận tới?"
+    },
+    {
+      "id": "V149",
+      "group": "ngoai_mien",
+      "code": null,
+      "question": "Mua vé máy bay kèm hành lý ký gửi ở đâu?"
+    },
+    {
+      "id": "V150",
+      "group": "ngoai_mien",
+      "code": null,
+      "question": "Máy tính chạy chậm sau khi cập nhật thì xử lý thế nào?"
+    }
+  ]
+}

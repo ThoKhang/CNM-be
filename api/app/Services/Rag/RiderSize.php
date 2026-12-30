@@ -38,7 +38,7 @@ final readonly class RiderSize
         if (! preg_match('/(?:\b|(?<=\d))m[eé]t/iu', $query)) {
             return $query;
         }
-        $digit = 'kh[oô]ng|m[oộ]t|hai|ba|b[oố]n|t[uư]|n[aă]m|l[aă]m|s[aá]u|b[aả]y|t[aá]m|ch[ií]n';
+        $digit = 'kh[oô]ng|m[oộố]t|hai|ba|b[oố]n|t[uư]|n[aă]m|l[aă]m|s[aá]u|b[aả]y|t[aá]m|ch[ií]n';
         $prefix = '(?<![\pL\d.,+\-−–])(?:(?:m[oộ]t|1)\s*)?m[eé]t';
         // “Tư vấn”, “từ 7 triệu” và “năm 2024” không phải hàng đơn vị của số đo.
         $otherPhrase = 't[uư]\s+(?:v[aấ]n\b|\d)|n[aă]m\s+(?:(?:19|20)\d\d|nay)\b';

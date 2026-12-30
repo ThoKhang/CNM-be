@@ -33,6 +33,13 @@ final class ChatSessionController extends Controller
         return (new ChatSessionResource($chat))->response()->setStatusCode(201);
     }
 
+    public function destroyMemory(ChatRequest $request, string $id): ChatSessionResource
+    {
+        return new ChatSessionResource($this->sessions->forget(
+            $id, $request->integer('phien_ban_bo_loc'), $request->integer('phien_ban_ngu_canh'),
+        ));
+    }
+
     public function show(ChatRequest $request, string $id): ChatSessionResource
     {
         return new ChatSessionResource($this->sessions->find($id));

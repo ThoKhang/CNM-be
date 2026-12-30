@@ -1,0 +1,218 @@
+[
+  {
+    "id": "T001",
+    "question": "Để xe trong giỏ qua đêm thì cửa hàng có giữ hàng cho mình không?",
+    "expected": "faq-gio-giu",
+    "fields": [],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T002",
+    "question": "Báo giá đã hết hạn khi đổi nơi nhận thì lấy báo giá mới ở đâu?",
+    "expected": "faq-bao-gia-het-han",
+    "fields": [],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T003",
+    "question": "Bấm mua lại từ đơn cũ thì các món đó đi đâu?",
+    "expected": "faq-mua-lai",
+    "fields": [],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T004",
+    "question": "Khi rửa xe có nên xịt nước mạnh thẳng vào ổ trục?",
+    "expected": "hd-rua-xe",
+    "fields": [],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T005",
+    "question": "Nhỏ dầu xích xong nên lau phần dầu thừa hay cứ giữ nguyên?",
+    "expected": "hd-tra-dau",
+    "fields": [],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T006",
+    "question": "Vì sao không nên chỉ nhìn cỡ bánh để suy ra kích thước khung?",
+    "expected": "hd-khung-banh",
+    "fields": [],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T007",
+    "question": "Giant Roam 2 Disc năm 2021 bản Mỹ dùng lốp và phanh nào?",
+    "expected": "sp-giant-roam-2-disc",
+    "fields": [
+      "Lốp",
+      "Phanh"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T008",
+    "question": "Cho hỏi tay đề trên Giant Fathom 2 bản Mỹ đời 2022 là loại gì?",
+    "expected": "sp-giant-fathom-2",
+    "fields": [
+      "Tay đề"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T009",
+    "question": "Phuộc trước của Specialized Diverge E5 dùng vật liệu gì?",
+    "expected": "sp-specialized-diverge-e5",
+    "fields": [
+      "Phuộc"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T010",
+    "question": "Cannondale Topstone 4 trang bi phanh gi va lip gi?",
+    "expected": "sp-cannondale-topstone-4",
+    "fields": [
+      "Phanh",
+      "Líp"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T011",
+    "question": "Bình CamelBak Podium Chill 21oz có dung tích và khối lượng ra sao?",
+    "expected": "sp-camelbak-podium-chill-21oz",
+    "fields": [
+      "Dung tích",
+      "Khối lượng"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T012",
+    "question": "Bơm Lezyne Pressure Drive có đầu bơm gì và có đồng hồ không?",
+    "expected": "sp-lezyne-pressure-drive",
+    "fields": [
+      "Đầu bơm",
+      "Đồng hồ"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T013",
+    "question": "Cao 1m79 thì Giant Fathom 2 có cả cỡ M và L để thử không?",
+    "expected": "co-giant-fathom-2",
+    "fields": [
+      "khoang_chieu_cao"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T014",
+    "question": "Với Giant Roam 2 Disc cao 170 cm có thể cân nhắc cả S và M không?",
+    "expected": "co-giant-roam-2-disc",
+    "fields": [
+      "khoang_chieu_cao"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T015",
+    "question": "Mình cao 181 cm, tra bảng cỡ Giant Revolt 2 xem M/L có vừa không?",
+    "expected": "co-giant-revolt-2",
+    "fields": [
+      "khoang_chieu_cao"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T016",
+    "question": "Khung S Cannondale Topstone 4 hợp chiều cao bao nhiêu?",
+    "expected": "co-cannondale-topstone-4",
+    "fields": [
+      "khoang_chieu_cao"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "T017",
+    "question": "Tay đề Giant Fathom 2 bản Mỹ đời 2016 thuộc nhóm nào?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": false
+  },
+  {
+    "id": "T018",
+    "question": "Cỡ XL của Giant Roam 2 Disc có hợp chiều cao 165 cm không?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": false
+  },
+  {
+    "id": "T019",
+    "question": "Bản UK năm 2021 của Giant Roam 2 Disc dùng phanh loại nào?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": false
+  },
+  {
+    "id": "T020",
+    "question": "Pin của đèn Lezyne KTV Drive Pro+ Rear dùng liên tục được bao nhiêu giờ?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": false
+  },
+  {
+    "id": "T021",
+    "question": "Cannondale Topstone 4 hay Giant Revolt 2 dùng phanh gì?",
+    "expected": null,
+    "fields": [],
+    "action": "clarify",
+    "local_stop": true
+  },
+  {
+    "id": "T022",
+    "question": "Đặt mua vé ca nhạc ở đâu tối nay?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": false
+  },
+  {
+    "id": "T023",
+    "question": "Có áp suất chính xác cho tất cả lốp xe đi phố là 70 PSI không?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": true
+  },
+  {
+    "id": "T024",
+    "question": "Cổ lái mẫu ZZ99 phải siết mấy Nm?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": true
+  }
+]

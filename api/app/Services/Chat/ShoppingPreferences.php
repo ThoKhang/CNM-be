@@ -7,7 +7,7 @@ use InvalidArgumentException;
 /** Những điều khách muốn tránh là điều kiện loại. Sở thích chỉ dùng để xếp hạng. */
 final class ShoppingPreferences
 {
-    private const COLORS = [
+    public const COLORS = [
         'xanh duong' => 'Xanh dương', 'xanh la' => 'Xanh lá', 'xanh lam' => 'Xanh lam',
         'xanh dam' => 'Xanh đậm', 'xanh nhat' => 'Xanh nhạt', 'xanh reu' => 'Xanh rêu',
         'black' => 'Đen', 'den' => 'Đen', 'trang' => 'Trắng', 'white' => 'Trắng',
@@ -15,7 +15,7 @@ final class ShoppingPreferences
         'hong' => 'Hồng', 'tim nhat' => 'Tím nhạt', 'cam' => 'Cam', 'nau' => 'Nâu',
     ];
 
-    private const MATERIALS = ['carbon' => 'Carbon', 'nhom' => 'Nhôm', 'thep' => 'Thép', 'titan' => 'Titan'];
+    public const MATERIALS = ['carbon' => 'Carbon', 'nhom' => 'Nhôm', 'thep' => 'Thép', 'titan' => 'Titan'];
 
     public const EXCLUDE = 'khong(?: (?:lay|chon|thich|muon|dung|phai|mua))?|ngoai tru|loai tru|tru|dung lay|tranh|ghet';
 
@@ -94,11 +94,10 @@ final class ShoppingPreferences
             $choice = array_key_first($requested);
             $filters[$requested[$choice] ? $soft : $key] = $choice;
             unset($previous[$key], $previous[$soft]);
-            if (isset($previous[$avoid])) {
-                $previous[$avoid] = array_values(array_diff($previous[$avoid], [$choice]));
-                if (! $previous[$avoid]) {
-                    unset($previous[$avoid]);
-                }
+            $remaining = array_values(array_diff($filters[$avoid] ?? $previous[$avoid] ?? [], [$choice]));
+            unset($previous[$avoid], $filters[$avoid]);
+            if ($remaining) {
+                $filters[$avoid] = $remaining;
             }
         }
     }
