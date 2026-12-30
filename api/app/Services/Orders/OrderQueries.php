@@ -84,7 +84,10 @@ class OrderQueries
     {
         $paymentStatus = $order->thanhToan()->reorder()
             ->orderByDesc('la_giao_dich_chot')->orderByDesc('ma_thanh_toan')->value('trang_thai_thanh_toan');
-        $details = DB::table('chi_tiet_don_hang')->where('ma_don_hang', $order->getKey())->orderBy('ma_chi_tiet_don_hang')->get();
+        $details = DB::table('chi_tiet_don_hang as ct')
+            ->leftJoin('danh_gia as dg', 'dg.ma_chi_tiet_don_hang', '=', 'ct.ma_chi_tiet_don_hang')
+            ->where('ct.ma_don_hang', $order->getKey())->orderBy('ct.ma_chi_tiet_don_hang')
+            ->get(['ct.*', 'dg.ma_danh_gia']);
         $history = DB::table('lich_su_trang_thai_don_hang')->where('ma_don_hang', $order->getKey())
             ->orderBy('ngay_tao')->orderBy('ma_lich_su')->get(['trang_thai_cu', 'trang_thai_moi', 'ghi_chu', 'ngay_tao']);
 
@@ -106,6 +109,7 @@ class OrderQueries
                 'so_luong' => (int) $line->so_luong,
                 'don_gia_luc_mua' => (int) $line->don_gia_luc_mua,
                 'thanh_tien' => (int) $line->thanh_tien,
+                'da_danh_gia' => $line->ma_danh_gia !== null,
             ]),
             'lich_su' => $history->map(fn ($entry) => [
                 'trang_thai_cu' => $entry->trang_thai_cu,
