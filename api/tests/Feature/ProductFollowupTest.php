@@ -2,67 +2,16 @@
 
 namespace Tests\Feature;
 
-use App\Models\NguonTriThuc;
 use App\Models\PhienChat;
 use App\Models\ProductVariant;
-use App\Models\User;
 use App\Services\Chat\ProductReference;
 use App\Services\Rag\KnowledgeReview;
-use App\Services\Rag\SourceImporter;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Tests\Support\ShoppingTestCase;
+use Tests\Support\ConversationTestCase;
 
-final class ProductFollowupTest extends ShoppingTestCase
+final class ProductFollowupTest extends ConversationTestCase
 {
-    private const API = '/api/v1/chat/sessions';
-
-    private string $url;
-
-    private User $reviewer;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        config(['rag.chat_enabled' => true, 'chat.memory_minutes' => 30]);
-        $this->reviewer = User::factory()->create(['vai_tro' => 'admin']);
-        $this->actingAs(User::factory()->create()->refresh());
-        $this->url = self::API.'/'.$this->postJson(self::API)->assertCreated()->json('data.ma_phien_chat');
-    }
-
-    private function publish(string $code): NguonTriThuc
-    {
-        $draft = app(SourceImporter::class)->stage($code);
-
-        return app(KnowledgeReview::class)->decide($this->reviewer, (string) $draft->id, $draft->dau_noi_dung, true);
-    }
-
-    private function state(): array
-    {
-        return $this->getJson($this->url)->assertOk()->json('data');
-    }
-
-    private function payload(string $input): array
-    {
-        $state = $this->state();
-
-        return [
-            'ma_yeu_cau' => (string) Str::uuid(), 'noi_dung' => $input,
-            'phien_ban_bo_loc' => $state['phien_ban_bo_loc'], 'phien_ban_ngu_canh' => $state['phien_ban_ngu_canh'],
-        ];
-    }
-
-    private function askChat(string $input, bool $public = false): array
-    {
-        $payload = $this->payload($input);
-        if ($public) {
-            $payload['xac_nhan_cong_khai'] = true;
-        }
-
-        return $this->postJson($this->url.'/messages', $payload)->assertOk()
-            ->assertJsonPath('data.phien_ban_ngu_canh', $payload['phien_ban_ngu_canh'] + 1)->json('data');
-    }
-
     public function test_technical_question_selects_exact_model_and_revocation_invalidates_history_and_retries(): void
     {
         $source = $this->publish('sp-trek-marlin-5-gen-3');

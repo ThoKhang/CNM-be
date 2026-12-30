@@ -4,6 +4,7 @@ namespace App\Services\Chat;
 
 use App\Models\PhienChat;
 use App\Services\Rag\RiderSize;
+use InvalidArgumentException;
 
 /** Chạy dưới khóa phiên. Không lấy danh sách thẻ hoặc vị trí từ dữ liệu do client khai báo. */
 final readonly class ProductFollowup
@@ -21,9 +22,14 @@ final readonly class ProductFollowup
         }
         $reference = ProductReference::parse($input);
         $height = $reference?->height;
-        if (! $reference && ($pointer['cho_hoi'] ?? null) === 'vua' && isset($pointer['vi_tri'])) {
+        $fromSource = ($pointer['chu_de'] ?? null) === 'kien_thuc';
+        if (! $reference && ($pointer['cho_hoi'] ?? null) === 'vua' && (isset($pointer['vi_tri']) || $fromSource)) {
             // Chỉ nhận một số đo độc lập cho câu hỏi về độ vừa còn dang dở.
-            $remainder = CatalogVocabulary::fold($input);
+            try {
+                $remainder = CatalogVocabulary::fold(RiderSize::spokenHeight($input));
+            } catch (InvalidArgumentException) {
+                return null;
+            }
             $height = RiderSize::extractHeight($remainder);
             if (! $height || ! preg_match('/^(?:(?:toi|minh|em) )?(?:cao)?$/D', trim($remainder, ' .,?!'))) {
                 return null;
@@ -33,20 +39,27 @@ final readonly class ProductFollowup
         }
 
         $keep = ['bo_loc' => $chat->bo_loc ?? []];
-        if (($pointer['chu_de'] ?? null) === 'kien_thuc' && $reference?->positions === ['dang_xem']) {
+        $intent = $reference?->intent ?? 'vua';
+        $purposes = $chat->bo_loc['muc_dich'] ?? [];
+        if ($intent === 'nhu_cau' && ! $purposes) {
+            return CatalogSearch::response('hoi_lai', 'Bạn muốn dùng xe để đi học, đi làm, tập luyện hay đi đường mòn?') + $keep;
+        }
+        if ($fromSource && (! $reference || $reference->positions === ['dang_xem'])) {
             if ($product = $this->memory->referencedProduct($chat)) {
-                return $this->facts->fromProduct($product, $reference->intent) + $keep;
+                return $this->facts->fromProduct($product, $intent, $purposes, $height ?? $chat->bo_loc['chieu_cao_cm'] ?? null) + $keep;
             }
 
             return CatalogSearch::response('hoi_lai', 'Mình chưa xác định được một mẫu cụ thể từ nguồn trước. Bạn gửi tên xe hoặc mã SKU nhé.') + $keep;
         }
         $cards = $this->memory->referenceCards($chat);
         if (! $cards || ! array_filter($cards)) {
-            return CatalogSearch::response('hoi_lai', 'Mình chưa có danh sách xe còn hiệu lực trong phiên này. Bạn gửi tên mẫu hoặc nhờ mình tìm xe lại nhé.') + $keep;
+            return CatalogSearch::response('hoi_lai', 'Mình chưa có danh sách còn hiệu lực trong phiên này. Bạn gửi tên mẫu hoặc nhờ mình tìm lại nhé.') + $keep;
         }
 
         $positions = $reference?->positions ?? [$pointer['vi_tri']];
-        $intent = $reference?->intent ?? 'vua';
+        if ($intent === 'tiep_noi') {
+            $intent = $pointer['tiep_noi'] ?? $pointer['cho_hoi'] ?? 'xem';
+        }
         if ($intent === 'xem' && count($positions) === 1 && isset($pointer['cho_hoi'])) {
             $intent = $pointer['cho_hoi'];
         }
@@ -64,7 +77,7 @@ final readonly class ProductFollowup
             if ($index === null || ! isset($cards[$index - 1])) {
                 $available = implode(', ', array_map(fn ($key) => $key + 1, array_keys(array_filter($cards))));
                 $reason = match (true) {
-                    $index === null => 'Có nhiều xe được gợi ý.',
+                    $index === null => 'Có nhiều sản phẩm được gợi ý.',
                     $index === 0 || $index > count($cards) => 'Vị trí này nằm ngoài danh sách vừa gợi ý.',
                     default => 'Thẻ bạn hỏi không còn khả dụng.',
                 };
@@ -83,6 +96,9 @@ final readonly class ProductFollowup
         }
 
         $focus = count($chosen) === 1 ? array_key_first($chosen) : null;
+        if (in_array($intent, ['vua', 'co_khung'], true) && $this->facts->hasAccessory($chosen)) {
+            return CatalogSearch::response('hoi_lai', 'Bảng cỡ khung xe không áp dụng cho phụ kiện. Bạn muốn kiểm tra thông số nào của phụ kiện?') + $keep;
+        }
         if ($intent === 'vua') {
             $height ??= $chat->bo_loc['chieu_cao_cm'] ?? null;
             if (! $height && $focus === null) {
@@ -92,11 +108,15 @@ final readonly class ProductFollowup
                 return $this->ask('Người đi xe cao bao nhiêu? Bạn có thể ghi 1m72 hoặc 172 cm để mình đối chiếu bảng cỡ.', $focus, 'vua') + $keep;
             }
         }
-        $answer = $this->facts->describe($chosen, $intent, $height);
+        $answer = $this->facts->describe($chosen, $intent, $height, $purposes);
+        $next = ['vi_tri' => $focus, 'cho_hoi' => null];
+        if (KnowledgeIntent::valid($intent) && $answer['nguon']) {
+            $next['tiep_noi'] = $intent;
+        }
 
         return $answer + $keep + [
             'vi_tri_tham_chieu' => array_keys($chosen),
-            'tham_chieu' => ['vi_tri' => $focus, 'cho_hoi' => null],
+            'tham_chieu' => $next,
         ];
     }
 

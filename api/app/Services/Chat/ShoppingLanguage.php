@@ -11,7 +11,7 @@ final class ShoppingLanguage
     private const DIGITS = ['khong' => 0, 'mot' => 1, 'hai' => 2, 'ba' => 3, 'bon' => 4,
         'tu' => 4, 'nam' => 5, 'lam' => 5, 'sau' => 6, 'bay' => 7, 'tam' => 8, 'chin' => 9];
 
-    private const NEW_RIDER = '(?:cho|tang) (?:em trai|em gai|anh trai|chi gai|bo(?! loc)|me|ba|vo|chong|ban (?:minh|toi)|con|be|nguoi khac)|nguoi khac|tre em';
+    private const NEW_RIDER = '(?:cho|tang) (?:em trai|em gai|anh trai|chi gai|bo(?! loc)|me|ba|vo|chong|ban (?:minh|toi|gai|trai)|con(?! (?:nay|ay|thu|so|dau|cuoi))|be)|nguoi khac|tre em|(?:doi|thay|chuyen sang) nguoi (?:di(?: xe)?|lai|dung xe|dap)|(?:gio|bay gio|lan nay|chuyen sang|quay lai) (?:(?:toi|minh) )?(?:tim |mua )?(?:xe )?cho (?:toi|minh)(?! (?:xem|hoi|biet))';
 
     private const PHRASES = [
         '~(?<![\w-])(?:ko|kh|khongg|khum|k)(?= (?:thich|muon|lay|chon|can|qua|vuot|phai|dung|di|mua|xe|mau|tren|duoi)\b)~' => 'khong',
@@ -43,7 +43,25 @@ final class ShoppingLanguage
     public static function restart(string $text): string
     {
         // "Xóa bộ lọc màu" chỉ thay đổi màu, không xóa cả hồ sơ.
-        return trim(preg_replace('~\b(?:tu dau|bat dau lai|(?:xoa|quen) (?:het|tat ca)(?: bo loc| nhu cau| ngu canh)?|(?:xoa|quen) (?:nhu cau|ngu canh)|(?:xoa|bo) bo loc(?! (?:mau|gia|ngan sach|hang|khung|chieu cao|banh|size|chat lieu|3d|muc dich|thuong hieu)\b))\b~', ' ', $text));
+        return trim(preg_replace('~\b(?:(?:lam lai |tim lai |bat dau lai )?tu dau|bat dau lai|reset(?: bo loc| ngu canh)?|(?:bat dau )?(?:cuoc tu van|nhu cau) moi|(?:xoa|quen) (?:het|tat ca)(?: bo loc| nhu cau| ngu canh)?|(?:xoa|quen) (?:nhu cau|ngu canh|bo nho)|(?:xoa|bo) bo loc(?! (?:mau|gia|ngan sach|hang|khung|chieu cao|banh|size|chat lieu|3d|muc dich|thuong hieu)\b))\b~', ' ', $text));
+    }
+
+    public static function negatedChange(string $text): bool
+    {
+        $text = self::currentRider($text);
+
+        return (bool) preg_match('~\b(?:dung|khong|ko|k|chua)(?: muon| can| phai)? (?:xoa|bo (?:bo loc|mau|gia|ngan sach|chieu cao)|quen|bat dau lai|lam lai|reset|doi (?:nguoi|model|xe|sang)|chuyen sang|quay lai|tro lai|(?:mua |tim )?(?:xe )?(?:cho|tang) )~', $text);
+    }
+
+    private static function currentRider(string $text): string
+    {
+        // “Không mua cho em trai nữa, giờ mua cho tôi” chỉ dùng vế xác nhận.
+        if (preg_match('~^(?:(?:toi|minh) )?khong (?:mua |tim )?(?:xe )?(?:'.self::NEW_RIDER.') nua[,.;]? (.+)$~', $text, $next)
+            && self::differentRider($next[1])) {
+            return $next[1];
+        }
+
+        return $text;
     }
 
     /** Những lượt chỉ bổ sung tiêu chí mua đi vào SQL, kể cả khi bật hỏi kiến thức công khai. */
@@ -60,6 +78,7 @@ final class ShoppingLanguage
         }
 
         return RiderSize::mentionsMeasurement($text)
+            || (bool) preg_match('/^(?:(?:toi|minh|em) )?(?:cao )?(?:mot |1 )?met\b/', $text)
             || (bool) preg_match('~\b(?:cao \d{3}|di hoc|di lam|di phuot|di tour|tap the duc|di duong dai|tap luyen|thich (?:mau|khung|xe)|mau (?:black|red|trang|xanh|den|xam|do)|co 3d)\b~', $text)
             || (bool) preg_match('~^(?:(?:con|chi|lay|chon|them|muon|toi|minh|xe|hang|khung|size|mau|banh) )*(?:'.implode('|', array_keys(ShoppingPreferences::COLORS + ShoppingPreferences::MATERIALS)).'|xxs|xs|s|ml|m|l|xl|xxl|26|27[.,]5|29|700c|mtb|road|gravel|do thi|dia hinh|duong truong)(?: nhe| thi sao)?[.?!]*$~', $text);
     }
@@ -71,6 +90,7 @@ final class ShoppingLanguage
 
     public static function normalize(string $text): string
     {
+        $text = self::currentRider($text);
         // Không sửa từ nằm trong mã có gạch nối. Giữ k của 500k và ký hiệu cỡ.
         $text = preg_replace(array_keys(self::PHRASES), array_values(self::PHRASES), $text);
         $text = preg_replace('/\b(?:khong|ko) (?:vuot qua|qua|hon) (?:muc |gia )?/', 'toi da ', $text);

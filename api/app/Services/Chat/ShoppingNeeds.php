@@ -103,12 +103,15 @@ final readonly class ShoppingNeeds
             $filters['loai_bom'] = $pump[1] === 'tay' ? 'Bơm tay' : 'Bơm sàn';
         }
         if (ShoppingLanguage::differentRider($text) && ! isset($filters['chieu_cao_cm']) && ($filters['nhom'] ?? '') !== 'phu-kien') {
-            throw new InvalidArgumentException('Người được tặng xe cao bao nhiêu và chủ yếu đi đâu? Mình sẽ dùng số đo của người đó.');
+            throw new InvalidArgumentException('Người đi xe cao bao nhiêu và chủ yếu đi đâu? Mình sẽ dùng số đo của người đó.');
         }
         if (! $filters && ! $reset && ! $refining) {
             throw new InvalidArgumentException('Bạn cho mình biết mục đích đi xe, ngân sách hoặc tên mẫu muốn xem nhé.');
         }
         $result = $filters + $previous;
+        if ($result === ['nhom' => 'xe-dap'] && preg_match('/\b(?:doi|chuyen) (?:sang|qua)\b/', $text)) {
+            return $result;
+        }
         if (! array_diff_key($result, ['nhom' => true]) && ($result['nhom'] ?? '') !== 'phu-kien') {
             if ($reset) {
                 return [];
@@ -167,18 +170,29 @@ final readonly class ShoppingNeeds
         }
         if ($accessory || $type === 'phu-kien') {
             $type = 'phu-kien';
-        } elseif ($category || $purposes || preg_match('/\b(?:xe dap|mua xe|tim xe|can xe)\b/', $text)) {
+        } elseif ($category || $purposes || preg_match('/\b(?:xe dap|mua xe|tim xe|can xe|(?:doi|chuyen) (?:sang|qua) (?:xem )?xe)\b/', $text)) {
             $type = 'xe-dap';
         }
         if ($type) {
             $filters['nhom'] = $type;
         }
-        // Chuyển nhóm bỏ các đặc tính riêng, giữ ngân sách và màu nếu chưa đổi.
+        // Màu là tiêu chí chung. Khi chủ động chuyển nhóm thì dùng ngân sách riêng,
+        // còn câu lọc ngắn như “bơm tay” vẫn kế thừa ngân sách ở 6B.
         if ($type && $type !== ($previous['nhom'] ?? 'xe-dap')) {
             unset($previous['thuong_hieu'], $previous['mau_xe'], $previous['danh_muc'],
                 $previous['chat_lieu'], $previous['vi_tri'], $previous['loai_bom'], $previous['co_3d'],
                 $previous['uu_tien_3d'], $previous['uu_tien_chat_lieu'], $previous['loai_tru_chat_lieu'],
                 $previous['uu_tien_thuong_hieu'], $previous['loai_tru_thuong_hieu']);
+            if (preg_match('/\b(?:chuyen sang|doi sang|chuyen qua|chuyen chu de|bay gio (?:tim|xem|mua))\b/', $text)
+                && ! preg_match('/\bgiu (?:nguyen )?(?:gia|ngan sach)\b/', $text)) {
+                unset($previous['gia_tu'], $previous['gom_gia_tu'], $previous['gia_den'], $previous['gom_gia_den'],
+                    $previous['gia_mong_muon'], $previous['gia_re_nhat']);
+            }
+        } elseif (isset($filters['mau_xe']) && $filters['mau_xe'] !== ($previous['mau_xe'] ?? [])
+            && preg_match('/\b(?:doi|chuyen)(?: model| xe)? (?:sang|qua)\b/', $text)
+            && ! preg_match('/\bgiu (?:nguyen )?(?:khung|size|co khung)\b/', $text)) {
+            // Một ký hiệu khung chưa chắc có cùng ý nghĩa ở mẫu khác.
+            unset($previous['kich_thuoc_khung']);
         }
         if ($type === 'phu-kien') {
             unset($previous['chieu_cao_cm'], $previous['kich_thuoc_khung'], $previous['kich_thuoc_banh'], $previous['muc_dich']);

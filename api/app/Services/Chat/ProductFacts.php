@@ -4,10 +4,8 @@ namespace App\Services\Chat;
 
 use App\Services\ProductCatalog;
 use App\Services\Rag\AnswerEvidence;
+use App\Services\Rag\ContextualKnowledge;
 use App\Services\Rag\KnowledgeReader;
-use App\Services\Rag\ModelEvidence;
-use App\Services\Rag\SemanticIndex;
-use InvalidArgumentException;
 
 /** Đặc tính ở cấp mẫu xe dựa vào tài liệu duyệt. Giá, tồn và cỡ đang bán thuộc đúng SKU. */
 final readonly class ProductFacts
@@ -15,27 +13,36 @@ final readonly class ProductFacts
     public function __construct(
         private ProductCatalog $catalog,
         private KnowledgeReader $knowledge,
+        private ContextualKnowledge $context,
     ) {}
 
+    /** Một số phụ kiện cũng có mã cỡ trong cột kích thước của biến thể. */
+    public function hasAccessory(array $chosen): bool
+    {
+        return $this->catalog->visible()->whereKey(array_column($chosen, 'ma_san_pham'))
+            ->whereHas('category', fn ($category) => $category->whereIn('duong_dan_tinh', CatalogVocabulary::ACCESSORIES))
+            ->exists();
+    }
+
     /** @param array<int, array> $chosen Thẻ vừa kiểm tra, khóa là vị trí gốc từ 1. */
-    public function describe(array $chosen, string $intent, ?float $height): array
+    public function describe(array $chosen, string $intent, ?float $height, array $purposes = []): array
     {
         $cards = array_values($chosen);
         $mode = count($cards) === 2 ? 'so_sanh' : 'tu_van';
         $lines = $sources = [];
         foreach ($chosen as $position => $card) {
-            $label = 'Xe '.$position.' · '.$card['ten_san_pham'].' ('.$card['ma_sku'].')';
-            if (isset(ProductReference::SPECS[$intent]) || $intent === 'vua') {
-                $fact = $intent === 'vua' ? $this->fit($card, $height) : $this->spec($card['ma_san_pham'], ProductReference::SPECS[$intent]);
+            $label = 'Mẫu '.$position.' · '.$card['ten_san_pham'].' ('.$card['ma_sku'].')';
+            if (KnowledgeIntent::valid($intent) || $intent === 'vua') {
+                $fact = $intent === 'vua' ? $this->fit($card, $height) : $this->context->product($card['ma_san_pham'], $intent, $purposes);
                 if (! $fact) {
                     $what = $intent === 'vua' ? 'bảng cỡ phù hợp' : 'thông số được hỏi';
 
-                    return CatalogSearch::response('thieu_nguon', "Xe $position chưa có nguồn đã duyệt xác nhận $what. Bạn có thể nhờ nhân viên kiểm tra phiên bản thực tế.");
+                    return CatalogSearch::response('thieu_nguon', "Mẫu $position chưa có nguồn đã duyệt xác nhận $what. Bạn có thể nhờ nhân viên kiểm tra phiên bản thực tế.");
                 }
                 [$text, $source] = $fact;
                 $source['nhan'] = 'S'.(count($sources) + 1);
                 $sources[] = $source;
-                $lines[] = 'Xe '.$position.' · '.$text.' ['.$source['nhan'].']';
+                $lines[] = 'Mẫu '.$position.' · '.$text.' ['.$source['nhan'].']';
 
                 continue;
             }
@@ -44,7 +51,7 @@ final readonly class ProductFacts
         if ($intent === 'so_sanh') {
             $difference = abs($cards[0]['gia_ban'] - $cards[1]['gia_ban']);
             $cheaper = $cards[0]['gia_ban'] < $cards[1]['gia_ban'] ? array_key_first($chosen) : array_key_last($chosen);
-            $lines[] = $difference ? "Xe $cheaper có giá thấp hơn ".self::money($difference).'.' : 'Hai cấu hình bằng giá.';
+            $lines[] = $difference ? "Mẫu $cheaper có giá thấp hơn ".self::money($difference).'.' : 'Hai cấu hình bằng giá.';
         }
 
         return CatalogSearch::response($mode, implode("\n", $lines), $cards, $sources);
@@ -113,43 +120,24 @@ final readonly class ProductFacts
         return 'Màu còn hàng của mẫu này gồm '.implode(', ', $list).'.';
     }
 
-    public function fromProduct(string $productId, string $intent): array
+    public function fromProduct(string $productId, string $intent, array $purposes, ?float $height): array
     {
-        if (! isset(ProductReference::SPECS[$intent])) {
+        if ($intent !== 'vua' && ! KnowledgeIntent::valid($intent)) {
             return CatalogSearch::response('hoi_lai', 'Mình mới có tài liệu của mẫu xe. Bạn gửi mã SKU hoặc chọn một cấu hình trong danh sách gợi ý để kiểm tra cụ thể nhé.');
         }
-        $fact = $this->spec($productId, ProductReference::SPECS[$intent]);
+        if ($intent === 'vua' && ! $height) {
+            return CatalogSearch::response('hoi_lai', 'Bạn cao bao nhiêu? Hãy nhập một số đo như 170 cm để mình đối chiếu bảng cỡ của mẫu này.')
+                + ['cho_chieu_cao' => true];
+        }
+        $fact = $this->context->product($productId, $intent, $purposes, $height);
         if (! $fact) {
-            return CatalogSearch::response('thieu_nguon', 'Tài liệu đã duyệt của mẫu này chưa xác nhận thông số bạn hỏi.');
+            return CatalogSearch::response('thieu_nguon', $intent === 'vua'
+                ? 'Chưa tìm thấy khoảng chiều cao phù hợp trong bảng cỡ đã xác minh của đúng mẫu này.'
+                : 'Tài liệu đã duyệt của mẫu này chưa xác nhận đầy đủ thông tin bạn hỏi.');
         }
         [$text, $ref] = $fact;
 
         return CatalogSearch::response('tu_van', $text.' [S1]', [], [$ref]) + ['tham_chieu_nguon' => true];
-    }
-
-    private function spec(string $productId, string $field): ?array
-    {
-        $source = $this->knowledge->productSource($productId, 'san_pham');
-        if (! $source) {
-            return null;
-        }
-        $question = ($source->publicMetadata()['slug'] ?? '').' '.$field.' gì';
-        foreach ($source->chunks as $chunk) {
-            $ref = KnowledgeReader::citation($source, $chunk->id, $chunk->noi_dung);
-            $fields = ModelEvidence::support($question, SemanticIndex::evidence($ref));
-            if (! $fields || in_array('mo_ta', $fields, true)) {
-                continue;
-            }
-            try {
-                $evidence = AnswerEvidence::from($question, $ref, $fields);
-            } catch (InvalidArgumentException) {
-                return null;
-            }
-
-            return [implode(' ', $evidence->sentences), AnswerEvidence::reference($ref)];
-        }
-
-        return null;
     }
 
     private function fit(array $card, float $height): ?array

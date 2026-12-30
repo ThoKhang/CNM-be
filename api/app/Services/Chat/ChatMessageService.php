@@ -16,8 +16,7 @@ final readonly class ChatMessageService
 {
     public function __construct(
         private ChatSessionService $sessions,
-        private CatalogAdvisor $advisor,
-        private ProductFollowup $followup,
+        private ConversationTopics $topics,
         private ChatReplyReader $reader,
         private ConversationMemoryService $memory,
     ) {}
@@ -37,7 +36,8 @@ final readonly class ChatMessageService
         $requestId = strtolower($requestId);
         $text = str_replace(["\r\n", "\r"], "\n", $text);
 
-        if (! $public || $version === null || GroundedAnswer::needsCatalog($text) || ShoppingLanguage::isRefinement($text) || ProductReference::mentions($text)) {
+        if (! $public || $version === null || GroundedAnswer::needsCatalog($text) || ShoppingLanguage::isRefinement($text)
+            || ProductReference::mentions($text) || ConversationTopics::isLocal($text)) {
             return $this->saveTurn($id, $requestId, $text, $version, $user, $contextVersion);
         }
 
@@ -125,8 +125,7 @@ final readonly class ChatMessageService
                     }
                     $answer = $prepared + ['rag' => true, 'bo_loc' => $chat->bo_loc ?? []];
                 } else {
-                    $answer = $this->followup->answer($chat, $text)
-                        ?? $this->advisor->advise($text, $chat->bo_loc ?? [], $user, lastCards: $this->memory->comparisonCards($chat, $text));
+                    $answer = $this->topics->answer($chat, $text, $user);
                 }
                 $message = $this->reply($chat, $requestId, $answer);
             } else {
@@ -141,7 +140,7 @@ final readonly class ChatMessageService
 
     private function reply(PhienChat $chat, string $requestId, array $answer): TinNhanChat
     {
-        $this->memory->applyFilters($chat, $answer);
+        $saved = $this->memory->applyFilters($chat, $answer);
         $bot = $chat->messages()->make([
             'ma_yeu_cau' => $requestId, 'nguoi_gui' => 'bot',
             'noi_dung' => $answer['noi_dung'], 'trang_thai' => 'da_luu',
@@ -154,7 +153,7 @@ final readonly class ChatMessageService
         ];
         $bot->thong_tin_tu_van = $meta + Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon']) + ['ma_bien_the' => array_column($answer['san_pham'], 'ma_bien_the')];
         $bot->save();
-        $this->memory->remember($chat, $bot, $answer);
+        $this->memory->remember($chat, $bot, $answer, $saved);
         $bot->tuVan = $meta + Arr::only($answer, ['san_pham', 'nguon']) + ['da_cap_nhat' => false];
 
         return $bot;

@@ -122,6 +122,20 @@ Xem [ví dụ 6C với 9 lượt tư vấn](THAM_CHIEU_SAN_PHAM_6C.md). Gửi c�
 - `ngu_canh.chu_de=tham_chieu` giữ danh sách gợi ý gốc của phiên. Khi quay lại cuộc trò chuyện, dùng `goi_y_gan_nhat[].vi_tri` để giữ đúng số kể cả khi một thẻ bị ẩn. Khi hỏi riêng hai xe, không tự chọn chiếc cuối làm sản phẩm quan tâm.
 - `nguon[].nhan` có thể là `S1` hoặc `S2`. Thiếu bằng chứng cho một trong hai mẫu thì không hiển thị phép so sánh kỹ thuật. Không gửi giá, danh sách hoặc vị trí qua trường mới trong yêu cầu.
 
+### Đổi chủ đề và quay lại tìm sản phẩm
+
+[6D](CHUYEN_CHU_DE_6D.md) dùng cùng API gửi tin, không thêm tham số. Khi có nhóm còn hiệu lực để quay lại, chi tiết phiên trả thêm `ngu_canh.nhom_tam_luu` bằng `xe-dap` hoặc `phu-kien`. Trường này vắng mặt khi nhóm cũ đã hết hạn hoặc bị xóa. Không dựa vào `ngu_canh_het_han` của nhóm hiện tại để tự suy ra hạn nhóm kia.
+
+Gửi “quay lại tìm xe” hoặc “quay lại phụ kiện” để lấy danh sách mới. Xóa vị trí đã chọn ở giao diện và đọc lại chi tiết phiên. Với “đổi người lái”, “bắt đầu lại” hoặc `DELETE /memory` của phiên, cả hai bộ lọc cũ đều được bỏ. Lịch sử được giữ nguyên.
+
+### Truy hồi tri thức theo ngữ cảnh
+
+[Xem luồng 6E](TRUY_HOI_THEO_NGU_CANH_6E.md). Dùng POST gửi tin với UUID và hai số phiên bản. Câu hỏi nối tiếp đã nhận diện như “còn khung và lốp thì sao?” không cần `xac_nhan_cong_khai`. Khi gửi kèm cờ này, các câu cần dùng ngữ cảnh vẫn được xử lý cục bộ. Không thêm ID sản phẩm, nguồn, trường `tiep_noi`, `cho_hoi` hay lịch sử vào yêu cầu.
+
+- Với `tu_van` hoặc `so_sanh`, ghép `[S1]` và `[S2]` theo `nguon[].nhan`. Thứ tự hỏi có thể khác thứ tự trên màn hình. Không tự gắn nguồn có `ma_san_pham=null` vào một SKU.
+- Bài hướng dẫn dòng xe có thể không kèm thẻ. Đọc lại chi tiết phiên để biết danh sách nào còn có thể tham chiếu. Với nguồn chỉ xác nhận tên mẫu, khách cần chọn đúng biến thể trước khi hỏi giá hoặc tồn.
+- Với `hoi_lai`, gửi câu làm rõ bằng UUID mới. Với `thieu_nguon`, không dùng lại câu trả lời cũ hoặc trích riêng vế còn nguồn của phép so sánh. Nhận 409 thì tải lại phiên trước khi tiếp tục.
+
 ### Hỏi kho tri thức trong một lượt
 
 ```json

@@ -423,6 +423,41 @@ final class GroundedAnswerTest extends ShoppingTestCase
         $this->assertSame(0, $this->calls);
     }
 
+    public function test_contextual_retrieval_keeps_all_memory_local_even_when_live_generation_is_available(): void
+    {
+        $this->publish();
+        $this->publish('sp-giant-escape-3', false);
+        $this->publish('co-giant-escape-3', false);
+        $this->publish('hd-do-thi', false);
+        [$id, $url] = $this->chat();
+        $detail = self::CHAT.'/'.$id;
+        $ask = function (string $text, bool $consent = false) use ($url, $detail) {
+            $state = $this->getJson($detail)->assertOk()->json('data');
+            $input = [
+                'ma_yeu_cau' => (string) Str::uuid(), 'noi_dung' => $text,
+                'phien_ban_bo_loc' => $state['phien_ban_bo_loc'], 'phien_ban_ngu_canh' => $state['phien_ban_ngu_canh'],
+            ];
+            if ($consent) {
+                $input['xac_nhan_cong_khai'] = true;
+            }
+
+            return $this->postJson($url, $input)->assertOk();
+        };
+        $ask('Đi học dưới 10 triệu cao 170 cm')->assertJsonPath('data.san_pham.0.ma_sku', 'GES3-A-M');
+        $ask('Chiếc đầu tiên');
+        $ask('Còn khung và lốp thì sao?', true)->assertJsonPath('data.nguon.0.ma_nguon', 'sp-giant-escape-3');
+        $ask('Dòng này phù hợp với ai?', true)->assertJsonPath('data.nguon.0.ma_nguon', 'hd-do-thi');
+        $ask('Nó có hợp với nhu cầu của tôi không?', true)->assertJsonPath('data.nguon.0.ma_nguon', 'sp-giant-escape-3');
+        $this->assertSame(0, $this->queries);
+        $this->assertSame(0, $this->calls);
+        $ask(self::Q, true)->assertJsonPath('data.nguon.0.ma_nguon', 'hd-gravel');
+        $this->assertSame(self::Q, $this->input['cau_hoi']);
+        $ask(self::Q);
+        $this->assertSame(1, $this->queries);
+        $this->assertSame(1, $this->calls);
+        Http::assertNotSent(fn (Request $request) => preg_match('/GES3|170 cm|10000000|phien_ban|ma_phien_chat|bo_loc|muc_dich|tiep_noi/', $request->body()) === 1);
+    }
+
     public function test_cart_reservation_does_not_use_removal_articles_when_the_network_is_off(): void
     {
         $this->publish('faq-gio-xoa', false);

@@ -118,6 +118,7 @@ Dùng [cookie, XSRF và mã lỗi chung](CHAT_API_DOCUMENTATION.md). Mọi ID s�
 4. [ConversationMemoryService](../../api/app/Services/Chat/ConversationMemoryService.php) lưu chủ đề và ID tin bot cùng phiên. [ChatReplyReader](../../api/app/Services/Chat/ChatReplyReader.php) đọc lại danh mục và tình trạng nguồn. Nếu thẻ thứ nhất bị ẩn, thẻ thứ hai vẫn mang `vi_tri=2`. Bot không dùng lại xe đã ẩn hoặc hết hàng để so mốc giá. Một kết quả duy nhất do xếp hạng không tự trở thành lựa chọn của khách.
 5. Trạng thái `chu_de` có thể là `nhu_cau`, `tu_van`, `so_sanh`, `sku`, `cho_moc_gia`, `kien_thuc`, `tham_chieu` hoặc `null`. Sản phẩm quan tâm có thể được nhận diện từ SKU, một tên mẫu rõ ràng hoặc nguồn có mã xe còn hợp lệ. Tra SKU riêng không thay thế điều kiện mua trước đó.
 6. Nhánh tri thức của giai đoạn 5 tiếp tục nhận riêng câu hiện tại theo cờ xác nhận từng tin. Bộ nhớ không tự bật Gemini, không ghép lịch sử vào yêu cầu gửi ra ngoài. Khi phải chờ câu trả lời, hệ thống nhả khóa SQL rồi kiểm tra lại phiên bản và tin cuối trước khi ghi. Tin xen vào hoặc thao tác xóa có thể khiến kết quả bị hủy.
+7. [Truy hồi 6E](TRUY_HOI_THEO_NGU_CANH_6E.md) có thể giữ mã thông số cần đối chiếu tiếp và câu hỏi chờ chiều cao. Chỉ đọc lại nguồn còn hợp lệ trong cùng phiên. Các trường này thuộc máy chủ và không có trong yêu cầu từ React.
 
 ### Quy tắc sửa nhu cầu
 
@@ -133,6 +134,8 @@ Dùng [cookie, XSRF và mã lỗi chung](CHAT_API_DOCUMENTATION.md). Mọi ID s�
 | “Mua cho em trai” | Ngừng dùng số đo cũ. Hỏi lại nếu chưa rõ người lái mới |
 | “Bắt đầu lại”, “xóa bộ lọc” | Bỏ nhu cầu trước đó và ngừng dùng danh sách cũ |
 | “Còn xe nào rẻ hơn?” sau nhiều gợi ý | Hỏi khách chọn mốc, có thể trả lời “xe thứ hai”. Giá được đọc lại từ SKU |
+
+Từ [6D](CHUYEN_CHU_DE_6D.md), “chuyển sang phụ kiện” dùng ngân sách riêng và giữ màu chung. Phần tạm lưu của nhóm kia giữ đúng hạn cũ. Chỉ tên nhóm được trả qua `ngu_canh.nhom_tam_luu`. “Quay lại tìm xe” truy vấn lại danh mục. “Bắt đầu lại” và xóa bộ nhớ bỏ cả hai nhóm.
 
 Phạm vi hiện tại dùng từ điển và quy tắc tiếng Việt. Từ [6C](THAM_CHIEU_SAN_PHAM_6C.md), bot có thể trả lời “chiếc thứ hai dùng phanh gì?” khi có nguồn phù hợp và giữ vị trí xe ở chủ đề `tham_chieu`. Chưa có ghi nhớ xuyên phiên, tự tổng hợp câu chuyện cũ hay màn hình React quản lý bộ nhớ.
 

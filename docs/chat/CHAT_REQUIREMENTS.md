@@ -18,5 +18,5 @@ Người thực hiện theo phân công là Trần Văn Thọ Khang. Đề xuấ
 ## Giới hạn nghiệm thu
 
 - Đã có 5 API phía khách. Tài khoản quản trị sẽ dùng kênh riêng khi triển khai A13. Khách chưa đăng nhập cần giữ cookie để mở lại phiên.
-- [Giai đoạn 2](RAG_KNOWLEDGE_BASE.md) có truy hồi cục bộ. [Giai đoạn 3](SHOPPING_ADVICE.md) tra cứu trực tiếp qua MySQL và giữ bộ lọc theo phiên. Còn tìm kiếm ngữ nghĩa, sinh câu, FAQ qua chat, ngữ cảnh nhiều lượt nâng cao, tiếp quản và ghép FE trước khi nghiệm thu toàn luồng K12.
+- [Giai đoạn 2](RAG_KNOWLEDGE_BASE.md) có truy hồi cục bộ. [Giai đoạn 3](SHOPPING_ADVICE.md) tra cứu trực tiếp qua MySQL và giữ bộ lọc theo phiên. Đã có tìm kiếm ngữ nghĩa, truy hồi kết hợp, [sinh câu có nguồn](SINH_CAU_TRA_LOI_5.md) và [truy hồi theo ngữ cảnh trong phiên](TRUY_HOI_THEO_NGU_CANH_6E.md). Còn đánh giá độc lập, tiếp quản và ghép FE trước khi nghiệm thu toàn luồng K12.
 - [Kế hoạch triển khai](CHAT_IMPLEMENTATION_PLAN.md) trình bày ranh giới các phần. [Báo cáo thử](CHAT_TEST_REPORT.md) ghi kết quả quan sát được.

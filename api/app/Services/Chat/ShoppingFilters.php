@@ -5,6 +5,11 @@ namespace App\Services\Chat;
 /** Hợp đồng cho bo_loc. Chỉ dữ kiện do bộ phân tích tạo ra được giữ qua lượt sau. */
 final class ShoppingFilters
 {
+    public static function group(array $filters): string
+    {
+        return $filters['nhom'] ?? 'xe-dap';
+    }
+
     public static function valid(mixed $filters): bool
     {
         if (! is_array($filters)) {

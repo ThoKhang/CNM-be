@@ -8,16 +8,33 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Giai đoạn 6C · 30/12/2026](#hien-tai)** · Backend hiểu vị trí xe và đại từ trong phiên. Đã thử qua HTTP trên dữ liệu phát triển. Tiếp theo là chuyển chủ đề 6D và ghép React ở giai đoạn 7. |
+| Trạng thái | **[Giai đoạn 6E · 30/12/2026](#hien-tai)** · Backend đã truy hồi theo mẫu, dòng xe và mục đích đang hỏi trong cùng phiên. Đã thử qua HTTP. Còn đo độ trễ toàn luồng, đánh giá độc lập và ghép React. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-gemini` |
-| Commit và tiêu đề PR mẫu | `featurebe/thokhang-gemini: Xử lý câu hỏi tiếp theo về xe đã gợi ý trong phiên chat` |
+| Commit và tiêu đề PR mẫu | `featurebe/thokhang-gemini: Chuyển chủ đề và truy hồi tri thức theo ngữ cảnh chat` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
 | Phối hợp trong buổi tới | Đức Huy và Huỳnh kiểm phuộc, nhãn khung Domane và bảng chiều cao Diverge. Quốc kiểm 6 FAQ thanh toán, Châu kiểm K11. Khang ghép chat và kiểm 3 FAQ. Tiếp tục kiểm worker với Minh Huy. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Giai đoạn 6E · Truy hồi theo ngữ cảnh · 30/12/2026
+
+- **Đã làm** · [Hướng dẫn và cách chạy thử](../chat/TRUY_HOI_THEO_NGU_CANH_6E.md). Hiểu câu hỏi thiếu tên xe, tiếp tục cùng yêu cầu với mẫu khác, so sánh tối đa hai mẫu và ba thông số mỗi mẫu, đối chiếu mục đích, tra bảng cỡ và bài hướng dẫn đúng dòng. Câu hỏi dựa trên bộ nhớ được xử lý cục bộ. Câu độc lập giữ cách xác nhận công khai từng lượt.
+- **Đã sửa khi thử** · Tách liên từ trong “so sánh khung và lốp xe thứ hai với xe đầu tiên”. Phân biệt “còn xe đầu tiên thì sao?” với câu chọn thẻ. Sửa nhận diện “còn đầu bơm”, “còn độ sáng” và số đo viết thành chữ khi chờ chiều cao. Hỏi giả định về đường mòn không làm mất mục đích đi học.
+- **Đã kiểm chứng** · [20 ca hội thoại 6E](../../api/tests/Feature/ConversationKnowledgeTest.php) và [một ca kiểm tra quyền gửi dữ liệu](../../api/tests/Feature/GroundedAnswerTest.php) đạt 21/21 với 674 kiểm tra. Chạy chín lượt HTTP vãng lai qua cookie và XSRF, đã dọn phiên thử. Thử sáu phiên trên máy phát triển đạt 66/66 lượt đúng chế độ và mã nguồn. Phân vị 95 trong hàm lưu lượt là 59,92 ms, chưa tính mạng hoặc Gemini thật.
+- **Đối chiếu kho** · Kiểm 198 giá trị thuộc 27 nhóm thông số trên tập 35 hồ sơ sản phẩm công bố. Tất cả khớp dữ liệu trong kho. Đây là đối chiếu nội bộ. Khi thay đổi đời xe hoặc thị trường vẫn cần kiểm chứng lại bằng tài liệu hãng.
+- **Hồi quy** · Laravel 1.009/1.009 ca với 20.194 kiểm tra. Tích hợp 4/4 ca, 671 kiểm tra. Pint đạt 386 tệp. Tư vấn 31d đạt 40/40 kịch bản, 55/55 lượt, trong đó 10/10 kịch bản nhiều lượt. Truy hồi công khai 31d đạt 96/100, 31e đạt 60/60, 32c đạt 32/32. Câu trả lời cục bộ đạt 24/24. Kiểm thử Gemini dùng phản hồi HTTP mô phỏng.
+- **Phần còn lại** · Chưa có đủ nguồn công bố cho R006, R014, R017 và R075 của 31d. Đối chiếu bằng chứng và phạm vi duyệt nêu ở mục 6D bên dưới trước khi phát hành. Cần đo toàn luồng, kiểm tra riêng tư, đánh giá độc lập B04 và ghép React. Các cách diễn đạt ngoài phạm vi đã nhận diện vẫn có thể phải hỏi lại.
+
+## Giai đoạn 6D · Chuyển chủ đề trong cùng phiên · 30/12/2026
+
+- **Đã làm** · [Quy tắc và hướng dẫn thử 6D](../chat/CHUYEN_CHU_DE_6D.md). Lưu tạm tối đa một nhóm mua sắm, có hạn riêng. Tìm lại theo giá, tồn, điều kiện bán và bảng cỡ hiện hành. Tách câu đổi mẫu khỏi đổi người lái. Đổi người hoặc bắt đầu lại bỏ cả hai bộ lọc và tham chiếu cũ.
+- **Đã sửa khi kiểm tra** · Giữ màu khi đổi sang bơm theo S034. Không lấy giá phụ kiện cho câu “xe thứ hai”. Không tra bảng cỡ xe cho phụ kiện. Nếu khách mua chiếc thứ hai cho người khác, bỏ nhu cầu cũ và yêu cầu xác nhận lại. Giữ nguyên điều kiện mua với tin chứa email hoặc OTP.
+- **Đã kiểm chứng** · [20 ca 6D](../../api/tests/Feature/ConversationTopicTest.php) với 583 kiểm tra. Thêm 12/12 kịch bản chuyển nhóm với 84 lượt trong giao dịch đã hoàn tác. Chín lượt HTTP vãng lai qua cookie và XSRF trên máy phát triển, đã dọn phiên thử. Khi đổi mẫu dưới 16 triệu, kết quả loại mẫu đang chọn. Sau khi xem mũ và quay lại, bot tìm lại đúng nhóm xe địa hình và giá trần. Đổi người đi xe bỏ khả năng khôi phục nhóm phụ kiện cũ.
+- **Kết quả** · Laravel đạt 988/988 ca với 19.520 kiểm tra. Bộ tích hợp riêng đạt 4/4 ca với 671 kiểm tra. Pint đạt 382 tệp. Không gọi Gemini thật. Tư vấn 31d đạt 40/40 kịch bản, 55/55 lượt và 10/10 kịch bản nhiều lượt. Truy hồi công khai 31d đạt 96/100, 31e đạt 60/60, 32c đạt 32/32. Kiểm tra câu trả lời cục bộ đạt 24/24.
+- **Còn thiếu** · 31d vẫn báo `nguon_chua_san_sang` cho R006 (`faq-hoan-loi`), R014 (`faq-chat-khach`), R017 (`faq-thong-tin-the`) và R075 (`co-trek-domane-al-2-gen-4`). Cần rà đúng bằng chứng, phiên bản và quyền công bố trước khi duyệt rồi chạy lại `chat:benchmark --suite=31d`. Giữ kết quả thiếu nguồn nếu chưa thể xác minh. Chưa đo B04 độc lập, chưa ghép React và chưa chuyển bộ nhớ nhiều lượt sang truy hồi RAG.
 
 ## Giai đoạn 6C · Hỏi tiếp về xe đã gợi ý · 30/12/2026
 
@@ -171,7 +188,7 @@ Giao dịch thử đã được hoàn tác. Sau đó đã xác nhận riêng hai
 
 ### Việc cần làm tiếp
 
-**Sau 6C** · Sang 6D, kiểm tra luồng đổi chủ đề và quay lại mua xe, điều kiện cần giữ khi đổi mẫu, đổi người lái và yêu cầu bắt đầu lại. Tiếp tục phối hợp Nguyễn Huỳnh đo độc lập trên B04 và rà quyền trước khi cho khách dùng Gemini.
+**Sau 6E** · Đề xuất 6F đo độ trễ, rà nội dung có thể xuất hiện trong log, kiểm tra quyền truy cập, hạn bộ nhớ và hoạt động khi dịch vụ ngoài chậm. Phối hợp Nguyễn Huỳnh kiểm định độc lập B04 trước khi đưa luồng ra giao diện.
 
 1. **Kiểm môi trường nhóm.** [Dùng công cụ local](../../tools/duyet-rag-local.ps1) để xem trước, đọc nội dung và xác nhận đúng đợt trên từng máy. Chạy `rag:audit --released` sau duyệt. Không dùng `--preview` cho khách.
 2. **Đối chiếu kho.** [13 mã chờ xác minh](../chat/RAG_REVIEW_32C.md) gồm 10 FAQ, 2 bảng cỡ và 1 hồ sơ. Kiểm nhãn SKU `TDA2-A-50`, đối chiếu phuộc Domane AL và SL, tìm bảng cỡ Diverge E5 xác nhận chiều cao cho cỡ 49. Giữ riêng 5 xe minh họa.
@@ -332,7 +349,7 @@ Bảng ghi riêng kết quả trên nhánh cá nhân và phần đã có trên `
 | `BE-TK-3` · Truy xuất | **Một phần** | Có truy hồi cục bộ, kiểm nguồn, tra đơn đúng chủ, giá và tồn. Còn tích hợp truy hồi ngữ nghĩa và sinh câu. |
 | `BE-TK-4` · Tiếp quản | **Một phần trên nhánh** | Có 5 API khách, kiểm tra quyền, chống gửi lặp và giới hạn yêu cầu. Còn chuyển nhân viên, nhận, trả lời và đóng phiên ở kênh quản trị. |
 | `BE-TK-5` · Đánh giá | **Còn thiếu** | Chưa có báo cáo B04 về độ đúng, nguồn, tốc độ và chi phí trên bộ câu hỏi giữ riêng. |
-| `BE-TK-6` · Tư vấn nhiều lượt | **Một phần** | Đã giữ tiêu chí, hiểu vị trí và đại từ, kiểm lại SKU, bảng cỡ và nguồn. Còn chuyển chủ đề 6D và tích hợp ngữ cảnh với truy hồi nhiều lượt. |
+| `BE-TK-6` · Tư vấn nhiều lượt | **Một phần** | Đã xử lý tiêu chí, vị trí, đổi chủ đề, đổi người và truy hồi theo ngữ cảnh 6A–6E. Còn đo toàn luồng, rà dữ liệu riêng và kiểm định độc lập. |
 
 ### Lỗi và phần còn vướng
 
@@ -531,6 +548,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 30/12/2026 · **5** | BE-TK-2, 3, 5 | Sinh câu có nguồn, kiểm đầu ra, ghép phiên có xác nhận, chia ngân sách theo tác vụ. | `featurebe/thokhang-gemini` nền `42076f8` | Chưa sửa React | [Cách chạy](../chat/SINH_CAU_TRA_LOI_5.md) | Hoàn thiện ngữ cảnh trước khi ghép UI. |
 | 30/12/2026 · **6A và 6B** | BE-TK-2, 3, 5 | [Bộ nhớ nhu cầu theo phiên](../chat/BO_NHO_HOI_THOAI_6AB.md), khóa khi ghi, lịch dọn, xóa ngữ cảnh, giữ thứ tự thẻ | `featurebe/thokhang-gemini`, chưa tạo PR | Chưa ghép | HTTP 4 lượt, xóa riêng, xung đột 409, 120 tổ hợp thay tiêu chí | Giải tham chiếu 6C, đo B04 |
 | 30/12/2026 · **6C** | BE-TK-3, 5, 6 | [Hỏi tiếp theo vị trí](../chat/THAM_CHIEU_SAN_PHAM_6C.md), SKU, cỡ và nguồn, duy trì danh sách gốc | `featurebe/thokhang-gemini`, chưa tạo PR | Chưa ghép | HTTP 9 lượt, 18 tin. Kiểm tra nguồn hết hiệu lực, thẻ ẩn, hai tab và nhiều phiên | 6D và B04 |
+| 30/12/2026 · **6D** | BE-TK-3, 5, 6 | [Chuyển chủ đề](../chat/CHUYEN_CHU_DE_6D.md), tìm lại theo bộ lọc, đổi mẫu và người lái | `featurebe/thokhang-gemini`, chưa tạo PR | Chưa ghép | 9 lượt HTTP. Kiểm tra nhóm hết hạn, nguồn thu hồi, đổi giá, hết hàng, hai tab và gửi lại | 6E và B04 |
+| 30/12/2026 · **6E** | BE-TK-2, 3, 5, 6 | [Truy hồi theo mẫu và nhu cầu](../chat/TRUY_HOI_THEO_NGU_CANH_6E.md), so sánh, hướng dẫn dòng xe và bảng cỡ | `featurebe/thokhang-gemini`, chưa tạo PR | Chưa ghép | 9 lượt HTTP. Kiểm 198 giá trị và 66 lượt tại máy | 6F và B04 |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -586,6 +605,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-TK-2, 3, 5 · 5 · 30/12/2026 | `rag:evaluate-answers` ngoại tuyến và `--live`, HTTP giả, MySQL riêng, Pint. | Dẫn đúng nguồn, không tự sinh dữ kiện, bảo toàn quyền và chế độ dự phòng. | Bộ T 24/24, riêng giai đoạn 5 có 20/20 ca. Laravel 930/930, tích hợp 3/3, Pint 368 tệp. | Chưa đo độ trễ qua React, 31d còn 96/100. | [Báo cáo lần cuối](../chat/answers-recheck-5.json) |
 | BE-TK-2, 3, 5 · 6A và 6B · 30/12/2026 | MySQL thử tách biệt, kiểm tra API thật tại máy, `chat:benchmark` 31d, 31e và 32c, `rag:evaluate-answers` cục bộ | Không ghi lặp, lẫn phiên hoặc hạ độ chính xác | Tư vấn 40/40, 55/55 lượt, 10/10 nhiều lượt. Truy hồi 96/100, 60/60, 32/32. Nội dung cục bộ 24/24 | Bộ nhớ đạt các ca đã thử. 31d còn 4 câu thiếu nguồn | [Cách tái hiện](../chat/BO_NHO_HOI_THOAI_6AB.md) · [Đồng thời](../../api/tests/Integration/ConversationMemoryConcurrencyTest.php) |
 | BE-TK-3, 5, 6 · 6C · 30/12/2026 | MySQL thử tách biệt, kiểm tra API trên máy, kiểm tra hồi quy 31d, 31e, 32c và sinh câu cục bộ | Chọn đúng xe và nguồn. Hỏi lại khi mơ hồ | Tư vấn 40/40 và 55/55 lượt. Truy hồi 96/100, 60/60, 32/32. Câu trả lời cục bộ 24/24 | 6C đạt các ca đã thử. R006, R014, R017, R075 còn thiếu nguồn | [Cách tái hiện](../chat/THAM_CHIEU_SAN_PHAM_6C.md) · [Kiểm thử](../../api/tests/Feature/ProductFollowupTest.php) |
+| BE-TK-3, 5, 6 · 6D · 30/12/2026 | MySQL thử tách biệt, HTTP cục bộ và bộ đánh giá không gọi mạng | Không dùng lẫn nhóm, người lái hoặc SKU cũ | 20/20 ca chuyên biệt, 583 kiểm tra. Laravel 988/988. Tích hợp 4/4. Pint 382 tệp | 6D đạt các ca đã thử. 31d còn 4 nguồn chưa sẵn sàng | [Hướng dẫn](../chat/CHUYEN_CHU_DE_6D.md) · [Kiểm thử](../../api/tests/Feature/ConversationTopicTest.php) |
+| BE-TK-2, 3, 5, 6 · 6E · 30/12/2026 | MySQL thử tách biệt, API và HTTP mô phỏng Gemini | Không lẫn nguồn hoặc gửi ngữ cảnh ra ngoài. Hỏi lại khi thiếu mốc | 21/21 ca, 674 kiểm tra. Laravel 1.009/1.009. Tích hợp 4/4. Pint 386 tệp | Qua các ca đã thử. 31d còn 4 nguồn chưa sẵn sàng | [Cách chạy](../chat/TRUY_HOI_THEO_NGU_CANH_6E.md) · [Kiểm thử](../../api/tests/Feature/ConversationKnowledgeTest.php) |
 
 ### Chốt bàn giao
 

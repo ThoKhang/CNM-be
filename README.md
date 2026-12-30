@@ -120,6 +120,14 @@ docker compose exec -T api php artisan rag:embedding-evaluate --json
 
 Chỉ thêm `--live` khi đã kiểm tra giới hạn và chủ động muốn gửi câu thử thật. Từ 4E.1, đặt `RAG_EMBED_RPD` trong `.env` gốc để giới hạn số lượt theo ngày. Lệnh xem trước báo `remaining_day`, `reset_at_vn` và `blocked_by`. Nếu máy còn dùng `RAG_EMBED_24H`, đổi tên biến và giữ số cũ. Ứng dụng vẫn đọc biến cũ khi chưa có biến mới. Mốc đặt lại theo giờ Việt Nam là 14h hoặc 15h tùy mùa. Trang tư vấn chưa dùng kết quả truy hồi này.
 
+### Giai đoạn 6E · Truy hồi tri thức theo ngữ cảnh
+
+[Xem hướng dẫn và thử chín lượt qua API](docs/chat/TRUY_HOI_THEO_NGU_CANH_6E.md). Sau “xe địa hình” và “chiếc thứ hai”, thử “còn khung và lốp thì sao?”, rồi “còn xe đầu tiên thì sao?”. Bot tra lại nguồn của đúng mẫu. Câu hỏi về cả dòng xe dùng bài hướng dẫn riêng. Ngữ cảnh đã lưu được xử lý tại máy chủ. Không cần thay đổi database hoặc cấu hình Gemini để thử các câu này.
+
+### Giai đoạn 6D · Chuyển chủ đề trong cùng phiên
+
+[Xem hướng dẫn và chạy thử chín lượt qua PowerShell](docs/chat/CHUYEN_CHU_DE_6D.md). Thử “xe địa hình”, “chiếc thứ hai”, “đổi mẫu khác dưới 16 triệu”, “chuyển sang mũ bảo hiểm”, rồi “quay lại tìm xe”. Backend tìm lại theo giá, tồn kho và bảng cỡ hiện hành. Đổi người lái hoặc bắt đầu lại sẽ bỏ cả hai nhu cầu cũ. Dùng lại migration 6A và API hiện có, không cần gọi Gemini cho các lệnh này.
+
 ### Giai đoạn 6C · Hỏi tiếp về một hoặc hai xe
 
 [Xem cách chạy 9 lượt qua PowerShell](docs/chat/THAM_CHIEU_SAN_PHAM_6C.md). Sau “xe địa hình”, thử “chiếc thứ hai dùng phanh gì?”, “nó còn hàng không?” hoặc “so sánh chiếc đầu tiên với chiếc thứ ba”. Dùng lại API và migration của 6A. Không cần khóa Gemini cho các lượt thử này.

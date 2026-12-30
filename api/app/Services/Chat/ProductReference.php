@@ -8,7 +8,7 @@ use InvalidArgumentException;
 /** Vị trí tính từ 1. "cuoi" và "dang_xem" chỉ được giải sau khi kiểm tra phiên. */
 final readonly class ProductReference
 {
-    private const ITEM = '(?:chiec|xe|model|mau xe|mau(?= (?:thu|so|nay|ay|kia|dau|cuoi|[1-3])\b)|san pham|con|cai)(?: xe)?(?: dap)?';
+    private const ITEM = '(?:chiec|xe|model|mau xe|mau(?= (?:thu|so|nay|ay|kia|dau|cuoi|[1-3])\b)|san pham|phu kien|con|cai)(?: xe)?(?: dap)?';
 
     // Các từ "từ", "năm", "sau" chỉ là số khi có "thứ" hoặc "số" đứng trước.
     private const REFERENCE = '~\b(?:(?|(?:'.self::ITEM.' )?(?:thu|so) (nhat|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin|muoi|cuoi(?: cung)?|\d+)'
@@ -17,12 +17,7 @@ final readonly class ProductReference
         .'|'.self::ITEM.' (?:nay|ay|do(?! thi\b)|kia|vua roi|vua chon|dang xem)|no)\b~';
 
     // Chỉ giữ mã ý định trong lúc chờ người dùng chọn xe.
-    public const SPECS = [
-        'phanh' => 'phanh', 'phuoc' => 'phuoc', 'lop' => 'lop', 'lip' => 'lip',
-        'tay_de' => 'tay de', 'khung' => 'khung', 'banh' => 'co banh',
-        'tay_lai' => 'tay lai', 'coc_yen' => 'coc yen', 'khoi_luong' => 'khoi luong',
-        'pin' => 'dung luong pin', 'dung_tich' => 'dung tich', 'cong_sac' => 'cong sac',
-    ];
+    public const SPECS = KnowledgeIntent::FIELDS;
 
     private function __construct(public array $positions, public string $intent, public ?float $height = null) {}
 
@@ -33,7 +28,8 @@ final readonly class ProductReference
     {
         $text = CatalogVocabulary::fold($input);
 
-        return preg_match(self::REFERENCE, $text) || preg_match(self::IMPLICIT, $text);
+        return preg_match(self::REFERENCE, $text) || preg_match(self::IMPLICIT, $text)
+            || KnowledgeIntent::parse($text, implicit: true) !== null;
     }
 
     public static function canWait(string $intent): bool
@@ -42,7 +38,7 @@ final readonly class ProductReference
             return $matches[2] === '' || in_array($matches[2], ShoppingPreferences::COLORS, true);
         }
 
-        return isset(self::SPECS[$intent]) || in_array($intent, ['gia', 'ton', 'mau', 'co_3d', 'co_khung', 'vua'], true)
+        return KnowledgeIntent::valid($intent) || in_array($intent, ['gia', 'ton', 'mau', 'co_3d', 'co_khung', 'vua'], true)
             || (str_starts_with($intent, 'mau:') && in_array(substr($intent, 4), ShoppingPreferences::COLORS, true));
     }
 
@@ -51,6 +47,10 @@ final readonly class ProductReference
         $text = CatalogVocabulary::fold($input);
         if (preg_match(self::IMPLICIT, $text)) {
             $text = 'no '.preg_replace('/^con (?!(?:hang|mau) )/', '', $text);
+        }
+        // “Còn đầu bơm” và “còn độ sáng” dễ bị đọc nhầm thành “con đầu” hoặc “con đó”.
+        if ($implicit = KnowledgeIntent::parse($text, implicit: true)) {
+            return new self(['dang_xem'], $implicit);
         }
         if (! preg_match(self::REFERENCE, $text)) {
             return null;
@@ -90,6 +90,12 @@ final readonly class ProductReference
             return new self($positions, 'khong_ro');
         }
         if (count($positions) === 2) {
+            // “Khung và lốp xe 2 với xe 1” có hai liên từ với vai trò khác nhau.
+            $attributes = trim(preg_replace('/\b(?:so sanh|giua)\b/', ' ', $rest));
+            $attributes = trim(preg_replace('/^(?:va|voi|vs|so voi) | (?:va|voi|vs|so voi)$/', '', $attributes));
+            if (($intent = KnowledgeIntent::parse($attributes)) && KnowledgeIntent::valid($intent)) {
+                return new self($positions, $intent);
+            }
             $rest = trim(preg_replace('/\b(?:so sanh|so voi|va|voi|vs|giua|khac nhau the nao|chenh nhau bao nhieu)\b|,/', ' ', $rest));
             $rest = preg_replace('/\s+/', ' ', $rest);
             if ($rest === '' || preg_match('/^(?:gia|gia ban|giup (?:toi|minh)|(?:chiec|xe|con) nao re hon)$/D', $rest)) {
@@ -99,10 +105,19 @@ final readonly class ProductReference
             return new self($positions, 'khong_ro');
         }
 
+        if (count($positions) === 1 && preg_match('/^(?:con|the|vay) /', $text)
+            && preg_match('/^(?:(?:con|the|vay) )?thi (?:sao|the nao)$/D', $rest)) {
+            return new self($positions, 'tiep_noi');
+        }
+
         $rest = preg_replace('/\b(?:cho (?:toi|minh) (?:hoi|xem|biet)|giup (?:toi|minh)|toi muon xem|toi chon|minh chon|cho xem|nhe|nha|thi sao|vay|the$|a)\b/', ' ', $rest);
         $rest = trim(preg_replace('/\s+/', ' ', $rest), ' .,?!');
         if (in_array($rest, ['', 'chon', 'xem', 'con', 'chi tiet', 'thong tin', 'cho minh xem', 'la xe gi', 'ten gi'], true)) {
             return new self($positions, 'xem');
+        }
+
+        if ($knowledge = KnowledgeIntent::parse($rest)) {
+            return new self($positions, $knowledge);
         }
 
         $rest = preg_replace('~\bm\s*/\s*l\b~', 'ml', $rest);

@@ -81,7 +81,7 @@ final readonly class CatalogSearch
         });
     }
 
-    public function search(array $filters, bool $preview = false): array
+    public function search(array $filters, bool $preview = false, array $excludeProducts = []): array
     {
         if ($preview && ! app()->runningInConsole()) {
             throw new InvalidArgumentException('Chỉ xem trước bằng Artisan.');
@@ -90,6 +90,9 @@ final readonly class CatalogSearch
         $height = $filters['chieu_cao_cm'] ?? null;
         $compare = count($filters['mau_xe'] ?? []) === 2;
         $query = $this->candidates($filters);
+        if ($excludeProducts) {
+            $query->whereNotIn('ma_san_pham', $excludeProducts);
+        }
         $picked = $charts = [];
         $missing = false;
         $limit = $compare ? 2 : 3;
