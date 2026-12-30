@@ -71,12 +71,21 @@ final class ShoppingLanguage
         return $text;
     }
 
+    public static function asksAboutStyle(string $text): bool
+    {
+        return (bool) preg_match('~\b(?:xe (?:dap )?(?:trong |nhin |that )?(?:dep|bat mat|ca tinh|thoi trang)|kieu dang|ngoai hinh|phong cach)\b~', $text);
+    }
+
     /** Những lượt chỉ bổ sung tiêu chí mua đi vào SQL, kể cả khi bật hỏi kiến thức công khai. */
     public static function isRefinement(string $input): bool
     {
         $text = CatalogVocabulary::fold($input);
-        if (self::reset($text) || PriceReference::positionOnly($text)
+        if (self::reset($text) || PriceReference::positionOnly($text) || self::asksAboutStyle($text)
             || preg_match('~\b(?:(?:bo|xoa|quen) (?:bo loc |loc |gioi han )?(?:mau|hang|khung|chieu cao|banh|size|chat lieu|3d|muc dich|thuong hieu)|uu tien|loai tru|khong (?:lay|thich|muon|chon)|doi sang|doi thanh|mau nao cung duoc|mau khac|re nhat)\b~', $text)) {
+            return true;
+        }
+        // “Tôi cao 1m75, tôi nên đi xe nào?” vẫn phải giữ bộ lọc dù khách bật tra cứu.
+        if (RiderSize::mentionsMeasurement($text) && preg_match('~\b(?:nen (?:di|mua|chon)|di) (?:xe|model)(?: dap)? nao\b~', $text)) {
             return true;
         }
         // Giữ đường hỏi bảng cỡ theo tên xe, kiến thức và cách chọn xe.

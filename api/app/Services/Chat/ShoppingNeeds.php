@@ -105,7 +105,8 @@ final readonly class ShoppingNeeds
         if (ShoppingLanguage::differentRider($text) && ! isset($filters['chieu_cao_cm']) && ($filters['nhom'] ?? '') !== 'phu-kien') {
             throw new InvalidArgumentException('Người đi xe cao bao nhiêu và chủ yếu đi đâu? Mình sẽ dùng số đo của người đó.');
         }
-        if (! $filters && ! $reset && ! $refining) {
+        if (! $filters && ! $reset && ! $refining
+            && ! ($previous && ShoppingFilters::group($previous) === 'xe-dap' && ShoppingLanguage::asksAboutStyle($text))) {
             throw new InvalidArgumentException('Bạn cho mình biết mục đích đi xe, ngân sách hoặc tên mẫu muốn xem nhé.');
         }
         $result = $filters + $previous;

@@ -183,7 +183,7 @@ final readonly class CatalogSearch
         }
         if (! $cards) {
             if ($missing) {
-                return self::response('thieu_nguon', 'Chưa có bảng cỡ hợp lệ cho ít nhất một cấu hình. Mình chưa thể xác nhận xe phù hợp với chiều cao này.');
+                return self::response('thieu_nguon', 'Mình chưa xác nhận được cỡ khung theo chiều cao của bạn. Một số xe còn thiếu bảng cỡ cho đúng phiên bản. Bạn có thể thử xe trực tiếp hoặc cho mình tên mẫu khác để kiểm tra.');
             }
             if (isset($filters['ma_sku'])) {
                 return self::response('khong_khop', 'Không tìm thấy mã SKU trong danh mục công khai. Bạn kiểm tra lại mã nhé.');

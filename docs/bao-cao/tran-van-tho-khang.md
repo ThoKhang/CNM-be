@@ -8,7 +8,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Giai đoạn 6F · 30/12/2026](#hien-tai)** · Đã kiểm tra hội thoại nhiều lượt, quyền riêng tư và thời gian phản hồi HTTP cục bộ. Còn bốn nguồn 31d, kiểm định độc lập, ghép React và đo với Gemini thật. |
+| Trạng thái | **[Tư vấn trên web · 30/12/2026](#hien-tai)** · Đã ghép React và kiểm tra luồng hỏi tiếp khi thiếu bảng cỡ. Còn bốn nguồn 31d, kiểm định độc lập và đo với Gemini thật. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-gemini` |
@@ -18,6 +18,12 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Sau 7A · Hỏi tiếp khi xe thiếu bảng cỡ · 30/12/2026
+
+- [Đã sửa trên nhánh BE](../chat/SHOPPING_ADVICE.md#hỏi-tiếp-về-chiều-cao-và-màu-xe-khi-thiếu-bảng-cỡ) · Giữ chiều cao và giới hạn giá. Dùng màu thật của SKU để hỏi tiếp về sở thích. Chỉ xác nhận cỡ khi có nguồn phù hợp. Lịch sử hiển thị giá và tồn hiện tại trên thẻ, bỏ mô tả cũ khi biến thể đã đổi.
+- [Kiểm thử](../../api/tests/Feature/ConversationSizeGuidanceTest.php) · Nhóm bài liên quan đạt 175/175 với 7.278 kiểm tra, gồm ba ca mới. Đã thử Chrome qua năm lượt, tải lại sau lượt thứ ba, chọn màu đen rồi tăng mức tối đa lên 9 triệu. Dùng MySQL thử tách riêng, không gọi Gemini.
+- **Giới hạn** · Đi Học 01 và City S1 Classic là mẫu minh họa. Chưa có bảng cỡ được duyệt cho hai xe này. Chưa kiểm định khả năng đánh giá kiểu dáng từ ảnh.
 
 ## Giai đoạn 6F · Kiểm định hội thoại · 30/12/2026
 

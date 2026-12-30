@@ -151,7 +151,7 @@ final readonly class ChatMessageService
             'phien_ban_bo_loc' => $chat->phien_ban_bo_loc,
             'phien_ban_ngu_canh' => $chat->phien_ban_ngu_canh,
         ];
-        $bot->thong_tin_tu_van = $meta + Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon']) + ['ma_bien_the' => array_column($answer['san_pham'], 'ma_bien_the')];
+        $bot->thong_tin_tu_van = $meta + Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon', 'doi_chieu_khung']) + ['ma_bien_the' => array_column($answer['san_pham'], 'ma_bien_the')];
         $bot->save();
         $this->memory->remember($chat, $bot, $answer, $saved);
         $bot->tuVan = $meta + Arr::only($answer, ['san_pham', 'nguon']) + ['da_cap_nhat' => false];

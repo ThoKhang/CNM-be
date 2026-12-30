@@ -35,6 +35,20 @@ Khi chưa có bảng đã duyệt, câu đầu trả `thieu_nguon`. Với kho 15
 
 Nếu chưa có bản nháp, làm theo [quy trình nhập và duyệt](RAG_KNOWLEDGE_BASE.md). Chỉ bật `--preview` trong Artisan để đối chiếu. API từ chối trường xem trước. Không duyệt tự động để vượt qua kiểm thử. Thông số nhà sản xuất, năm và thị trường vẫn cần người phụ trách đối chiếu với cấu hình bán thực tế.
 
+### Hỏi tiếp về chiều cao và màu xe khi thiếu bảng cỡ
+
+Mở một cuộc trò chuyện mới tại [Tư vấn](http://localhost:5173/tu-van) với dữ liệu mẫu của nhóm. Gửi từng câu trong cùng phiên.
+
+| Câu hỏi | Kết quả cần kiểm tra |
+| --- | --- |
+| Đi học dưới 7 triệu | Hai thẻ Đi Học 01 và City S1 Classic nếu đúng các SKU mẫu còn hàng. |
+| Tôi cao 1m75, tôi nên đi xe nào? | Giữ mức dưới 7 triệu và mục đích đi học. Giải thích vì sao cần thử xe. Không khẳng định cỡ M hay S vừa người cao 175 cm. |
+| Tôi là học sinh, tôi muốn có một chiếc xe đẹp để đi học | Nêu màu từ danh mục, phân biệt mẫu minh họa và hỏi khách thích đen hay xanh nhạt. |
+| Tôi thích màu đen | Tập trung vào Đi Học 01 và giữ cảnh báo về cỡ khung. |
+| Tối đa 9 triệu | Chỉ đổi mức giá khi khách yêu cầu. Với bảng cỡ Giant Escape 3 đã duyệt và cấu hình còn bán, kiểm tra thẻ GES3-A-M và nguồn. |
+
+Ở các lượt thiếu bảng cỡ, [SizeGuidance](../../api/app/Services/Chat/SizeGuidance.php) chỉ mô tả nhãn khung và màu để tham khảo. Phản hồi vẫn là `thieu_nguon`, trường `san_pham` và `nguon` rỗng. Khung đã có bảng nhưng nằm ngoài khoảng chiều cao sẽ bị loại khỏi phần mô tả. Khi tải lại lịch sử hoặc gửi lại cùng mã, máy chủ kiểm tra các SKU được nhắc qua `doi_chieu_khung` trong metadata nội bộ. Nếu SKU bị ẩn, hết hàng hoặc thay đổi giá, máy chủ ẩn mô tả cũ. Xem [kiểm thử hội thoại](../../api/tests/Feature/ConversationSizeGuidanceTest.php).
+
 ## 2. Cách xử lý một lượt
 
 1. [CatalogAdvisor](../../api/app/Services/Chat/CatalogAdvisor.php) tách thao tác tài khoản, tra đơn, từ chối yêu cầu chưa hỗ trợ và chuyển nhu cầu mua hàng sang bộ lọc. Luồng này dùng quy tắc tiếng Việt, chưa gọi mô hình, embedding hay API ngoài.

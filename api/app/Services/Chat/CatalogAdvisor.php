@@ -14,6 +14,7 @@ final readonly class CatalogAdvisor
     public function __construct(
         private ShoppingNeeds $needs,
         private CatalogSearch $search,
+        private SizeGuidance $sizes,
         private OrderQueries $orders,
     ) {}
 
@@ -80,6 +81,10 @@ final readonly class CatalogAdvisor
         }
 
         $answer = $this->search->search($filters, $preview, $excludeProducts) + ['bo_loc' => $filters];
+        if ($answer['che_do'] === 'thieu_nguon' && isset($filters['chieu_cao_cm'])
+            && count($filters['mau_xe'] ?? []) < 2) {
+            $answer = $this->sizes->explain($filters, $text, $preview, $excludeProducts) + $answer;
+        }
         if ($reset) {
             $answer['dat_lai'] = true;
         }

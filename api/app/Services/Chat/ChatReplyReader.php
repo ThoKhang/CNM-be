@@ -24,12 +24,21 @@ final readonly class ChatReplyReader
     public function refreshCards(Collection $messages): void
     {
         $bots = $messages->filter(fn ($message) => $message->nguoi_gui === 'bot' && $message->thong_tin_tu_van);
-        $ids = $bots->flatMap(fn ($message) => $message->thong_tin_tu_van['ma_bien_the'])->unique()->values()->all();
+        $ids = $bots->flatMap(fn ($message) => [
+            ...$message->thong_tin_tu_van['ma_bien_the'],
+            ...array_keys($message->thong_tin_tu_van['doi_chieu_khung'] ?? []),
+        ])->unique()->values()->all();
         $current = $this->catalog->currentCards($ids);
         $resolved = [];
         foreach ($bots as $bot) {
             $meta = $bot->thong_tin_tu_van;
             $cards = $refs = [];
+            foreach ($meta['doi_chieu_khung'] ?? [] as $id => $fingerprint) {
+                if (! isset($current[$id]) || $fingerprint !== SizeGuidance::fingerprint($current[$id])) {
+                    $bot->noi_dung = 'Lúc bạn hỏi, mình chưa đủ dữ liệu để xác nhận cỡ khung. Danh mục đã thay đổi, bạn hãy tìm lại xe để kiểm tra nhé.';
+                    break;
+                }
+            }
             if (($meta['rag'] ?? $meta['tham_chieu_nguon'] ?? false) && $meta['che_do'] === 'tu_van') {
                 $ref = $bot->nguon_trich_dan[0] ?? null;
                 if (isset($ref['ma_nguon'], $ref['phien_ban'], $ref['ma_doan'])) {
@@ -80,7 +89,7 @@ final readonly class ChatReplyReader
             $verified = isset($meta['vi_tri_tham_chieu']) && $refs && count($refs) === count($cards);
             if ($meta['ma_bien_the'] && ! $verified) {
                 $bot->noi_dung = count($cards) === count($meta['ma_bien_the'])
-                    ? 'Gợi ý trước đây. Giá và tình trạng trên thẻ vừa được cập nhật. Hãy hỏi lại để kiểm tra điều kiện hiện tại.'
+                    ? 'Bạn có thể xem giá và tình trạng hiện tại của từng lựa chọn bên dưới.'
                     : 'Có gợi ý hoặc nguồn không còn khả dụng. Hãy hỏi lại để được tư vấn mới.';
             }
         }
