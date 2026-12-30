@@ -116,7 +116,7 @@ Dùng [cookie, XSRF và mã lỗi chung](CHAT_API_DOCUMENTATION.md). Mọi ID s�
 2. [ChatMessageService](../../api/app/Services/Chat/ChatMessageService.php) khóa dòng phiên trong giao dịch. Kiểm tra gửi lặp trước, sau đó kiểm tra hạn và phiên bản. Cặp tin khách, tin bot và cập nhật bộ nhớ cùng thành công hoặc cùng hủy.
 3. [ShoppingNeeds](../../api/app/Services/Chat/ShoppingNeeds.php) phân tích câu mới trên bản sao bộ lọc. [ShoppingFilters](../../api/app/Services/Chat/ShoppingFilters.php) giới hạn khóa và kiểu giá trị. Bộ nhớ có cấu trúc không chứa bản sao câu nói, số điện thoại, OTP, địa chỉ, mã đơn hay giá và tồn kho của thẻ. Tin nhắn gốc vẫn được lưu theo cơ chế lịch sử. Tránh nhập thông tin đăng nhập vào chat.
 4. [ConversationMemoryService](../../api/app/Services/Chat/ConversationMemoryService.php) lưu chủ đề và ID tin bot cùng phiên. [ChatReplyReader](../../api/app/Services/Chat/ChatReplyReader.php) đọc lại danh mục và tình trạng nguồn. Nếu thẻ thứ nhất bị ẩn, thẻ thứ hai vẫn mang `vi_tri=2`. Bot không dùng lại xe đã ẩn hoặc hết hàng để so mốc giá. Một kết quả duy nhất do xếp hạng không tự trở thành lựa chọn của khách.
-5. Trạng thái `chu_de` có thể là `nhu_cau`, `tu_van`, `so_sanh`, `sku`, `cho_moc_gia`, `kien_thuc` hoặc `null`. Sản phẩm quan tâm có thể được nhận diện từ SKU, một tên mẫu rõ ràng hoặc nguồn có mã xe còn hợp lệ. Tra SKU riêng không thay thế điều kiện mua trước đó.
+5. Trạng thái `chu_de` có thể là `nhu_cau`, `tu_van`, `so_sanh`, `sku`, `cho_moc_gia`, `kien_thuc`, `tham_chieu` hoặc `null`. Sản phẩm quan tâm có thể được nhận diện từ SKU, một tên mẫu rõ ràng hoặc nguồn có mã xe còn hợp lệ. Tra SKU riêng không thay thế điều kiện mua trước đó.
 6. Nhánh tri thức của giai đoạn 5 tiếp tục nhận riêng câu hiện tại theo cờ xác nhận từng tin. Bộ nhớ không tự bật Gemini, không ghép lịch sử vào yêu cầu gửi ra ngoài. Khi phải chờ câu trả lời, hệ thống nhả khóa SQL rồi kiểm tra lại phiên bản và tin cuối trước khi ghi. Tin xen vào hoặc thao tác xóa có thể khiến kết quả bị hủy.
 
 ### Quy tắc sửa nhu cầu
@@ -134,7 +134,7 @@ Dùng [cookie, XSRF và mã lỗi chung](CHAT_API_DOCUMENTATION.md). Mọi ID s�
 | “Bắt đầu lại”, “xóa bộ lọc” | Bỏ nhu cầu trước đó và ngừng dùng danh sách cũ |
 | “Còn xe nào rẻ hơn?” sau nhiều gợi ý | Hỏi khách chọn mốc, có thể trả lời “xe thứ hai”. Giá được đọc lại từ SKU |
 
-Phạm vi hiện tại dùng từ điển và quy tắc tiếng Việt. Câu hỏi tự do như “chiếc thứ hai dùng phanh gì?” cần bước giải tham chiếu 6C. Chưa có ghi nhớ xuyên phiên, tự tổng hợp câu chuyện cũ hay màn hình React quản lý bộ nhớ.
+Phạm vi hiện tại dùng từ điển và quy tắc tiếng Việt. Từ [6C](THAM_CHIEU_SAN_PHAM_6C.md), bot có thể trả lời “chiếc thứ hai dùng phanh gì?” khi có nguồn phù hợp và giữ vị trí xe ở chủ đề `tham_chieu`. Chưa có ghi nhớ xuyên phiên, tự tổng hợp câu chuyện cũ hay màn hình React quản lý bộ nhớ.
 
 ## 4. Hạn lưu và vận hành
 

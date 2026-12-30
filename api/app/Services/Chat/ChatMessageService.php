@@ -17,6 +17,7 @@ final readonly class ChatMessageService
     public function __construct(
         private ChatSessionService $sessions,
         private CatalogAdvisor $advisor,
+        private ProductFollowup $followup,
         private ChatReplyReader $reader,
         private ConversationMemoryService $memory,
     ) {}
@@ -36,7 +37,7 @@ final readonly class ChatMessageService
         $requestId = strtolower($requestId);
         $text = str_replace(["\r\n", "\r"], "\n", $text);
 
-        if (! $public || $version === null || GroundedAnswer::needsCatalog($text) || ShoppingLanguage::isRefinement($text)) {
+        if (! $public || $version === null || GroundedAnswer::needsCatalog($text) || ShoppingLanguage::isRefinement($text) || ProductReference::mentions($text)) {
             return $this->saveTurn($id, $requestId, $text, $version, $user, $contextVersion);
         }
 
@@ -124,8 +125,8 @@ final readonly class ChatMessageService
                     }
                     $answer = $prepared + ['rag' => true, 'bo_loc' => $chat->bo_loc ?? []];
                 } else {
-                    $lastCards = $this->memory->comparisonCards($chat, $text);
-                    $answer = $this->advisor->advise($text, $chat->bo_loc ?? [], $user, lastCards: $lastCards);
+                    $answer = $this->followup->answer($chat, $text)
+                        ?? $this->advisor->advise($text, $chat->bo_loc ?? [], $user, lastCards: $this->memory->comparisonCards($chat, $text));
                 }
                 $message = $this->reply($chat, $requestId, $answer);
             } else {
@@ -147,11 +148,11 @@ final readonly class ChatMessageService
         ]);
         $bot->du_lieu_goi_y = array_column($answer['san_pham'], 'ma_san_pham');
         $bot->nguon_trich_dan = array_map(fn ($ref) => Arr::only($ref, ['ma_nguon', 'phien_ban', 'ma_doan']), $answer['nguon']);
-        $meta = Arr::only($answer, ['che_do', 'kiem_tra_luc']) + [
+        $meta = Arr::only($answer, ['che_do', 'kiem_tra_luc', 'vi_tri_tham_chieu']) + [
             'phien_ban_bo_loc' => $chat->phien_ban_bo_loc,
             'phien_ban_ngu_canh' => $chat->phien_ban_ngu_canh,
         ];
-        $bot->thong_tin_tu_van = $meta + Arr::only($answer, ['cho_moc_gia', 'rag']) + ['ma_bien_the' => array_column($answer['san_pham'], 'ma_bien_the')];
+        $bot->thong_tin_tu_van = $meta + Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon']) + ['ma_bien_the' => array_column($answer['san_pham'], 'ma_bien_the')];
         $bot->save();
         $this->memory->remember($chat, $bot, $answer);
         $bot->tuVan = $meta + Arr::only($answer, ['san_pham', 'nguon']) + ['da_cap_nhat' => false];

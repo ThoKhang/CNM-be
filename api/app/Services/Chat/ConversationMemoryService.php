@@ -35,13 +35,17 @@ final readonly class ConversationMemoryService
         $interest = null;
         if ($message = $this->anchor($chat)) {
             $topic = $chat->ngu_canh['chu_de'];
-            foreach ($this->ordered($message) as $index => $card) {
+            $ordered = $this->ordered($message);
+            foreach ($ordered as $index => $card) {
                 if ($card) {
                     $cards[] = ['vi_tri' => $index + 1, 'ma_san_pham' => $card['ma_san_pham'], 'ma_bien_the' => $card['ma_bien_the']];
                 }
             }
             // Một thẻ do xếp hạng không chứng minh người dùng đã chọn mẫu đó.
-            if ($topic === 'kien_thuc') {
+            if ($topic === 'tham_chieu') {
+                $position = $chat->ngu_canh['vi_tri'];
+                $interest = $position ? ($ordered[$position - 1]['ma_san_pham'] ?? null) : null;
+            } elseif ($topic === 'kien_thuc') {
                 $interest = $message->tuVan['nguon'][0]['ma_san_pham'] ?? null;
             } elseif (count($cards) === 1 && ($topic === 'sku' || count($chat->bo_loc['mau_xe'] ?? []) === 1)) {
                 $interest = $cards[0]['ma_san_pham'];
@@ -70,9 +74,20 @@ final readonly class ConversationMemoryService
 
     private function validPointer(mixed $pointer): bool
     {
-        return $pointer === null || (is_array($pointer) && count($pointer) === 2
-            && in_array($pointer['chu_de'] ?? null, ['tu_van', 'so_sanh', 'sku', 'kien_thuc', 'cho_moc_gia'], true)
-            && is_string($pointer['ma_tin'] ?? null) && preg_match('/^[1-9][0-9]{0,19}$/D', $pointer['ma_tin']));
+        if ($pointer === null) {
+            return true;
+        }
+        if (! is_array($pointer) || ! is_string($pointer['ma_tin'] ?? null)
+            || ! preg_match('/^[1-9][0-9]{0,19}$/D', $pointer['ma_tin'])) {
+            return false;
+        }
+        if (($pointer['chu_de'] ?? null) === 'tham_chieu') {
+            return count($pointer) === 4 && array_key_exists('vi_tri', $pointer) && array_key_exists('cho_hoi', $pointer)
+                && in_array($pointer['vi_tri'], [null, 1, 2, 3], true)
+                && ($pointer['cho_hoi'] === null || (is_string($pointer['cho_hoi']) && ProductReference::canWait($pointer['cho_hoi'])));
+        }
+
+        return count($pointer) === 2 && in_array($pointer['chu_de'] ?? null, ['tu_van', 'so_sanh', 'sku', 'kien_thuc', 'cho_moc_gia'], true);
     }
 
     public function checkVersions(PhienChat $chat, ?int $filterVersion, ?int $contextVersion): void
@@ -127,9 +142,12 @@ final readonly class ConversationMemoryService
     {
         $mode = $answer['che_do'];
         $anchor = null;
-        if (($answer['cho_moc_gia'] ?? false) && isset($chat->ngu_canh['ma_tin'])) {
+        if (isset($answer['tham_chieu'], $chat->ngu_canh['ma_tin'])) {
+            // Luôn neo vào danh sách gốc. Câu trả lời về một xe không đánh số lại các thẻ.
+            $anchor = ['chu_de' => 'tham_chieu', 'ma_tin' => $chat->ngu_canh['ma_tin']] + $answer['tham_chieu'];
+        } elseif (($answer['cho_moc_gia'] ?? false) && isset($chat->ngu_canh['ma_tin'])) {
             $anchor = ['chu_de' => 'cho_moc_gia', 'ma_tin' => $chat->ngu_canh['ma_tin']];
-        } elseif (($answer['rag'] ?? false) && $mode === 'tu_van' && $answer['nguon']) {
+        } elseif (($answer['rag'] ?? $answer['tham_chieu_nguon'] ?? false) && $mode === 'tu_van' && $answer['nguon']) {
             $anchor = ['chu_de' => 'kien_thuc', 'ma_tin' => (string) $bot->getKey()];
         } elseif (in_array($mode, ['tu_van', 'so_sanh', 'sku'], true) && $answer['san_pham']) {
             $anchor = ['chu_de' => $mode, 'ma_tin' => (string) $bot->getKey()];
@@ -141,7 +159,7 @@ final readonly class ConversationMemoryService
             return;
         }
         // Các tin riêng, thao tác tài khoản và câu không rõ không giữ số đo lâu hơn.
-        if ($anchor || $chat->isDirty('bo_loc') || in_array($mode, ['khong_khop', 'thieu_nguon'], true) && empty($answer['rag'])) {
+        if (($anchor && $mode !== 'hoi_lai') || $chat->isDirty('bo_loc') || in_array($mode, ['khong_khop', 'thieu_nguon'], true) && empty($answer['rag'])) {
             $until = now()->addMinutes(max(1, min(1440, (int) config('chat.memory_minutes'))))->startOfSecond();
             $chat->ngu_canh_het_han = $chat->het_han?->lt($until) ? $chat->het_han : $until;
         }
@@ -150,7 +168,7 @@ final readonly class ConversationMemoryService
     public function comparisonCards(PhienChat $chat, string $input): array
     {
         $topic = $chat->ngu_canh['chu_de'] ?? null;
-        if (! in_array($topic, ['tu_van', 'so_sanh', 'cho_moc_gia'], true)) {
+        if (! in_array($topic, ['tu_van', 'so_sanh', 'cho_moc_gia', 'tham_chieu'], true)) {
             return [];
         }
         $text = CatalogVocabulary::fold($input);
@@ -162,7 +180,30 @@ final readonly class ConversationMemoryService
             return [];
         }
 
-        return $this->ordered($last);
+        $cards = $this->ordered($last);
+        if (isset($chat->ngu_canh['vi_tri']) && preg_match('/\b(?:(?:chiec|xe|con|model) (?:nay|ay|do|vua roi)|no)\b/', $text)
+            && ! preg_match('/\b(?:thu|so|dau|cuoi)\b/', $text)) {
+            return [$cards[$chat->ngu_canh['vi_tri'] - 1] ?? null];
+        }
+
+        return $cards;
+    }
+
+    /** Một trích dẫn đã duyệt có thể xác định mẫu, nhưng chưa chỉ định SKU. */
+    public function referencedProduct(PhienChat $chat): ?string
+    {
+        if (($chat->ngu_canh['chu_de'] ?? null) !== 'kien_thuc') {
+            return null;
+        }
+
+        return $this->anchor($chat)?->tuVan['nguon'][0]['ma_san_pham'] ?? null;
+    }
+
+    public function referenceCards(PhienChat $chat): array
+    {
+        $message = $this->anchor($chat);
+
+        return $message ? $this->ordered($message) : [];
     }
 
     private function anchor(PhienChat $chat): ?TinNhanChat
@@ -181,8 +222,13 @@ final readonly class ConversationMemoryService
             || ! array_all($meta['ma_bien_the'], fn ($sku) => is_string($sku) && ctype_digit($sku))) {
             return null;
         }
-        $mode = ($meta['rag'] ?? false) ? 'kien_thuc' : ($meta['che_do'] ?? null);
-        if ($topic === 'cho_moc_gia') {
+        $mode = ($meta['rag'] ?? $meta['tham_chieu_nguon'] ?? false) ? 'kien_thuc' : ($meta['che_do'] ?? null);
+        if ($topic === 'tham_chieu') {
+            if (! in_array($mode, ['tu_van', 'so_sanh', 'sku'], true) || isset($meta['vi_tri_tham_chieu'])
+                || ! is_int($meta['phien_ban_ngu_canh'] ?? null) || $meta['phien_ban_ngu_canh'] >= $chat->phien_ban_ngu_canh) {
+                return null;
+            }
+        } elseif ($topic === 'cho_moc_gia') {
             if (! in_array($mode, ['tu_van', 'so_sanh'], true)) {
                 return null;
             }

@@ -30,7 +30,7 @@ final readonly class ChatReplyReader
         foreach ($bots as $bot) {
             $meta = $bot->thong_tin_tu_van;
             $cards = $refs = [];
-            if (($meta['rag'] ?? false) && $meta['che_do'] === 'tu_van') {
+            if (($meta['rag'] ?? $meta['tham_chieu_nguon'] ?? false) && $meta['che_do'] === 'tu_van') {
                 $ref = $bot->nguon_trich_dan[0] ?? null;
                 if (isset($ref['ma_nguon'], $ref['phien_ban'], $ref['ma_doan'])) {
                     $key = implode('|', [$ref['ma_nguon'], $ref['phien_ban'], $ref['ma_doan']]);
@@ -63,10 +63,22 @@ final readonly class ChatReplyReader
                 }
                 $cards[] = $card;
             }
-            $bot->tuVan = Arr::only($meta, ['che_do', 'kiem_tra_luc', 'phien_ban_bo_loc', 'phien_ban_ngu_canh']) + [
+            if (isset($meta['vi_tri_tham_chieu'])) {
+                // Một cặp không còn đủ hai thẻ không thể dùng để so sánh hay gán lại thứ tự.
+                if (count($cards) !== count($meta['ma_bien_the'])) {
+                    $cards = $refs = [];
+                    $meta['che_do'] = 'thieu_nguon';
+                }
+                foreach (array_keys($refs) as $index) {
+                    $refs[$index]['nhan'] = 'S'.($index + 1);
+                }
+            }
+            $bot->tuVan = Arr::only($meta, ['che_do', 'kiem_tra_luc', 'phien_ban_bo_loc', 'phien_ban_ngu_canh', 'vi_tri_tham_chieu']) + [
                 'san_pham' => $cards, 'nguon' => $refs, 'da_cap_nhat' => true, 'cap_nhat_luc' => now('UTC')->toISOString(),
             ];
-            if ($meta['ma_bien_the']) {
+            // Giữ câu trả lời có nguồn khi vừa xác nhận lại đủ phiên bản. Giá và tồn luôn ở thẻ mới.
+            $verified = isset($meta['vi_tri_tham_chieu']) && $refs && count($refs) === count($cards);
+            if ($meta['ma_bien_the'] && ! $verified) {
                 $bot->noi_dung = count($cards) === count($meta['ma_bien_the'])
                     ? 'Gợi ý trước đây. Giá và tình trạng trên thẻ vừa được cập nhật. Hãy hỏi lại để kiểm tra điều kiện hiện tại.'
                     : 'Có gợi ý hoặc nguồn không còn khả dụng. Hãy hỏi lại để được tư vấn mới.';

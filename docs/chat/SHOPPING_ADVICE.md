@@ -103,7 +103,7 @@ API trả `san_pham[].xep_hang` gồm `diem`, `diem_toi_da`, `chi_tiet`, `ly_do`
 
 ## 3. Nối API và kiểm tra hai tab
 
-Theo [cách gửi cookie và XSRF](CHAT_API_DOCUMENTATION.md), tạo phiên bằng `POST /api/v1/chat/sessions`. Lấy ID, `phien_ban_bo_loc` và `phien_ban_ngu_canh` từ kết quả. Xem [bộ nhớ nhiều lượt](BO_NHO_HOI_THOAI_6AB.md). Gửi từng lượt tới `POST /api/v1/chat/sessions/{id}/messages`.
+Theo [cách gửi cookie và XSRF](CHAT_API_DOCUMENTATION.md), tạo phiên bằng `POST /api/v1/chat/sessions`. Lấy ID, `phien_ban_bo_loc` và `phien_ban_ngu_canh` từ kết quả. Xem [bộ nhớ nhiều lượt](BO_NHO_HOI_THOAI_6AB.md) và [hỏi tiếp về vị trí, thông số, màu và cỡ](THAM_CHIEU_SAN_PHAM_6C.md). Gửi từng lượt tới `POST /api/v1/chat/sessions/{id}/messages`.
 
 ```json
 {

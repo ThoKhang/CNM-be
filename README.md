@@ -120,6 +120,10 @@ docker compose exec -T api php artisan rag:embedding-evaluate --json
 
 Chỉ thêm `--live` khi đã kiểm tra giới hạn và chủ động muốn gửi câu thử thật. Từ 4E.1, đặt `RAG_EMBED_RPD` trong `.env` gốc để giới hạn số lượt theo ngày. Lệnh xem trước báo `remaining_day`, `reset_at_vn` và `blocked_by`. Nếu máy còn dùng `RAG_EMBED_24H`, đổi tên biến và giữ số cũ. Ứng dụng vẫn đọc biến cũ khi chưa có biến mới. Mốc đặt lại theo giờ Việt Nam là 14h hoặc 15h tùy mùa. Trang tư vấn chưa dùng kết quả truy hồi này.
 
+### Giai đoạn 6C · Hỏi tiếp về một hoặc hai xe
+
+[Xem cách chạy 9 lượt qua PowerShell](docs/chat/THAM_CHIEU_SAN_PHAM_6C.md). Sau “xe địa hình”, thử “chiếc thứ hai dùng phanh gì?”, “nó còn hàng không?” hoặc “so sánh chiếc đầu tiên với chiếc thứ ba”. Dùng lại API và migration của 6A. Không cần khóa Gemini cho các lượt thử này.
+
 ### Giai đoạn 6A và 6B · Ghi nhớ nhu cầu mua xe theo phiên
 
 Xem [cách thử bốn lượt qua PowerShell](docs/chat/BO_NHO_HOI_THOAI_6AB.md). Chạy `docker compose exec api php artisan migrate` trên MySQL phát triển sau khi lấy mã. Migration thêm ba cột vào `phien_chat`. Bộ nhớ mặc định hết hạn sau 30 phút và có thể xóa riêng bằng `DELETE /api/v1/chat/sessions/{id}/memory`. Lịch sử tin vẫn còn. Luồng này dùng SQL, không cần khóa AI.

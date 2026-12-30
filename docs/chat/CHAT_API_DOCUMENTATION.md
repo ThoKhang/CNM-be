@@ -114,6 +114,14 @@ Gửi hai số phiên bản cùng mỗi lượt tư vấn mới. Khách cũ ch�
 
 Xóa bộ nhớ trên phiên bot đang hoạt động bằng `DELETE /api/v1/chat/sessions/7/memory`, ví dụ thân JSON `{"phien_ban_bo_loc":1,"phien_ban_ngu_canh":2}`. Dùng cùng cookie và XSRF như gửi tin. Đọc lại hai số từ kết quả. Lịch sử vẫn có thể chứa nhu cầu khách đã nói.
 
+### Hỏi tiếp về thẻ đã xem
+
+Xem [ví dụ 6C với 9 lượt tư vấn](THAM_CHIEU_SAN_PHAM_6C.md). Gửi câu chỉ vị trí hoặc đại từ qua API gửi tin thông thường, kèm cả hai phiên bản. Không thêm trường tự chọn của client.
+
+- `vi_tri_tham_chieu` là mảng vị trí gốc bắt đầu từ 1 trong tin phản hồi. Chẳng hạn `[3,1]` giữ thứ tự khi so sánh xe 3 với xe 1. Tin hỏi lại có thể không kèm thẻ. Đề nghị khách xác nhận nếu đại từ chưa rõ.
+- `ngu_canh.chu_de=tham_chieu` giữ danh sách gợi ý gốc của phiên. Khi quay lại cuộc trò chuyện, dùng `goi_y_gan_nhat[].vi_tri` để giữ đúng số kể cả khi một thẻ bị ẩn. Khi hỏi riêng hai xe, không tự chọn chiếc cuối làm sản phẩm quan tâm.
+- `nguon[].nhan` có thể là `S1` hoặc `S2`. Thiếu bằng chứng cho một trong hai mẫu thì không hiển thị phép so sánh kỹ thuật. Không gửi giá, danh sách hoặc vị trí qua trường mới trong yêu cầu.
+
 ### Hỏi kho tri thức trong một lượt
 
 ```json
