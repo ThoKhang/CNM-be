@@ -36,7 +36,7 @@ RAG_GEMINI_MODEL=gemini-embedding-2
 RAG_DIMENSIONS=1536
 RAG_MAX_INPUT_CHARS=1000
 RAG_SERVER_BUDGET_MS=4500
-RAG_EMBED_CAP_MS=900
+RAG_EMBED_CAP_MS=1800
 ```
 
 - [EmbeddingProvider](../../api/app/Contracts/EmbeddingProvider.php) định nghĩa ba thao tác lấy cấu hình, tạo vector cho câu hỏi và tạo vector cho tài liệu. [Laravel](../../api/app/Providers/AppServiceProvider.php) chọn bộ xử lý theo `RAG_EMBED_PROVIDER`. Chỉ `gemini` và `openai` được hỗ trợ. Chọn sai hoặc thiếu khóa sẽ dừng yêu cầu. Không tự chuyển văn bản sang dịch vụ khác.
@@ -44,7 +44,7 @@ RAG_EMBED_CAP_MS=900
 - Bộ [OpenAI cũ](../../api/app/Services/Rag/EmbeddingService.php) vẫn dùng `OPENAI_API_KEY` và `RAG_EMBED_MODEL` khi chọn đích danh `openai`. `RAG_ANSWER_MODEL` là cấu hình thử nghiệm cũ, chưa tham gia sinh câu trả lời.
 - [Lớp HTTP](../../api/app/Services/Rag/HttpEmbeddingProvider.php) giới hạn nội dung, kiểm đầu vào UTF-8, dấu hiệu thông tin riêng, liên kết, câu lệnh lạ, giá và tồn. Tiêu đề tối đa 255 ký tự. Tổng tiêu đề, một ký tự ngăn cách và nội dung tối đa 1.000 ký tự trước khi thêm tiền tố. Giới hạn cấu hình có thể giảm mức này. Không đưa khóa vào URL, không theo chuyển hướng và không ghi phản hồi thô vào thông báo lỗi.
 - Đối với luồng chat sau này, chỉ đưa phần câu hỏi công khai đã qua định tuyến vào `embedQuery`. Bộ lọc mẫu không nhận diện được mọi dữ liệu cá nhân. Giá, tồn, đơn hàng, địa chỉ cá nhân và thông tin phiên phải được xử lý cục bộ. Không đưa nguyên lịch sử chat hoặc request vào dịch vụ.
-- Mỗi lần gọi chỉ gửi một yêu cầu. Hạn của lượt tính theo `hrtime(true)` bằng nano giây. Mặc định dành tối đa 900 ms cho embedding, tối đa 450 ms để kết nối, giữ 350 ms kiểm tra nguồn. Nếu còn dưới 150 ms cho HTTP, dừng trước khi gửi. [EmbeddingException](../../api/app/Services/Rag/EmbeddingException.php) đánh dấu lỗi kết nối, HTTP 408, 429, 500, 502, 503, 504 để worker sau này cân nhắc thử lại. Đọc `Retry-After` dạng số giây tối đa sáu chữ số cho 429 hoặc 503. Chưa tự chạy lại.
+- Mỗi lần gọi chỉ gửi một yêu cầu. Hạn của lượt tính theo `hrtime(true)` bằng nano giây. Từ [4E.1](ON_DINH_4E1.md) mặc định dành tối đa 1.800 ms cho embedding, tối đa 900 ms để kết nối, giữ 350 ms kiểm tra nguồn. Nếu còn dưới 150 ms cho HTTP, dừng trước khi gửi. [EmbeddingException](../../api/app/Services/Rag/EmbeddingException.php) đánh dấu lỗi kết nối, HTTP 408, 429, 500, 502, 503, 504 để worker sau này cân nhắc thử lại. Đọc `Retry-After` dạng thời điểm HTTP hoặc số giây tối đa chín chữ số cho 429 hoặc 503. Chưa tự chạy lại.
 - Vector phải là danh sách 1.536 số hữu hạn, có tổng bình phương dương và hữu hạn. Không dùng vector toàn 0, phần tử kiểu chuỗi, thiếu chiều, phản hồi kèm lỗi hoặc trộn các mô hình.
 
 ## 3. Lưu trữ 4B
@@ -96,4 +96,6 @@ docker compose -p tk4test -f compose.cart-test.yaml down
 - Đã thử tạo bảng, rollback một migration và tạo lại trên MySQL thử. Chỉ thao tác rollback trong DB thử riêng vì hàm `down()` xóa bảng phụ và toàn bộ vector trong đó. Khi cần ngừng gọi ngoài, giữ `RAG_ENABLED=false` rồi nạp lại môi trường Docker.
 - Kết quả ngày 29/12/2026 · 76 ca embedding, 453 lần kiểm tra. Toàn bộ backend đạt 840/840 ca với 14.394 lần kiểm tra trên MySQL thử. Pint đạt 324 tệp. Kiểm tra sau migration local cho thấy 137 nguồn công khai đúng phiếu và 18 bản nháp như [mốc 3.2C](RAG_REVIEW_32C.md).
 
-**Bước tiếp theo ở 4C** là tạo khóa trên [Google AI Studio](https://aistudio.google.com/apikey), kiểm tra hạn mức, cấu hình riêng ở backend và chủ động thử một câu mẫu bằng `rag:embed`. Không gửi khóa vào chat, không ghi vào Git, React hoặc ảnh chụp. Sau đó thử vài đoạn đã duyệt trước khi mở rộng, triển khai queue, theo dõi hạn mức và lập chỉ mục lại khi thay đổi. Chưa có lịch tự gọi Gemini, chưa dùng vector mới để xếp hạng, chưa đo chất lượng truy hồi ngữ nghĩa hay sinh câu trả lời.
+**Cập nhật ngày 30/12/2026** · Đã thử một câu mẫu bằng `rag:embed` và đánh giá nhóm nhỏ bằng [quy trình 4C.2](GEMINI_PILOT_4C2.md). Các số liệu ở trên là mốc trước khi chạy API thật. Khóa lấy riêng tại [Google AI Studio](https://aistudio.google.com/apikey) và chỉ cấu hình ở backend. Không ghi khóa vào Git, React, chat hay ảnh chụp. Trước khi dùng Gemini ở phiên bản hiện tại, áp dụng thêm migration và đọc [quy trình hạn mức 4C.3](GEMINI_BATCH_4C3.md). Các lệnh Gemini dùng chung ngân sách MySQL.
+
+[4D · Tìm kiếm ngữ nghĩa](SEMANTIC_SEARCH_4D.md) dùng lại vector đã duyệt và ngân sách chung. Đọc [số đo 32 câu](benchmark-4d.json) trước khi chạy thêm. Xem [4E · Tìm kiếm kết hợp](HYBRID_SEARCH_4E.md) để đối chiếu ba cách xếp hạng.

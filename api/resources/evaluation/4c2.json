@@ -1,0 +1,182 @@
+{
+  "documents": {
+    "hd-phanh-dia": "ec5d4e389dc900b9347b38959d8b771ecad023cdc966cec63e436e2cc6ea3a0f",
+    "hd-sang-so": "4c525b7b86be1e48eb092b4a9b9d35726f554cc20ba79ebf722eb99e4dec89b3",
+    "hd-lop-rong": "f7e47b23b24ab2db452ccebda9c972606307ce54f2c41f8fbe7bab727d6053dd",
+    "hd-ap-suat": "892d5a9a269085ee5987101947d3a1966041170662d4b28a3407c8007f736175",
+    "hd-ve-sinh-xich": "4eddc4322492a2d2648b4d5a2c6c8e333cb462fad9eee87d447410e3c6689fb3",
+    "hd-tra-dau": "0f01cb8a1c2d459c7f53897587f5d723045edb7378c2e443a8842f58f18de8c5",
+    "hd-phanh-yeu": "8489c86ee6df153f22e39d8ca6e057cff6c23a844d7df1acc54a639bdf09a929",
+    "hd-phanh-dinh-dau": "cbe031c73fb4e84263edfae51052a2a25cb1d24d135fd34d964469efed28494e"
+  },
+  "questions": [
+    {
+      "id": "P01",
+      "group": "tinh_huong",
+      "code": "hd-sang-so",
+      "question": "Tôi đạp xe lên cầu thấy rất nặng chân, phải làm sao?"
+    },
+    {
+      "id": "P02",
+      "group": "dong_nghia",
+      "code": "hd-sang-so",
+      "question": "Làm sao để leo dốc đỡ mệt?"
+    },
+    {
+      "id": "P03",
+      "group": "co_dau",
+      "code": "hd-sang-so",
+      "question": "Nên chuyển líp như thế nào khi lên dốc?"
+    },
+    {
+      "id": "P04",
+      "group": "co_dau",
+      "code": "hd-phanh-dia",
+      "question": "Phanh đĩa kéo cáp khác phanh dầu ở điểm nào?"
+    },
+    {
+      "id": "P05",
+      "group": "khong_dau",
+      "code": "hd-phanh-dia",
+      "question": "Phanh dia keo cap khac phanh dau o diem nao?"
+    },
+    {
+      "id": "P06",
+      "group": "dong_nghia",
+      "code": "hd-phanh-dia",
+      "question": "Thắng đĩa loại nào truyền lực bằng chất lỏng thay vì dây?"
+    },
+    {
+      "id": "P07",
+      "group": "tinh_huong",
+      "code": "hd-phanh-yeu",
+      "question": "Bóp hết tay thắng mà bánh vẫn quay, còn đi về nhà được không?"
+    },
+    {
+      "id": "P08",
+      "group": "loi_go",
+      "code": "hd-phanh-yeu",
+      "question": "Tay phahn hụt sát ghi đông mà xe chẳng chậm lại."
+    },
+    {
+      "id": "P09",
+      "group": "de_nham",
+      "code": "hd-phanh-yeu",
+      "question": "Phanh thủy lực bị rò dầu ngay tay bóp, có nên đạp tiếp không?"
+    },
+    {
+      "id": "P10",
+      "group": "co_dau",
+      "code": "hd-phanh-dinh-dau",
+      "question": "Má phanh bị dính dầu bôi sên, lau rồi đi được chưa?"
+    },
+    {
+      "id": "P11",
+      "group": "khong_dau",
+      "code": "hd-phanh-dinh-dau",
+      "question": "Ma phanh bi dinh dau boi sen, lau roi di duoc chua?"
+    },
+    {
+      "id": "P12",
+      "group": "de_nham",
+      "code": "hd-phanh-dinh-dau",
+      "question": "Vừa tra dầu xích thì dầu văng vào đĩa thắng, có cần ngừng chạy không?"
+    },
+    {
+      "id": "P13",
+      "group": "dong_nghia",
+      "code": "hd-ve-sinh-xich",
+      "question": "Sên xe bám đầy cát lẫn nhớt cũ, làm thế nào để tẩy sạch?"
+    },
+    {
+      "id": "P14",
+      "group": "loi_go",
+      "code": "hd-ve-sinh-xich",
+      "question": "Vệ sihn xíhc đầy bùn bằng gì?"
+    },
+    {
+      "id": "P15",
+      "group": "de_nham",
+      "code": "hd-ve-sinh-xich",
+      "question": "Trước khi nhỏ dầu mới vào xích, làm sao loại bỏ lớp bẩn cũ?"
+    },
+    {
+      "id": "P16",
+      "group": "co_dau",
+      "code": "hd-tra-dau",
+      "question": "Sau khi nhỏ dầu vào xích có cần lau phần dư không?"
+    },
+    {
+      "id": "P17",
+      "group": "khong_dau",
+      "code": "hd-tra-dau",
+      "question": "Sau khi nho dau vao xich co can lau phan du khong?"
+    },
+    {
+      "id": "P18",
+      "group": "de_nham",
+      "code": "hd-tra-dau",
+      "question": "Sên đã rửa sạch và khô, nên bôi trơn thế nào để đỡ hút bụi?"
+    },
+    {
+      "id": "P19",
+      "group": "co_dau",
+      "code": "hd-ap-suat",
+      "question": "Bơm lốp nên căn cứ vào cân nặng hay mức tối đa ghi trên bơm?"
+    },
+    {
+      "id": "P20",
+      "group": "khong_dau",
+      "code": "hd-ap-suat",
+      "question": "Bom lop nen can cu vao can nang hay muc toi da ghi tren bom?"
+    },
+    {
+      "id": "P21",
+      "group": "loi_go",
+      "code": "hd-ap-suat",
+      "question": "Áp xuất lốpp thay đổi ra sao khi chở thêm đồ?"
+    },
+    {
+      "id": "P22",
+      "group": "dong_nghia",
+      "code": "hd-lop-rong",
+      "question": "Muốn đổi sang vỏ béo hơn thì kiểm tra xem có cạ sườn ở đâu?"
+    },
+    {
+      "id": "P23",
+      "group": "loi_go",
+      "code": "hd-lop-rong",
+      "question": "Thay lốpp rộng hơn cần đo khe hở khugn nào?"
+    },
+    {
+      "id": "P24",
+      "group": "tinh_huong",
+      "code": "hd-lop-rong",
+      "question": "Bánh mới cứ chạm chắn bùn, làm sao biết bề ngang lốp có vừa xe?"
+    },
+    {
+      "id": "P25",
+      "group": "ngoai_mau",
+      "code": null,
+      "question": "Nón bảo hiểm xe đạp chọn theo vòng đầu như thế nào?"
+    },
+    {
+      "id": "P26",
+      "group": "ngoai_mau",
+      "code": null,
+      "question": "Làm sao đăng xuất trên máy tính dùng chung?"
+    },
+    {
+      "id": "P27",
+      "group": "ngoai_mau",
+      "code": null,
+      "question": "Dự báo thời tiết cuối tuần này ra sao?"
+    },
+    {
+      "id": "P28",
+      "group": "ngoai_mau",
+      "code": null,
+      "question": "Siết bu lông ghi đông đúng 7 N.m được không?"
+    }
+  ]
+}

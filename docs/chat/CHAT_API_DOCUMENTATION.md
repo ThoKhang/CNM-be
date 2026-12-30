@@ -1,8 +1,8 @@
 # API phiên chat và tin nhắn · VELO7
 
-Cập nhật ngày 29/12/2026 · [Hướng dẫn tư vấn](SHOPPING_ADVICE.md) · [Yêu cầu](CHAT_REQUIREMENTS.md) · [Kiểm thử](CHAT_TEST_REPORT.md) · [Postman lưu tin](Chat.postman_collection.json)
+Cập nhật ngày 30/12/2026 · [Hướng dẫn tư vấn](SHOPPING_ADVICE.md) · [Yêu cầu](CHAT_REQUIREMENTS.md) · [Kiểm thử](CHAT_TEST_REPORT.md) · [Postman lưu tin](Chat.postman_collection.json)
 
-**Gửi tin theo hai cách.** Bỏ qua `phien_ban_bo_loc` khi chỉ cần lưu câu hỏi. Gửi phiên bản hiện hành, bắt đầu từ 0, để nhận phản hồi bằng quy tắc và truy vấn MySQL. Chưa có Gemini và tiếp quản của nhân viên.
+**Ba cách gửi tin.** Chỉ gửi nội dung và UUID để lưu. Thêm phiên bản bộ lọc để dùng SQL. Thêm cả xác nhận công khai để dùng [tư vấn tri thức](SINH_CAU_TRA_LOI_5.md) cho câu phù hợp. Nhân viên chưa thể tiếp quản trực tiếp.
 
 ## Chạy trên máy phát triển
 
@@ -32,7 +32,7 @@ Các yêu cầu dùng `Accept: application/json`. Gửi JSON bằng `Content-Typ
 | `POST /api/v1/chat/sessions` | `{}` hoặc `{"tieu_de_phien":"Mua xe đi học"}`. Nếu gửi tiêu đề, dùng 1–200 ký tự | 201, phiên mới |
 | `GET /api/v1/chat/sessions` | `page` từ 1 đến 1.000.000, `per_page` mặc định 12, tối đa 50 | 200, `data` và `meta` gồm `page`, `per_page`, `total`, `last_page` |
 | `GET /api/v1/chat/sessions/{id}` | ID nguyên dương của phiên | 200, một phiên thuộc người gọi |
-| `POST /api/v1/chat/sessions/{id}/messages` | `ma_yeu_cau` UUID, `noi_dung` từ 1 đến 1.000 ký tự. Tùy chọn `phien_ban_bo_loc` nguyên từ 0 đến 9007199254740991 | Chỉ lưu tin trả 201, gửi lại trả 200. Tư vấn trả 200 với tin bot |
+| `POST /api/v1/chat/sessions/{id}/messages` | `ma_yeu_cau` UUID, `noi_dung` từ 1 đến 1.000 ký tự. Tùy chọn `phien_ban_bo_loc` nguyên từ 0 đến 9007199254740991. Khi có phiên bản, có thể thêm `xac_nhan_cong_khai` với giá trị JSON `true` | Chỉ lưu tin trả 201, gửi lại trả 200. Tư vấn trả 200 với tin bot |
 | `GET /api/v1/chat/sessions/{id}/messages` | `after_id` mặc định 0 và `per_page` mặc định 12, tối đa 50 | 200, tin theo ID tăng dần và con trỏ trang kế tiếp |
 
 Các ID trả dạng chuỗi. Danh sách phiên xếp theo lần cập nhật mới nhất, sau đó theo ID giảm dần. Khi không đặt tiêu đề, tin đầu tiên cung cấp tiêu đề rút gọn. Dữ liệu bộ lọc hiện chỉ đọc, dành cho bước tư vấn nhiều lượt sau này.
@@ -98,6 +98,16 @@ Từ 3.1A và 3.1B, thẻ tư vấn mới có `xep_hang` gồm điểm thô, đi
 
 Ở 3.1C, `xep_hang.can_cu_muc_dich` có thể là `san_pham`, `danh_muc` hoặc `null`. Với `danh_muc` chỉ gợi ý theo nhóm. [Phiếu nội bộ](RAG_CURATION.md) chỉ xuất hiện khi xem chi tiết bằng API admin. Không gửi phiếu này qua thẻ tư vấn công khai.
 
+### Hỏi kho tri thức trong một lượt
+
+```json
+{"ma_yeu_cau":"bd0f6433-7202-401b-8ff3-0e5ad276dd77","noi_dung":"Chọn xe gravel cho đường hỗn hợp","phien_ban_bo_loc":0,"xac_nhan_cong_khai":true}
+```
+
+Gửi cờ theo từng lượt sau khi người dùng đồng ý. Thiếu phiên bản hoặc gửi cờ dạng chuỗi, số hay `false` trả 422. Bỏ hẳn cờ nếu không đồng ý. Khi tắt gọi ngoài từ chat, câu tri thức dùng dữ liệu cục bộ. Giá, tồn và đơn cá nhân dùng luồng nghiệp vụ. Câu tri thức giữ nguyên bộ lọc và chỉ đưa câu hỏi hiện hành qua bước kiểm tra công khai.
+
+Bot trả `tu_van` kèm nhãn `[S1]` và một phần tử trong `nguon` có `nhan`, `ma_nguon`, `phien_ban`, `ma_doan`, `ma_san_pham`, `tieu_de`, `duong_dan`. Hiện nguồn kể cả khi `san_pham` rỗng. Khi gặp `hoi_lai`, `thieu_nguon` hay `chuyen_admin`, dùng câu hướng dẫn của máy chủ. Đừng hiển thị rằng đã có nhân viên nhận phiên. Khi tải lại lịch sử, thay bản cũ bằng dữ liệu mới vì nguồn có thể đã bị thu hồi.
+
 ## Xử lý lỗi
 
 | HTTP | Mã | Cách xử lý |
@@ -105,6 +115,8 @@ Từ 3.1A và 3.1B, thẻ tư vấn mới có `xep_hang` gồm điểm thô, đi
 | 401 | `CHUA_DANG_NHAP` | Bỏ Bearer token, dùng cookie phiên SPA |
 | 403 | `KHONG_CO_QUYEN` | Tài khoản khóa hoặc quản trị đang dùng kênh khách. Dừng gửi |
 | 404 | `KHONG_TIM_THAY` | Phiên không tồn tại hoặc thuộc người khác. Làm mới danh sách |
+| 409 | `DANG_TU_VAN` | Chờ phản hồi rồi tải lại lịch sử trước khi gửi lại UUID |
+| 409 | `PHIEN_DA_THAY_DOI` | Đã có tin xen vào trong lúc chờ. Đọc lại phiên và phiên bản trước khi hỏi tiếp |
 | 409 | `TRUNG_MA_KHAC_NOI_DUNG` | Nếu đã sửa nội dung để gửi tin mới, dùng UUID mới |
 | 409 | `PHIEN_CHI_DOC` | Phiên đã đóng hoặc hết hạn, cho phép mở phiên mới |
 | 409 | `PHIEN_BAN_BO_LOC_CU` | Lấy trạng thái mới từ GET phiên trước khi gửi tiếp |

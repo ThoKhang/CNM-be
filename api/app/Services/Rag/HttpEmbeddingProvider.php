@@ -3,12 +3,12 @@
 namespace App\Services\Rag;
 
 use App\Contracts\EmbeddingProvider;
-use Illuminate\Http\Client\HttpClientException;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
 abstract class HttpEmbeddingProvider implements EmbeddingProvider
 {
+    use RagHttpClient;
+
     final public function embedQuery(#[\SensitiveParameter] string $query, ?int $deadlineNs = null): array
     {
         return $this->embedText(null, $query, $deadlineNs);
@@ -20,7 +20,7 @@ abstract class HttpEmbeddingProvider implements EmbeddingProvider
     }
 
     abstract protected function fetch(EmbeddingProfile $profile, #[\SensitiveParameter] ?string $title,
-        #[\SensitiveParameter] string $text, float $timeout): mixed;
+        #[\SensitiveParameter] string $text, float $timeout, ?int $deadlineNs): mixed;
 
     private function embedText(#[\SensitiveParameter] ?string $title, #[\SensitiveParameter] string $text, ?int $deadlineNs): array
     {
@@ -48,46 +48,12 @@ abstract class HttpEmbeddingProvider implements EmbeddingProvider
             throw new InvalidArgumentException('Không gửi nội dung riêng tư cho dịch vụ embedding.');
         }
         $timeout = $this->timeoutSeconds($deadlineNs);
-        $result = $this->fetch($profile, $title, $text, $timeout);
+        $result = $this->fetch($profile, $title, $text, $timeout, $deadlineNs);
 
         return EmbeddingVector::validate($result);
     }
 
-    protected function key(string $setting): string
-    {
-        $key = config($setting);
-        if (! is_string($key) || ! preg_match('/\A[!-~]+\z/', $key)) {
-            throw new EmbeddingException('Thiếu hoặc sai định dạng khóa dịch vụ embedding.');
-        }
-
-        return $key;
-    }
-
-    protected function post(string $endpoint, #[\SensitiveParameter] array $headers,
-        #[\SensitiveParameter] array $body, float $timeout): object
-    {
-        try {
-            $response = Http::withHeaders($headers)->acceptJson()->withoutRedirecting()
-                ->connectTimeout(min(0.45, $timeout))->timeout($timeout)->post($endpoint, $body);
-        } catch (HttpClientException) {
-            throw new EmbeddingException('Không thể kết nối dịch vụ embedding trong thời gian cho phép.', connectionFailure: true);
-        }
-        if (! $response->successful()) {
-            $status = $response->status();
-            $delay = trim((string) $response->header('Retry-After'));
-            throw new EmbeddingException('Dịch vụ embedding trả HTTP '.$status.'.', $status,
-                retryAfterSeconds: in_array($status, [429, 503], true) && preg_match('/\A[0-9]{1,6}\z/', $delay) ? (int) $delay : null);
-        }
-        // Giữ phân biệt giữa mảng JSON và đối tượng có các khóa "0", "1", ...
-        $payload = json_decode($response->body(), false, 12);
-        if (! is_object($payload) || property_exists($payload, 'error')) {
-            throw new EmbeddingException('Phản hồi embedding không hợp lệ.');
-        }
-
-        return $payload;
-    }
-
-    private function timeoutSeconds(?int $deadlineNs): float
+    protected function timeoutSeconds(?int $deadlineNs): float
     {
         $remaining = (int) config('rag.server_budget_ms');
         if ($deadlineNs !== null) {
@@ -96,7 +62,7 @@ abstract class HttpEmbeddingProvider implements EmbeddingProvider
         // Chừa thời gian kiểm tra nguồn và sản phẩm trước khi trả lời.
         $wait = min(config('rag.embed_cap_ms'), $remaining - 350);
         if ($wait < 150) {
-            throw new EmbeddingException('Không còn đủ thời gian để tạo embedding.');
+            throw new EmbeddingException('Không còn đủ thời gian để tạo embedding.', blockedBy: 'deadline');
         }
 
         return $wait / 1000;

@@ -1,0 +1,101 @@
+{
+  "profile": {
+    "nha_cung_cap": "gemini",
+    "mo_hinh": "gemini-embedding-2",
+    "so_chieu": 1536,
+    "dinh_dang": "qa-v1"
+  },
+  "scope": "huong_dan",
+  "batch_size": 5,
+  "interval_seconds": 4,
+  "inventory_before": {
+    "chua_tao": 32,
+    "san_sang": 8
+  },
+  "pending_before": 32,
+  "budget": {
+    "limit_minute": 15,
+    "limit_24h": 50,
+    "used_minute": 5,
+    "used_24h": 5,
+    "remaining_minute": 10,
+    "remaining_24h": 45,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "max_requests": 5,
+  "plan": [
+    {
+      "code": "hd-banh-mtb",
+      "version": 1,
+      "part": 1,
+      "type": "huong_dan",
+      "state": "chua_tao"
+    },
+    {
+      "code": "hd-bo-truyen-dong",
+      "version": 1,
+      "part": 1,
+      "type": "huong_dan",
+      "state": "chua_tao"
+    },
+    {
+      "code": "hd-carbon-va-cham",
+      "version": 1,
+      "part": 1,
+      "type": "huong_dan",
+      "state": "chua_tao"
+    },
+    {
+      "code": "hd-chieu-cao",
+      "version": 1,
+      "part": 1,
+      "type": "huong_dan",
+      "state": "chua_tao"
+    },
+    {
+      "code": "hd-den-xe",
+      "version": 1,
+      "part": 1,
+      "type": "huong_dan",
+      "state": "chua_tao"
+    }
+  ],
+  "created": 5,
+  "results": [
+    {
+      "code": "hd-banh-mtb",
+      "part": 1,
+      "saved": true,
+      "elapsed_ms": 679.38
+    },
+    {
+      "code": "hd-bo-truyen-dong",
+      "part": 1,
+      "saved": true,
+      "elapsed_ms": 574.78
+    },
+    {
+      "code": "hd-carbon-va-cham",
+      "part": 1,
+      "saved": true,
+      "elapsed_ms": 600.26
+    },
+    {
+      "code": "hd-chieu-cao",
+      "part": 1,
+      "saved": true,
+      "elapsed_ms": 526.65
+    },
+    {
+      "code": "hd-den-xe",
+      "part": 1,
+      "saved": true,
+      "elapsed_ms": 549.26
+    }
+  ],
+  "status": "batch_done"
+}

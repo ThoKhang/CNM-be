@@ -4,6 +4,26 @@ namespace App\Services\Rag;
 
 final class EmbeddingVector
 {
+    /** Chỉ so sánh hai vector thuộc cùng cấu hình, không giả định độ dài bằng 1. */
+    public static function cosine(#[\SensitiveParameter] array $left, #[\SensitiveParameter] array $right): float
+    {
+        $left = self::validate($left);
+        $right = self::validate($right);
+        $dot = $leftSquared = $rightSquared = 0.0;
+        foreach ($left as $i => $x) {
+            $y = $right[$i];
+            $dot += $x * $y;
+            $leftSquared += $x * $x;
+            $rightSquared += $y * $y;
+        }
+        $score = $dot / sqrt($leftSquared) / sqrt($rightSquared);
+        if (! is_finite($score)) {
+            throw new EmbeddingException('Điểm cosine không hợp lệ.');
+        }
+
+        return max(-1.0, min(1.0, $score));
+    }
+
     /** @return list<float> */
     public static function validate(#[\SensitiveParameter] mixed $vector): array
     {

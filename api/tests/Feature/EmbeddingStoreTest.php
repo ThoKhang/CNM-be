@@ -79,6 +79,7 @@ final class EmbeddingStoreTest extends ShoppingTestCase
 
     public function test_every_approved_document_can_be_embedded_without_modifying_the_local_index_or_publishing_drafts(): void
     {
+        config(['rag.embedding_rpm' => 150, 'rag.embedding_rpd' => 150]);
         Http::fake([self::URL => Http::response($this->response())]);
         $this->artisan('rag:index')->assertSuccessful();
         $approved = (new KnowledgeChecklist)->recommendedCodes();
@@ -155,6 +156,7 @@ final class EmbeddingStoreTest extends ShoppingTestCase
         $this->assertNull($failed->vec);
         $this->assertNull($failed->ma_luot);
         $this->assertStringNotContainsString('private-response', json_encode($failed->getAttributes()));
+        $this->travel(60)->seconds();
         $this->assertTrue($this->store->index($chunk->id));
         $this->assertSame($failed->id, EmbeddingTriThuc::sole()->id);
         $this->assertSame(1, $this->store->status()['san_sang']);

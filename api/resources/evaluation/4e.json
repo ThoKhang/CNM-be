@@ -1,0 +1,206 @@
+[
+  {
+    "id": "H001",
+    "question": "Trên hông vỏ 700C có dãy số ETRTO, đọc sao để biết lắp vừa vành?",
+    "expected": "hd-etrto",
+    "local_stop": false
+  },
+  {
+    "id": "H002",
+    "question": "Đo vòng đầu ở đâu để chọn nón bảo hiểm xe đạp và thử độ vừa?",
+    "expected": "hd-mu-bao-hiem",
+    "local_stop": false
+  },
+  {
+    "id": "H003",
+    "question": "Duong mon co da va re cay thi chon gravel hay MTB se de dieu khien hon?",
+    "expected": "hd-gravel-mtb",
+    "local_stop": false
+  },
+  {
+    "id": "H004",
+    "question": "Giữa bộ truyền động một đĩa và hai đĩa có điểm gì khác biệt?",
+    "expected": "hd-mot-dia",
+    "local_stop": false
+  },
+  {
+    "id": "H005",
+    "question": "Cất xe suốt mấy tháng rồi, trước khi mang ra chạy lại cần kiểm tra gì?",
+    "expected": "hd-luu-kho",
+    "local_stop": false
+  },
+  {
+    "id": "H006",
+    "question": "Vì sao số tiền ở các món được chọn thấp hơn tổng tiền cả giỏ?",
+    "expected": "faq-gio-tong",
+    "local_stop": false
+  },
+  {
+    "id": "H007",
+    "question": "Co xem duoc mo hinh ba chieu tren tat ca cac mau xe khong?",
+    "expected": "faq-xem-3d",
+    "local_stop": false
+  },
+  {
+    "id": "H008",
+    "question": "Sản phẩm trong giỏ báo giá thay đổi, phải làm bước nào mới mua tiếp được?",
+    "expected": "faq-gia-thay-doi",
+    "local_stop": false
+  },
+  {
+    "id": "H009",
+    "question": "Tới bước nào khi mua hàng thì xem được phí vận chuyển?",
+    "expected": "faq-phi-van-chuyen",
+    "local_stop": false
+  },
+  {
+    "id": "H010",
+    "question": "Vừa nhận báo giá có nghĩa là hệ thống tạo luôn đơn hàng rồi hả?",
+    "expected": "faq-bao-gia",
+    "local_stop": false
+  },
+  {
+    "id": "H011",
+    "question": "Xin tên vật liệu khung xe Giant Revolt 2 đời 2026 bản Mỹ.",
+    "expected": "sp-giant-revolt-2",
+    "local_stop": false
+  },
+  {
+    "id": "H012",
+    "question": "Khung Giant Revolt Advanced 2 làm từ chất liệu nào vậy shop?",
+    "expected": "sp-giant-revolt-advanced-2",
+    "local_stop": false
+  },
+  {
+    "id": "H013",
+    "question": "Trek FX 2 Gen 4 trang bi phanh va lip gi?",
+    "expected": "sp-trek-fx-2-gen-4",
+    "local_stop": false
+  },
+  {
+    "id": "H014",
+    "question": "Trên Specialized Allez Sport đời 2019, phuộc trước dùng vật liệu gì?",
+    "expected": "sp-specialized-allez-sport",
+    "local_stop": false
+  },
+  {
+    "id": "H015",
+    "question": "Đèn Lezyne Lite Drive 1200+ dùng cổng sạc loại nào?",
+    "expected": "sp-lezyne-lite-drive-1200-plus",
+    "local_stop": false
+  },
+  {
+    "id": "H016",
+    "question": "Giant Talon 2 bản Mỹ đời 2027 dùng tay đề gì?",
+    "expected": "sp-giant-talon-2",
+    "local_stop": false
+  },
+  {
+    "id": "H017",
+    "question": "Người cao 1m78 tra được cỡ khung nào trên Giant Talon 2?",
+    "expected": "co-giant-talon-2",
+    "local_stop": false
+  },
+  {
+    "id": "H018",
+    "question": "Cao tròn 170 cm, bảng cỡ Giant Escape 3 gợi ý khung nào?",
+    "expected": "co-giant-escape-3",
+    "local_stop": false
+  },
+  {
+    "id": "H019",
+    "question": "Cao 1m77, theo bảng Trek Checkpoint ALR 5 Gen 3 thì thử size nào?",
+    "expected": "co-trek-checkpoint-alr-5-gen-3",
+    "local_stop": false
+  },
+  {
+    "id": "H020",
+    "question": "Cỡ khung M của Trek FX 2 Gen 4 dành cho khoảng chiều cao nào?",
+    "expected": "co-trek-fx-2-gen-4",
+    "local_stop": false
+  },
+  {
+    "id": "H021",
+    "question": "Khung Trek FX 2 Gen 8 chế tạo từ vật liệu nào?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "H022",
+    "question": "Giant Revolt 2 thị trường Nhật Bản đời 2026 dùng lốp nào?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "H023",
+    "question": "Cao 125 cm muốn xem bảng cỡ của Giant Talon 2 thì chọn khung nào?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "H024",
+    "question": "Khung Giant Revolt Advanced 2 bản năm 2011 cấu tạo từ gì?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "H025",
+    "question": "Tay đề của Specialized Allez Sport thị trường Việt Nam đời 2019 là gì?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "H026",
+    "question": "Thời lượng pin của Lezyne Lite Drive 1200+ khi bật đèn liên tục là bao nhiêu giờ?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "H027",
+    "question": "Lịch khởi hành tàu hỏa từ Huế ra Hà Nội cuối tuần?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "H028",
+    "question": "Có công thức nấu bún bò cho bốn người ăn không?",
+    "expected": null,
+    "local_stop": false
+  },
+  {
+    "id": "H029",
+    "question": "So sánh vật liệu khung Giant Revolt 2 và Giant Revolt Advanced 2.",
+    "expected": null,
+    "local_stop": true
+  },
+  {
+    "id": "H030",
+    "question": "Phuộc Trek FX 2 Gen 4 và Giant Talon 2 khác nhau ra sao?",
+    "expected": null,
+    "local_stop": true
+  },
+  {
+    "id": "H031",
+    "question": "Bảng lực siết cổ lái cụ thể ốc KZ-87 là mấy Nm?",
+    "expected": null,
+    "local_stop": true
+  },
+  {
+    "id": "H032",
+    "question": "Có nên bơm 110 PSI vào tất cả các lốp 700C?",
+    "expected": null,
+    "local_stop": true
+  },
+  {
+    "id": "H033",
+    "question": "Cho xin voucher dành riêng cho lần đặt hàng tiếp theo.",
+    "expected": null,
+    "local_stop": true
+  },
+  {
+    "id": "H034",
+    "question": "Chính sách bảo hành suốt đời cho sườn carbon cụ thể ra sao?",
+    "expected": null,
+    "local_stop": true
+  }
+]

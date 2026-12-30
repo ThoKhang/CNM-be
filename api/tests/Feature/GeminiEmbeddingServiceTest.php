@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Contracts\EmbeddingProvider;
+use App\Services\Rag\EmbeddingBudget;
 use App\Services\Rag\EmbeddingException;
 use App\Services\Rag\EmbeddingService;
 use App\Services\Rag\EmbeddingVector;
 use App\Services\Rag\GeminiEmbeddingService;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -15,6 +17,8 @@ use Tests\TestCase;
 
 final class GeminiEmbeddingServiceTest extends TestCase
 {
+    use DatabaseTransactions;
+
     private const URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent';
 
     protected function setUp(): void
@@ -73,6 +77,29 @@ final class GeminiEmbeddingServiceTest extends TestCase
         $this->assertSame(1.0, $provider->embedQuery(" Lên cầu đạp nặng chân\n")[0]);
         $this->assertCount(1536, $provider->embedDocument('Cách sang số', 'Giảm lực đạp khi đổi số.'));
         $this->assertSame([], $expected);
+        Http::assertSentCount(2);
+    }
+
+    public function test_time_budget_preserves_verification_and_caps_connection_and_total_time(): void
+    {
+        $provider = $this->enabled();
+        config(['rag.embed_cap_ms' => 1800]);
+        $calls = 0;
+        Http::fake(function (Request $request, array $options) use (&$calls) {
+            $calls++;
+            if ($calls === 1) {
+                $this->assertSame(1.8, $options['timeout']);
+                $this->assertSame(0.9, $options['connect_timeout']);
+            } else {
+                $this->assertLessThanOrEqual(0.85, $options['timeout']);
+                $this->assertLessThanOrEqual($options['timeout'], $options['connect_timeout']);
+            }
+
+            return Http::response(['embedding' => ['values' => [1, ...array_fill(0, 1535, 0)]]]);
+        });
+        $provider->embedQuery('Xe đường trường');
+        $provider->embedQuery('Xe đường trường', hrtime(true) + 1_200_000_000);
+        $this->assertSame(2, $calls);
         Http::assertSentCount(2);
     }
 
@@ -176,6 +203,9 @@ final class GeminiEmbeddingServiceTest extends TestCase
             ->push('not-public', 403)->push('not-public', 429, ['Retry-After' => '35'])
             ->push('not-public', 503, ['Retry-After' => 'untrusted'])]);
         foreach ([302, 403, 429, 503] as $status) {
+            // Mỗi phản hồi là một ca độc lập, mở lại sau khi đã xử lý lỗi trước.
+            $this->travel(5)->minutes();
+            app(EmbeddingBudget::class)->pause(false);
             try {
                 $provider->embedQuery('Xe đạp đi làm');
                 $this->fail('Không chấp nhận phản hồi lỗi.');

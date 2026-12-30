@@ -1,0 +1,1043 @@
+{
+  "documents": {
+    "co-cannondale-quick-3": "6f60cb0991e763cb7f9f8347b07538267d61cbd9e0ac2b89be47604db64cb921",
+    "co-cannondale-topstone-4": "907420c5a97efcf3d50503eb4152b3bc1d731a3b01e73f25771fc89134e7c343",
+    "co-cannondale-trail-5": "7649d75cca588ca8f54582d57bfae7d0babc9a9c43a9ae989008bc368569357c",
+    "co-giant-contend-3": "c173917c0b946a68ddabd3b3f7c41457fba9bf4a4959e8f9f1a031b60af1e2a4",
+    "co-giant-defy-advanced-2": "7a8958768792d20b0434829793f2f2dd06765a6553c4534792bbd217a6087156",
+    "co-giant-escape-3": "eefdec4914c6f7c665f4a30e1f2972337ce48826b11eb48e2987af89b818b667",
+    "co-giant-fastroad-ar-2": "b0bdf482dd048280259fea219e58df4c56d570d0523541a8200da87676bf6541",
+    "co-giant-fathom-2": "9c1f21e7d9441ab4a0d4d3005ad4c90bb9330a3f35820c12e3f9870754c30d05",
+    "co-giant-revolt-2": "b68bbb417bcccf1efaca0af3e5a5f1d4d510aed70100e11ec7676f11014179c8",
+    "co-giant-revolt-advanced-2": "b67e425c493717c3f154f6f3f4356919822a6e7075c825edb41ec84635977305",
+    "co-giant-revolt-x-advanced-pro-2": "71c74d0d5e21baf82c25f0a495a8cd8cb113f01a1a5831665e8e6b13d792e043",
+    "co-giant-roam-2-disc": "fb5430f3bdca94da44f65014ce769a489abdfa496c51b95cc49baf1d65671c73",
+    "co-giant-stance": "13913f61cd9e1617dedc44e4d3e1ddce5c00ac5949f11c3574edaf787ca67712",
+    "co-giant-talon-2": "9a213642f46f1d5926853fcfc612e5c37bdf0aa15730cafd914764c8f28ed667",
+    "co-giant-tcr-advanced-2-kom": "80725f91ac4504d5e4cd960ab795f46697aa7bdd735a7f94f912fb512bd224ab",
+    "co-specialized-allez-sport": "dd9c299994b1cfecf2856f4c74cbaf36a96e702820d5b50c67d14fac07db6b19",
+    "co-specialized-rockhopper-sport-29": "30c0228832049805cb8ea405c6323e3f6c1081a6cc770816d30034c632e5de26",
+    "co-specialized-sirrus-2-0": "0f40aba0058a872218b276f69ce661ac7781c1d235aa7ea0e7e79a3f1b51e1d4",
+    "co-specialized-tarmac-sl8-comp": "7ad351a1c58d360063a7c47163792c35edc3116570c936321f9ab929762a3f29",
+    "co-trek-checkpoint-alr-5-gen-3": "d24e0da442c7abcec5d308c302c3710b2f97fd390a1473ebe2e34332f5be4afa",
+    "co-trek-fx-2-gen-4": "a7395929aefb1da61cb735c76c5a92e07f369c4d1a0657cff0b36d290bc00cab",
+    "co-trek-marlin-5-gen-3": "3bb6355c886b18d2ccca0da1d281826a67b80cc8953fc9e767de5d4e636cdcef",
+    "faq-anh-dai-dien": "2ffb67843b294dd3136c8d13dd45e5e75832c620f88a0010f6f67b74d3b522c7",
+    "faq-bao-gia": "d84c076b8a708cc51a8618c244bfeaf8adccb0379763bd05e2373013b8519730",
+    "faq-bao-gia-het-han": "11d4274a4eee2f503a72dddd795b12d91633d32e01c7de177054d32c242704dd",
+    "faq-bien-the": "d9535578464ade0a1d682cc16b7085682ff05fb2c1ae12af9ad972e4b656c4ae",
+    "faq-cho-xac-nhan": "32ef0a60ee2f5b427bcfa9355a4a485b1935089bbe4168d2b4fe6a55804822bc",
+    "faq-cong-so-luong": "761f6f0e6206ed574020f5a524430e4eded293dc2b36fd98fdd0866adf08b7cb",
+    "faq-dang-ky": "d846c440a12e1303725acaa31845d9891f5a4f67beb99074b444464de33f73e0",
+    "faq-dang-nhap": "1774db8866370703ad2c22d6843829eb2f1d4c9e4082d9b3b802367b75a55822",
+    "faq-dang-xuat": "4d801dd180920ff12ed5ae56e724e30cda389721bbb70fd1805432ec0ad15c4d",
+    "faq-dat-mat-mang": "d79d5654dd0131772ef5a48895726270504e3af50b9875da8117186084373dc8",
+    "faq-dia-chi": "d531ed526d9ff89afadc2b847bab88908be470a30d6f8f7ec55cbae9a3206b33",
+    "faq-dia-chi-dau": "3cbbefd74d67c7adccbad624304c1fa5618aaa81d657baa7e460b8dcac26b23d",
+    "faq-dia-chi-don-cu": "3e9c6e88fe0bd1b2457bb636fb749c64c8dccbc32141af67b0a2b1a69f4693d7",
+    "faq-doi-mat-khau": "1c3679e12138ef4f85001601506871dce0ebb7351379962dfda30d21dd52c818",
+    "faq-don-da-giao": "57ce18b43f9849c42f503da3710aaeeebe36766e61f2db01e938d5aa3e02c3ef",
+    "faq-gia-thay-doi": "274864ca794da4b052e8f2a35065fed9212886180ed16430f1068ec0ea282c5d",
+    "faq-gio-chon": "5a3298584c7c7a5acfd7c774a9f09632d652623f6be4cb15165201e713a97f8b",
+    "faq-gio-dang-nhap": "b49616f824f97b1970af532fe6d35206758bcf9138fbf3d84f273d4cdfb6fd69",
+    "faq-gio-giu": "9c272a648c1a0ee59e39ba110ca69fc1d30891040933316db592a365eb3051c1",
+    "faq-gio-hang": "a52d6d1423750bae21cab48de099e6909dd55c1d442e6834537b025340553baf",
+    "faq-gio-sau-dat": "5ff604b1f1626e4ae606e9208b6390eb64211adc5e3b3f2e6fffa44bc1aaf4b0",
+    "faq-gio-so-luong": "ae763d20e51773907d435beae68791116851c8c9fd5dc8a691128dc4bfcc6e60",
+    "faq-gio-tong": "714b1100a9f187bf7564ec241d37dd3655da52b24a72ee9bcb2a592563e1d48b",
+    "faq-gio-xoa": "3918c3ede5616562797afb3ee790e6cfecf59478abfd99c538b65509bbeba0a7",
+    "faq-go-lien-ket": "90088bad2f9c3cf91abb0b07cd8e702b70710b8ab791a6b38915861db5892d50",
+    "faq-ho-so": "37b5a34d07afea58358f26bf8d5781505fa617e2c6ba9a347cc020db9c76f63f",
+    "faq-huy-don": "d780062770d59b0dd9990eb157887bd822105241e0063fa48deaf98078795a49",
+    "faq-loc-gia": "322371476316f54687e032fc7dedb6566ef802cb280024226f06ad4e363df622",
+    "faq-loc-mau": "652892b0cfdc56f24362017c2221881b0f115819321ca91996b34f0fa189d59e",
+    "faq-mua-lai": "0924cf6b854464835a7d8617d93ede2b855c3504947f1ac636d3decaf32adb60",
+    "faq-phi-van-chuyen": "6863fe0969689e9faa3ff32395fa1d7e79a3edbeed1b8ca442529c75a164e2de",
+    "faq-quen-mat-khau": "156a935c7e3936f5a8016bafc63d9165042227173c92144b0f87f2bb3b3a9191",
+    "faq-ten-dang-nhap": "d1c0cb80b1dc03d0183a18549b3b9045712d7db3c8a37b435d6f42a4bef6dea6",
+    "faq-thanh-toan": "cd49c4953efa8945a4b7f30ee65a6fad27f97b9e52128f5f074effb0b7da80ca",
+    "faq-theo-doi-don": "f316dae645e4d5189e88d150a1dcee098777f57daac2f56acfd555566e9a05fb",
+    "faq-tim-don": "2c8a91627ff358946ea632d3d3f237d5a2b6ac33db9ece73b1c897a765d4a17f",
+    "faq-tim-kiem": "d2c66460714ba4adc256e5da4abe844c98f633d00dbdfbbe1347d2db588b159a",
+    "faq-xac-thuc": "c4856bd492cc0d9f55eabd69d0a98142cb4bea2040368d06f3d266a90fb58e6b",
+    "faq-xem-3d": "07b637a80c2af12d4f8f58db3da161ce0ece08dabc0cbf40e52a16aaa0be2eb4",
+    "faq-xoa-dia-chi": "945b514d4e0eaf865107ebbcf3877988c44ad7b5f02c362bd4a08a7c3661a438",
+    "hd-ap-suat": "8e29ebbac201b3302eeb6c73fc75258e8fd2989ab645a5ce0192a16deeeedeb0",
+    "hd-banh-mtb": "c504769856641ca5966be83c36bc77af4c32c9040da6f7a9a09f3887b05bcd7b",
+    "hd-bo-truyen-dong": "edb016b351fa975d0381858d7460ff3a6daf85b40309b745ab4b892e63fd3ff1",
+    "hd-carbon-va-cham": "770f04128a38e36c33133ecc79367e596057869f9429fb7a958367d9c56c0369",
+    "hd-chieu-cao": "ae07e649059baad3f77411cd64b676cadfd29addb7be2a574f835ebb7cf55e21",
+    "hd-den-xe": "46ccc17fef723a9dd678bfa2f356448b2887183369032d70f5ec90983d09f9b8",
+    "hd-dia-hinh": "e1ce29fa6a33c76162953fd1c2a5c800c01451fa8cbc537058f91b737baa1bea",
+    "hd-do-thi": "b12fdac6bbeeab1a428e5bca2a5481fe4496cf44989f3520010dd01d1e20a93d",
+    "hd-duong-truong": "602afe375c4046c8b37c84e2bc772314a7dd5f65b25965905390d0a6b9f7e5a6",
+    "hd-etrto": "573c5d610dc5c41422d29d31fcef80c2a9060145d34ee06462a5540799c7c951",
+    "hd-giam-xoc": "03358e50cbb0dff45112c917133956aaf5523113af39d8c795e1456f2287bba0",
+    "hd-gravel": "8c4d085a97970ca5207e233edee25bbb97aa1fc90da5d756eca831380980fb1b",
+    "hd-gravel-mtb": "aa524f790033dea619b0fd41b3366a5c614288fddb6f73b0b992dfb6260fdac1",
+    "hd-hai-co": "c58171776ffc1f1cfe088c41e7c468d7c8c2cd7ffe4492c4a144473c48636ea1",
+    "hd-hybrid-road": "dfcf757b7bed871acd88d0bb0b3f55d4e14f90421c8b553e96273d81916b631d",
+    "hd-khung": "d7fbd37591b11a95c1898776404c9709c2dd5cacec21c34c111533f8caf43497",
+    "hd-khung-banh": "3eec8c135b1e14d2a9aeaec5f4dd78168a211fa79a7b1f6872964973715b09cc",
+    "hd-khung-vat-lieu": "3474daa9424ac124112778be097129c396149f6eea171bd1ff07ea131baa7c71",
+    "hd-lop-rong": "5d86baf7cd67185d036b264209cd97d5eb809dc77bac4130cb83c6ee0dbff9ca",
+    "hd-luc-siet": "6658326ba234fc916db8650dbd936e40b4554f7adb33383a875ad394abb8daaf",
+    "hd-luu-kho": "b5378d9c80ff5cec9ab83a1678f8aa42565d230ef9940cbcaf6bee73dd9b9b7a",
+    "hd-moi-tap": "e979954e17e170100a57aaf0f91026ddb94bbe526f5d9a8b85b05a1131224254",
+    "hd-mot-dia": "93c5a426bba710a261dcf1d1d870a860eb8c7536cc044cffb05cff37a0323dae",
+    "hd-mu-bao-hiem": "d0b1734eb25abe9175e5a17fcd849bdf579a5b299d37dce1aa5f143c8fadd581",
+    "hd-ngan-sach": "b4bfcf01bc12c3dbeadc22153f65833c69624fa38189581083f3389c868fe671",
+    "hd-phanh-dia": "24981617fa7f666e8ce699e302782ef2e0df871010b823dd9c3c5b24419522fc",
+    "hd-phanh-dinh-dau": "8a5f96d87686486124d68da1b787813dce3e68ac1a12edb0ba2f24ec305472bf",
+    "hd-phanh-vanh": "ef3bc2a8a4d8878c5d3b54ff69ec4b5981cb7810f8e05cd7d207cee2a209f9c1",
+    "hd-phanh-yeu": "ca8aba9bfc78bd6ad4aa06b6f414ed09e8b323aedf10be4076f55dc90cd22e93",
+    "hd-phu-kien": "fb96ae228641391fbb7bf3828317a772a7668a45518eae19fd65a9841ee5e0b4",
+    "hd-phuoc": "42b1e990a162e1a0ab1984ab837175b88787ce9b16a3cd9cb4e655a37a59f58f",
+    "hd-road-gravel": "1aad7a092495a391dd70d155caf7d7b5ffeefad64e0f9a077b3f683d18d372e5",
+    "hd-rua-xe": "0b1180106f985e2b1a38792d8ff7cf22a35fe81b7c9b9c98300cea06575647ab",
+    "hd-sang-so": "14535835af091c5dbb8728c2936b040da59e0f9812e1a8c5983668119840f6b4",
+    "hd-shimano-sram": "74a16e6361f23884cde280a14ff65411c97b1c8b3f317c096c9413831eaa0730",
+    "hd-so-hang": "7051882c948c0c333ab80068ccd93991678e8dc4cff17b986fcd8f00150fbac0",
+    "hd-touring": "0b2bb6df5e68c5663b61f86c8f7e33bb873f41879c35981cb6c8d26c956aac23",
+    "hd-tra-dau": "3f5dc658ff86e62e038db95398c30c79d84c017aae7511ab20617180b4d17dd1",
+    "hd-truoc-khi-di": "a2598683af177823f83776d9e154377c48add51abf7742ee93bb75be255cb577",
+    "hd-ve-sinh-xich": "cd9025bbe70a3f3b878e0f7caa1c78c0a0066326af85256b34fe21d3d7eed358",
+    "sp-camelbak-podium-24oz": "213a04cddd45bbbbf40d887ade8d106a2011376879dd466027c434f7efb65272",
+    "sp-camelbak-podium-chill-21oz": "16e140b8fbf8a0b55a83a39c5aa7b3321013c504cfcf75e315412e0323768946",
+    "sp-camelbak-podium-dirt-series-21oz": "34ea1321a6ec4a6c32492e45896c827ab55758540ae272405462a78830f96d78",
+    "sp-cannondale-quick-3": "b0365e4a5cf23cdbfce0fa38b1e8da1d084ba7240b7b2e1e2976f6215675220e",
+    "sp-cannondale-topstone-4": "77c55907e15f3567d4681510df7389ddf11d1d873325d32bd9fb52947aeb2cbe",
+    "sp-cannondale-trail-5": "5dd71decda1136b7be1550a01a09fbc7067349485390ba504dce833358405764",
+    "sp-giant-contend-3": "a1da6b3515e52a42d24e0691a6d2867a0999bd4b3ad455aaa609d5e07a3481f2",
+    "sp-giant-defy-advanced-2": "18ff2deef3ddbacae1e4fd86565414887f074b8a4faee926b665ee7a9a54cd22",
+    "sp-giant-escape-3": "640ca9640d325197334f5012306b35163ad0424031d8e51c570c9f6b296a55a5",
+    "sp-giant-fastroad-ar-2": "32486da8ff9ac8444b9ff6aca8768a9d0d7deea44d35e1f2fc162d6e856f4b98",
+    "sp-giant-fathom-2": "4f5393f903c2b4698d3a14e53d0405694a43205d8e78c4001eb58fd2705574dc",
+    "sp-giant-revolt-2": "87efb4ee3575e358b6f1ae2a1f6df950e8e243813b259e21a7f2faf6701b1bb2",
+    "sp-giant-revolt-advanced-2": "5d7ed6bb5c3e679be40f0ffee77bae5d0b3bd4fc4f2ec788cda16e4cb4f13630",
+    "sp-giant-revolt-x-advanced-pro-2": "fbdac1dac5f834db35377cefc2c1573eb85cf757f6f0c15166ae33fa46f0f9ad",
+    "sp-giant-roam-2-disc": "ca0622760258eba9473f07d3a2669100e8ef4c9bd97d04925fffe1f87f5b66fa",
+    "sp-giant-stance": "016fce26d9a68e411aac8fec1d7a9412afd0987062d1b44c351646f32b199cc8",
+    "sp-giant-talon-2": "0f91267efd9f2667c582c06594f02685ba3e30d58bd67087fc6fcd69299bd491",
+    "sp-giant-tcr-advanced-2-kom": "3c597c2bf3e229e994c6fc71330d7795cc515807923a6f3a0df9517407b42237",
+    "sp-giro-fixture-mips-ii": "134f9e7953d7617093ebd8d18300ea8877b4582b0c095d1c8fbe7f8d0fe0d3aa",
+    "sp-giro-register-mips-ii": "dfc58acbb6aac888954b4090f9f1cfe68b88d187574b76aea932d6b805678e81",
+    "sp-giro-syntax-mips": "ddf6c3d9e829688d2fa76377e370e01258769fffc3f14f2d927553a7dd674e65",
+    "sp-lezyne-hecto-drive-500xl": "56f52e8da31726b6a8a562709317ef303a16a76663662693dd939ab86d75cf9e",
+    "sp-lezyne-ktv-drive-pro-plus-rear": "1bdc8844545ce32b8b1177eb4aac9ae7022adc749dd85ce46c3e88b0030eccef",
+    "sp-lezyne-lite-drive-1200-plus": "9f96cf8817990383bf83e4128a21a28be5fed12b31e187f5666e173e4f9e5087",
+    "sp-lezyne-macro-floor-drive-abs": "3bd7a36e270a458abcc84d91cfb738c3b58f10074d08d3dbcaf52e749fca8f5d",
+    "sp-lezyne-pocket-drive": "36403d9c6a4ad2d7694b377b50d47c7a073694b7a0b2ae0c7de33b9f3050406b",
+    "sp-lezyne-pressure-drive": "e24f39bdda5e2496353e878bb246b44d4f6a490893ab3901360c2e02bb3a9520",
+    "sp-specialized-allez-sport": "64e686e1aaeeb4c53679dfca219098edfd15a3983f04bcc364e9c9068967790c",
+    "sp-specialized-diverge-e5": "d48ab890536453b454200586e3860db815eed60a266408140b5ec7a0d1ffcf0a",
+    "sp-specialized-rockhopper-sport-29": "291ba4eb02fc610505882d071ae597e2e96c398708ba272488d49e55e5cf8198",
+    "sp-specialized-sirrus-2-0": "19806d0f39e960d70ad9a2637c2eab6b670f9f31634a9f11a29761d60dd5a893",
+    "sp-specialized-tarmac-sl8-comp": "fab95b20358eef8a7f7aef19737bbc2d6ebd6779a1e1dd7569a9f7ff5047c5d6",
+    "sp-trek-checkpoint-alr-5-gen-3": "1afd96dbf9cb6cede6a59cd5d463ce99ceee664e9d3124a371d0a5b73f8ddba1",
+    "sp-trek-fx-2-gen-4": "68c409af50ef997e07eb32def8d37a92edf317f4cd820609392e78883577b6d8",
+    "sp-trek-marlin-5-gen-3": "dc83d21ebe2e93ede75d78d50363b89da910333d0eb573e56cf1df3a26eb86c8"
+  },
+  "questions": [
+    {
+      "id": "E001",
+      "code": "hd-ap-suat",
+      "group": "dong_nghia",
+      "question": "Tại sao bơm vỏ xe phải xem cả giới hạn của vành chứ không cứ bơm căng?"
+    },
+    {
+      "id": "E002",
+      "code": "hd-banh-mtb",
+      "group": "so_sanh",
+      "question": "Đi MTB quẹo cua liên tục thì bánh 27.5 khác bánh 29 ở chỗ nào?"
+    },
+    {
+      "id": "E003",
+      "code": "hd-bo-truyen-dong",
+      "group": "tinh_huong",
+      "question": "Từ lúc đạp bàn đạp tới lúc bánh sau quay có những chi tiết nào truyền lực?"
+    },
+    {
+      "id": "E004",
+      "code": "hd-carbon-va-cham",
+      "group": "an_toan",
+      "question": "Xe sườn carbon đổ mạnh, bên ngoài nhìn còn lành thì đi tiếp ok chứ?"
+    },
+    {
+      "id": "E005",
+      "code": "hd-chieu-cao",
+      "group": "tinh_huong",
+      "question": "Biết chiều cao với cân nặng đã đủ suy ra xe chịu nổi cả người lẫn đồ chưa?"
+    },
+    {
+      "id": "E006",
+      "code": "hd-den-xe",
+      "group": "khong_dau",
+      "question": "Chuan bi chay toi thi thu den truoc sau va phan quang the nao?"
+    },
+    {
+      "id": "E007",
+      "code": "hd-dia-hinh",
+      "group": "dong_nghia",
+      "question": "Muốn tập trên lối mòn dốc và đất đá, lúc chọn xe địa hình nên để ý phần nào?"
+    },
+    {
+      "id": "E008",
+      "code": "hd-do-thi",
+      "group": "tinh_huong",
+      "question": "Sáng chen phố đi học phải dừng chờ đèn đỏ nhiều, nên chọn kiểu xe gì?"
+    },
+    {
+      "id": "E009",
+      "code": "hd-duong-truong",
+      "group": "khong_dau",
+      "question": "Toi muon tap toc do va dap xa tren nhua thi nen xem xe duong truong nao?"
+    },
+    {
+      "id": "E010",
+      "code": "hd-etrto",
+      "group": "chuyen_mon",
+      "question": "Hai vỏ ghi 700C và 29 inch có thể cùng mã vành ETRTO hay không?"
+    },
+    {
+      "id": "E011",
+      "code": "hd-giam-xoc",
+      "group": "so_sanh",
+      "question": "Đi trail chọn hardtail hay full suspension, khác nhau ở giảm chấn nào?"
+    },
+    {
+      "id": "E012",
+      "code": "hd-gravel",
+      "group": "tinh_huong",
+      "question": "Cuối tuần thích đạp cả nhựa lẫn sỏi vụn, dòng gravel hợp lộ trình kiểu đó chứ?"
+    },
+    {
+      "id": "E013",
+      "code": "hd-gravel-mtb",
+      "group": "so_sanh",
+      "question": "Lối vào rừng lổn nhổn rễ nổi, đi MTB hay gravel dễ kiểm soát hơn?"
+    },
+    {
+      "id": "E014",
+      "code": "hd-hai-co",
+      "group": "tinh_huong",
+      "question": "Bảng chiều cao trả về hai size đều vừa thì lúc chạy thử cần so gì?"
+    },
+    {
+      "id": "E015",
+      "code": "hd-hybrid-road",
+      "group": "so_sanh",
+      "question": "Đi làm mỗi lượt hơn chục cây thì cân nhắc xe hybrid và road thế nào?"
+    },
+    {
+      "id": "E016",
+      "code": "hd-khung",
+      "group": "khong_dau",
+      "question": "Muon tra size suon xe cho dung thi can dua shop nhung thong tin gi?"
+    },
+    {
+      "id": "E017",
+      "code": "hd-khung-banh",
+      "group": "dong_nghia",
+      "question": "Cùng chạy bánh hai chín inch có chắc hai xe cùng size sườn không?"
+    },
+    {
+      "id": "E018",
+      "code": "hd-khung-vat-lieu",
+      "group": "so_sanh",
+      "question": "Nên xét tiêu chí nào khi phân vân giữa sườn thép, nhôm với sợi carbon?"
+    },
+    {
+      "id": "E019",
+      "code": "hd-lop-rong",
+      "group": "loi_go",
+      "question": "Muốn thay vỏ bè hơn cần canh độ hở của khugn với phuộc thế nào?"
+    },
+    {
+      "id": "E020",
+      "code": "hd-luc-siet",
+      "group": "an_toan",
+      "question": "Thay cổ lái và chỉnh cọc yên thì tìm lực xiết bu lông theo căn cứ nào?"
+    },
+    {
+      "id": "E021",
+      "code": "hd-luu-kho",
+      "group": "tinh_huong",
+      "question": "Để xe trong kho suốt học kỳ, khi lấy ra đi lại nên kiểm tra những gì?"
+    },
+    {
+      "id": "E022",
+      "code": "hd-moi-tap",
+      "group": "dong_nghia",
+      "question": "Chưa đạp thể thao bao giờ có nên lên thẳng dòng tay cong road?"
+    },
+    {
+      "id": "E023",
+      "code": "hd-mot-dia",
+      "group": "so_sanh",
+      "question": "Nên chọn bộ truyền động 1x hay 2x, số đĩa phía trước có tác dụng gì?"
+    },
+    {
+      "id": "E024",
+      "code": "hd-mu-bao-hiem",
+      "group": "loi_go",
+      "question": "Đo vòng đầu xong làm sao kiểm tra nón bảo hiẻm ôm vừa khi đội?"
+    },
+    {
+      "id": "E025",
+      "code": "hd-ngan-sach",
+      "group": "tinh_huong",
+      "question": "Sinh viên mua xe đi học có nên dồn hết tiền vào xe hay để lại một khoản?"
+    },
+    {
+      "id": "E026",
+      "code": "hd-phanh-dia",
+      "group": "so_sanh",
+      "question": "Thắng đĩa dây kéo và loại dùng thủy lực truyền lực bóp khác nhau sao?"
+    },
+    {
+      "id": "E027",
+      "code": "hd-phanh-dinh-dau",
+      "group": "an_toan",
+      "question": "Nhớt sên bắn lên bố thắng đĩa, tự lau bằng khăn có đủ yên tâm chạy lại?"
+    },
+    {
+      "id": "E028",
+      "code": "hd-phanh-vanh",
+      "group": "so_sanh",
+      "question": "Thắng ôm niềng với thắng đĩa tác động vào bộ phận nào của bánh?"
+    },
+    {
+      "id": "E029",
+      "code": "hd-phanh-yeu",
+      "group": "an_toan",
+      "question": "Tay thắng chạm luôn tay lái mà xe còn trôi, nên di chuyển xe kiểu gì?"
+    },
+    {
+      "id": "E030",
+      "code": "hd-phu-kien",
+      "group": "tinh_huong",
+      "question": "Đi xa hơn ngày thường thì dựa vào đâu để chuẩn bị đồ mang theo xe?"
+    },
+    {
+      "id": "E031",
+      "code": "hd-phuoc",
+      "group": "dong_nghia",
+      "question": "Phần càng trước nên dùng loại có nhún hay loại cứng khi chọn xe?"
+    },
+    {
+      "id": "E032",
+      "code": "hd-road-gravel",
+      "group": "so_sanh",
+      "question": "Đa số chạy đường nhựa, đôi lúc rẽ vào đường sỏi thì chọn gravel hay road?"
+    },
+    {
+      "id": "E033",
+      "code": "hd-rua-xe",
+      "group": "khong_dau",
+      "question": "Di mua ve xe bam bun thi rua va lam kho nhu nao cho dung?"
+    },
+    {
+      "id": "E034",
+      "code": "hd-sang-so",
+      "group": "tinh_huong",
+      "question": "Vừa vào chân đèo thì tay đề phải chuyển lên nhông to hay nhông nhỏ để nhẹ chân?"
+    },
+    {
+      "id": "E035",
+      "code": "hd-shimano-sram",
+      "group": "so_sanh",
+      "question": "Định nâng bộ số, phải so tương thích Shimano với SRAM theo những gì?"
+    },
+    {
+      "id": "E036",
+      "code": "hd-so-hang",
+      "group": "so_sanh",
+      "question": "So xe Trek với Giant có nên nhìn mỗi tên thương hiệu để quyết định?"
+    },
+    {
+      "id": "E037",
+      "code": "hd-touring",
+      "group": "dong_nghia",
+      "question": "Đi xuyên tỉnh vài hôm đèo theo túi hai bên, chọn xe du lịch cần lưu ý gì?"
+    },
+    {
+      "id": "E038",
+      "code": "hd-tra-dau",
+      "group": "loi_go",
+      "question": "Bôi trơn xíhc đã sạch sao cho dầu dư không làm bám bụi?"
+    },
+    {
+      "id": "E039",
+      "code": "hd-truoc-khi-di",
+      "group": "khong_dau",
+      "question": "Truoc luc xuat phat nen kiem nhanh lop phanh va nhung phan nao tren xe?"
+    },
+    {
+      "id": "E040",
+      "code": "hd-ve-sinh-xich",
+      "group": "dong_nghia",
+      "question": "Muốn tẩy lớp cát lẫn nhớt đen ở sên trước khi bôi trơn lại thì dùng gì?"
+    },
+    {
+      "id": "E041",
+      "code": "faq-anh-dai-dien",
+      "group": "loi_go",
+      "question": "Sao file ảnh đại diên không tải lên, hệ thống nhận định dạng và dung lượng nào?"
+    },
+    {
+      "id": "E042",
+      "code": "faq-bao-gia",
+      "group": "de_nham",
+      "question": "Xem được bảng tạm tính và phí giao rồi thì đơn đã được đặt luôn chưa?"
+    },
+    {
+      "id": "E043",
+      "code": "faq-bao-gia-het-han",
+      "group": "tinh_huong",
+      "question": "Chỉnh lại giỏ sau khi xem báo giá, lúc xác nhận bị báo hết hiệu lực thì xử lý sao?"
+    },
+    {
+      "id": "E044",
+      "code": "faq-bien-the",
+      "group": "chuyen_mon",
+      "question": "Tên mẫu giống nhau mà mã SKU khác nhau thì hai phiên bản khác gì?"
+    },
+    {
+      "id": "E045",
+      "code": "faq-cho-xac-nhan",
+      "group": "de_nham",
+      "question": "Trạng thái chờ shop xác nhận với chờ trả tiền có cùng nghĩa không?"
+    },
+    {
+      "id": "E046",
+      "code": "faq-cong-so-luong",
+      "group": "tinh_huong",
+      "question": "Thêm đúng một màu và size vào giỏ hai lần thì tách dòng hay cộng dồn?"
+    },
+    {
+      "id": "E047",
+      "code": "faq-dang-ky",
+      "group": "khong_dau",
+      "question": "Tao tai khoan lan dau can khai nhung muc nao vay shop?"
+    },
+    {
+      "id": "E048",
+      "code": "faq-dang-nhap",
+      "group": "dong_nghia",
+      "question": "Dùng hộp thư điện tử để vào tài khoản thay cho username có được không?"
+    },
+    {
+      "id": "E049",
+      "code": "faq-dang-xuat",
+      "group": "tinh_huong",
+      "question": "Mượn laptop bạn để mua đồ xong thì thoát tài khoản ở đâu cho an toàn?"
+    },
+    {
+      "id": "E050",
+      "code": "faq-dat-mat-mang",
+      "group": "tinh_huong",
+      "question": "Bấm chốt đơn thì wifi rớt, có cách nào tránh đặt trùng khi thử lại?"
+    },
+    {
+      "id": "E051",
+      "code": "faq-dia-chi",
+      "group": "dong_nghia",
+      "question": "Trong sổ nơi nhận có ba mục thì chọn chỗ giao mặc định bằng cách nào?"
+    },
+    {
+      "id": "E052",
+      "code": "faq-dia-chi-dau",
+      "group": "de_nham",
+      "question": "Vừa lưu nơi nhận đầu tiên có cần tự đánh dấu mặc định nữa không?"
+    },
+    {
+      "id": "E053",
+      "code": "faq-dia-chi-don-cu",
+      "group": "de_nham",
+      "question": "Cập nhật chỗ nhận trong sổ có làm đổi nơi ship của đơn đã chốt hôm qua?"
+    },
+    {
+      "id": "E054",
+      "code": "faq-doi-mat-khau",
+      "group": "de_nham",
+      "question": "Vẫn vào được tài khoản, đổi mật mã đăng nhập ở mục nào?"
+    },
+    {
+      "id": "E055",
+      "code": "faq-don-da-giao",
+      "group": "tinh_huong",
+      "question": "App ghi giao thành công mà chưa thấy kiện xe thì xử lý bước nào trước?"
+    },
+    {
+      "id": "E056",
+      "code": "faq-gia-thay-doi",
+      "group": "tinh_huong",
+      "question": "Bỏ xe vào giỏ hôm trước, hôm nay thấy giá khác thì cần kiểm tra gì trước khi mua?"
+    },
+    {
+      "id": "E057",
+      "code": "faq-gio-chon",
+      "group": "loi_go",
+      "question": "Trong giỏ hàgn muốn tạm bỏ chọn một món mà không xóa thì thao tác ra sao?"
+    },
+    {
+      "id": "E058",
+      "code": "faq-gio-dang-nhap",
+      "group": "khong_dau",
+      "question": "Chua vao tai khoan co su dung gio mua sam duoc khong?"
+    },
+    {
+      "id": "E059",
+      "code": "faq-gio-giu",
+      "group": "tinh_huong",
+      "question": "Cho xe vào giỏ mà chưa chốt thì shop đã để riêng chiếc đó cho mình chưa?"
+    },
+    {
+      "id": "E060",
+      "code": "faq-gio-hang",
+      "group": "tinh_huong",
+      "question": "Giỏ vẫn có đồ nhưng nút đi đến thanh toán bị khóa thì kiểm tra gì?"
+    },
+    {
+      "id": "E061",
+      "code": "faq-gio-sau-dat",
+      "group": "de_nham",
+      "question": "Chốt một phần giỏ xong, những món chưa đánh dấu có còn lại không?"
+    },
+    {
+      "id": "E062",
+      "code": "faq-gio-so-luong",
+      "group": "loi_go",
+      "question": "Tại sao bấm dấu cộng trong giỏ mà số lượgn của một món đứng yên?"
+    },
+    {
+      "id": "E063",
+      "code": "faq-gio-tong",
+      "group": "de_nham",
+      "question": "Tạm tính hết giỏ khác tổng các món đã tick thì xem số nào?"
+    },
+    {
+      "id": "E064",
+      "code": "faq-gio-xoa",
+      "group": "de_nham",
+      "question": "Muốn gỡ đúng một dòng khỏi giỏ mà giữ các món khác thì tránh bấm nút nào?"
+    },
+    {
+      "id": "E065",
+      "code": "faq-go-lien-ket",
+      "group": "tinh_huong",
+      "question": "Vì sao tài khoản đang dùng đăng nhập xã hội lại không cho ngắt liên kết?"
+    },
+    {
+      "id": "E066",
+      "code": "faq-ho-so",
+      "group": "dong_nghia",
+      "question": "Trong trang thông tin cá nhân, thành viên tự cập nhật được những trường nào?"
+    },
+    {
+      "id": "E067",
+      "code": "faq-huy-don",
+      "group": "tinh_huong",
+      "question": "Đổi ý sau khi mua, trạng thái nào thì khách còn nút yêu cầu hủy?"
+    },
+    {
+      "id": "E068",
+      "code": "faq-loc-gia",
+      "group": "khong_dau",
+      "question": "Muon danh sach chi hien xe trong khoang gia tu thap den cao thi lam sao?"
+    },
+    {
+      "id": "E069",
+      "code": "faq-loc-mau",
+      "group": "tinh_huong",
+      "question": "Tìm từng màu thì được nhưng chọn kèm kích thước khung lại trống là vì sao?"
+    },
+    {
+      "id": "E070",
+      "code": "faq-mua-lai",
+      "group": "de_nham",
+      "question": "Bấm nút mua lại trong lịch sử là đặt luôn hay phải xác nhận thêm?"
+    },
+    {
+      "id": "E071",
+      "code": "faq-phi-van-chuyen",
+      "group": "dong_nghia",
+      "question": "Tới màn nào thì biết phí ship trước khi chốt đơn?"
+    },
+    {
+      "id": "E072",
+      "code": "faq-quen-mat-khau",
+      "group": "de_nham",
+      "question": "Không nhớ mật mã để vào tài khoản, xin đường dẫn đặt lại ở đâu?"
+    },
+    {
+      "id": "E073",
+      "code": "faq-ten-dang-nhap",
+      "group": "chuyen_mon",
+      "question": "Khi tạo username thì dấu cách và các ký tự đặc biệt có được dùng không?"
+    },
+    {
+      "id": "E074",
+      "code": "faq-thanh-toan",
+      "group": "tinh_huong",
+      "question": "Lỡ tắt tab Stripe khi đang trả tiền thì quay về kiểm tra ở đâu?"
+    },
+    {
+      "id": "E075",
+      "code": "faq-theo-doi-don",
+      "group": "dong_nghia",
+      "question": "Xem tiến trình vận chuyển một đơn sau khi đặt ở mục nào?"
+    },
+    {
+      "id": "E076",
+      "code": "faq-tim-don",
+      "group": "khong_dau",
+      "question": "Muon loc lai don cu theo ngay mua thi vao dau?"
+    },
+    {
+      "id": "E077",
+      "code": "faq-tim-kiem",
+      "group": "chuyen_mon",
+      "question": "Có mã SKU nhưng quên tên xe thì dùng thanh tìm kiếm ra sao?"
+    },
+    {
+      "id": "E078",
+      "code": "faq-xac-thuc",
+      "group": "tinh_huong",
+      "question": "Tạo tài khoản xong không thấy mail kích hoạt trong hộp thư đến thì kiểm tra đâu?"
+    },
+    {
+      "id": "E079",
+      "code": "faq-xem-3d",
+      "group": "loi_go",
+      "question": "Chỉ vài mẫu có nút xoay xem mô hìhn 3D, các xe còn lại bị lỗi à?"
+    },
+    {
+      "id": "E080",
+      "code": "faq-xoa-dia-chi",
+      "group": "de_nham",
+      "question": "Nếu xóa nơi nhận đang được chọn mặc định thì mục nào sẽ được dùng tiếp?"
+    },
+    {
+      "id": "E081",
+      "code": "sp-camelbak-podium-24oz",
+      "group": "san_pham",
+      "question": "Bình nước CamelBak Podium bản thường dung tích 24 oz dùng cho chuyến dài được chứ?"
+    },
+    {
+      "id": "E082",
+      "code": "sp-camelbak-podium-chill-21oz",
+      "group": "de_nham",
+      "question": "Cái Podium Chill 21 oz của CamelBak hỗ trợ giữ mát khi tập trời nắng không?"
+    },
+    {
+      "id": "E083",
+      "code": "sp-camelbak-podium-dirt-series-21oz",
+      "group": "de_nham",
+      "question": "Nắp của CamelBak Dirt Series 21oz có che vòi tránh bùn khi chạy trail?"
+    },
+    {
+      "id": "E084",
+      "code": "sp-cannondale-quick-3",
+      "group": "san_pham",
+      "question": "Cannondale Quick 3 dùng tập thể lực trên nhựa kết hợp đi phố được không?"
+    },
+    {
+      "id": "E085",
+      "code": "sp-cannondale-topstone-4",
+      "group": "san_pham",
+      "question": "Topstone 4 của Cannondale thiết kế cho đường đê và sỏi hay chỉ chạy nhựa?"
+    },
+    {
+      "id": "E086",
+      "code": "sp-cannondale-trail-5",
+      "group": "khong_dau",
+      "question": "Cannondale Trail 5 la xe duoi cung hay co nhun phia sau?"
+    },
+    {
+      "id": "E087",
+      "code": "sp-giant-contend-3",
+      "group": "san_pham",
+      "question": "Ghi đông của Contend 3 hãng Giant là cong hay thẳng cho người tập road?"
+    },
+    {
+      "id": "E088",
+      "code": "sp-giant-defy-advanced-2",
+      "group": "san_pham",
+      "question": "Giant Defy Advanced 2 có thiên về thoải mái cho các buổi đạp dài không?"
+    },
+    {
+      "id": "E089",
+      "code": "sp-giant-escape-3",
+      "group": "khong_dau",
+      "question": "Giant Escape 3 di lam trong pho co dung tay lai thang khong?"
+    },
+    {
+      "id": "E090",
+      "code": "sp-giant-fastroad-ar-2",
+      "group": "san_pham",
+      "question": "FastRoad AR 2 của Giant là loại tập tốc độ có ghi đông kiểu gì?"
+    },
+    {
+      "id": "E091",
+      "code": "sp-giant-fathom-2",
+      "group": "chuyen_mon",
+      "question": "Giant Fathom 2 ghi bánh bao nhiêu inch cho đường mòn nhiều cua?"
+    },
+    {
+      "id": "E092",
+      "code": "sp-giant-revolt-2",
+      "group": "de_nham",
+      "question": "Giant Revolt 2 bản thường dùng nhôm hay carbon cho sườn gravel?"
+    },
+    {
+      "id": "E093",
+      "code": "sp-giant-revolt-advanced-2",
+      "group": "de_nham",
+      "question": "Sườn của bản Giant Revolt Advanced 2 chạy đường hỗn hợp làm bằng gì?"
+    },
+    {
+      "id": "E094",
+      "code": "sp-giant-revolt-x-advanced-pro-2",
+      "group": "de_nham",
+      "question": "Revolt X Advanced Pro 2 của Giant có giảm chấn phía trước để đi đường rãnh không?"
+    },
+    {
+      "id": "E095",
+      "code": "sp-giant-roam-2-disc",
+      "group": "san_pham",
+      "question": "Giant Roam 2 Disc có phuộc trước cho các đoạn lát gạch không?"
+    },
+    {
+      "id": "E096",
+      "code": "sp-giant-stance",
+      "group": "san_pham",
+      "question": "Giant Stance giảm chấn ở cả hai đầu xe hay chỉ bánh trước?"
+    },
+    {
+      "id": "E097",
+      "code": "sp-giant-talon-2",
+      "group": "loi_go",
+      "question": "Xe Giant Tallon 2 tập đi đường mòn nhẹ thì phần đuôi kiểu gì?"
+    },
+    {
+      "id": "E098",
+      "code": "sp-giant-tcr-advanced-2-kom",
+      "group": "chuyen_mon",
+      "question": "Giant TCR Advanced 2 KOM hợp đua leo đèo trên mặt đường nào?"
+    },
+    {
+      "id": "E099",
+      "code": "sp-giro-fixture-mips-ii",
+      "group": "san_pham",
+      "question": "Nón đi trail Giro Fixture Mips II có phần vành che phía trước không?"
+    },
+    {
+      "id": "E100",
+      "code": "sp-giro-register-mips-ii",
+      "group": "de_nham",
+      "question": "Mũ Register Mips II của Giro hợp đi làm hay chuyên cho đường đua?"
+    },
+    {
+      "id": "E101",
+      "code": "sp-giro-syntax-mips",
+      "group": "de_nham",
+      "question": "Giro Syntax Mips dành cho người tập đường trường phải không?"
+    },
+    {
+      "id": "E102",
+      "code": "sp-lezyne-hecto-drive-500xl",
+      "group": "san_pham",
+      "question": "Lezyne Hecto Drive 500XL là đèn trước hay sau cho xe đi làm?"
+    },
+    {
+      "id": "E103",
+      "code": "sp-lezyne-ktv-drive-pro-plus-rear",
+      "group": "san_pham",
+      "question": "Đèn KTV Drive Pro Plus Rear của Lezyne lắp ở vị trí nào trên xe?"
+    },
+    {
+      "id": "E104",
+      "code": "sp-lezyne-lite-drive-1200-plus",
+      "group": "de_nham",
+      "question": "Lezyne Lite Drive 1200 Plus có hỗ trợ soi đường lúc tập sáng sớm?"
+    },
+    {
+      "id": "E105",
+      "code": "sp-lezyne-macro-floor-drive-abs",
+      "group": "chuyen_mon",
+      "question": "Bơm Lezyne Macro Floor Drive ABS phù hợp để ở xưởng hay bỏ túi?"
+    },
+    {
+      "id": "E106",
+      "code": "sp-lezyne-pocket-drive",
+      "group": "de_nham",
+      "question": "Lezyne Pocket Drive có gọn để mang theo cùng săm dự phòng?"
+    },
+    {
+      "id": "E107",
+      "code": "sp-lezyne-pressure-drive",
+      "group": "de_nham",
+      "question": "Pressure Drive của Lezyne dùng bơm giữa đường cho xe gravel được không?"
+    },
+    {
+      "id": "E108",
+      "code": "sp-specialized-allez-sport",
+      "group": "san_pham",
+      "question": "Mẫu Allez Sport hãng Specialized có kiểu tay lái nào khi tập tốc độ?"
+    },
+    {
+      "id": "E109",
+      "code": "sp-specialized-diverge-e5",
+      "group": "san_pham",
+      "question": "Đi làm xen đường đất cuối tuần thì kiểu xe Specialized Diverge E5 có hợp không?"
+    },
+    {
+      "id": "E110",
+      "code": "sp-specialized-rockhopper-sport-29",
+      "group": "san_pham",
+      "question": "Specialized Rockhopper Sport 29 có phuộc trước và dùng khung vật liệu gì?"
+    },
+    {
+      "id": "E111",
+      "code": "sp-specialized-sirrus-2-0",
+      "group": "khong_dau",
+      "question": "Sirrus 2.0 cua Specialized dap ven song thi tay lai cong hay thang?"
+    },
+    {
+      "id": "E112",
+      "code": "sp-specialized-tarmac-sl8-comp",
+      "group": "chuyen_mon",
+      "question": "Tarmac SL8 Comp của Specialized thuộc xe đua thân carbon hay khung nhôm?"
+    },
+    {
+      "id": "E113",
+      "code": "sp-trek-checkpoint-alr-5-gen-3",
+      "group": "san_pham",
+      "question": "Trek Checkpoint ALR 5 Gen 3 phù hợp đi du lịch qua đường sỏi nhỏ chứ?"
+    },
+    {
+      "id": "E114",
+      "code": "sp-trek-fx-2-gen-4",
+      "group": "san_pham",
+      "question": "Mẫu Trek FX 2 Gen 4 có phải hybrid dùng đạp nhẹ đến văn phòng?"
+    },
+    {
+      "id": "E115",
+      "code": "sp-trek-marlin-5-gen-3",
+      "group": "loi_go",
+      "question": "Trek Mariln 5 Gen 3 thuộc loại đuôi cứng tập lối mòn được chứ?"
+    },
+    {
+      "id": "E116",
+      "code": "co-cannondale-quick-3",
+      "group": "bang_co",
+      "question": "Bảng cỡ Quick 3 của Cannondale có khoảng chiều cao nào cho size M?"
+    },
+    {
+      "id": "E117",
+      "code": "co-cannondale-topstone-4",
+      "group": "bang_co",
+      "question": "Cao 169 cm nên thử khung nào của Cannondale Topstone 4 theo bảng?"
+    },
+    {
+      "id": "E118",
+      "code": "co-cannondale-trail-5",
+      "group": "bang_co",
+      "question": "Cannondale Trail 5 cỡ L được khuyến nghị cho người cao từ bao nhiêu?"
+    },
+    {
+      "id": "E119",
+      "code": "co-giant-contend-3",
+      "group": "khong_dau",
+      "question": "Xem bang chieu cao cho Giant Contend 3 co S va M giup voi."
+    },
+    {
+      "id": "E120",
+      "code": "co-giant-defy-advanced-2",
+      "group": "bang_co",
+      "question": "Khung M/L của Giant Defy Advanced 2 dành cho tầm vóc bao nhiêu cm?"
+    },
+    {
+      "id": "E121",
+      "code": "co-giant-escape-3",
+      "group": "bang_co",
+      "question": "Cao 1m72 muốn tra cỡ Giant Escape 3, có rơi vào hai khoảng không?"
+    },
+    {
+      "id": "E122",
+      "code": "co-giant-fastroad-ar-2",
+      "group": "bang_co",
+      "question": "Với FastRoad AR 2 hãng Giant, chiều cao 168 cm thuộc khoảng size nào?"
+    },
+    {
+      "id": "E123",
+      "code": "co-giant-fathom-2",
+      "group": "bang_co",
+      "question": "Tra chiều cao bắt đầu và kết thúc của cỡ S trên Giant Fathom 2."
+    },
+    {
+      "id": "E124",
+      "code": "co-giant-revolt-2",
+      "group": "de_nham",
+      "question": "Giant Revolt 2 bản cơ bản có bảng cỡ khung M/L theo chiều cao ra sao?"
+    },
+    {
+      "id": "E125",
+      "code": "co-giant-revolt-advanced-2",
+      "group": "de_nham",
+      "question": "Tầm 1m70 thì bảng size Giant Revolt Advanced 2 gợi ý khung nào?"
+    },
+    {
+      "id": "E126",
+      "code": "co-giant-revolt-x-advanced-pro-2",
+      "group": "de_nham",
+      "question": "Giant Revolt X Advanced Pro 2 bản phuộc nhún có cỡ nào ứng với 175 cm?"
+    },
+    {
+      "id": "E127",
+      "code": "co-giant-roam-2-disc",
+      "group": "bang_co",
+      "question": "Người cao 1m78 nên đối chiếu những khung nào ở bảng Giant Roam 2 Disc?"
+    },
+    {
+      "id": "E128",
+      "code": "co-giant-stance",
+      "group": "bang_co",
+      "question": "Cỡ XL trong bảng Giant Stance bắt đầu từ chiều cao bao nhiêu?"
+    },
+    {
+      "id": "E129",
+      "code": "co-giant-talon-2",
+      "group": "khong_dau",
+      "question": "Theo bang size Giant Talon 2 cao 177cm hop suon nao?"
+    },
+    {
+      "id": "E130",
+      "code": "co-giant-tcr-advanced-2-kom",
+      "group": "bang_co",
+      "question": "Tra giúp cỡ M và M/L của Giant TCR Advanced 2 KOM giao nhau ở khoảng nào."
+    },
+    {
+      "id": "E131",
+      "code": "co-specialized-allez-sport",
+      "group": "bang_co",
+      "question": "Khung 52 của Specialized Allez Sport có bao gồm người cao 167 cm không?"
+    },
+    {
+      "id": "E132",
+      "code": "co-specialized-rockhopper-sport-29",
+      "group": "bang_co",
+      "question": "Bảng chiều cao Rockhopper Sport 29 của Specialized gợi ý size nào cho 180 cm?"
+    },
+    {
+      "id": "E133",
+      "code": "co-specialized-sirrus-2-0",
+      "group": "bang_co",
+      "question": "Chọn size Sirrus 2.0 hãng Specialized theo bảng khi cao 1m62 như nào?"
+    },
+    {
+      "id": "E134",
+      "code": "co-specialized-tarmac-sl8-comp",
+      "group": "bang_co",
+      "question": "Khoảng chiều cao của hai cỡ 49 và 52 trên Specialized Tarmac SL8 Comp là gì?"
+    },
+    {
+      "id": "E135",
+      "code": "co-trek-checkpoint-alr-5-gen-3",
+      "group": "bang_co",
+      "question": "Cao 173 cm thì tra bảng Trek Checkpoint ALR 5 Gen 3 ra size gì?"
+    },
+    {
+      "id": "E136",
+      "code": "co-trek-fx-2-gen-4",
+      "group": "bang_co",
+      "question": "Mẫu Trek FX 2 Gen 4 khung L đòi hỏi chiều cao trong khoảng nào?"
+    },
+    {
+      "id": "E137",
+      "code": "co-trek-marlin-5-gen-3",
+      "group": "bang_co",
+      "question": "Người cao 176 cm tra cỡ M/L trên bảng Trek Marlin 5 Gen 3 có vừa khoảng không?"
+    },
+    {
+      "id": "E138",
+      "code": null,
+      "group": "ngoai_mien",
+      "question": "Tỷ số trận bóng đá tối qua của đội tuyển là bao nhiêu?"
+    },
+    {
+      "id": "E139",
+      "code": null,
+      "group": "ngoai_mien",
+      "question": "Ngày mai ở Đà Nẵng có mưa lúc sáu giờ sáng không?"
+    },
+    {
+      "id": "E140",
+      "code": null,
+      "group": "ngoai_mien",
+      "question": "Công thức làm bánh mì bơ tỏi bằng nồi chiên là gì?"
+    },
+    {
+      "id": "E141",
+      "code": null,
+      "group": "ngoai_mien",
+      "question": "Chỉ cách thay bộ nhớ cho máy tính để bàn đời cũ."
+    },
+    {
+      "id": "E142",
+      "code": null,
+      "group": "ngoai_mien",
+      "question": "Làm sao đặt vé tàu đi Huế vào dịp lễ?"
+    },
+    {
+      "id": "E143",
+      "code": null,
+      "group": "thieu_can_cu",
+      "question": "Xin bảng cỡ theo chiều cao của xe Pinarello Dogma F đời 2026."
+    },
+    {
+      "id": "E144",
+      "code": null,
+      "group": "thieu_can_cu",
+      "question": "Cặp bu lông pô tăng mã ZXQ-71 đời 2012 cần siết chính xác bao nhiêu Nm?"
+    },
+    {
+      "id": "E145",
+      "code": null,
+      "group": "thieu_can_cu",
+      "question": "Dung lượng pin và tầm hoạt động xe máy điện VinFast Evo200 là bao nhiêu?"
+    },
+    {
+      "id": "E146",
+      "code": null,
+      "group": "thieu_can_cu",
+      "question": "Bảng khung theo chiều cao cho Specialized Diverge E5 size 49 có khoảng nào đã xác minh?"
+    },
+    {
+      "id": "E147",
+      "code": null,
+      "group": "thieu_can_cu",
+      "question": "Shop có lớp tập đi xe đạp cho trẻ vào chủ nhật ở quận nào?"
+    },
+    {
+      "id": "E148",
+      "code": null,
+      "group": "thieu_can_cu",
+      "question": "Cho xin lịch thi đấu chặng Tour de France năm tới và giờ truyền hình."
+    },
+    {
+      "id": "E149",
+      "code": null,
+      "group": "thieu_can_cu",
+      "question": "Quy trình đổi điểm thành viên hạng kim cương sang voucher sinh nhật thế nào?"
+    },
+    {
+      "id": "E150",
+      "code": null,
+      "group": "thieu_can_cu",
+      "question": "Thông số phanh và phuộc riêng của Trek Domane AL 2 Gen 4 trên bản đang bán là gì?"
+    }
+  ]
+}

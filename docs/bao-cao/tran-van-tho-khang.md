@@ -8,16 +8,97 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[4A và 4B · 29/12/2026](#hien-tai)** · Gemini đã kiểm với HTTP giả lập. MySQL local có 137 đoạn hợp lệ, chưa tạo vector Gemini thật. Gọi ngoài mặc định tắt. |
+| Trạng thái | **[Giai đoạn 5 · 30/12/2026](#hien-tai)** · Đã ghép sinh câu có kiểm chứng trên backend. Hai đợt đo có kết nối đạt 24/24 mỗi đợt. Chat khách mặc định chưa gọi Gemini. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-gemini` |
-| Commit và tiêu đề PR mẫu | `featurebe/thokhang-gemini: Tích hợp Gemini Embedding và lưu vector theo phiên bản nguồn` |
+| Commit và tiêu đề PR mẫu | `featurebe/thokhang-gemini: Kết hợp tìm kiếm từ khóa và ngữ nghĩa cho chatbot` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
 | Phối hợp trong buổi tới | Đức Huy và Huỳnh kiểm phuộc, nhãn khung Domane và bảng chiều cao Diverge. Quốc kiểm 6 FAQ thanh toán, Châu kiểm K11. Khang ghép chat và kiểm 3 FAQ. Tiếp tục kiểm worker với Minh Huy. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Giai đoạn 5 · Sinh câu trả lời có nguồn · 30/12/2026
+
+- **Đã làm** · [Dịch vụ trả lời](../../api/app/Services/Rag/GroundedAnswer.php) ghép tìm kiếm kết hợp, Gemini 3.1 Flash-Lite và kiểm tra từng câu. Số đo được xử lý tại máy. Thông số và bảng cỡ giữ đúng phiên bản. Nguồn hết hiệu lực bị ẩn khi đọc lại. Thêm CLI, API thử quản trị và tùy chọn từng tin cho phiên khách. Dùng bộ đếm riêng trong bảng hạn mức hiện có.
+- **Lỗi đã sửa** · Cách đọc “một mét bảy mốt”, chọn nhầm bài xóa giỏ khi hỏi giữ hàng, mất điều kiện so sánh, thiếu bài rửa xe và nhầm cỡ bánh với khung. Đã kiểm tra gửi lại UUID, thu hồi lúc chờ, tin xen vào, mất kết nối và HTTP 429.
+- **Kiểm chứng** · [Cục bộ](../chat/answers-local-5.json), [lần có Gemini](../chat/answers-live-5.json) và [đo lại](../chat/answers-recheck-5.json) đều đạt 24/24 câu T. Mỗi lần trực tuyến có 4 câu do Gemini soạn, 12 câu do máy chủ dựng, 2 câu hỏi lại và 6 câu thiếu căn cứ. P95 lần cuối 2.058,31 ms ở dịch vụ. Không suy rộng từ bộ đã biết sang câu hỏi bất kỳ.
+- **Còn thiếu** · Bộ 31d còn R006, R014, R017, R075 chưa đủ nguồn. Chưa có B04 độc lập, bộ nhớ ngữ cảnh Gemini, giao diện xác nhận từng lượt hoặc chuyển nhân viên thật. Đọc [hướng dẫn và giới hạn](../chat/SINH_CAU_TRA_LOI_5.md) trước khi bật luồng khách.
+
+## 4E.1 · Độ ổn định khi truy hồi · 30/12/2026
+
+[Báo cáo và cách chạy](../chat/ON_DINH_4E1.md) · [T lần đầu](../chat/holdout-4e1.json) · [T sau sửa](../chat/recheck-4e1.json) · [H](../chat/full-h-4e1.json) · [A](../chat/full-a-4e1.json) · [Tải MySQL](../chat/load-4e1.json)
+
+- **Đã làm** · Tính hạn mức từ nửa đêm theo giờ Thái Bình Dương. Giữ giới hạn phút và thời gian chờ qua ngày. Thay tên biến bằng `RAG_EMBED_RPD`. Bảo toàn bộ đếm khi đổi cấu hình. Chờ embedding tối đa 1.800 ms. Bổ sung mã lỗi timeout và kiểm lại thời gian sau khi lấy khóa.
+- **Lỗi phát hiện và đã sửa** · T009 ban đầu lấy dư trường vật liệu xe cho câu hỏi phuộc. Sau khi xử lý từ nối còn lại khi tách tên xe, hệ thống chỉ lấy trường phuộc. Giữ nguyên đề và dữ liệu ban đầu. Tất cả 70 câu ở ba bộ cuối đều đạt. P95 là 1.521 ms trên 57 truy vấn cần Gemini.
+- **Khi mất kết nối** · Đã thử dự phòng trên MySQL riêng với 6 tiến trình cùng gửi HTTP mô phỏng. Khi chỉ còn 3 lượt thì chỉ 3 yêu cầu ra mạng mô phỏng. Đợt 6 lỗi 429 và 503 cùng lúc giữ thời gian chờ 120 giây. Đo riêng 40 lượt Laravel và MySQL cục bộ trên 137 đoạn, không tính thời gian dịch vụ ngoài.
+- **Còn lại** · Bộ T do người triển khai soạn. Giữ B04 cho người khác chấm độc lập. Đo tải thực của dịch vụ ngoài và cả luồng chat khi ghép bước sinh. Bốn câu 31d vẫn chờ duyệt nguồn. Không suy diễn giá hoặc tồn từ văn bản.
+
+## Kiểm định 4E · 30/12/2026
+
+[Báo cáo, từng câu và lệnh chạy](../chat/KIEM_DINH_4E.md) · [Kết quả bộ A](../chat/audit-4e.json) · [Đối chiếu bộ H](../chat/replay-4e.json) · [Đo trực tiếp đủ bộ H](../chat/verified-4e.json)
+
+- **Đã sửa** · Chặn nhầm hãng và thị trường đã phát hiện, đối chiếu từng nhãn cỡ với chiều cao, phân biệt hai cỡ với hai mẫu xe. Không dùng mô tả chung để xác nhận GPS hoặc tình trạng còn hàng.
+- **Đã kiểm tra** · Bộ A chọn đúng 6 nguồn và đúng các trường, dừng 5 câu, hỏi lại 1 câu. Đã dùng 8 lượt Gemini, trung vị 945 ms và P95 1.195 ms cho các lượt này. Đối chiếu riêng bộ H bằng thứ hạng ngữ nghĩa đã lưu cho thấy 20/20 nguồn đúng ở hạng 1. H021–H028 đã được đo lại trực tiếp và cả 8 đều dừng đúng.
+- **Sửa khi kiểm định trọn bộ** · H012 và H014 từng chọn đúng mẫu nhưng lấy dư trường chất liệu chung. Đã sửa bộ phân tích và bổ sung tiêu chí chấm đúng trường lẫn hành động. Kết quả cuối chọn đúng 20/20, dừng 12/12 và hỏi lại 2/2. Xem [dữ liệu sau sửa](../chat/verified-4e.json).
+- **Ghi nhận trước 4E.1** · Hai lần chạy với thời gian chờ embedding 900 ms gián đoạn ở H005 và H008, mỗi lần chờ 30 giây. Lượt cuối hoàn tất ở 1.800 ms. Đo tỷ lệ lỗi ở cả hai cấu hình trên cùng điều kiện tải, thử câu độc lập và xác nhận cách xử lý dự phòng trước khi ghép vào chat khách. Xem [hướng dẫn chạy lại](../chat/KIEM_DINH_4E.md).
+
+## 4E · Hybrid Search · 30/12/2026
+
+[Hướng dẫn thử, kiến trúc và 34 câu](../chat/HYBRID_SEARCH_4E.md) · [Lần đầu](../chat/benchmark-4e.json) · [Đo lại sau sửa](../chat/recheck-4e.json)
+
+- **Đã làm** · Tính FULLTEXT và cosine trên cùng phạm vi nguồn, gộp bằng RRF, kiểm phiếu theo lô và đọc lại trước khi cấp trích dẫn. Có API quản trị dùng chung hạn mức với 4D, lệnh xem trước, thử một câu và đo theo nhóm mã. Mỗi câu dùng tối đa một lượt Gemini.
+- **Lỗi khi chạy thử** · H008 nhầm ngữ cảnh giỏ hàng với phiếu báo giá, nguồn đúng ở hạng 2 bị dừng. Đã chuẩn hóa cụm thông báo giá trong giỏ, cải thiện khớp cụm trong tiêu đề và giữ nguyên ngưỡng bằng chứng. Kiểm tra lại H004, H008, H012, H024 đều đạt. H024 phải dừng vì sai năm mẫu.
+- **Tự kiểm** · Từ `CNM-be`, chạy `docker compose exec -T api php artisan rag:hybrid-evaluate` để xem trước. Khi có đủ ngân sách, thêm `--live` để đo cả bộ. So `summary`, `retrieval`, `hybrid_ms` và dấu kho với kết quả cũ. Tách số đo toàn bộ và đo lại theo mã.
+- **Cần làm tiếp** · Nhờ thành viên khác soạn câu độc lập, kiểm câu nhiều mẫu, khả năng từ chối, độ trễ dưới tải và so với 4D trên cùng câu. 31d vẫn chờ R006, R014, R017, R075. Chưa có phản hồi sinh tự động từ 4E trên web.
+
+## 4D · Semantic Search · 30/12/2026
+
+[Hướng dẫn thử và đối chiếu từng câu](../chat/SEMANTIC_SEARCH_4D.md) · [Kết quả gốc](../chat/benchmark-4d.json) · [Kiểm thử](../../api/tests/Feature/SemanticSearchTest.php)
+
+- **Đã làm** · Tìm theo cosine trên vector Gemini của nguồn công khai. Kiểm tra đúng mẫu, trường dữ liệu, cỡ, phiên bản và hạn trước khi trích dẫn. Có quyết định chọn nguồn, hỏi lại hoặc dừng. Khi Gemini gián đoạn, có thể tra cục bộ nếu còn thời gian.
+- **Tự thử** · Chạy `docker compose exec -T api php artisan rag:semantic --json` trong `CNM-be` để xem ngân sách. Đọc hướng dẫn trước khi thêm câu công khai và `--live`. API thử chỉ dành cho quản trị có quyền duyệt tri thức.
+- **Đã đo** · 137 vector, 28 lượt Gemini, 4 câu dừng trước mạng. Chọn đúng 20 nguồn và dừng đúng 12 câu. Trung vị 687 ms, P95 786 ms trong dịch vụ đối với 28 lượt có gọi Gemini. Chưa đủ để kết luận độ chính xác của chatbot khi phục vụ khách.
+- **Còn vướng** · 31d vẫn thiếu ba FAQ và một bảng cỡ cho R006, R014, R017, R075. Cần chủ nội dung đối chiếu và duyệt trước khi chạy lại. Chưa có tìm kiếm kết hợp, sinh câu trả lời hoặc tích hợp 4D vào cửa sổ chat.
+
+## 4C.5 · Kiểm tra bằng chứng và đánh giá trước 4D · 30/12/2026
+
+[Báo cáo và lệnh kiểm tra](../chat/GEMINI_EVIDENCE_4C5.md) · [300 câu](../chat/CA_THU_4C5.md) · [Kết quả lần đầu](../chat/evidence-4c5-first.json)
+
+- **Hoàn thành** · Dùng lại ba nguồn đứng đầu mỗi câu cũ. Đối chiếu mẫu, đời xe, thị trường, bảng cỡ, thông số, thao tác và trường hợp thiếu căn cứ. Đã ngăn dùng bài lực siết chung cho E144. Có thể phát lại bằng `rag:embedding-assess`. Chưa ghép vào API khách.
+- **Đo thực tế** · Thêm 150 câu, 150 lượt Gemini thật ở 900 ms, không cần thử lại. Không tạo lại vector tài liệu. Gemini Top 1 đạt 97/100, Top 3 đạt 100/100. Ngưỡng cũ giữ sai 22/50 câu âm của bộ mới. Kiểm tra bằng chứng lần đầu dừng đúng 50/50, chọn đúng 97/100, dừng nhầm ba câu. P95 ước tính cho tạo vector câu hỏi, xếp hạng và xét bằng chứng sau sửa là 568,834 ms.
+- **Sửa và kiểm lại** · V009 phân biệt chuẩn bị số đo với thử hai cỡ. V024 tách tra dầu khỏi vệ sinh. V063 tách năm mẫu khỏi mã thị trường. Sau sửa, phát lại chọn đúng 237/237 và dừng đúng 63/63 trên hai bộ đã xem. Chưa chứng minh được mốc 98% trên tập độc lập mới.
+- **Còn thiếu** · Không sửa đáp án hoặc tự duyệt nguồn. Truy hồi công khai 31d còn 4 câu do thiếu nguồn, gồm R014 của Khang cần thử chat khách trên giao diện. R006, R017 và R075 chờ đối chiếu nghiệp vụ hoặc SKU. 31e, 32c và tư vấn 31d đã đạt như trước.
+
+## 4C.4 · Lập chỉ mục và đánh giá toàn kho · 30/12/2026
+
+[Báo cáo và cách kiểm tra](../chat/GEMINI_CORPUS_4C4.md) · [150 câu đối chiếu](../chat/CA_THU_4C4.md) · [Kết quả JSON](../chat/benchmark-4c4.json) · [13 lô lập chỉ mục](../chat/batch-4c4.json)
+
+- **Đã làm** · Tạo 121 vector còn thiếu trên máy thử. Giữ 16 vector cũ, xác nhận 137 nguồn công khai có đủ 137 vector khác nhau, mỗi vector 1.536 chiều. Giới hạn cục bộ 30 lượt/phút, 500 lượt/24 giờ và 10 đoạn/lô. Tắt tự động. Đã sửa bộ lọc nhầm ký hiệu 3D với đơn vị tiền.
+- **Đã đo** · 121 lượt lập chỉ mục và 150 lượt thử Gemini đều thành công. Đúng Top 1 ở 134/137 câu, Top 3 ở 137/137 câu. P95 tạo vector câu hỏi và xếp hạng trong bộ nhớ là 594,361 ms. Chưa đo sinh câu trả lời.
+- **Chưa đạt** · Ngưỡng thử dừng đúng 12/13 câu thiếu căn cứ, giữ nhầm hướng dẫn chung ở E144 và dừng 10 câu có đáp án. Phải kiểm đúng mã linh kiện và nguồn trước khi nêu thông số. Không áp ngưỡng thử lên chat. Còn 13 bản nháp chờ xác minh và 5 mẫu minh họa. Chưa tích hợp FE.
+- **Đã kiểm** · Backend 866/866, tích hợp MySQL riêng 2/2, Pint 339 tệp đạt. Truy hồi công khai 31d đạt 96/100 như mốc 3.2C. R006, R014, R017, R075 chờ nguồn. Các bộ 31e, 32c và tư vấn 31d lần lượt đạt 60/60, 32/32 và 40/40.
+
+## 4C.3 · Quản lý và mở rộng lập chỉ mục · 30/12/2026
+
+[Quy trình và giới hạn](../chat/GEMINI_BATCH_4C3.md) · [5 hướng dẫn](../chat/batch-4c3.json) · [3 FAQ](../chat/batch-4c3-faq.json) · [Kiểm thử](../../api/tests/Feature/EmbeddingBatchTest.php)
+
+- **Đã làm** · Lệnh `rag:embedding-batch` chọn bài đã duyệt, đối chiếu lại nguồn và bỏ qua vector còn dùng được. Tạo bảng `han_muc_embedding` cho các lệnh Gemini trên cùng MySQL. Lịch nền tùy chọn đang tắt. Đã thử rollback và migrate lại trên DB thử riêng.
+- **Thực tế** · 8/8 lượt Gemini thành công. Trung bình 586,066 ms mỗi hướng dẫn và 690,677 ms mỗi FAQ. MySQL local tăng từ 8 lên 16 vector. Còn 27 hướng dẫn, 37 FAQ, 35 sản phẩm và 22 bảng cỡ. Hạn mức nội bộ không tính các lượt trước khi thêm bảng hoặc từ máy khác.
+- **Kiểm thử** · Toàn bộ backend đạt 861/861 ca với 15.025 lần kiểm tra, gồm 97 ca embedding đạt 1.084 lần kiểm tra. Pint đạt 334 tệp. Mô phỏng riêng trên MySQL thử với HTTP giả đạt 137 đoạn qua 14 lô, 2 lần chờ hạn mức, 18 bản nháp giữ nguyên. Không gửi dữ liệu khách hàng.
+- **Còn làm** · Theo dõi hạn mức trước từng đợt. Xác minh nguồn ngoài mẫu, đối chiếu câu cần từ chối, đánh giá khi có nhiều bài gần nghĩa. Tìm kiếm kết hợp và sinh câu trả lời cho khách chưa triển khai. Trang tư vấn FE đang dùng dữ liệu mẫu.
+
+## 4C.2 · Thử truy hồi bằng Gemini thật · 30/12/2026
+
+[Cách chạy, kết quả và giới hạn](../chat/GEMINI_PILOT_4C2.md) · [Kết quả từng câu](../chat/benchmark-4c2.json) · [Bộ đề](../../api/resources/evaluation/4c2.json)
+
+- **Đã làm** · Kiểm tra một câu bằng `rag:embed`, sau đó chỉ lập chỉ mục 8 bài hướng dẫn công khai đã duyệt. Đã thêm lệnh xem trước số lượt gọi, giới hạn mẫu theo phiên bản và chạy tiếp từ câu bị gián đoạn. MySQL trên máy thử còn 129 đoạn chưa có vector Gemini.
+- **Chất lượng** · 24/24 câu trong mẫu có bài đích đứng đầu, gồm cả 3 câu hỏi lên dốc. Đối chứng từ vựng trên cùng 8 bài đúng 18/24. P95 tạo vector cho câu hỏi thành công là 618,884 ms. Hai lần gián đoạn ở P26 và P27 không có mã HTTP, đã chạy tiếp đủ 28 câu. Tổng 38 lượt thử.
+- **Rủi ro** · Cả 4 câu ngoài mẫu vẫn có bài đứng đầu khi chỉ sắp theo cosine. P28 hỏi lực siết nhưng nhận bài phanh yếu. Chưa dùng thứ hạng để tự trả lời. Không đổi chat, FE, lịch nền hay cấu hình mặc định.
+- **Kiểm thử** · 83/83 ca embedding với HTTP mô phỏng. Toàn bộ BE trên MySQL thử đạt 847/847 ca, 14.600 lần kiểm tra. Pint đạt 328 tệp. Kho local có 137 nguồn công khai đúng phiếu, 18 bản nháp, còn cảnh báo cỡ 50 của Trek Domane AL 2 Gen 4.
+
+
 <a id="ra-soat-2912"></a>
 
 ## Sau khi ghép BE #44 · 29/12/2026
@@ -29,7 +110,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 - **Đã làm** · Chọn nhà cung cấp, tách câu hỏi và tài liệu, kiểm dữ liệu, hạn thời gian, lỗi mạng, hạn mức và dạng vector. Lưu riêng theo đoạn, nhà cung cấp, mô hình, số chiều và quy ước định dạng. Kiểm tra lại bài sau khi chờ, loại kết quả lỗi thời.
 - **Đã xử lý** · Bộ lọc câu hỏi riêng từng chặn nhầm `faq-dia-chi-don-cu`. Đã tách điều kiện cho truy vấn và tài liệu. 137 đoạn đủ điều kiện qua HTTP giả lập, 18 nguồn nháp bị loại. Vector local và nội dung đã duyệt giữ nguyên.
 - **Kết quả** · 76 ca embedding, 453 lần kiểm tra. Toàn bộ backend đạt 840/840 ca với 14.394 lần kiểm tra trên MySQL thử. Pint đạt 324 tệp. Máy phát triển báo `bat_api=false`, 137 đoạn chờ, 0 vector Gemini. Còn cảnh báo khung 50 như trước.
-- **Chưa làm** · API Gemini thật, lập chỉ mục hàng loạt qua queue, truy hồi ngữ nghĩa, xếp hạng kết hợp và sinh câu trả lời. Không dùng số liệu 3.2C làm điểm chất lượng Gemini.
+- **Chưa làm tại mốc 4A và 4B** · API Gemini thật, lập chỉ mục hàng loạt qua queue, truy hồi ngữ nghĩa, xếp hạng kết hợp và sinh câu trả lời. Không dùng số liệu 3.2C làm điểm chất lượng Gemini.
 
 **Mốc 3.2C trên nhánh RAG.** [Căn cứ, giới hạn và cách chạy](../chat/RAG_REVIEW_32C.md) · [Báo cáo từng bộ](../chat/benchmark-32c.json). Đã đối chiếu 20 mã, mở 16 bài hướng dẫn chung và cấu hình Diverge E5 Claris US 2023. Đã kiểm 17 URL mới trả 200 và 18 URL nháp trả 404. Xử lý trường hợp nhầm bài vệ sinh xích với nhiễm dầu phanh, chặn xác nhận trị số ngoài tài liệu và tách thông số xe khỏi tư vấn cỡ. Mốc rà lại 16 bài là 29/03/2027 lúc 00 giờ UTC. Chưa kiểm tra xe vật lý hay nghiệm thu với kỹ thuật viên.
 
@@ -73,7 +154,7 @@ Giao dịch thử đã được hoàn tác. Sau đó đã xác nhận riêng hai
 
 ### Việc cần làm tiếp
 
-**Đầu việc gần nhất ở 4C** · Xem `rag:embeddings --json` trước. Xác nhận hạn mức và khóa ở backend, thử một câu mẫu và một nhóm đoạn đã duyệt. Theo dõi thời gian và tỷ lệ lỗi trước khi tích hợp queue. Không gửi thông tin người mua hoặc dùng bản nháp.
+**Sau giai đoạn 5** · Phát triển bộ nhớ phiên tối thiểu. Thử câu tiếp nối như “còn mẫu đó thì cỡ nào”, thay chủ đề, đổi tài khoản và thu hồi sản phẩm. Kiểm lại giá và nguồn ở từng lượt. Phối hợp Nguyễn Huỳnh đo độc lập trên B04 và rà soát quyền trước khi cho khách sử dụng Gemini.
 
 1. **Kiểm môi trường nhóm.** [Dùng công cụ local](../../tools/duyet-rag-local.ps1) để xem trước, đọc nội dung và xác nhận đúng đợt trên từng máy. Chạy `rag:audit --released` sau duyệt. Không dùng `--preview` cho khách.
 2. **Đối chiếu kho.** [13 mã chờ xác minh](../chat/RAG_REVIEW_32C.md) gồm 10 FAQ, 2 bảng cỡ và 1 hồ sơ. Kiểm nhãn SKU `TDA2-A-50`, đối chiếu phuộc Domane AL và SL, tìm bảng cỡ Diverge E5 xác nhận chiều cao cho cỡ 49. Giữ riêng 5 xe minh họa.
@@ -353,7 +434,7 @@ Ngày cạnh mã là lịch gốc. Phần in đậm ghi kết quả rà soát sa
 
 - [ ] **BE-TK-1 · 19–22/12** — **Docker và MySQL đã chạy, còn worker thường trực.** Ghi trạng thái B01 và kế hoạch giờ. Dựng MySQL riêng theo [hướng dẫn](../10-cai-dat-mysql.md), cùng MH kiểm tra 23 bảng nền và các migration, kiểm FULLTEXT và truy vấn cosine trên JSON. Thử một lượt tạo vector và sinh bằng dữ liệu giả, kiểm hạn mức và cờ tắt.
 - [ ] **BE-TK-2 · 23–26/12** — **Đã duyệt 35 hồ sơ và 22 bảng cỡ. Thiếu hồ sơ Domane và bảng cỡ Domane, Diverge.** Đối chiếu SKU với [hồ sơ hãng](../chat/RAG_MANUFACTURER_REVIEW.md), xử lý cảnh báo khung 50 và duyệt từng bản đủ căn cứ.
-- [ ] **BE-TK-3 · 27–30/12** — **Đã có tư vấn theo SKU và tra đơn. Đã sửa kiểm thử tại máy, duyệt 137 nguồn và đo lại. Đã có 4A và 4B, còn gọi Gemini thật và tìm kiếm ngữ nghĩa.** [Xem kết quả](#hien-tai). Tiếp tục tra đơn riêng, lọc SQL cùng SKU, tìm từ khóa và ngữ nghĩa, kiểm lại nguồn và giá.
+- [ ] **BE-TK-3 · 27–30/12** — **Đã có tư vấn theo SKU và tra đơn. Đã sửa kiểm thử tại máy, duyệt 137 nguồn và đo lại. Đã thử 4C.2 và quản lý lô ở 4C.3, còn tìm kiếm kết hợp trong ứng dụng.** [Xem kết quả](#hien-tai). Tiếp tục tra đơn riêng, lọc SQL cùng SKU, tìm từ khóa và ngữ nghĩa, kiểm lại nguồn và giá.
 - [ ] **BE-TK-4 · 31/12–02/01** — **Đã có phiên và lượt bot, chưa có nhân viên nhận phiên.** Khóa lượt trùng, giới hạn tốc độ, xử lý khi nhà cung cấp lỗi. Quản trị phiên và tiếp quản có phân quyền. Hoàn K12 và A13.
 - [ ] **BE-TK-5 · 25/12–07/01** — **Có hai bộ kiểm 3.1D và 3.1E, chưa nghiệm thu B04.** Giữ riêng 20 câu độc lập do Đức Huy và Châu quản lý. Khóa cấu hình, đo và gửi kết quả 04/01. Kiểm cặp commit, PDF, cách dựng, nguồn gốc và trạng thái nộp B05–06 cùng Châu.
 - [ ] **BE-TK-6 · 25/12–04/01** — **Đã giữ tiêu chí qua nhiều lượt, còn kiểm tích hợp ngữ nghĩa và độ trễ.** Tách tra cứu cục bộ và RAG, giữ bộ lọc nhiều lượt, gọi `ProductCatalog::candidateVariants` của Huỳnh, kết hợp tìm kiếm, xác minh nguồn và SKU, đặt giới hạn từng bước. Khóa dữ liệu đo trước điều chỉnh, ghi phiên bản, chi phí và tỷ lệ rút gọn. Làm theo tài liệu 06.
@@ -421,6 +502,16 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 29/12/2026 · **3.2A và 3.2B** | BE-TK-2, 3, 5, 6 | Cập nhật phiếu, chặn duyệt sai bản, duyệt theo đợt, kiểm lại API khách và lọc nhầm chủ đề. | `featurebe/thokhang-rag` nền `ae63998`, chưa commit | FE `8d00f3c` đối chiếu 162 ca Node | [Kết quả 120 nguồn](../chat/benchmark-32.json) và [cách tái hiện](../chat/RAG_RELEASE_32.md) | 30 mã cần xác minh, 5 minh họa. Chưa chốt B04. |
 | 29/12/2026 · **3.2C** | BE-TK-2, 3, 5, 6 | Đối chiếu 20 mã, duyệt 17 trên local. Bổ sung giới hạn và hạn rà soát, chặn lấy nhầm bài, khóa bộ 32 câu. | `featurebe/thokhang-rag` nền `ae63998`, chưa commit | Không đổi FE | [Căn cứ từng mã](../chat/RAG_REVIEW_32C.md), [kết quả](../chat/benchmark-32c.json) | Còn 13 mã chờ, 5 xe minh họa. Chưa đánh giá B04. |
 | 29/12/2026 · **4A và 4B** | BE-TK-2, 3, 5 | Thêm bộ xử lý Gemini, bảng vector, chặn tác vụ lặp và kiểm kê không gọi ngoài. | `featurebe/thokhang-gemini` nền `03a6aa2`, chưa commit | Không đổi FE | [Cách chạy](../chat/GEMINI_EMBEDDING_4AB.md) | Chưa có kết quả API thật, chưa ghép truy hồi ngữ nghĩa. |
+| 30/12/2026 · **4C.2** | BE-TK-2, 3, 5 | Thử Gemini trên 8 bài công khai, so thứ hạng và ghi độ trễ. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Báo cáo](../chat/GEMINI_PILOT_4C2.md) | Cần kiểm soát hạn mức và kiểm tra câu ngoài mẫu. |
+| 30/12/2026 · **4C.3** | BE-TK-2, 3, 5 | Thêm ngân sách theo phút và 24 giờ, tạo theo lô, hỗ trợ mở lại và bỏ qua vector hợp lệ. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Cách vận hành](../chat/GEMINI_BATCH_4C3.md) | Còn 121 đoạn, cần theo dõi ngân sách khi mở rộng. |
+| 30/12/2026 · **4C.4** | BE-TK-2, 3, 5 | Lập đủ 137 vector trên máy thử, kiểm dấu phiên bản và chấm 150 câu bằng Gemini. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Kết quả](../chat/GEMINI_CORPUS_4C4.md) | Làm 4D, kiểm bằng chứng cho thông số kỹ thuật và phân biệt bài gần nghĩa. |
+| 30/12/2026 · **4C.5** | BE-TK-2, 3, 5 | Kiểm chứng nguồn, chấm thêm 150 câu và phát lại 300 câu. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Báo cáo](../chat/GEMINI_EVIDENCE_4C5.md) | Thử 4D và kiểm lại trên bộ chưa dùng để chỉnh quy tắc. |
+| 30/12/2026 · **4D** | BE-TK-2, 3, 5 | Triển khai truy hồi ngữ nghĩa, xác nhận lại trích dẫn và thử qua API quản trị, CLI. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Hướng dẫn và 32 câu](../chat/SEMANTIC_SEARCH_4D.md) | Đánh giá tìm kiếm kết hợp ở 4E. |
+| 30/12/2026 · **4E** | BE-TK-2, 3, 5 | Gộp thứ hạng từ khóa và ngữ nghĩa, kiểm nguồn theo lô, thử 34 câu và sửa H008. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Thiết kế và hướng dẫn](../chat/HYBRID_SEARCH_4E.md) | Đo lại cả bộ và kiểm định độc lập. |
+| 30/12/2026 · **Kiểm định 4E** | BE-TK-2, 3, 5 | Sửa xác nhận mẫu, cỡ và ý định. Bổ sung 12 câu A, kiểm hành động, trường và thời điểm có đủ lượt. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Kiểm định 4E](../chat/KIEM_DINH_4E.md) | Đã đo trực tiếp trọn bộ H ở lượt sau. |
+| 30/12/2026 · **4E trực tiếp** | BE-TK-2, 3, 5 | Kiểm đủ 34 câu, sửa vật liệu khung và phuộc, kiểm cả hành động và tập trường. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Kết quả](../chat/verified-4e.json) | Cần đo độ ổn định kết nối ở mức chờ mặc định. |
+| 30/12/2026 · **4E.1** | BE-TK-2, 3, 5 | Đổi hạn mức theo ngày, xử lý gián đoạn, kiểm tra tải đồng thời và sửa T009. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Cách đo](../chat/ON_DINH_4E1.md) | Đo toàn luồng khi ghép bước sinh. |
+| 30/12/2026 · **5** | BE-TK-2, 3, 5 | Sinh câu có nguồn, kiểm đầu ra, ghép phiên có xác nhận, chia ngân sách theo tác vụ. | `featurebe/thokhang-gemini` nền `42076f8` | Chưa sửa React | [Cách chạy](../chat/SINH_CAU_TRA_LOI_5.md) | Hoàn thiện ngữ cảnh trước khi ghép UI. |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -464,6 +555,16 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-TK-2, 3, 5 · 29/12 | Kiểm MySQL thử và API admin, sau đó xác nhận 2 và 118 nguồn trên local | Không để mã bị giữ lọt ra khách. Sai phiên bản hoàn tác cả đợt. Thu hồi phải ngừng trích. | 780/780 ca backend, 13.599 lần kiểm tra. Pint đạt 312 tệp. Công khai đúng 120 mã, 17 câu thiếu nguồn. | Đạt phạm vi 3.2B local, chưa đạt toàn kho | [Bài kiểm](../../api/tests/Feature/KnowledgeReleaseTest.php) |
 | BE-TK-2, 3, 5 · 3.2C | Thử MySQL riêng, kiểm HTTP local, đo 400 câu phát triển, 192 câu hồi quy và 40 kịch bản | Không nhầm bài phanh, không dùng cỡ chưa duyệt. Hết hạn phải chặn đọc và duyệt. | Backend 783/783 ca, 13.994 lần kiểm tra. Pint đạt 313 tệp. Công khai 188/192, xem trước 192/192, tư vấn 40/40. | Đạt phạm vi 137 mã. Còn 4 câu hồi quy thiếu nguồn. | [Ca kiểm](../../api/tests/Feature/KnowledgeReleaseTest.php) · [Bộ 32c](../../api/resources/evaluation/32c.json) |
 | BE-TK-2, 3, 5 · 4A và 4B | MySQL thử riêng, rollback và tạo lại bảng, giả lập HTTP cho các đoạn. Kiểm kê DB local sau khi migrate. | Không lập chỉ mục nháp, không thay vector cục bộ hay trả kết quả hết hạn. | 76/76 ca embedding. 137 đoạn duyệt, 18 nguồn nháp. Bảng thật trống. | Đạt trong phạm vi giả lập. Chưa đánh giá chi phí, độ trễ và chất lượng Gemini. | [Ca Gemini](../../api/tests/Feature/GeminiEmbeddingServiceTest.php) · [Ca MySQL](../../api/tests/Feature/EmbeddingStoreTest.php) |
+| BE-TK-2, 3, 5 · 4C.2 · 30/12/2026 | `rag:embedding-pilot` xem trước, rồi `--live --json` trên MySQL local. Thử lỗi bằng HTTP giả lập trên DB riêng. | Không ghi câu hỏi, dùng lại vector hợp lệ, dừng khi lỗi. | 8 vector, 24 câu đúng đầu, 4 câu ngoài mẫu. Đã chạy tiếp từ P26 và P27. | Đã đo đủ. Chưa có bộ lọc từ chối cho xếp hạng Gemini. | [Kết quả](../chat/benchmark-4c2.json) · [Kiểm thử](../../api/tests/Feature/EmbeddingPilotTest.php) |
+| BE-TK-2, 3, 5 · 4C.3 · 30/12/2026 | `rag:embedding-batch --scope=huong_dan --limit=5 --live`, sau đó `--scope=faq --limit=3 --live`, giới hạn chờ tạm 3.500 ms. Mô phỏng cả kho bằng Compose thử riêng. | Tái sử dụng vector, dừng khi hết ngân sách, không gửi nháp. | 8/8 đoạn thật. Thử riêng 137 đoạn hợp lệ, không gửi trùng. | Đạt phạm vi lập chỉ mục. Chưa đo xếp hạng trên toàn kho. | [5 hướng dẫn](../chat/batch-4c3.json) · [3 FAQ](../chat/batch-4c3-faq.json) · [Mô phỏng](../../api/tests/Integration/EmbeddingCatalogBatchTest.php) |
+| BE-TK-2, 3, 5 · 4C.4 · 30/12/2026 | `rag:embedding-batch` qua 13 lô, `rag:embedding-evaluate` qua 6 lượt, mỗi lượt 25 câu. | Giữ nguồn đã duyệt, không gửi trùng, đo truy hồi và từ chối riêng. | 137/137 vector, 134/137 đúng đầu, 137/137 đúng trong ba bài đầu. Dừng đúng 12/13 câu ngoài phạm vi. | Đạt phần xếp hạng, cần cải thiện từ chối. | [Từng câu](../chat/CA_THU_4C4.md) · [Hồi quy](../chat/regression-4c4.json) |
+| BE-TK-2, 3, 5 · 4C.5 · 30/12/2026 | `rag:embedding-evaluate --suite=4c5` và `rag:embedding-assess`. | Kiểm soát nguồn thiếu căn cứ, không phát sinh thêm lượt khi chấm lại. | 872/872 ca, 16.449 lần xác nhận. Tích hợp MySQL 2/2, Pint 344 tệp. Bộ V lần đầu chọn đúng 97/100 và dừng đúng 50/50. | Đã sửa ba câu dừng nhầm. Cần bộ độc lập khác trước khi lên web. | [Đối chiếu 300 câu](../chat/CA_THU_4C5.md) |
+| BE-TK-2, 3, 5 · 4D · 30/12/2026 | `rag:semantic-evaluate`, kiểm thử Laravel, MySQL và Pint. | Chọn đúng nguồn đã duyệt, dừng khi thiếu bằng chứng, xử lý nguồn hết hạn và lỗi mạng. | 883/883 ca, 16.572 lần xác nhận. Tích hợp 2/2, 485 lần xác nhận. Pint 349 tệp. D đạt 20/20 và dừng 12/12. | 31d vẫn 96/100. Chưa thử trên chat khách. | [Số đo](../chat/benchmark-4d.json) |
+| BE-TK-2, 3, 5 · 4E · 30/12/2026 | `rag:hybrid-evaluate`, kiểm thử MySQL, Laravel và Pint. | Đúng mẫu và nguồn, dừng khi thiếu căn cứ, giới hạn lượt và xác nhận lại trích dẫn. | 893/893 ca, 16.688 lần xác nhận. Tích hợp 2/2 với 509 lần xác nhận. Pint 355 tệp. | Đo lần đầu 19/20, dừng 14/14. Đo lại 4/4 câu đạt. Dữ liệu trước khi đo lại cả bộ. | [Kết quả sau sửa](../chat/recheck-4e.json) |
+| BE-TK-2, 3, 5 · Kiểm định 4E · 30/12/2026 | `rag:hybrid-evaluate --audit --live`, đối chiếu H ngoại tuyến, MySQL, Laravel và Pint. | Đúng trường, đúng quyết định, không nhận nhầm biến thể. | 12/12 câu A, 898/898 ca Laravel với 16.723 lần xác nhận, tích hợp 2/2 với 519 lần xác nhận. Pint đạt 355 tệp. | 8 lượt Gemini. Lần đối chiếu H ngoại tuyến. 31d vẫn 96/100. | [Bộ A](../chat/audit-4e.json) · [Bộ H ngoại tuyến](../chat/replay-4e.json) |
+| BE-TK-2, 3, 5 · 4E trực tiếp · 30/12/2026 | `rag:hybrid-evaluate --live`, MySQL riêng, Laravel, Pint. | 20 nguồn đúng cả trường, 12 dừng, 2 hỏi lại. | 34/34 câu H. Trung vị / P95 là 1.153 / 1.404 ms. Laravel 899/899 với 16.736 lần xác nhận. Tích hợp 2/2 với 522 lần xác nhận. Pint 355 tệp. | Hai lần gián đoạn ở 900 ms. Đạt ở 1.800 ms. | [Báo cáo và các lượt đo](../chat/KIEM_DINH_4E.md) |
+| BE-TK-2, 3, 5 · 4E.1 · 30/12/2026 | Các bộ H, A, T, MySQL riêng và đo tải cục bộ. | Đúng trường, từ chối an toàn, không vượt hạn mức. | Sau sửa 70/70 câu. Laravel 910/910, tích hợp 3/3, Pint 359 tệp. | Độ trễ tải 6 tiến trình chưa tính Gemini. 31d vẫn 96/100. | [Kiểm định](../chat/ON_DINH_4E1.md) |
+| BE-TK-2, 3, 5 · 5 · 30/12/2026 | `rag:evaluate-answers` ngoại tuyến và `--live`, HTTP giả, MySQL riêng, Pint. | Dẫn đúng nguồn, không tự sinh dữ kiện, bảo toàn quyền và chế độ dự phòng. | Bộ T 24/24, riêng giai đoạn 5 có 20/20 ca. Laravel 930/930, tích hợp 3/3, Pint 368 tệp. | Chưa đo độ trễ qua React, 31d còn 96/100. | [Báo cáo lần cuối](../chat/answers-recheck-5.json) |
 
 ### Chốt bàn giao
 

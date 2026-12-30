@@ -1,0 +1,325 @@
+{
+  "status": "complete",
+  "budget_after": {
+    "limit_minute": 30,
+    "limit_24h": 500,
+    "used_minute": 4,
+    "used_24h": 489,
+    "remaining_minute": 26,
+    "remaining_24h": 11,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "summary": {
+    "correct": 3,
+    "wrong": 0,
+    "missed": 0,
+    "rejected": 1,
+    "false_accept": 0
+  },
+  "hybrid_ms": {
+    "n": 4,
+    "p50": 894.276,
+    "p95": 957.939,
+    "max": 957.939
+  },
+  "dataset": "4e",
+  "sha256": "084e13644b762e6ab5390ee347191fe48a7e344d3ca55142c5307e62e038866b",
+  "audit": {
+    "expected": 137,
+    "observed": 137,
+    "ready": 137,
+    "dimensions": 1536,
+    "by_type": {
+      "bang_co": 22,
+      "faq": 40,
+      "huong_dan": 40,
+      "san_pham": 35
+    },
+    "corpus_sha256": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+    "issues": [],
+    "valid": true
+  },
+  "date_utc": "2026-12-29T20:21:13+00:00",
+  "cases": 4,
+  "max_requests": 4,
+  "embed_cap_ms": 900,
+  "budget_before": {
+    "limit_minute": 30,
+    "limit_24h": 500,
+    "used_minute": 0,
+    "used_24h": 485,
+    "remaining_minute": 30,
+    "remaining_24h": 15,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "scope": "subset",
+  "case_ids": [
+    "H004",
+    "H008",
+    "H012",
+    "H024"
+  ],
+  "results": [
+    {
+      "id": "H004",
+      "expected": "hd-mot-dia",
+      "selected": "hd-mot-dia",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 894.276,
+      "orders": {
+        "semantic": [
+          "hd-mot-dia",
+          "hd-bo-truyen-dong",
+          "hd-phanh-dia",
+          "hd-phanh-vanh",
+          "hd-sang-so",
+          "hd-shimano-sram",
+          "hd-giam-xoc",
+          "hd-phuoc",
+          "sp-specialized-sirrus-2-0",
+          "hd-dia-hinh",
+          "sp-giant-fathom-2",
+          "hd-banh-mtb"
+        ],
+        "keyword": [
+          "hd-mot-dia",
+          "hd-bo-truyen-dong",
+          "faq-bien-the",
+          "hd-phanh-vanh",
+          "hd-phanh-dia",
+          "hd-ve-sinh-xich",
+          "faq-thanh-toan",
+          "hd-hai-co",
+          "faq-gio-xoa",
+          "faq-gio-tong",
+          "faq-xoa-dia-chi",
+          "faq-cong-so-luong"
+        ],
+        "hybrid": [
+          "hd-mot-dia",
+          "hd-bo-truyen-dong",
+          "hd-phanh-dia",
+          "hd-phanh-vanh",
+          "faq-bien-the",
+          "hd-sang-so",
+          "hd-ve-sinh-xich",
+          "hd-shimano-sram"
+        ]
+      },
+      "cosine": 0.82884,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H008",
+      "expected": "faq-gia-thay-doi",
+      "selected": "faq-gia-thay-doi",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "dung_y_dinh",
+      "elapsed_ms": 720.199,
+      "orders": {
+        "semantic": [
+          "faq-gia-thay-doi",
+          "faq-bao-gia-het-han",
+          "faq-cong-so-luong",
+          "faq-gio-hang",
+          "faq-gio-so-luong",
+          "faq-gio-giu",
+          "faq-mua-lai",
+          "faq-gio-tong",
+          "faq-gio-sau-dat",
+          "faq-gio-chon",
+          "faq-gio-dang-nhap",
+          "faq-gio-xoa"
+        ],
+        "keyword": [
+          "faq-gia-thay-doi",
+          "faq-mua-lai",
+          "faq-gio-hang",
+          "faq-bao-gia-het-han",
+          "faq-gio-xoa",
+          "faq-doi-mat-khau",
+          "faq-gio-sau-dat",
+          "faq-gio-chon",
+          "faq-loc-gia",
+          "faq-gio-tong",
+          "faq-phi-van-chuyen",
+          "faq-tim-don"
+        ],
+        "hybrid": [
+          "faq-gia-thay-doi",
+          "faq-bao-gia-het-han",
+          "faq-gio-hang",
+          "faq-mua-lai",
+          "faq-gio-sau-dat",
+          "faq-gio-xoa",
+          "faq-gio-chon",
+          "faq-gio-tong"
+        ]
+      },
+      "cosine": 0.840567,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H012",
+      "expected": "sp-giant-revolt-advanced-2",
+      "selected": "sp-giant-revolt-advanced-2",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 957.939,
+      "orders": {
+        "semantic": [
+          "sp-giant-revolt-advanced-2",
+          "sp-giant-revolt-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-defy-advanced-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-2",
+          "sp-giant-roam-2-disc",
+          "sp-giant-tcr-advanced-2-kom",
+          "sp-giant-fastroad-ar-2",
+          "sp-giant-fathom-2",
+          "co-giant-defy-advanced-2"
+        ],
+        "keyword": [
+          "sp-giant-revolt-advanced-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-revolt-2",
+          "sp-giant-defy-advanced-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "sp-giant-tcr-advanced-2-kom",
+          "co-giant-revolt-2",
+          "co-giant-defy-advanced-2",
+          "co-giant-tcr-advanced-2-kom",
+          "sp-giant-fathom-2",
+          "sp-giant-roam-2-disc"
+        ],
+        "hybrid": [
+          "sp-giant-revolt-advanced-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "sp-giant-revolt-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-defy-advanced-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-2",
+          "sp-giant-tcr-advanced-2-kom"
+        ]
+      },
+      "cosine": 0.795,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": [
+        "Khung",
+        "Chất liệu"
+      ]
+    },
+    {
+      "id": "H024",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "hybrid",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 906.542,
+      "orders": {
+        "semantic": [
+          "sp-giant-revolt-advanced-2",
+          "sp-giant-revolt-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-defy-advanced-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "sp-giant-roam-2-disc",
+          "co-giant-revolt-2",
+          "sp-giant-tcr-advanced-2-kom",
+          "sp-giant-fastroad-ar-2",
+          "sp-giant-talon-2",
+          "sp-giant-fathom-2"
+        ],
+        "keyword": [
+          "sp-giant-revolt-advanced-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "sp-giant-revolt-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "sp-giant-defy-advanced-2",
+          "sp-giant-tcr-advanced-2-kom",
+          "co-giant-revolt-2",
+          "co-giant-defy-advanced-2",
+          "co-giant-tcr-advanced-2-kom",
+          "sp-giant-fathom-2",
+          "sp-giant-roam-2-disc"
+        ],
+        "hybrid": [
+          "sp-giant-revolt-advanced-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-revolt-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "sp-giant-defy-advanced-2",
+          "sp-giant-tcr-advanced-2-kom",
+          "co-giant-revolt-2"
+        ]
+      },
+      "cosine": null,
+      "ranking": null,
+      "fields": []
+    }
+  ],
+  "retrieval": {
+    "keyword": {
+      "n": 3,
+      "hit1": 3,
+      "hit3": 3,
+      "hit8": 3,
+      "mrr8": 1
+    },
+    "semantic": {
+      "n": 3,
+      "hit1": 3,
+      "hit3": 3,
+      "hit8": 3,
+      "mrr8": 1
+    },
+    "hybrid": {
+      "n": 3,
+      "hit1": 3,
+      "hit3": 3,
+      "hit8": 3,
+      "mrr8": 1
+    }
+  }
+}

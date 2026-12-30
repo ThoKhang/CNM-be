@@ -17,7 +17,7 @@ final class EmbeddingService extends HttpEmbeddingProvider
     }
 
     protected function fetch(EmbeddingProfile $profile, #[\SensitiveParameter] ?string $title,
-        #[\SensitiveParameter] string $text, float $timeout): mixed
+        #[\SensitiveParameter] string $text, float $timeout, ?int $deadlineNs): mixed
     {
         $payload = $this->post('https://api.openai.com/v1/embeddings', [
             'Authorization' => 'Bearer '.$this->key('rag.key'),
