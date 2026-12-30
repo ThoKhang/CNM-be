@@ -155,11 +155,23 @@ class ReviewTest extends TestCase
             'noi_dung_danh_gia' => 'Xe chạy rất êm',
         ])->assertCreated();
 
-        $this->getJson('/api/v1/products/'.$product->duong_dan_tinh.'/reviews')
+        $publicResponse = $this->getJson('/api/v1/products/'.$product->duong_dan_tinh.'/reviews')
             ->assertOk()
             ->assertJsonPath('summary.tong_danh_gia', 2)
             ->assertJsonPath('summary.so_sao_trung_binh', 3)
             ->assertJsonCount(2, 'data');
+
+        $firstPublicRow = $publicResponse->json('data.0');
+        $this->assertArrayNotHasKey('ma_don_hang', $firstPublicRow);
+        $this->assertArrayNotHasKey('ma_hien_thi_don_hang', $firstPublicRow);
+        $this->assertArrayNotHasKey('ma_chi_tiet_don_hang', $firstPublicRow);
+        $this->assertArrayNotHasKey('ma_nguoi_dung', $firstPublicRow);
+        $this->assertSame('C*** Đ***', $firstPublicRow['ten_nguoi_danh_gia']);
+
+        $product->update(['trang_thai_ban' => false]);
+        $this->getJson('/api/v1/products/'.$product->duong_dan_tinh.'/reviews')
+            ->assertNotFound();
+        $product->update(['trang_thai_ban' => true]);
 
         $this->getJson('/api/v1/products/'.$product->duong_dan_tinh.'/reviews?so_sao=5')
             ->assertOk()
