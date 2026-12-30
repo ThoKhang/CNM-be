@@ -1,8 +1,33 @@
 # Đánh giá truy hồi và tư vấn mua xe · 3.1D
 
+## Chọn bộ đề sau khi đổi màu và trạng thái bán · 31/12/2026
+
+[PR #49](https://github.com/ThoKhang/CNM-be/pull/49) cập nhật màu của 76 SKU, ngừng bán 27 SKU và thêm 3 SKU. Nếu máy vẫn đang dùng dữ liệu cũ, đối chiếu theo [hướng dẫn nạp danh mục](../13-du-lieu-mau.md#nap) trước khi đọc kết quả. Số SKU trong báo cáo chỉ tính biến thể đang bán của sản phẩm hiển thị, kể cả biến thể tạm hết hàng.
+
+| Dữ liệu mẫu trên máy thử | Bộ đề | Lệnh trong container API |
+| --- | --- | --- |
+| Sau #49, 129 SKU gồm 102 đang bán | [31d hiện tại](../../api/resources/evaluation/31d.json) | `php artisan chat:benchmark --suite=31d --preview` |
+| Trước #49, 126 SKU đang bán | [31d-v1 đã lưu](../../api/resources/evaluation/31d-v1.json) | `php artisan chat:benchmark --suite=31d-v1 --preview` |
+
+Mặc định dùng `31d`. [BenchmarkSet](../../api/app/Services/Chat/Evaluation/BenchmarkSet.php) kiểm dấu riêng cho từng tệp. Chỉ chọn `31d-v1` để tái hiện kết quả lịch sử. Bộ chấm không tự đổi đề khi điểm giảm. Dùng `--check --json` để xem dấu thực tế trước khi so hai lần chạy.
+
+### Cách đọc sai khác
+
+- Giữ 100 câu truy hồi, 40 mã kịch bản và 55 lượt. Đối chiếu lại 17 kịch bản với [danh mục](../../api/database/seeders/data/catalog.php), giữ kiểm tra thứ tự thẻ, cỡ, nguồn trích dẫn, số tiền và tồn. Trong S003, xe đen đi học từ 7 đến 8,5 triệu phải trả `khong_khop`. Đổi sang xanh đậm phải tìm được `GES3-A-M` giá 8.490.000 ₫ và giữ khoảng giá.
+- S011 kiểm SKU đang bán nhưng hết hàng. S017 so sánh hai mẫu có cùng màu đỏ. S032 kiểm đổi từ đỏ sang đen trên cùng xe khung M sau một câu hỏi xen ngang về phụ kiện. S038 kiểm giá của chiếc thứ hai khi màu chỉ là ưu tiên.
+- `du_lieu_mau` báo SKU kỳ vọng bị ẩn, sai giá, sai tình trạng còn hàng hoặc sai điều kiện màu bắt buộc hay loại trừ. Màu ưu tiên chỉ ảnh hưởng thứ tự. Kiểm [các ca đổi màu và ngừng bán](../../api/tests/Feature/ShoppingCatalogColorTest.php) trước khi thay đáp án.
+
+### Kết quả đối chứng trên MySQL thử
+
+Đã kiểm bộ cũ với danh mục `043c962`, sau đó chạy `ShopCatalogSeeder` mới hai lần trên cùng MySQL thử và lập lại chỉ mục. Cả hai bộ đúng phiên bản đều đạt 100/100 truy hồi khi xem trước, 40/40 kịch bản, 55/55 lượt và 10/10 hội thoại nhiều lượt. Trên danh mục đã nâng cấp, `31e` đạt 60/60 và `32c` đạt 32/32 khi xem trước.
+
+Khi mô phỏng công khai 137 nguồn đúng phiếu duyệt trong một giao dịch thử, `31d` đạt 40/40 tư vấn và 96/100 truy hồi. R006, R014, R017, R075 còn `nguon_chua_san_sang`. Đã hoàn tác giao dịch. Các phép đo này dùng truy hồi và tư vấn từ SQL, chưa đánh giá Gemini trực tiếp.
+
+## Mốc lịch sử ngày 29/12/2026
+
 > Đây là mốc 3.1D. Xem [kết quả 3.1E và lệnh chạy hiện tại](CHAT_RETRIEVAL_31E.md). Sau khi sửa truy hồi, lệnh mặc định kèm `--preview` đã đạt 100/100 và trả mã 0 trên dữ liệu mẫu. Các con số và việc còn lại bên dưới ghi tại thời điểm 3.1D.
 
-Ngày 29/12/2026 · Backend `featurebe/thokhang-rag`, nền `a97b766` cùng thay đổi cục bộ 3.1C và 3.1D. [Bộ câu hỏi](../../api/resources/evaluation/31d.json) · [Điểm và mã ca sai đã lưu](benchmark-31d.json) · [Kiểm thử bộ chấm](../../api/tests/Feature/ChatBenchmarkTest.php).
+Ngày 29/12/2026 · Backend `featurebe/thokhang-rag`, nền `a97b766` cùng thay đổi cục bộ 3.1C và 3.1D. [Bộ câu hỏi gốc](../../api/resources/evaluation/31d-v1.json) · [Điểm và mã ca sai đã lưu](benchmark-31d.json) · [Kiểm thử bộ chấm](../../api/tests/Feature/ChatBenchmarkTest.php).
 
 **Chưa đủ căn cứ để công bố chatbot.** Khi xem trước 155 nguồn, bộ tìm chỉ đưa được đúng nguồn vào bốn kết quả đầu ở 53/80 câu cần nguồn, tức 66,25%. Cả 40 kịch bản mua hàng đều đạt sau sửa. Khi chưa duyệt bảng cỡ, bốn kịch bản phải dừng ở bước thiếu nguồn.
 
