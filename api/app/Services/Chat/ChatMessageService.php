@@ -151,12 +151,12 @@ final readonly class ChatMessageService
             'phien_ban_bo_loc' => $chat->phien_ban_bo_loc,
             'phien_ban_ngu_canh' => $chat->phien_ban_ngu_canh,
         ];
-        $internal = Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon', 'doi_chieu_khung']);
+        $internal = Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon', 'doi_chieu_khung', 'doi_chieu_danh_sach']);
         if (! empty($answer['mau_tham_khao'])) {
             // MySQL có thể sắp lại khóa của object JSON. Giữ thứ tự thẻ bằng mảng riêng.
             $internal['ma_tham_khao'] = array_column($answer['mau_tham_khao'], 'ma_bien_the');
         }
-        if ($answer['san_pham'] && $answer['che_do'] === 'tu_van'
+        if ($answer['san_pham'] && in_array($answer['che_do'], ['tu_van', 'sku'], true)
             && ! isset($answer['vi_tri_tham_chieu']) && ! isset($answer['gia_tham_chieu'])) {
             $internal['doi_chieu_the'] = array_map(SizeGuidance::fingerprint(...), $answer['san_pham']);
         }

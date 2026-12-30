@@ -30,12 +30,18 @@ final class EmbeddingEvaluationTest extends TestCase
     public function test_locked_questions_cover_every_reviewed_source_once_and_can_be_embedded(): void
     {
         $set = app(EmbeddingCorpus::class)->dataset();
-        $sources = array_keys($set['documents']);
+        $faq = app(EmbeddingCorpus::class)->dataset('8a');
+        $sources = array_keys($faq['documents']);
         $this->assertEqualsCanonicalizing((new KnowledgeChecklist)->recommendedCodes(), $sources);
         $questions = $set['questions'];
         $this->assertCount(150, $questions);
-        $this->assertCount(137, $sources);
-        $this->assertEqualsCanonicalizing($sources, array_filter(array_column($questions, 'code')));
+        $this->assertCount(147, $sources);
+        $this->assertCount(137, $set['documents']);
+        $this->assertSame([], array_diff_assoc($set['documents'], $faq['documents']));
+        $this->assertCount(10, $faq['questions']);
+        $all = array_merge($questions, $faq['questions']);
+        $this->assertEqualsCanonicalizing($sources, array_values(array_filter(array_column($all, 'code'))));
+        $this->assertCount(160, array_unique(array_map([LocalIndex::class, 'normalize'], array_column($all, 'question'))));
         $this->assertCount(150, array_unique(array_map([LocalIndex::class, 'normalize'], array_column($questions, 'question'))));
         config(['rag.embedding_rpm' => 200, 'rag.embedding_rpd' => 200, 'rag.embed_cap_ms' => 3500]);
         Http::fake(function (Request $req, array $options) {
@@ -50,7 +56,11 @@ final class EmbeddingEvaluationTest extends TestCase
             $this->assertSame(sprintf('E%03d', $i + 1), $question['id']);
             $provider->embedQuery($question['question']);
         }
-        Http::assertSentCount(150);
+        foreach ($faq['questions'] as $i => $question) {
+            $this->assertSame(sprintf('F%03d', $i + 1), $question['id']);
+            $provider->embedQuery($question['question']);
+        }
+        Http::assertSentCount(160);
     }
 
     public function test_model_3d_is_not_currency_and_private_text_and_prices_remain_blocked(): void

@@ -90,7 +90,7 @@ final class CatalogRanking
         $price = $sku->gia_ban;
         $id = (string) $sku->getKey();
         // So ID BIGINT theo độ dài và chữ số, không ép kiểu qua số thực.
-        $order = ($filters['gia_re_nhat'] ?? false) ? [$price, $value] : [$value, $price];
+        $order = RidingContext::economical($filters) ? [$price, $value] : [$value, $price];
 
         return [...$order, strlen($id), 'id-'.$id];
     }

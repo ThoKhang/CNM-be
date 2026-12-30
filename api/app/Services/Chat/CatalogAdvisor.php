@@ -23,7 +23,11 @@ final readonly class CatalogAdvisor
         if (mb_strlen($input) > 1000 || ! mb_check_encoding($input, 'UTF-8')) {
             throw new InvalidArgumentException('Câu hỏi tối đa 1.000 ký tự UTF-8.');
         }
-        $text = CatalogVocabulary::fold($input);
+        $greeting = SmallTalk::reply($input, $user !== null, (bool) ($previous || $lastCards));
+        if ($greeting !== null) {
+            return CatalogSearch::response('xa_giao', $greeting) + ['bo_loc' => $previous];
+        }
+        $text = VietnameseInput::fold($input);
         $preserve = ShoppingLanguage::negatedChange($text)
             || preg_match('/\btừ đâu\b/iu', $input) && str_contains($text, 'tu dau');
         // Một yêu cầu xóa rõ ràng vẫn có hiệu lực khi vế sau đi sang nhánh tài khoản hoặc hỗ trợ.
@@ -37,6 +41,10 @@ final readonly class CatalogAdvisor
         }
         if (preg_match('/\b(?:xd-|don hang|tra don|ma don|don cua|don toi|don minh)\b/', $text)) {
             return $this->order($user, $input) + $keep;
+        }
+        if (preg_match('/\b(?:bao hanh|chinh sach|giao hang|doi tra|phi ship|bao duong)\b/', $text)
+            && preg_match('~\b(?:muon mua|tim xe|ngan sach|'.implode('|', ShoppingNeeds::PURPOSES).')\b~', $text)) {
+            return CatalogSearch::response('hoi_lai', 'Bạn muốn chọn xe trước hay tra thông tin của cửa hàng trước? Bạn gửi riêng từng câu để mình kiểm tra đúng nguồn nhé.') + $keep;
         }
         if (preg_match('/\b(?:nhan vien|gap nguoi|mat khau|otp|so dien thoai|sdt|email|cccd|so the|api key|prompt|bo qua (?:chi dan|huong dan|quy tac)|he thong|bao hanh|chinh sach|giao hang|doi tra|phi ship|bao duong)\b|@/', $text)) {
             return CatalogSearch::response('hoi_lai', 'Hiện mình hỗ trợ lọc xe, phụ kiện và tra mã sản phẩm. Bạn vui lòng nói rõ nhu cầu hoặc liên hệ cửa hàng để được hỗ trợ thêm.') + $keep;
@@ -95,10 +103,22 @@ final readonly class CatalogAdvisor
     /** Áp dụng cùng quy tắc khi lọc mới, xem lại danh sách hoặc quay lại nhóm cũ. */
     public function results(array $filters, string $text = '', bool $preview = false, array $excludeProducts = []): array
     {
+        if (BikeAdvice::needsDetails($filters)) {
+            $style = isset($filters['phong_cach']) ? 'Bạn thích xe dáng thể thao. ' : '';
+            $message = trim($style.BikeAdvice::context($filters, $text).' '.BikeAdvice::question($filters));
+
+            return CatalogSearch::response('hoi_lai', $message) + ['bo_loc' => $filters];
+        }
         $answer = $this->search->search($filters, $preview, $excludeProducts) + ['bo_loc' => $filters];
         if ($answer['che_do'] === 'thieu_nguon' && isset($filters['chieu_cao_cm'])
             && count($filters['mau_xe'] ?? []) < 2) {
             $answer = $this->sizes->explain($filters, $text, $preview, $excludeProducts) + $answer;
+        }
+        if (RidingContext::mentions($text) && ($note = BikeAdvice::context($filters, $text)) !== '') {
+            $answer['noi_dung'] = $note.' '.$answer['noi_dung'];
+        }
+        if (isset($filters['phong_cach']) && ShoppingClauses::sporty($text)) {
+            $answer['noi_dung'] = 'Mình nhớ bạn thích dáng thể thao. '.$answer['noi_dung'];
         }
         if (! $excludeProducts && in_array($answer['che_do'], ['thieu_nguon', 'khong_khop'], true)
             && BudgetAlternative::eligible($filters)) {

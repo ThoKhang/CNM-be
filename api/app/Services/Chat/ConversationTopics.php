@@ -22,36 +22,51 @@ final readonly class ConversationTopics
         private BudgetAlternative $budget,
         private ConversationMemoryService $memory,
         private ProductFollowup $followup,
+        private BikeShortlist $shortlist,
         private ContextualKnowledge $knowledge,
+        private ShopFaq $faq,
     ) {}
 
     public static function isLocal(string $input): bool
     {
         $text = self::command($input);
 
-        return ShoppingLanguage::negatedChange($text) || KnowledgeIntent::asksAboutCategory($text)
-            || BudgetAlternative::request($text) !== null
+        return SmallTalk::intents($input) !== [] || ShoppingNeeds::mentionsSku($input)
+            || ShopFaq::identify($input) !== null
+            || ShoppingLanguage::negatedChange($text) || KnowledgeIntent::asksAboutCategory($text)
+            || BudgetAlternative::request($text) !== null || BikeShortlist::requested($text)
             || (bool) preg_match('~^(?:'.self::RETURN_TO.'\b|'.self::ALTERNATIVE.'|'.self::PAUSE.'$|(?:doi|chuyen)(?: model| xe)? (?:sang|qua)\b)~', $text)
             || (bool) preg_match('~^(?:(?:xem|mua|tim|chon|goi y|can|them) )?(?:phu kien|mu bao hiem|non bao hiem|binh nuoc|bom (?:tay|san|xe)|lamp(?: xe)?(?: truoc| sau)?|xe dap)$~', $text);
     }
 
     private static function command(string $input): string
     {
-        $text = trim(CatalogVocabulary::fold($input), ' !?.');
+        $text = trim(VietnameseInput::fold($input), ' !?.');
 
         return trim(preg_replace('~^'.self::PREFIX.'| (?:giup (?:toi|minh)|nhe|nha|di|voi)$~', '', $text));
     }
 
     public function answer(PhienChat $chat, string $input, ?User $user): array
     {
-        $text = CatalogVocabulary::fold($input);
+        $text = VietnameseInput::fold($input);
         $current = $chat->bo_loc ?? [];
-        if (ShoppingLanguage::reset($text) || ShoppingLanguage::negatedChange($text)) {
-            // Đổi người đi xe phải được xử lý trước "chiếc này" và mốc giá cũ.
+        if (($reply = SmallTalk::reply($input, $user !== null, (bool) ($current || $chat->ngu_canh))) !== null) {
+            return CatalogSearch::response('xa_giao', $reply) + ['bo_loc' => $current];
+        }
+        // “Stripe không cho mở phiên” là câu về thanh toán. Tách trước khi
+        // nhận “không cho” là phủ định đổi người đi xe, vẫn ưu tiên lệnh xóa.
+        $reset = ShoppingLanguage::reset($text);
+        if (! $reset && ($code = ShopFaq::identify($input)) !== null) {
+            return $this->faq->answer($code) + ['bo_loc' => $current];
+        }
+        if ($reset || ShoppingLanguage::negatedChange($text)) {
             return $this->advisor->advise($input, $current, $user);
         }
 
         $command = self::command($input);
+        if (BikeShortlist::requested($command)) {
+            return $this->shortlist->choose($chat);
+        }
         $choice = BudgetAlternative::request($command);
         if ($choice === 'ngoai') {
             return $this->budget->show($current);
@@ -69,6 +84,20 @@ final readonly class ConversationTopics
             }
 
             return $answer;
+        }
+        if (preg_match('/^(?:thu )?bo loc (mau|hang|3d|chat lieu)$/D', $command, $remove) && $current) {
+            $key = match ($remove[1]) {
+                'mau' => 'mau_sac', 'hang' => 'thuong_hieu', '3d' => 'co_3d', 'chat lieu' => 'chat_lieu',
+            };
+            // Khi nới một yêu cầu bắt buộc, các màu/hãng bị loại vẫn bị loại.
+            if (isset($current[$key])) {
+                unset($current[$key]);
+                if (! array_diff_key($current, ['nhom' => true])) {
+                    return CatalogSearch::response('hoi_lai', BikeAdvice::question([])) + ['bo_loc' => []];
+                }
+
+                return $this->advisor->results($current);
+            }
         }
         if (KnowledgeIntent::asksAboutCategory($command)) {
             return $this->guide($chat) + ['bo_loc' => $current];
@@ -93,6 +122,10 @@ final readonly class ConversationTopics
             ?? $this->advisor->advise($input, $current, $user, lastCards: $this->memory->comparisonCards($chat, $input));
         if (preg_match('/\b(?:bo|xoa|quen|khong can nho) (?:bo loc )?chieu cao\b/', $text) && ! isset($answer['bo_loc']['chieu_cao_cm'])) {
             $answer['quen_chieu_cao'] = true;
+        }
+
+        if (preg_match('/^(?:(?:xin )?chao|hi|hello)\b/', $text) && in_array($answer['che_do'], ['tu_van', 'sku', 'so_sanh', 'thieu_nguon', 'khong_khop'], true)) {
+            $answer['noi_dung'] = 'Chào bạn! '.$answer['noi_dung'];
         }
 
         return $answer;

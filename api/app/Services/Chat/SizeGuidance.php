@@ -14,7 +14,7 @@ final readonly class SizeGuidance
     {
         $height = $filters['chieu_cao_cm'];
         unset($filters['chieu_cao_cm']);
-        if (! array_diff_key($filters, ['nhom' => true])) {
+        if (! array_diff_key($filters, ['nhom' => true, 'phong_cach' => true, 'boi_canh_di_xe' => true, 'quang_duong_km' => true])) {
             return ['noi_dung' => "Với chiều cao $height cm, mình cần đối chiếu bảng cỡ riêng của từng mẫu. Bạn định dùng xe để đi đâu và muốn chi khoảng bao nhiêu?"];
         }
 
@@ -23,7 +23,7 @@ final readonly class SizeGuidance
         // Bảng từng được duyệt nhưng đã thu hồi, hết hạn hoặc sai phiên bản không phải mẫu thiếu dữ liệu ban đầu.
         $reviewed = NguonTriThuc::where('loai', 'bang_co')->whereNotNull('ngay_duyet')
             ->whereIn('ma_san_pham', array_column($options, 'ma_san_pham'))->pluck('ma_san_pham')->flip();
-        $style = ShoppingLanguage::asksAboutStyle($text);
+        $style = ! isset($filters['phong_cach']) && ShoppingLanguage::asksAboutStyle($text);
         $preferred = $filters['mau_sac'] ?? $filters['uu_tien_mau_sac'] ?? null;
         $descriptions = $colors = $checks = $examples = [];
         foreach ($options as $card) {
@@ -62,7 +62,7 @@ final readonly class SizeGuidance
             return [];
         }
 
-        $purpose = in_array('di_hoc', $filters['muc_dich'] ?? [], true) ? ' đi học' : '';
+        $purpose = ShoppingFilters::purposeLabel($filters['muc_dich'] ?? []);
         $budget = isset($filters['gia_den'])
             ? ($filters['gom_gia_den'] ? ' tối đa ' : ' dưới ').number_format($filters['gia_den'], 0, ',', '.').' ₫' : '';
         $names = count($descriptions) === 2 ? implode(' và ', $descriptions) : implode(', ', $descriptions);

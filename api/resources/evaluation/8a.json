@@ -1,0 +1,76 @@
+{
+  "documents": {
+    "faq-hoan-tien": "0324436602f0f21d40a0af8fbf57bcdf2b31c35dbd699a5d87d259c75087800b",
+    "faq-danh-gia": "f900af16d0b9e9d919e566bc89fb7320907e88ca9db5ed9727c0b7c2c447e346",
+    "faq-stripe-het-han": "53a5e6c5f91f6a410635d900f9f51256026ed5ba4d0b691c99be8dfb135223bb",
+    "faq-tru-tien": "8be9b78c23e98406ca2bc0c789ff96a78b287caca0ee10429153f81ee826e6e5",
+    "faq-phien-dang-xu-ly": "5fc215c1a7f0af51f48a146a966bd23e9b7a915813824f3ec7a27c7a85c82aa3",
+    "faq-thong-tin-the": "a8f55f6c3677401aef72cc0ba616364fdaecd972097e5ee89fe2f196e935dbdc",
+    "faq-hoan-loi": "0e4e280736c71a45e1cf1418d10d3b73c68660cbdaee2aad0e93a1953ab41844",
+    "faq-chat-khach": "e1c7565ab023045bfd9c6abf6fea0dd812a0e3c1ab5915ce0e1d7df9955cd60e",
+    "faq-chat-dong": "c34261c34ded63a3ff0426f49ce17c742a44772af151d1e13ba330c31a42bd02",
+    "faq-chat-da-luu": "5b55bf7fb6d2577729931708c2f1df477330c01866f6d6e332d93c1b725e920a"
+  },
+  "questions": [
+    {
+      "id": "F001",
+      "group": "faq",
+      "question": "Đã hủy đơn thì có chắc đã lấy lại được tiền không?",
+      "code": "faq-hoan-tien"
+    },
+    {
+      "id": "F002",
+      "group": "faq",
+      "question": "Khi nào người mua được chấm sao cho một món hàng?",
+      "code": "faq-danh-gia"
+    },
+    {
+      "id": "F003",
+      "group": "faq",
+      "question": "Sát giờ hết hạn giữ hàng có thể mở lại trang trả tiền Stripe không?",
+      "code": "faq-stripe-het-han"
+    },
+    {
+      "id": "F004",
+      "group": "faq",
+      "question": "Tài khoản đã bị trừ mà đơn vẫn chờ, có nên trả lần nữa không?",
+      "code": "faq-tru-tien"
+    },
+    {
+      "id": "F005",
+      "group": "faq",
+      "question": "Có nên tạo phiên thanh toán mới khi lần trước còn đang xử lý?",
+      "code": "faq-phien-dang-xu-ly"
+    },
+    {
+      "id": "F006",
+      "group": "faq",
+      "question": "Shop có cần mình nhắn thông tin thẻ để trả tiền không?",
+      "code": "faq-thong-tin-the"
+    },
+    {
+      "id": "F007",
+      "group": "faq",
+      "question": "Yêu cầu hoàn trả báo thất bại thì cần kiểm tra ở đâu?",
+      "code": "faq-hoan-loi"
+    },
+    {
+      "id": "F008",
+      "group": "faq",
+      "question": "Chưa đăng nhập thì có trò chuyện được với shop không?",
+      "code": "faq-chat-khach"
+    },
+    {
+      "id": "F009",
+      "group": "faq",
+      "question": "Phải làm gì khi cuộc hội thoại đã hết hạn và chỉ xem được?",
+      "code": "faq-chat-dong"
+    },
+    {
+      "id": "F010",
+      "group": "faq",
+      "question": "Chữ đã lưu bên cạnh tin nhắn có nghĩa là đã có người đọc chưa?",
+      "code": "faq-chat-da-luu"
+    }
+  ]
+}

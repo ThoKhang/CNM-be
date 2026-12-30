@@ -86,7 +86,7 @@ final readonly class ConversationMemoryService
             }
         }
         if ($chat->readOnly() || ! $chat->ngu_canh_het_han?->isFuture()
-            || ! ShoppingFilters::valid($chat->bo_loc ?? []) || ! $this->validPointer($pointer)) {
+            || ! ShoppingFilters::valid($chat->bo_loc ?? []) || ! $this->validPointer($pointer, $chat->phien_ban_ngu_canh)) {
             $this->forget($chat);
 
             return true;
@@ -95,7 +95,7 @@ final readonly class ConversationMemoryService
         return $discarded;
     }
 
-    private function validPointer(mixed $pointer): bool
+    private function validPointer(mixed $pointer, int $version): bool
     {
         if ($pointer === null) {
             return true;
@@ -103,6 +103,12 @@ final readonly class ConversationMemoryService
         if (! is_array($pointer) || ! is_string($pointer['ma_tin'] ?? null)
             || ! preg_match('/^[1-9][0-9]{0,19}$/D', $pointer['ma_tin'])) {
             return false;
+        }
+        if (array_key_exists('phien_ban_neo', $pointer)) {
+            if (! is_int($pointer['phien_ban_neo']) || $pointer['phien_ban_neo'] < 1 || $pointer['phien_ban_neo'] >= $version) {
+                return false;
+            }
+            unset($pointer['phien_ban_neo']);
         }
         if (($pointer['chu_de'] ?? null) === 'tham_chieu') {
             if (array_key_exists('tiep_noi', $pointer)) {
@@ -200,6 +206,14 @@ final readonly class ConversationMemoryService
     public function remember(PhienChat $chat, TinNhanChat $bot, array $answer, ?array $saved): void
     {
         $mode = $answer['che_do'];
+        if ($mode === 'xa_giao') {
+            // Tăng phiên bản để phát hiện gửi đồng thời, nhưng không thay mốc tư vấn và hạn nhớ.
+            if (isset($chat->ngu_canh['ma_tin'])) {
+                $chat->ngu_canh = $chat->ngu_canh + ['phien_ban_neo' => $chat->phien_ban_ngu_canh - 1];
+            }
+
+            return;
+        }
         $anchor = null;
         if (isset($answer['tham_chieu'], $chat->ngu_canh['ma_tin'])) {
             // Luôn neo vào danh sách gốc. Câu trả lời về một xe không đánh số lại các thẻ.
@@ -207,6 +221,9 @@ final readonly class ConversationMemoryService
         } elseif (($answer['cho_chieu_cao'] ?? false) && ($chat->ngu_canh['chu_de'] ?? null) === 'kien_thuc'
             && ! isset($chat->ngu_canh['cho_hoi'])) {
             $anchor = ['chu_de' => 'kien_thuc', 'ma_tin' => $chat->ngu_canh['ma_tin'], 'cho_hoi' => 'vua'];
+            if (isset($chat->ngu_canh['phien_ban_neo'])) {
+                $anchor['phien_ban_neo'] = $chat->ngu_canh['phien_ban_neo'] + 1;
+            }
         } elseif (($answer['cho_moc_gia'] ?? false) && isset($chat->ngu_canh['ma_tin'])) {
             $anchor = ['chu_de' => 'cho_moc_gia', 'ma_tin' => $chat->ngu_canh['ma_tin']];
         } elseif (($answer['rag'] ?? $answer['tham_chieu_nguon'] ?? false) && $mode === 'tu_van' && $answer['nguon']) {
@@ -299,6 +316,7 @@ final readonly class ConversationMemoryService
             }
             $mode = 'thu_xe';
         }
+        $version = $chat->ngu_canh['phien_ban_neo'] ?? $chat->phien_ban_ngu_canh;
         if ($topic === 'tham_chieu') {
             if (! in_array($mode, ['tu_van', 'so_sanh', 'sku', 'thu_xe'], true) || isset($meta['vi_tri_tham_chieu'])
                 || ! is_int($meta['phien_ban_ngu_canh'] ?? null) || $meta['phien_ban_ngu_canh'] >= $chat->phien_ban_ngu_canh) {
@@ -309,10 +327,10 @@ final readonly class ConversationMemoryService
                 return null;
             }
         } elseif ($topic === 'kien_thuc' && ($chat->ngu_canh['cho_hoi'] ?? null) === 'vua') {
-            if ($mode !== 'kien_thuc' || ($meta['phien_ban_ngu_canh'] ?? null) !== $chat->phien_ban_ngu_canh - 1) {
+            if ($mode !== 'kien_thuc' || ($meta['phien_ban_ngu_canh'] ?? null) !== $version - 1) {
                 return null;
             }
-        } elseif ($topic !== $mode || ($meta['phien_ban_ngu_canh'] ?? null) !== $chat->phien_ban_ngu_canh) {
+        } elseif ($topic !== $mode || ($meta['phien_ban_ngu_canh'] ?? null) !== $version) {
             return null;
         }
         $this->reader->refreshCards(collect([$bot]));

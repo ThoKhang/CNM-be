@@ -43,9 +43,9 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Duy Quốc",
-    "ghi_chu": "Kiểm tra Stripe thử nghiệm, đối soát giao dịch, trạng thái thu và hoàn riêng trên màn hình khách. Không suy kết quả từ URL quay về hay hứa thời gian hoàn.",
+    "ghi_chu": "8A · Đối chiếu BE #57, FE #43 và biên bản Stripe Sandbox ngày 30–31/12. Chỉ hướng dẫn kiểm tra giao dịch, không xác nhận thu, hoàn hay thời hạn trả tiền qua chat.",
     "nguon": {
       "faq-hoan-tien": "99a57920d283e0df9a4d225e6e4ae377fd4f5f954c7b8844a5936eba27620689",
       "faq-stripe-het-han": "807b25da1134a665768bed33888f9eca8cecbe4184c90000cc0ab1d725c1de91",
@@ -66,9 +66,9 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Ngọc Châu",
-    "ghi_chu": "K11 mới là yêu cầu. Chưa có tuyến API đánh giá theo dòng đơn trong routes/api.php. Kiểm tra quyền, trạng thái đã giao, chống đánh giá lặp và FE trước khi duyệt.",
+    "ghi_chu": "8A · BE #54 và FE #41. ReviewTest và kiểm tra đơn thử xác nhận đúng chủ, từng dòng đã giao, 1–5 sao và chặn gửi trùng.",
     "nguon": {
       "faq-danh-gia": "5ed529a52b3c61304d81fd001de027581d1d43514ab7773f017478b49c4fcd1f"
     }
@@ -122,9 +122,9 @@
     }
   },
   {
-    "ket_luan": "can_xac_minh",
+    "ket_luan": "de_nghi_duyet",
     "doi_chieu": "Thọ Khang",
-    "ghi_chu": "Đối chiếu ChatSessionTest về phiên khách, chủ phiên, đóng phiên và lưu tin. Kiểm tra lại khi có giao diện chat dùng API.",
+    "ghi_chu": "8A · ChatSessionTest và kiểm tra Chrome 7A–7B xác nhận phiên khách theo trình duyệt, quyền đọc lại và trạng thái lưu tin. Không hứa có nhân viên trực.",
     "nguon": {
       "faq-chat-khach": "4e08c287c4149a934d4f499e64c07e627bbcffbc74ef23a6bd61b5d483be6315",
       "faq-chat-dong": "836d0fcd60c5cb73dab24877adc4d588c24b149dbb1030f03da39297443e6683",

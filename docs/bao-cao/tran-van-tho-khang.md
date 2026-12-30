@@ -8,7 +8,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Sau merge · 31/12/2026](#hien-tai)** · PR #58 đã sửa 6 ca hồi quy. Worker đã chạy. Còn 4 câu thiếu nguồn công khai, tìm tiền tố SKU, hỗ trợ nhân viên và đánh giá B04. |
+| Trạng thái | **[8A.1 · 31/12/2026](#hien-tai)** · Đã công bố 10 FAQ, kiểm tra 147/147 vector trên máy phát triển và thử truy hồi với Gemini. Còn ba tài liệu cần đối chiếu và đánh giá B04. Tạm hoãn chuyển cho nhân viên. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-gemini` |
@@ -19,7 +19,32 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 <a id="hien-tai"></a>
 
-## Xử lý bốn nguồn còn thiếu và triển khai tiếp nhận chat · 31/12/2026
+## 8B.3A đến 8B.3E · Tư vấn chọn xe nhiều lượt
+
+- [x] 8B.3A và 8B.3B. Hỏi thêm thông tin còn thiếu, ghi nhận quãng đường, mặt đường, độ dốc, người mới tập, nhu cầu tiết kiệm và mang xe.
+- [x] 8B.3C và 8B.3D. Giải thích lý do chọn xe, ghi rõ giới hạn dữ liệu và đề xuất thay đổi điều kiện có sự đồng ý của khách.
+- [x] 8B.3E. Xếp lại đúng các SKU vừa xem, kiểm tra tồn, giá và bảng cỡ, giữ thứ tự gốc. Đã thử nút chọn xe trong React.
+- [ ] Chưa đủ dữ liệu khối lượng xe hoàn chỉnh để xếp hạng theo trọng lượng. Vẫn giữ cảnh báo thiếu bảng cỡ đối với các cấu hình chưa xác minh.
+
+[Kịch bản và giới hạn](../chat/CHAT_8B3.md) · [Bộ kiểm thử](../../api/tests/Feature/ConversationAdviceTest.php)
+
+## 8B.1 và 8B.2 · Hiểu tiếng Việt và ghép điều kiện tư vấn
+
+- [x] Chuẩn hóa tiếng Việt viết tắt và lỗi gõ thường gặp trên bản đọc cục bộ. Kiểm tra câu phủ định, đơn vị giá và chiều cao, mã SKU, nội dung lưu và gửi lại cùng tin.
+- [x] Tách dáng xe khỏi mục đích sử dụng, giá mong muốn khỏi giá trần, màu ưu tiên khỏi màu loại trừ. Hỏi lại khi có mâu thuẫn hoặc chưa rõ ngân sách từng món. Kiểm tra chuyển nhóm sản phẩm, quay lại xe và đổi người đi.
+- [x] Kiểm tra trên khung chat trang chủ và hiển thị tiêu chí ở React. Xem [kịch bản và cách chạy](../chat/CHAT_8B.md) cùng [kiểm thử phân tích tiếng Việt](../../api/tests/Feature/ShoppingVietnameseTest.php).
+
+## 8A và 8A.1 · Trải nghiệm trò chuyện và độ tin cậy của dữ liệu
+
+Nhánh `featurebe/thokhang-toiuuchatbot` · [Kịch bản thử, kết quả và cách triển khai](../chat/CHAT_8A.md) · [Kiểm thử API](../../api/tests/Feature/ChatExperienceTest.php)
+
+- [x] Xử lý lời chào, giới thiệu trợ lý VELO7, phân biệt khách và người đăng nhập, trả lời cảm ơn và tạm biệt. Không gửi các câu này ra ngoài. Hỏi tiếp theo số thứ tự sau khi chào vẫn dùng đúng danh sách và hạn nhớ cũ.
+- [x] Tìm mã đầy đủ trước, hỗ trợ tiền tố như `DH01-DEN-`, tách rõ từng cỡ còn hàng và hết hàng. Kiểm tra giá và tồn trực tiếp khi thêm xe, đổi giá, ẩn xe và tải lại lịch sử.
+- [x] Đối chiếu 18 nháp. Đề nghị duyệt thêm 10 FAQ. Kho thử 147 nguồn đạt 99/100 câu truy hồi 31d, đủ R006, R014 và R017. Giữ lại R075 vì chưa có chứng cứ cho cỡ 50. Kiểm lại 31e đạt 60/60 và 32c đạt 32/32.
+- [x] [8A.1 · Công bố và kiểm định trên máy phát triển](../chat/CHAT_8A1.md). Đã kiểm phiên bản và công bố đúng 10 FAQ qua API quản trị. Gemini Embedding 2 tạo 10 vector mới, 137 vector cũ giữ nguyên. Kho 147 nguồn đạt 99/100 truy hồi 31d. Tìm kiếm ngữ nghĩa đạt 32/32 và tìm kiếm kết hợp bộ H đạt 34/34. Đã mở rộng cách nhận diện câu hỏi đời thường và kiểm trích dẫn khi bật hoặc tắt tra cứu.
+- [ ] Cùng Đức Huy kiểm tem hoặc phiếu nhập của `TDA2-A-50`, phiên bản phuộc Domane và tài liệu cỡ 49 của Diverge E5. Chưa tự đổi mã hay khẳng định cỡ phù hợp. Thực hiện B04 bằng câu hỏi độc lập. Phần nhận chat của nhân viên để sau.
+
+## Mốc trước 8A · Kiểm tra sau merge ngày 31/12/2026
 
 **Kiểm tra chung trên develop** · [FE 91af4a5](https://github.com/ThoKhang/CNM/commit/91af4a59e3d78cc9103d9beb3c3479f73478a52c) · [BE a6e655f](https://github.com/ThoKhang/CNM-be/commit/a6e655f085c46e37d5db46f7a15f3978d36444bd) · [Sáu mã việc BE](#pham-vi) · [Nhật ký](#bao-cao)
 

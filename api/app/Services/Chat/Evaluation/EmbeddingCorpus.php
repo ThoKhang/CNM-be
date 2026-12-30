@@ -2,6 +2,7 @@
 
 namespace App\Services\Chat\Evaluation;
 
+use App\Models\NguonTriThuc;
 use App\Services\Rag\EmbeddingProfile;
 use App\Services\Rag\EmbeddingStore;
 use App\Services\Rag\EmbeddingVector;
@@ -18,16 +19,26 @@ final class EmbeddingCorpus
 
     public const VALIDATION_FINGERPRINT = 'f8ea24fc4f9339821ab2bddff2412e9612670e2677fa1074f96967a99d4f12e0';
 
+    private const FAQ_FINGERPRINT = 'ffa4999e71702a5932300159235cd3f19971e4fde288588020f74fff4f8e25cd';
+
     public function dataset(string $suite = '4c4'): array
     {
         $base = self::signed('4c4', self::FINGERPRINT);
 
+        // Hai bộ cũ vẫn chạy trên kho 137 nguồn trước khi duyệt. Từ FAQ đầu tiên
+        // phải đối chiếu đủ cả đợt, không cho phép đo trên một phần kho mới.
+        $faq = self::signed('8a', self::FAQ_FINGERPRINT);
+        if ($suite === '8a' || NguonTriThuc::published()->whereIn('ma_nguon', array_keys($faq['documents']))->exists()) {
+            $base['documents'] += $faq['documents'];
+        }
+
         return match ($suite) {
+            '8a' => ['questions' => $faq['questions'], 'documents' => $base['documents'], 'sha256' => self::FAQ_FINGERPRINT],
             '4c4' => $base + ['sha256' => self::FINGERPRINT],
             '4c5' => self::signed('4c5', self::VALIDATION_FINGERPRINT) + [
                 'documents' => $base['documents'], 'sha256' => self::VALIDATION_FINGERPRINT,
             ],
-            default => throw new InvalidArgumentException('Bộ đo phải là 4c4 hoặc 4c5.'),
+            default => throw new InvalidArgumentException('Bộ đo phải là 4c4, 4c5 hoặc 8a.'),
         };
     }
 

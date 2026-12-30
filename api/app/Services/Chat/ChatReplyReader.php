@@ -27,6 +27,7 @@ final readonly class ChatReplyReader
         $ids = $bots->flatMap(fn ($message) => [
             ...$message->thong_tin_tu_van['ma_bien_the'],
             ...array_keys($message->thong_tin_tu_van['doi_chieu_khung'] ?? []),
+            ...array_keys($message->thong_tin_tu_van['doi_chieu_danh_sach'] ?? []),
         ])->unique()->values()->all();
         $current = $this->catalog->currentCards($ids);
         $resolved = [];
@@ -98,6 +99,20 @@ final readonly class ChatReplyReader
             }
             $unchanged = isset($meta['doi_chieu_the']) && $cards && count($cards) === count($meta['ma_bien_the'])
                 && $meta['doi_chieu_the'] === array_map(SizeGuidance::fingerprint(...), $cards);
+            if (isset($meta['doi_chieu_danh_sach'])) {
+                // Lý do chọn một xe có thể phụ thuộc cả giá hoặc tồn của xe thứ hai.
+                $unchanged = count($cards) === 1;
+                foreach ($meta['doi_chieu_danh_sach'] as $id => $fingerprint) {
+                    if (! isset($current[$id]) || $fingerprint !== SizeGuidance::fingerprint($current[$id])) {
+                        $unchanged = false;
+                        break;
+                    }
+                }
+                if (! $unchanged) {
+                    $cards = $refs = [];
+                    $meta['che_do'] = 'thieu_nguon';
+                }
+            }
             if (isset($meta['ngoai_ngan_sach'])) {
                 if ($unchanged) {
                     $extra['ngoai_ngan_sach'] = $meta['ngoai_ngan_sach'];

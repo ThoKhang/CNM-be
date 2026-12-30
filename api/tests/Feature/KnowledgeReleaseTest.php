@@ -115,7 +115,7 @@ final class KnowledgeReleaseTest extends ShoppingTestCase
         $this->actingAs($this->admin, 'web');
         $ready = $this->draft('co-giant-escape-3');
         foreach (['co-trek-domane-al-2-gen-4', 'co-specialized-diverge-e5', 'sp-trek-domane-al-2-gen-4',
-            'sp-aero-r1', 'faq-danh-gia', 'faq-chat-khach'] as $code) {
+            'sp-aero-r1', 'sp-ridge-x3', 'sp-city-s1'] as $code) {
             $blocked = $this->draft($code);
             $this->postJson(self::ADMIN.'/'.$blocked['id'].'/publish', ['dau_noi_dung' => $blocked['dau_noi_dung']])->assertConflict();
             $this->getJson('/api/v1/chat/knowledge/'.$code.'/1')->assertNotFound();
@@ -272,21 +272,21 @@ final class KnowledgeReleaseTest extends ShoppingTestCase
         $this->assertArrayNotHasKey('dung_pham_vi_duyet', json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR));
         $selected = collect($initial['nguon'])->where('trang_thai', 'ban_nhap')->where('ra_soat.ket_luan', 'de_nghi_duyet')
             ->map($this->entry(...))->values()->all();
-        $this->assertCount(137, $selected);
-        $this->postJson(self::RELEASE, ['nguon' => $selected])->assertOk()->assertJsonCount(137, 'data');
+        $this->assertCount(147, $selected);
+        $this->postJson(self::RELEASE, ['nguon' => $selected])->assertOk()->assertJsonCount(147, 'data');
         $live = $this->audit(0);
         $this->assertTrue($live['dung_pham_vi_duyet']);
         $this->assertFalse($live['san_sang']);
         $this->assertSame(0, $live['tong']['nhap_de_nghi_duyet']);
-        $this->assertSame(137, $live['tong']['da_duyet_dung_phieu']);
-        $this->assertSame(18, $live['tong']['ban_nhap']);
+        $this->assertSame(147, $live['tong']['da_duyet_dung_phieu']);
+        $this->assertSame(8, $live['tong']['ban_nhap']);
         $this->assertEqualsCanonicalizing((new KnowledgeChecklist)->recommendedCodes(), NguonTriThuc::published()->pluck('ma_nguon')->all());
         $this->assertSame(0, NguonTriThuc::where('dang_dung', false)->whereNotNull('nguoi_duyet')->count());
         $this->assertSame(1, Artisan::call('rag:audit', ['--strict' => true]));
         $search = app(KnowledgeSearch::class);
-        foreach (['Đã trả tiền nhưng trạng thái chưa cập nhật',
-            'Tôi muốn chấm sao sản phẩm đã mua'] as $question) {
-            $this->assertSame([], $search->search($question), $question);
+        foreach (['Đã trả tiền nhưng trạng thái chưa cập nhật' => 'faq-tru-tien',
+            'Tôi muốn chấm sao sản phẩm đã mua' => 'faq-danh-gia'] as $question => $code) {
+            $this->assertSame($code, $search->search($question)[0]['ma_nguon'] ?? null, $question);
         }
         $this->assertSame('faq-doi-mat-khau', $search->search('Đổi mật khẩu hiện tại')[0]['ma_nguon']);
         $this->assertSame(40, app(ChatBenchmark::class)->run(new BenchmarkSet, false)['advice']['passed']);
