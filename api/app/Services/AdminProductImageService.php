@@ -26,6 +26,10 @@ class AdminProductImageService
             }
 
             $scope = $this->scope($parent, $image->ma_bien_the);
+            if ($image->isDirty('ma_bien_the') && (clone $scope)
+                ->where('duong_dan_anh', $image->getRawOriginal('duong_dan_anh'))->lockForUpdate()->first()) {
+                throw ValidationException::withMessages(['ma_bien_the' => 'Ảnh đã có trong phạm vi đích.']);
+            }
             if (isset($data['la_anh_chinh'])) {
                 if ($data['la_anh_chinh']) {
                     $this->clearCover($scope->whereKeyNot($id));
