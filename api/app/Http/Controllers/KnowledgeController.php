@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\NguonTriThuc;
 use App\Services\ProductCatalog;
+use App\Services\Rag\GroundedAnswer;
 use App\Services\Rag\KnowledgeChecklist;
 use App\Services\Rag\KnowledgeReader;
 use App\Services\Rag\KnowledgeReview;
+use App\Services\Rag\SemanticSearch;
 use App\Services\Rag\SourceLibrary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,6 +32,44 @@ final class KnowledgeController extends Controller
             'data' => $page->getCollection()->map(fn ($row) => $this->summary($row)),
             'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
         ])->header('Cache-Control', 'no-store');
+    }
+
+    /** Chỉ thử câu công khai. Không nhận lịch sử, định danh khách hoặc câu hỏi trong URL. */
+    public function semanticSearch(Request $request, SemanticSearch $search): JsonResponse
+    {
+        return $this->lookup($request, $search, false);
+    }
+
+    public function hybridSearch(Request $request, SemanticSearch $search): JsonResponse
+    {
+        return $this->lookup($request, $search, true);
+    }
+
+    private function lookup(Request $request, SemanticSearch $search, bool $hybrid): JsonResponse
+    {
+        $question = $this->publicQuestion($request);
+        $result = $hybrid ? $search->hybrid($question) : $search->search($question);
+
+        return response()->json(['data' => $result])->header('Cache-Control', 'no-store');
+    }
+
+    public function answer(Request $request, GroundedAnswer $service): JsonResponse
+    {
+        $result = $service->answer($this->publicQuestion($request), live: true);
+
+        return response()->json(['data' => $result['reply'], 'meta' => $result['trace']])->header('Cache-Control', 'no-store');
+    }
+
+    private function publicQuestion(Request $request): string
+    {
+        abort_unless($request->isJson() && $request->query->count() === 0, 422);
+        $validated = validator(['body' => $request->json()->all()], [
+            'body' => ['required', 'array:cau_hoi,xac_nhan_cong_khai'],
+            'body.cau_hoi' => ['required', 'string', 'max:1000'],
+            'body.xac_nhan_cong_khai' => ['required', 'boolean:strict', 'accepted'],
+        ])->validate()['body'];
+
+        return $validated['cau_hoi'];
     }
 
     public function preview(string $id, SourceLibrary $library, ProductCatalog $catalog): JsonResponse

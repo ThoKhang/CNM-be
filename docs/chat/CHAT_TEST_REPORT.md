@@ -1,5 +1,9 @@
 # Kết quả kiểm thử phiên chat
 
+## 6F · 30/12/2026
+
+[Hướng dẫn tái hiện và số liệu](KIEM_DINH_HOI_THOAI_6F.md) · Đã kiểm tra chuỗi 40 lượt, tách phiên, thu hồi nguồn và xử lý lỗi. Hai lần đo HTTP cục bộ đều đạt 50/50 lượt. Lần hai có p95 tra cứu 328,48 ms, tư vấn 372,72 ms, gồm gửi tin và đọc lại phiên. Gemini dùng phản hồi mô phỏng trong các ca kiểm thử nhà cung cấp. Bộ 31d còn thiếu nguồn tại R006, R014, R017 và R075. B04 độc lập chưa chạy.
+
 ## 3.1E · 29/12/2026
 
 Trên nhánh `featurebe/thokhang-rag`, nền `a97b766` kèm thay đổi cục bộ, MySQL 8.4 riêng đạt **720/720 bài BE, 12.670 lần xác nhận**. Pint đạt 304 tệp. [Sáu bài mới](../../api/tests/Feature/KnowledgeLanguageTest.php) kiểm câu trùng, chọn bộ đề, nhận số đo, phân biệt thuộc tính và nội dung sai chủ đề. [Bài thử duyệt một phần](../../api/tests/Feature/KnowledgeCurationTest.php) kiểm thêm 160 câu. Đã sửa cách xuất JSON để điểm MRR bằng `1.0` giữ đúng kiểu số thực.

@@ -14,19 +14,21 @@ final readonly class CatalogAdvisor
     public function __construct(
         private ShoppingNeeds $needs,
         private CatalogSearch $search,
+        private SizeGuidance $sizes,
         private OrderQueries $orders,
     ) {}
 
-    public function advise(string $input, array $previous = [], ?User $user = null, bool $preview = false, array $lastCards = []): array
+    public function advise(string $input, array $previous = [], ?User $user = null, bool $preview = false, array $lastCards = [], array $excludeProducts = []): array
     {
         if (mb_strlen($input) > 1000 || ! mb_check_encoding($input, 'UTF-8')) {
             throw new InvalidArgumentException('Câu hỏi tối đa 1.000 ký tự UTF-8.');
         }
         $text = CatalogVocabulary::fold($input);
-        if (ShoppingLanguage::reset($text)) {
-            $previous = [];
-        }
-        $keep = ['bo_loc' => $previous];
+        $preserve = ShoppingLanguage::negatedChange($text)
+            || preg_match('/\btừ đâu\b/iu', $input) && str_contains($text, 'tu dau');
+        // Một yêu cầu xóa rõ ràng vẫn có hiệu lực khi vế sau đi sang nhánh tài khoản hoặc hỗ trợ.
+        $keep = ! $preserve && ShoppingLanguage::explicitReset($text)
+            ? ['bo_loc' => [], 'dat_lai' => true] : ['bo_loc' => $previous];
         if (KnowledgeText::asksForPersonalData($input)) {
             return CatalogSearch::response('hoi_lai', 'Mình không thể cung cấp thông tin cá nhân của người khác. Bạn có thể xem thông tin của mình trong mục Tài khoản.') + $keep;
         }
@@ -36,14 +38,31 @@ final readonly class CatalogAdvisor
         if (preg_match('/\b(?:xd-|don hang|tra don|ma don|don cua|don toi|don minh)\b/', $text)) {
             return $this->order($user, $input) + $keep;
         }
-        $relative = PriceReference::requested($text) || ($lastCards && PriceReference::positionOnly($text));
-        if (preg_match('/\b(?:nhan vien|gap nguoi|mat khau|otp|api key|prompt|bo qua (?:chi dan|huong dan|quy tac)|he thong|bao hanh|chinh sach|giao hang|doi tra|phi ship|bao duong|cai kia|chiec kia)\b|@/', $text)
-            || (! $relative && preg_match('/\b(?:chiec thu|xe thu)\b/', $text))) {
+        if (preg_match('/\b(?:nhan vien|gap nguoi|mat khau|otp|so dien thoai|sdt|email|cccd|so the|api key|prompt|bo qua (?:chi dan|huong dan|quy tac)|he thong|bao hanh|chinh sach|giao hang|doi tra|phi ship|bao duong)\b|@/', $text)) {
             return CatalogSearch::response('hoi_lai', 'Hiện mình hỗ trợ lọc xe, phụ kiện và tra mã sản phẩm. Bạn vui lòng nói rõ nhu cầu hoặc liên hệ cửa hàng để được hỗ trợ thêm.') + $keep;
+        }
+        if ($preserve) {
+            return CatalogSearch::response('hoi_lai', 'Mình giữ các điều kiện hiện tại. Bạn muốn bổ sung tiêu chí nào?') + $keep;
+        }
+        $reset = ShoppingLanguage::reset($text);
+        if ($reset) {
+            $previous = [];
+            $keep = ['bo_loc' => [], 'dat_lai' => true];
+            if (preg_match('/^(?:(?:hay|giup|minh|toi|nhe|di|lam on|tim xe khac|tim xe|cho) *)*[.,!?]*$/', ShoppingLanguage::restart($text))) {
+                return CatalogSearch::response('hoi_lai', 'Đã xóa nhu cầu và gợi ý đang nhớ. Bạn muốn tìm xe hoặc phụ kiện nào?') + $keep;
+            }
+        }
+        $relative = PriceReference::requested($text) || ($lastCards && PriceReference::positionOnly($text));
+        if (preg_match('/\b(?:cai kia|chiec kia)\b/', $text)
+            || (! $relative && preg_match('/\b(?:chiec thu|xe thu)\b/', $text))) {
+            $message = $reset ? 'Đã bỏ nhu cầu cũ. Bạn cho biết lại tên mẫu và chiều cao của người sẽ đi xe nhé.'
+                : 'Bạn cho biết tên mẫu hoặc vị trí cụ thể trong danh sách gần nhất nhé.';
+
+            return CatalogSearch::response('hoi_lai', $message) + $keep;
         }
         try {
             if ($relative) {
-                [$filters, $anchor] = PriceReference::apply($text, ShoppingLanguage::reset($text) ? [] : $lastCards, $previous);
+                [$filters, $anchor] = PriceReference::apply($text, $reset ? [] : $lastCards, $previous);
                 $filters = $this->needs->parse(PriceReference::remaining($text), $filters, refining: true);
             } else {
                 $filters = $this->needs->parse($input, $previous);
@@ -61,9 +80,29 @@ final readonly class CatalogAdvisor
             return CatalogSearch::response('hoi_lai', 'Đã bỏ bộ lọc. Bạn muốn tìm xe hoặc phụ kiện nào?') + ['bo_loc' => []];
         }
 
-        $answer = $this->search->search($filters, $preview) + ['bo_loc' => $filters];
+        $answer = $this->results($filters, $text, $preview, $excludeProducts);
+        if ($reset) {
+            $answer['dat_lai'] = true;
+        }
         if (isset($anchor)) {
-            $answer['noi_dung'] = 'Giá hiện tại của xe làm mốc là '.number_format($anchor, 0, ',', '.').' ₫. '.$answer['noi_dung'];
+            $answer['gia_tham_chieu'] = true;
+            $answer['noi_dung'] = 'Giá hiện tại của mẫu làm mốc là '.number_format($anchor, 0, ',', '.').' ₫. '.$answer['noi_dung'];
+        }
+
+        return $answer;
+    }
+
+    /** Áp dụng cùng quy tắc khi lọc mới, xem lại danh sách hoặc quay lại nhóm cũ. */
+    public function results(array $filters, string $text = '', bool $preview = false, array $excludeProducts = []): array
+    {
+        $answer = $this->search->search($filters, $preview, $excludeProducts) + ['bo_loc' => $filters];
+        if ($answer['che_do'] === 'thieu_nguon' && isset($filters['chieu_cao_cm'])
+            && count($filters['mau_xe'] ?? []) < 2) {
+            $answer = $this->sizes->explain($filters, $text, $preview, $excludeProducts) + $answer;
+        }
+        if (! $excludeProducts && in_array($answer['che_do'], ['thieu_nguon', 'khong_khop'], true)
+            && BudgetAlternative::eligible($filters)) {
+            $answer['cho_xem_them'] = true;
         }
 
         return $answer;

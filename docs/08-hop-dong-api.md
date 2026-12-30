@@ -17,7 +17,11 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 
 ## 2. Danh sách API và người chịu trách nhiệm
 
-**Chat · cập nhật 29/12/2026** · Đã có [phiên và tin nhắn phía khách](chat/CHAT_API_DOCUMENTATION.md), [tư vấn theo SKU](chat/SHOPPING_ADVICE.md) và [duyệt tri thức theo phiên bản](chat/RAG_RELEASE_32.md#hợp-đồng-api). `POST /admin/knowledge/release` yêu cầu phiên quản trị hoặc token admin có `knowledge:review`. Gửi danh sách phiên bản đã đối chiếu theo hợp đồng 3.2B, giới hạn 5 đợt/phút. Theo [3.2C](chat/RAG_REVIEW_32C.md), 16 bài kỹ thuật có thêm `metadata.doi_chieu_ky_thuat` khi đọc công khai và `ra_soat.doi_chieu_ky_thuat` khi xem phiếu còn hạn. Giữ cả cảnh báo và phạm vi áp dụng. Bài hết hạn đối chiếu trả 404. Chuyển nhân viên và quản trị hội thoại vẫn cần tích hợp.
+**Chat · cập nhật 30/12/2026** · Đã có [phiên và tin nhắn phía khách](chat/CHAT_API_DOCUMENTATION.md), [tư vấn theo SKU](chat/SHOPPING_ADVICE.md) và [duyệt tri thức theo phiên bản](chat/RAG_RELEASE_32.md#hợp-đồng-api). `POST /admin/knowledge/release` yêu cầu phiên quản trị hoặc token admin có `knowledge:review`. Gửi danh sách phiên bản đã đối chiếu theo hợp đồng 3.2B, giới hạn 5 đợt/phút. Theo [3.2C](chat/RAG_REVIEW_32C.md), 16 bài kỹ thuật có thêm `metadata.doi_chieu_ky_thuat` khi đọc công khai và `ra_soat.doi_chieu_ky_thuat` khi xem phiếu còn hạn. Giữ cả cảnh báo và phạm vi áp dụng. Bài hết hạn đối chiếu trả 404. [Giai đoạn 5](chat/SINH_CAU_TRA_LOI_5.md) bổ sung `POST /admin/knowledge/answer` cho quản trị có quyền duyệt, nhận `cau_hoi` và `xac_nhan_cong_khai=true`. Tin khách có phiên bản bộ lọc và cờ này dùng nhánh tri thức cho câu phù hợp. Gọi Gemini từ phiên khách còn phụ thuộc `RAG_CHAT_ENABLED`. Chuyển nhân viên và quản trị hội thoại vẫn cần tích hợp.
+
+**30/12/2026 · [4E · Hybrid Search](chat/HYBRID_SEARCH_4E.md#api-quản-trị)** · `POST /admin/knowledge/hybrid-search` nhận cùng JSON và yêu cầu cùng quyền với 4D. Dùng chung giới hạn 5 lần/phút cho mỗi tài khoản trên hai đường dẫn. Khi `data.action=select` và `data.method=hybrid`, trả thêm `data.ranking` gồm `keyword`, `semantic`, `hybrid`, `rrf`. `data.score` vẫn là cosine. Khi dừng hoặc cần hỏi lại, không có trích dẫn. Chưa dùng cho tin nhắn khách.
+
+**30/12/2026 · [4D · Semantic Search](chat/SEMANTIC_SEARCH_4D.md#api-quản-trị)** · `POST /admin/knowledge/semantic-search` yêu cầu phiên quản trị có quyền duyệt hoặc token quản trị có `knowledge:review`. Giới hạn 5 lần/phút. Chỉ nhận JSON gồm `cau_hoi` công khai và `xac_nhan_cong_khai` bằng `true`. Mỗi lần có thể gửi một câu tới Gemini. Đọc `data.action` trước khi dùng `data.citation`. Không gửi tin nhắn, thông tin khách hàng hay lịch sử phiên vào API này.
 
 | Người | Nhóm | Đường dẫn đề xuất và dữ liệu trao đổi |
 | --- | --- | --- |
@@ -48,7 +52,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 - `data.tong` có `tong_thu`, `tong_hoan`, `thuc_thu` (số nguyên VND), `don_hang`, `don_can_xu_ly`, `khach_hang`, `san_pham`, `da_ban`, `sap_het` và `het_hang`. Ngày đầu được tính từ 00:00 đến trước 00:00 ngày sau ngày cuối, theo `mui_gio: Asia/Ho_Chi_Minh`.
 - `doanh_thu_theo_ngay` trả từng ngày, kể cả ngày trống. Thu chốt ghi theo ngày trả gốc, hoàn thành công ghi theo ngày hoàn. `don_theo_trang_thai` đếm trạng thái hiện tại của đơn đặt trong kỳ. `ban_chay` gom tối đa 8 sản phẩm theo số lượng từ lần ghi nhận giao thành công trong kỳ, dùng mã sản phẩm dạng chuỗi.
 - `khach_hang` (vai trò `user`), `san_pham` và tồn kho là số hiện tại. `canh_bao_ton` lấy tối đa 8 SKU đang bán của sản phẩm đang bán, ưu tiên tồn 0 rồi tồn 1–3. `don_can_xu_ly` lấy tối đa 8 đơn đặt sớm nhất trong kỳ đang chờ xác nhận hoặc đã xác nhận, có giao dịch chốt đã thu còn hiệu lực. Ngày đặt trong danh sách trả ISO 8601 UTC.
-| TK | Tiêu chí hội thoại | `GET /chat/sessions/{id}` trả bộ lọc cho đúng chủ. `POST /chat/sessions/{id}/messages` nhận thêm `phien_ban_bo_loc` khi cần tư vấn. Bản cũ trả 409. [Giai đoạn 3](chat/SHOPPING_ADVICE.md) đọc tiêu chí từ lời khách. `thay_doi_bo_loc` của giao diện chọn còn là kế hoạch |
+| TK | Tiêu chí hội thoại | `GET /chat/sessions/{id}` trả nhu cầu, thẻ tham chiếu và hạn cho chủ phiên. `POST /chat/sessions/{id}/messages` nhận `phien_ban_bo_loc` và hỗ trợ `phien_ban_ngu_canh` để kiểm tra cả thay đổi danh sách xe. Bản cũ trả 409. `DELETE /chat/sessions/{id}/memory` yêu cầu cả hai phiên bản, giữ lịch sử. Xem [6A và 6B](chat/BO_NHO_HOI_THOAI_6AB.md). [6C](chat/THAM_CHIEU_SAN_PHAM_6C.md) trả `vi_tri_tham_chieu` cho các lượt đã xác định được thẻ và giữ số thứ tự gốc. [6D](chat/CHUYEN_CHU_DE_6D.md) bổ sung `ngu_canh.nhom_tam_luu` tùy chọn ở chi tiết phiên. Quay lại bằng câu hỏi, xóa bộ nhớ sẽ bỏ cả hai nhóm. [6E](chat/TRUY_HOI_THEO_NGU_CANH_6E.md) xử lý câu nối tiếp theo nguồn và thứ tự hỏi. Không gửi thêm trường ngữ cảnh. Giao diện chọn `thay_doi_bo_loc` còn là kế hoạch |
 | TK | Hỗ trợ | `GET/POST /chat/sessions`, `GET/POST /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/handoff`. `GET /admin/chat/sessions`, `GET/POST /admin/chat/sessions/{id}/messages`, `POST /admin/chat/sessions/{id}/claim` và `/close`. Xem [hợp đồng RAG](06-chatbot-rag.md) |
 
 ### Danh sách công khai
@@ -554,6 +558,125 @@ Sau POST, PATCH hoặc DELETE thành công, tải lại các phạm vi bị tác
 - Xóa đúng bản ghi thuộc sản phẩm trên URL, kể cả ảnh riêng của SKU. Không tự đặt cờ chính cho ảnh khác. Nếu còn ảnh phụ, K06 vẫn xếp theo thứ tự hiển thị rồi mã ảnh. Hết ảnh trong phạm vi thì trả `hinh_anh: []`.
 - Chỉ sau khi commit mới dọn file do API upload quản lý và không còn tham chiếu. Ảnh seed, URL ngoài và đường dẫn ngoài phạm vi chỉ bị gỡ khỏi DB. File đã mất không cản trở xóa bản ghi. Nếu dọn file thất bại, server ghi cảnh báo để đối soát và vẫn trả 204 vì bản ghi đã xóa.
 - Thiếu phiên trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Thiếu sản phẩm, ảnh sai sản phẩm hoặc gọi lại sau khi đã xóa trả 404. Gửi thêm trường dữ liệu, kể cả đường dẫn, trả 422.
+
+### Tích hợp quản trị kho · BE-DH-4 · A09
+
+Ba API dùng phiên Sanctum của quản trị viên đang hoạt động. Gửi `Accept: application/json` và cookie phiên. Khi POST từ SPA, gửi thêm `Content-Type: application/json` và `X-XSRF-TOKEN` lấy từ cookie `XSRF-TOKEN` đã giải mã URL theo luồng đăng nhập. Giữ ID dạng chuỗi. Trong các đường dẫn dưới đây, `{id}` là `ma_bien_the`.
+
+| Method | Đường dẫn | FE sử dụng |
+| --- | --- | --- |
+| GET | `/api/v1/admin/inventory` | FE-DH-4 tìm SKU, xem tồn và trạng thái kinh doanh. |
+| GET | `/api/v1/admin/inventory/{id}/history` | FE-DH-4 và FE-DH-6 đối chiếu biến động của một SKU. |
+| POST | `/api/v1/admin/inventory/{id}/movements` | FE-DH-4 nhập hàng hoặc điều chỉnh theo chênh lệch có dấu. |
+
+Khi tra đơn hủy, chọn SKU, đặt `q` bằng mã đơn hiển thị, ví dụ `GET /api/v1/admin/inventory/101/history?q=XD-20261229-ABC123`. Bỏ `loai_bien_dong` để thấy cả giữ và trả. Tìm kiếm khớp một phần, nên đối chiếu lại `ma_hien_thi_don_hang` khi cần đúng một đơn. Xem `trang_thai_don_hang` để biết trạng thái hiện tại. Mỗi dòng thỏa `so_luong_truoc + so_luong_thay_doi = so_luong_sau`. Đặt lại `page=1` khi đổi bộ lọc. Sau POST 201, tải lại danh sách và lịch sử SKU.
+
+| HTTP | Mã lỗi | Cách xử lý |
+| --- | --- | --- |
+| 401 | `CHUA_DANG_NHAP` | Đăng nhập lại. |
+| 403 | `KHONG_CO_QUYEN` | Kiểm tra quyền admin và trạng thái tài khoản. |
+| 404 | `KHONG_TIM_THAY` | Tải lại danh sách nếu SKU không còn tồn tại. |
+| 409 | `TON_KHO_KHONG_HOP_LE` | Đọc lại tồn trước khi điều chỉnh. Giao dịch bị từ chối. |
+| 419 | `CSRF_KHONG_HOP_LE` | Làm mới phiên và token CSRF của SPA. |
+| 422 | `DU_LIEU_KHONG_HOP_LE` | Hiển thị thông báo theo tên trường trong `errors`. |
+| 500 | `LOI_HE_THONG` | Giữ `request_id` để đối soát, kiểm tra lịch sử trước khi thử lại. |
+
+Ví dụ phản hồi 409 khi giảm 13 trên SKU chỉ còn 12. Mã truy vết thay đổi theo request.
+
+```json
+{
+  "message": "Tồn sau biến động phải từ 0 đến 2147483647. Vui lòng kiểm tra lại tồn hiện tại.",
+  "code": "TON_KHO_KHONG_HOP_LE",
+  "errors": {},
+  "request_id": "9ade2893-db28-44e6-8f4c-85b08cb9878e"
+}
+```
+
+### Danh sách tồn kho quản trị · BE-DH-4 · A09-01, A09-05, A09-06, A09-07
+
+`GET /api/v1/admin/inventory` dùng phiên Sanctum của admin đang hoạt động. Gửi `Accept: application/json`. Mỗi dòng là một SKU, xếp theo `ma_bien_the` tăng dần. Giữ cả SKU và sản phẩm ngừng bán để quản lý tồn. `trang_thai_ban` là cờ của SKU, `trang_thai_ban_san_pham` là cờ của sản phẩm. Dùng ảnh SKU trước, sau đó ảnh chung, cuối cùng là `null`.
+
+| Query | Quy tắc |
+| --- | --- |
+| `q` | Tối đa 280 ký tự, tìm một phần mã SKU hoặc tên sản phẩm. Bỏ khoảng trắng hai đầu, bỏ lọc nếu trống. Không phân biệt hoa thường. Các ký tự `%`, `_`, `!` được tìm theo nghĩa đen. |
+| `trang_thai_ton` | Bỏ qua hoặc `tat_ca` để xem tất cả. `het_hang` khi tồn bằng 0, `sap_het` từ 1 đến 3, `con_hang` từ 4 trở lên. Dùng chung ngưỡng với A02 trong `config/inventory.php`. |
+| `page` | Số nguyên từ 1 đến 2147483647, mặc định 1. |
+| `per_page` | Số nguyên từ 1 đến 50, mặc định 12. |
+
+Ví dụ `GET /api/v1/admin/inventory?q=den-m&trang_thai_ton=sap_het&page=1&per_page=12` trả 200 trên dữ liệu ProductDemoSeeder.
+
+```json
+{
+  "data": [{
+    "ma_bien_the": "101", "ma_san_pham": "11", "ma_sku": "DH01-DEN-M-275",
+    "mau_sac": "Đen", "kich_thuoc_khung": "M", "kich_thuoc_banh": "27.5",
+    "so_luong_ton": 1, "trang_thai_ban": true, "ten_san_pham": "Xe mẫu Đi Học 01",
+    "anh_dai_dien": "/images/xe3.jpg", "trang_thai_ban_san_pham": true,
+    "trang_thai_ton": "sap_het"
+  }],
+  "meta": {"page": 1, "per_page": 12, "total": 1, "last_page": 1}
+}
+```
+
+Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403. Tham số lạ hoặc sai trả 422 với `code=DU_LIEU_KHONG_HOP_LE`, `message`, `request_id` và lỗi từng trường, ví dụ `errors.per_page=["Giá trị phải từ 1 đến 50."]`.
+
+### Lịch sử tồn kho theo SKU · BE-DH-4 · A09-04 và A09-08
+
+`GET /api/v1/admin/inventory/{id}/history` yêu cầu phiên Sanctum của admin đang hoạt động. Dùng `ma_bien_the` từ danh sách tồn kho làm `id`. Trả 200 theo `ngay_tao` giảm dần, sau đó `ma_lich_su_ton_kho` giảm dần. SKU chưa phát sinh biến động trả `data: []`. Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403, SKU không tồn tại trả 404, tham số sai trả 422.
+
+| Query tùy chọn | Quy tắc |
+| --- | --- |
+| `loai_bien_dong` | `nhap_hang` tăng, `dieu_chinh` tăng hoặc giảm, `giu_hang` giảm theo đơn, `tra_hang` tăng theo đơn. Bỏ qua để xem tất cả. |
+| `q` | Tối đa 40 ký tự, khớp một phần `ma_hien_thi_don_hang`. Nếu bỏ trống vẫn lấy biến động không có đơn. |
+| `tu_ngay`, `den_ngay` | Ngày phát sinh biến động theo Asia/Ho_Chi_Minh, định dạng YYYY-MM-DD, tính cả hai ngày. Có thể gửi từng mốc riêng. |
+| `page`, `per_page` | Như danh sách kho, mặc định trang 1, 12 dòng, tối đa 50 dòng mỗi trang. |
+
+Các bộ lọc kết hợp theo AND. Số lượng và ghi chú lấy từ sổ kho. Tên sản phẩm, SKU, trạng thái đơn và tên quản trị viên phản ánh dữ liệu hiện tại. Chỉ hiển thị tên người thực hiện nếu tài khoản là admin. Khi không có liên kết, các trường liên quan trả `null`. Thời điểm trả về theo UTC.
+
+Ví dụ HTTP 200 từ MySQL thử với `GET /api/v1/admin/inventory/101/history?q=ABC123&loai_bien_dong=tra_hang`.
+
+```json
+{
+  "data": [{
+    "ma_lich_su_ton_kho": "93", "ma_bien_the": "101", "loai_bien_dong": "tra_hang",
+    "so_luong_truoc": 0, "so_luong_thay_doi": 1, "so_luong_sau": 1, "ghi_chu": null,
+    "ma_don_hang": "53", "ma_nguoi_thuc_hien": null, "ma_sku": "DH01-DEN-M-275",
+    "ten_san_pham": "Xe mẫu Đi Học 01", "ma_hien_thi_don_hang": "XD-20261229-ABC123",
+    "trang_thai_don_hang": "da_huy", "ten_nguoi_thuc_hien": null,
+    "ngay_tao": "2026-12-29T15:06:58.000000Z"
+  }],
+  "meta": {"page": 1, "per_page": 12, "total": 1, "last_page": 1}
+}
+```
+
+### Nhập và điều chỉnh tồn kho · BE-DH-4 · A09-02 và A09-03
+
+`POST /api/v1/admin/inventory/{id}/movements` nhận mã biến thể trên URL. Dùng phiên admin đang hoạt động, CSRF cho SPA, `Accept: application/json` và `Content-Type: application/json`. Chỉ gửi ba trường JSON dưới đây, không gửi query.
+
+| Trường | Quy tắc |
+| --- | --- |
+| `loai_bien_dong` | Chỉ `nhap_hang` hoặc `dieu_chinh`. Giữ và trả thuộc nghiệp vụ đơn hàng. |
+| `so_luong_thay_doi` | Chênh lệch có dấu, số nguyên JSON trong INT MySQL, khác 0. Nhập bắt buộc dương. Điều chỉnh có thể tăng hoặc giảm về 0. |
+| `ghi_chu` | Lý do bắt buộc cho cả hai loại, phải có ký tự khác khoảng trắng và tối đa 65.535 byte UTF-8. |
+
+Ví dụ nhập `{"loai_bien_dong":"nhap_hang","so_luong_thay_doi":5,"ghi_chu":"Nhận hàng"}`, điều chỉnh `{"loai_bien_dong":"dieu_chinh","so_luong_thay_doi":-7,"ghi_chu":"Kiểm kê thử"}`. Cho phép kiểm kê và nhập SKU ngừng bán, giữ nguyên trạng thái bán. Máy chủ lấy người thực hiện từ phiên và tính tồn từ dòng SKU đã khóa.
+
+Phản hồi 201 cùng cấu trúc một dòng lịch sử. Ví dụ thực tế khi điều chỉnh SKU 101 trên MySQL thử.
+
+```json
+{
+  "data": {
+    "ma_lich_su_ton_kho": "84", "ma_bien_the": "101", "loai_bien_dong": "dieu_chinh",
+    "so_luong_truoc": 10, "so_luong_thay_doi": -7, "so_luong_sau": 3,
+    "ghi_chu": "Kiểm kê thử", "ma_don_hang": null, "ma_nguoi_thuc_hien": "128",
+    "ma_sku": "DH01-DEN-M-275", "ten_san_pham": "Xe mẫu Đi Học 01",
+    "ma_hien_thi_don_hang": null, "trang_thai_don_hang": null,
+    "ten_nguoi_thuc_hien": "Quản trị viên", "ngay_tao": "2026-12-29T15:12:38.000000Z"
+  }
+}
+```
+
+Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403, không tìm thấy SKU trả 404. Sai dữ liệu hoặc gửi thêm trường trả 422. Nếu tồn sau nằm ngoài 0–2147483647, trả 409 `TON_KHO_KHONG_HOP_LE` và giữ nguyên tồn cùng lịch sử. Mỗi POST hợp lệ là một thao tác riêng. Nếu mất phản hồi, đối chiếu tồn và lịch sử trước khi gửi lại.
 
 ### Từ báo giá tới đơn
 

@@ -1,0 +1,566 @@
+{
+  "status": "complete",
+  "budget_after": {
+    "limit_minute": 30,
+    "limit_day": 800,
+    "used_minute": 14,
+    "used_day": 603,
+    "remaining_minute": 16,
+    "remaining_day": 197,
+    "day_timezone": "America/Los_Angeles",
+    "reset_in_seconds": 9543,
+    "reset_at_utc": "2026-12-30T08:00:00+00:00",
+    "reset_at_vn": "2026-12-30T15:00:00+07:00",
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "summary": {
+    "correct": 5,
+    "wrong": 0,
+    "missed": 0,
+    "rejected": 3,
+    "false_accept": 0,
+    "wrong_fields": 0,
+    "wrong_action": 0
+  },
+  "hybrid_ms": {
+    "n": 8,
+    "p50": 1149.402,
+    "p95": 1414.875,
+    "max": 1414.875
+  },
+  "dataset": "4e",
+  "sha256": "084e13644b762e6ab5390ee347191fe48a7e344d3ca55142c5307e62e038866b",
+  "audit": {
+    "expected": 137,
+    "observed": 137,
+    "ready": 137,
+    "dimensions": 1536,
+    "by_type": {
+      "bang_co": 22,
+      "faq": 40,
+      "huong_dan": 40,
+      "san_pham": 35
+    },
+    "corpus_sha256": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+    "issues": [],
+    "valid": true
+  },
+  "date_utc": "2026-12-30T05:20:31+00:00",
+  "cases": 8,
+  "max_requests": 8,
+  "embed_cap_ms": 1800,
+  "budget_before": {
+    "limit_minute": 30,
+    "limit_day": 800,
+    "used_minute": 8,
+    "used_day": 595,
+    "remaining_minute": 22,
+    "remaining_day": 205,
+    "day_timezone": "America/Los_Angeles",
+    "reset_in_seconds": 9569,
+    "reset_at_utc": "2026-12-30T08:00:00+00:00",
+    "reset_at_vn": "2026-12-30T15:00:00+07:00",
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "criteria_sha256": "bf163afe702773b7e5c9487a907b437b48930074a6c7d1dbd088cac2aaaab4a2",
+  "budget_ready_at_utc": "2026-12-30T05:20:31+00:00",
+  "scope": "subset",
+  "case_ids": [
+    "H005",
+    "H008",
+    "H012",
+    "H014",
+    "H017",
+    "H021",
+    "H025",
+    "H027"
+  ],
+  "results": [
+    {
+      "id": "H005",
+      "expected": "hd-luu-kho",
+      "selected": "hd-luu-kho",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 1055.723,
+      "orders": {
+        "semantic": [
+          "hd-luu-kho",
+          "hd-truoc-khi-di",
+          "hd-den-xe",
+          "hd-phanh-yeu",
+          "hd-carbon-va-cham",
+          "hd-rua-xe",
+          "hd-luc-siet",
+          "hd-phanh-dinh-dau",
+          "hd-lop-rong",
+          "hd-touring",
+          "faq-gio-giu",
+          "hd-chieu-cao"
+        ],
+        "keyword": [
+          "hd-luu-kho",
+          "faq-dang-xuat",
+          "hd-hybrid-road",
+          "hd-truoc-khi-di",
+          "hd-ve-sinh-xich",
+          "hd-phanh-yeu",
+          "faq-dat-mat-mang",
+          "hd-den-xe",
+          "hd-lop-rong",
+          "hd-phanh-vanh",
+          "faq-mua-lai",
+          "hd-carbon-va-cham"
+        ],
+        "hybrid": [
+          "hd-luu-kho",
+          "hd-truoc-khi-di",
+          "hd-phanh-yeu",
+          "hd-den-xe",
+          "hd-carbon-va-cham",
+          "hd-lop-rong",
+          "faq-dang-xuat",
+          "hd-hybrid-road"
+        ]
+      },
+      "cosine": 0.813728,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H008",
+      "expected": "faq-gia-thay-doi",
+      "selected": "faq-gia-thay-doi",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "dung_y_dinh",
+      "elapsed_ms": 1026.346,
+      "orders": {
+        "semantic": [
+          "faq-gia-thay-doi",
+          "faq-bao-gia-het-han",
+          "faq-cong-so-luong",
+          "faq-gio-hang",
+          "faq-gio-so-luong",
+          "faq-gio-giu",
+          "faq-mua-lai",
+          "faq-gio-tong",
+          "faq-gio-sau-dat",
+          "faq-gio-chon",
+          "faq-gio-dang-nhap",
+          "faq-gio-xoa"
+        ],
+        "keyword": [
+          "faq-gia-thay-doi",
+          "faq-mua-lai",
+          "faq-gio-hang",
+          "faq-bao-gia-het-han",
+          "faq-gio-xoa",
+          "faq-doi-mat-khau",
+          "faq-gio-sau-dat",
+          "faq-gio-chon",
+          "faq-loc-gia",
+          "faq-gio-tong",
+          "faq-phi-van-chuyen",
+          "faq-tim-don"
+        ],
+        "hybrid": [
+          "faq-gia-thay-doi",
+          "faq-bao-gia-het-han",
+          "faq-gio-hang",
+          "faq-mua-lai",
+          "faq-gio-sau-dat",
+          "faq-gio-xoa",
+          "faq-gio-chon",
+          "faq-gio-tong"
+        ]
+      },
+      "cosine": 0.840567,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H012",
+      "expected": "sp-giant-revolt-advanced-2",
+      "selected": "sp-giant-revolt-advanced-2",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 1171.031,
+      "orders": {
+        "semantic": [
+          "sp-giant-revolt-advanced-2",
+          "sp-giant-revolt-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-defy-advanced-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-2",
+          "sp-giant-roam-2-disc",
+          "sp-giant-tcr-advanced-2-kom",
+          "sp-giant-fastroad-ar-2",
+          "sp-giant-fathom-2",
+          "co-giant-defy-advanced-2"
+        ],
+        "keyword": [
+          "sp-giant-revolt-advanced-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-revolt-2",
+          "sp-giant-defy-advanced-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "sp-giant-tcr-advanced-2-kom",
+          "co-giant-revolt-2",
+          "co-giant-defy-advanced-2",
+          "co-giant-tcr-advanced-2-kom",
+          "sp-giant-fathom-2",
+          "sp-giant-roam-2-disc"
+        ],
+        "hybrid": [
+          "sp-giant-revolt-advanced-2",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "sp-giant-revolt-2",
+          "co-giant-revolt-advanced-2",
+          "sp-giant-defy-advanced-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "co-giant-revolt-2",
+          "sp-giant-tcr-advanced-2-kom"
+        ]
+      },
+      "cosine": 0.795,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": [
+        "Khung"
+      ]
+    },
+    {
+      "id": "H014",
+      "expected": "sp-specialized-allez-sport",
+      "selected": "sp-specialized-allez-sport",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 1149.402,
+      "orders": {
+        "semantic": [
+          "sp-specialized-allez-sport",
+          "co-specialized-allez-sport",
+          "sp-specialized-rockhopper-sport-29",
+          "sp-specialized-diverge-e5",
+          "sp-specialized-tarmac-sl8-comp",
+          "sp-specialized-sirrus-2-0",
+          "sp-giant-revolt-2",
+          "sp-giant-talon-2",
+          "sp-trek-checkpoint-alr-5-gen-3",
+          "sp-giant-fastroad-ar-2",
+          "hd-khung-vat-lieu",
+          "sp-cannondale-topstone-4"
+        ],
+        "keyword": [
+          "sp-specialized-allez-sport",
+          "co-specialized-allez-sport",
+          "sp-specialized-rockhopper-sport-29",
+          "hd-so-hang",
+          "sp-giro-fixture-mips-ii",
+          "sp-specialized-tarmac-sl8-comp",
+          "hd-banh-mtb",
+          "sp-giro-register-mips-ii",
+          "hd-luu-kho",
+          "co-specialized-rockhopper-sport-29",
+          "sp-specialized-diverge-e5",
+          "hd-phuoc"
+        ],
+        "hybrid": [
+          "sp-specialized-allez-sport",
+          "co-specialized-allez-sport",
+          "sp-specialized-rockhopper-sport-29",
+          "sp-specialized-tarmac-sl8-comp",
+          "sp-specialized-diverge-e5",
+          "hd-so-hang",
+          "sp-giro-fixture-mips-ii",
+          "sp-specialized-sirrus-2-0"
+        ]
+      },
+      "cosine": 0.803679,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": [
+        "Phuộc"
+      ]
+    },
+    {
+      "id": "H017",
+      "expected": "co-giant-talon-2",
+      "selected": "co-giant-talon-2",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 1414.875,
+      "orders": {
+        "semantic": [
+          "co-giant-talon-2",
+          "co-giant-fathom-2",
+          "co-giant-stance",
+          "co-giant-tcr-advanced-2-kom",
+          "co-giant-roam-2-disc",
+          "co-giant-contend-3",
+          "co-giant-revolt-2",
+          "co-giant-defy-advanced-2",
+          "co-giant-revolt-advanced-2",
+          "co-giant-fastroad-ar-2",
+          "co-cannondale-trail-5",
+          "co-giant-escape-3"
+        ],
+        "keyword": [
+          "co-giant-talon-2",
+          "sp-giant-talon-2",
+          "co-giant-defy-advanced-2",
+          "co-giant-tcr-advanced-2-kom",
+          "co-giant-fathom-2",
+          "co-giant-roam-2-disc",
+          "co-giant-fastroad-ar-2",
+          "co-giant-revolt-2",
+          "co-giant-revolt-advanced-2",
+          "co-giant-revolt-x-advanced-pro-2",
+          "sp-giant-defy-advanced-2",
+          "hd-khung-banh"
+        ],
+        "hybrid": [
+          "co-giant-talon-2",
+          "co-giant-fathom-2",
+          "co-giant-tcr-advanced-2-kom",
+          "co-giant-defy-advanced-2",
+          "co-giant-roam-2-disc",
+          "co-giant-revolt-2",
+          "co-giant-fastroad-ar-2",
+          "co-giant-revolt-advanced-2"
+        ]
+      },
+      "cosine": 0.835037,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "H021",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "hybrid",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 1195.018,
+      "orders": {
+        "semantic": [
+          "sp-trek-fx-2-gen-4",
+          "co-trek-fx-2-gen-4",
+          "sp-trek-checkpoint-alr-5-gen-3",
+          "sp-trek-marlin-5-gen-3",
+          "sp-specialized-sirrus-2-0",
+          "sp-giant-revolt-2",
+          "sp-giant-fastroad-ar-2",
+          "sp-cannondale-quick-3",
+          "sp-giant-escape-3",
+          "hd-khung-vat-lieu",
+          "sp-giant-roam-2-disc",
+          "sp-giant-fathom-2"
+        ],
+        "keyword": [
+          "sp-trek-fx-2-gen-4",
+          "co-trek-fx-2-gen-4",
+          "sp-trek-marlin-5-gen-3",
+          "sp-trek-checkpoint-alr-5-gen-3",
+          "hd-so-hang",
+          "sp-camelbak-podium-dirt-series-21oz",
+          "co-trek-marlin-5-gen-3",
+          "co-trek-checkpoint-alr-5-gen-3",
+          "hd-khung-vat-lieu",
+          "sp-specialized-sirrus-2-0",
+          "hd-luu-kho",
+          "sp-giant-defy-advanced-2"
+        ],
+        "hybrid": [
+          "sp-trek-fx-2-gen-4",
+          "co-trek-fx-2-gen-4",
+          "sp-trek-marlin-5-gen-3",
+          "sp-trek-checkpoint-alr-5-gen-3",
+          "sp-specialized-sirrus-2-0",
+          "hd-khung-vat-lieu",
+          "hd-so-hang",
+          "sp-giant-revolt-2"
+        ]
+      },
+      "cosine": null,
+      "ranking": null,
+      "fields": []
+    },
+    {
+      "id": "H025",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "hybrid",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 1191.085,
+      "orders": {
+        "semantic": [
+          "sp-specialized-allez-sport",
+          "co-specialized-allez-sport",
+          "sp-specialized-sirrus-2-0",
+          "sp-specialized-diverge-e5",
+          "sp-specialized-rockhopper-sport-29",
+          "sp-giant-contend-3",
+          "sp-specialized-tarmac-sl8-comp",
+          "sp-giant-fastroad-ar-2",
+          "sp-giant-escape-3",
+          "sp-cannondale-quick-3",
+          "sp-giant-revolt-2",
+          "sp-trek-checkpoint-alr-5-gen-3"
+        ],
+        "keyword": [
+          "sp-specialized-allez-sport",
+          "co-specialized-allez-sport",
+          "sp-specialized-rockhopper-sport-29",
+          "sp-specialized-tarmac-sl8-comp",
+          "co-specialized-rockhopper-sport-29",
+          "faq-ten-dang-nhap",
+          "sp-giro-register-mips-ii",
+          "sp-giro-fixture-mips-ii",
+          "sp-specialized-sirrus-2-0",
+          "sp-specialized-diverge-e5",
+          "sp-giant-contend-3",
+          "sp-lezyne-pressure-drive"
+        ],
+        "hybrid": [
+          "sp-specialized-allez-sport",
+          "co-specialized-allez-sport",
+          "sp-specialized-rockhopper-sport-29",
+          "sp-specialized-tarmac-sl8-comp",
+          "sp-specialized-sirrus-2-0",
+          "sp-specialized-diverge-e5",
+          "sp-giant-contend-3",
+          "co-specialized-rockhopper-sport-29"
+        ]
+      },
+      "cosine": null,
+      "ranking": null,
+      "fields": []
+    },
+    {
+      "id": "H027",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "hybrid",
+      "action": "abstain",
+      "reason": "diem_thap",
+      "elapsed_ms": 1019.348,
+      "orders": {
+        "semantic": [
+          "faq-dat-mat-mang",
+          "hd-hybrid-road",
+          "hd-touring",
+          "hd-do-thi",
+          "hd-gravel",
+          "co-trek-fx-2-gen-4",
+          "faq-loc-gia",
+          "co-giant-escape-3",
+          "hd-so-hang",
+          "hd-truoc-khi-di",
+          "hd-den-xe",
+          "faq-dia-chi-don-cu"
+        ],
+        "keyword": [
+          "faq-xem-3d",
+          "sp-trek-marlin-5-gen-3",
+          "hd-gravel",
+          "hd-touring",
+          "hd-khung-vat-lieu",
+          "faq-go-lien-ket",
+          "sp-giant-defy-advanced-2",
+          "sp-specialized-diverge-e5",
+          "sp-trek-checkpoint-alr-5-gen-3",
+          "hd-den-xe",
+          "faq-xoa-dia-chi",
+          "faq-bao-gia-het-han"
+        ],
+        "hybrid": [
+          "hd-touring",
+          "hd-gravel",
+          "hd-den-xe",
+          "faq-xem-3d",
+          "faq-dat-mat-mang",
+          "sp-trek-marlin-5-gen-3",
+          "hd-hybrid-road",
+          "hd-do-thi"
+        ]
+      },
+      "cosine": null,
+      "ranking": null,
+      "fields": []
+    }
+  ],
+  "retrieval": {
+    "keyword": {
+      "n": 5,
+      "hit1": 5,
+      "hit3": 5,
+      "hit8": 5,
+      "mrr8": 1
+    },
+    "semantic": {
+      "n": 5,
+      "hit1": 5,
+      "hit3": 5,
+      "hit8": 5,
+      "mrr8": 1
+    },
+    "hybrid": {
+      "n": 5,
+      "hit1": 5,
+      "hit3": 5,
+      "hit8": 5,
+      "mrr8": 1
+    }
+  }
+}

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ProductVariantController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\PasswordManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SocialLinkManagementController;
 use App\Http\Controllers\ThanhToan\QuanTriThanhToanController;
 use App\Http\Controllers\ThanhToan\QuanTriWebhookController;
@@ -66,6 +68,8 @@ Route::prefix('chat/sessions')->name('chat.')
     ->group(function (): void {
         Route::post('/', [ChatSessionController::class, 'store'])
             ->middleware('throttle:10,1,chat-create-')->name('sessions.store');
+        Route::delete('/{id}/memory', [ChatSessionController::class, 'destroyMemory'])
+            ->middleware('throttle:chat-messages')->name('memory.destroy');
         Route::post('/{id}/messages', [ChatMessageController::class, 'store'])
             ->middleware('throttle:chat-messages')->name('messages.store');
         Route::middleware('throttle:120,1,chat-read-')->group(function (): void {
@@ -93,6 +97,7 @@ Route::controller(ProductController::class)
     ->group(function () {
         Route::get('/', 'show');
         Route::get('/related', 'related');
+        Route::get('/reviews', [ReviewController::class, 'productReviews']);
     });
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
@@ -106,6 +111,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
     Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');
     Route::post('/me/avatar', [ProfileController::class, 'uploadAvatar'])->name('me.avatar');
+    Route::get('/me/reviews', [ReviewController::class, 'myReviews'])->name('me.reviews');
+    Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::post('/auth/logout', [AuthSessionController::class, 'logout'])->name('auth.logout');
 
     Route::get('/me/addresses', [DiaChiController::class, 'index'])->name('me.addresses.index');
@@ -123,12 +130,20 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::controller(KnowledgeController::class)->prefix('knowledge')->name('knowledge.')
             ->middleware('can:review-knowledge')->where(['id' => '[1-9][0-9]{0,19}'])->group(function (): void {
                 Route::get('/', 'index')->name('index');
+                Route::post('/semantic-search', 'semanticSearch')
+                    ->middleware('throttle:5,1,knowledge-semantic-')->name('semantic-search');
+                Route::post('/answer', 'answer')
+                    ->middleware('throttle:5,1,knowledge-semantic-')->name('answer');
+                Route::post('/hybrid-search', 'hybridSearch')
+                    ->middleware('throttle:5,1,knowledge-semantic-')->name('hybrid-search');
                 Route::post('/release', 'release')->middleware('throttle:5,1,knowledge-release-')->name('release');
                 Route::get('/{id}', 'preview')->name('preview');
                 Route::post('/{id}/{action}', 'decide')->whereIn('action', ['publish', 'revoke'])
                     ->middleware('throttle:30,1,knowledge-review-')->name('decide');
             });
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/reviews', [ReviewController::class, 'adminIndex'])->name('reviews.index');
+        Route::get('/reviews/{id}', [ReviewController::class, 'adminShow'])->whereNumber('id')->name('reviews.show');
         Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])
             ->where('id', '[1-9][0-9]{0,19}');
         Route::controller(AdminTaxonomyController::class)
@@ -151,6 +166,12 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('/users/{id}', [AdminUserController::class, 'update'])->name('users.update');
         Route::patch('/users/{id}/status', [AdminUserController::class, 'update'])->name('users.status');
         Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+        Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
+        Route::get('/inventory/{variant}/history', [InventoryController::class, 'history'])
+            ->where('variant', '[1-9][0-9]{0,19}')->name('inventory.history');
+        Route::post('/inventory/{variant}/movements', [InventoryController::class, 'store'])
+            ->where('variant', '[1-9][0-9]{0,19}')->name('inventory.movements.store');
 
         Route::controller(AdminProductController::class)->prefix('products')->name('products.')
             ->where(['product' => '[1-9][0-9]{0,19}'])->group(function () {

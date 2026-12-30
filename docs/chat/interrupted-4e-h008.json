@@ -1,0 +1,499 @@
+{
+  "status": "interrupted",
+  "step": "H008",
+  "reason": "gemini_tam_gian_doan",
+  "budget_after": {
+    "limit_minute": 30,
+    "limit_24h": 800,
+    "used_minute": 8,
+    "used_24h": 538,
+    "remaining_minute": 22,
+    "remaining_24h": 262,
+    "wait_seconds": 30,
+    "paused": false,
+    "blocked_by": "cooldown",
+    "consecutive_failures": 1,
+    "last_error": "connection"
+  },
+  "dataset": "4e",
+  "sha256": "084e13644b762e6ab5390ee347191fe48a7e344d3ca55142c5307e62e038866b",
+  "audit": {
+    "expected": 137,
+    "observed": 137,
+    "ready": 137,
+    "dimensions": 1536,
+    "by_type": {
+      "bang_co": 22,
+      "faq": 40,
+      "huong_dan": 40,
+      "san_pham": 35
+    },
+    "corpus_sha256": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+    "issues": [],
+    "valid": true
+  },
+  "date_utc": "2026-12-30T05:06:41+00:00",
+  "cases": 34,
+  "max_requests": 28,
+  "embed_cap_ms": 900,
+  "budget_before": {
+    "limit_minute": 30,
+    "limit_24h": 800,
+    "used_minute": 3,
+    "used_24h": 530,
+    "remaining_minute": 27,
+    "remaining_24h": 270,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 1,
+    "last_error": "connection"
+  },
+  "criteria_sha256": "bf163afe702773b7e5c9487a907b437b48930074a6c7d1dbd088cac2aaaab4a2",
+  "budget_ready_at_utc": "2026-12-30T05:06:41+00:00",
+  "scope": "full",
+  "case_ids": [
+    "H001",
+    "H002",
+    "H003",
+    "H004",
+    "H005",
+    "H006",
+    "H007",
+    "H008",
+    "H009",
+    "H010",
+    "H011",
+    "H012",
+    "H013",
+    "H014",
+    "H015",
+    "H016",
+    "H017",
+    "H018",
+    "H019",
+    "H020",
+    "H021",
+    "H022",
+    "H023",
+    "H024",
+    "H025",
+    "H026",
+    "H027",
+    "H028",
+    "H029",
+    "H030",
+    "H031",
+    "H032",
+    "H033",
+    "H034"
+  ],
+  "results": [
+    {
+      "id": "H001",
+      "expected": "hd-etrto",
+      "selected": "hd-etrto",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 1063.338,
+      "orders": {
+        "semantic": [
+          "hd-etrto",
+          "hd-lop-rong",
+          "hd-khung-banh",
+          "hd-khung",
+          "hd-ap-suat",
+          "hd-banh-mtb",
+          "hd-mu-bao-hiem",
+          "hd-shimano-sram",
+          "hd-hai-co",
+          "hd-chieu-cao",
+          "hd-road-gravel",
+          "hd-phanh-vanh"
+        ],
+        "keyword": [
+          "hd-etrto",
+          "hd-lop-rong",
+          "hd-ap-suat",
+          "hd-phanh-vanh",
+          "sp-giro-fixture-mips-ii",
+          "hd-touring",
+          "hd-road-gravel",
+          "hd-khung-banh",
+          "hd-mu-bao-hiem",
+          "hd-shimano-sram",
+          "hd-chieu-cao",
+          "hd-sang-so"
+        ],
+        "hybrid": [
+          "hd-etrto",
+          "hd-lop-rong",
+          "hd-ap-suat",
+          "hd-khung-banh",
+          "hd-phanh-vanh",
+          "hd-mu-bao-hiem",
+          "hd-road-gravel",
+          "hd-shimano-sram"
+        ]
+      },
+      "cosine": 0.781106,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H002",
+      "expected": "hd-mu-bao-hiem",
+      "selected": "hd-mu-bao-hiem",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 1117.165,
+      "orders": {
+        "semantic": [
+          "hd-mu-bao-hiem",
+          "sp-giro-register-mips-ii",
+          "sp-giro-fixture-mips-ii",
+          "hd-khung",
+          "sp-giro-syntax-mips",
+          "hd-hai-co",
+          "hd-phu-kien",
+          "hd-khung-banh",
+          "co-giant-contend-3",
+          "co-giant-tcr-advanced-2-kom",
+          "co-giant-fathom-2",
+          "hd-moi-tap"
+        ],
+        "keyword": [
+          "hd-mu-bao-hiem",
+          "sp-giro-fixture-mips-ii",
+          "sp-giro-register-mips-ii",
+          "sp-giro-syntax-mips",
+          "hd-phu-kien",
+          "hd-road-gravel",
+          "faq-bao-gia-het-han",
+          "hd-banh-mtb",
+          "faq-gio-tong",
+          "hd-shimano-sram",
+          "hd-dia-hinh",
+          "hd-moi-tap"
+        ],
+        "hybrid": [
+          "hd-mu-bao-hiem",
+          "sp-giro-register-mips-ii",
+          "sp-giro-fixture-mips-ii",
+          "sp-giro-syntax-mips",
+          "hd-phu-kien",
+          "hd-moi-tap",
+          "hd-khung",
+          "hd-road-gravel"
+        ]
+      },
+      "cosine": 0.826632,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H003",
+      "expected": "hd-gravel-mtb",
+      "selected": "hd-gravel-mtb",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 961.724,
+      "orders": {
+        "semantic": [
+          "hd-gravel-mtb",
+          "hd-road-gravel",
+          "hd-gravel",
+          "hd-giam-xoc",
+          "hd-dia-hinh",
+          "hd-banh-mtb",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "sp-giant-fathom-2",
+          "hd-touring",
+          "sp-cannondale-topstone-4",
+          "sp-cannondale-trail-5",
+          "sp-giant-revolt-2"
+        ],
+        "keyword": [
+          "hd-gravel-mtb",
+          "hd-giam-xoc",
+          "hd-dia-hinh",
+          "hd-gravel",
+          "hd-road-gravel",
+          "hd-banh-mtb",
+          "hd-hai-co",
+          "hd-moi-tap",
+          "hd-shimano-sram",
+          "faq-gio-hang",
+          "faq-gio-sau-dat",
+          "faq-gio-xoa"
+        ],
+        "hybrid": [
+          "hd-gravel-mtb",
+          "hd-giam-xoc",
+          "hd-road-gravel",
+          "hd-gravel",
+          "hd-dia-hinh",
+          "hd-banh-mtb",
+          "sp-giant-revolt-x-advanced-pro-2",
+          "hd-hai-co"
+        ]
+      },
+      "cosine": 0.843735,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H004",
+      "expected": "hd-mot-dia",
+      "selected": "hd-mot-dia",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 1113.224,
+      "orders": {
+        "semantic": [
+          "hd-mot-dia",
+          "hd-bo-truyen-dong",
+          "hd-phanh-dia",
+          "hd-phanh-vanh",
+          "hd-sang-so",
+          "hd-shimano-sram",
+          "hd-giam-xoc",
+          "hd-phuoc",
+          "sp-specialized-sirrus-2-0",
+          "hd-dia-hinh",
+          "sp-giant-fathom-2",
+          "hd-banh-mtb"
+        ],
+        "keyword": [
+          "hd-mot-dia",
+          "hd-bo-truyen-dong",
+          "faq-bien-the",
+          "hd-phanh-vanh",
+          "hd-phanh-dia",
+          "hd-ve-sinh-xich",
+          "faq-thanh-toan",
+          "hd-hai-co",
+          "faq-gio-xoa",
+          "faq-gio-tong",
+          "faq-xoa-dia-chi",
+          "faq-cong-so-luong"
+        ],
+        "hybrid": [
+          "hd-mot-dia",
+          "hd-bo-truyen-dong",
+          "hd-phanh-dia",
+          "hd-phanh-vanh",
+          "faq-bien-the",
+          "hd-sang-so",
+          "hd-ve-sinh-xich",
+          "hd-shimano-sram"
+        ]
+      },
+      "cosine": 0.82884,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H005",
+      "expected": "hd-luu-kho",
+      "selected": "hd-luu-kho",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 1117.72,
+      "orders": {
+        "semantic": [
+          "hd-luu-kho",
+          "hd-truoc-khi-di",
+          "hd-den-xe",
+          "hd-phanh-yeu",
+          "hd-carbon-va-cham",
+          "hd-rua-xe",
+          "hd-luc-siet",
+          "hd-phanh-dinh-dau",
+          "hd-lop-rong",
+          "hd-touring",
+          "faq-gio-giu",
+          "hd-chieu-cao"
+        ],
+        "keyword": [
+          "hd-luu-kho",
+          "faq-dang-xuat",
+          "hd-hybrid-road",
+          "hd-truoc-khi-di",
+          "hd-ve-sinh-xich",
+          "hd-phanh-yeu",
+          "faq-dat-mat-mang",
+          "hd-den-xe",
+          "hd-lop-rong",
+          "hd-phanh-vanh",
+          "faq-mua-lai",
+          "hd-carbon-va-cham"
+        ],
+        "hybrid": [
+          "hd-luu-kho",
+          "hd-truoc-khi-di",
+          "hd-phanh-yeu",
+          "hd-den-xe",
+          "hd-carbon-va-cham",
+          "hd-lop-rong",
+          "faq-dang-xuat",
+          "hd-hybrid-road"
+        ]
+      },
+      "cosine": 0.813728,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H006",
+      "expected": "faq-gio-tong",
+      "selected": "faq-gio-tong",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 961.859,
+      "orders": {
+        "semantic": [
+          "faq-gio-tong",
+          "faq-gio-chon",
+          "faq-gio-sau-dat",
+          "faq-gio-hang",
+          "faq-gia-thay-doi",
+          "faq-gio-xoa",
+          "faq-gio-so-luong",
+          "faq-cong-so-luong",
+          "faq-gio-giu",
+          "faq-bao-gia-het-han",
+          "faq-gio-dang-nhap",
+          "faq-mua-lai"
+        ],
+        "keyword": [
+          "faq-gio-tong",
+          "faq-gio-so-luong",
+          "faq-gio-chon",
+          "faq-gio-hang",
+          "faq-gio-xoa",
+          "faq-gio-sau-dat",
+          "faq-bao-gia-het-han",
+          "hd-gravel-mtb",
+          "hd-mot-dia",
+          "faq-gio-dang-nhap",
+          "faq-loc-gia",
+          "hd-khung-vat-lieu"
+        ],
+        "hybrid": [
+          "faq-gio-tong",
+          "faq-gio-chon",
+          "faq-gio-hang",
+          "faq-gio-so-luong",
+          "faq-gio-sau-dat",
+          "faq-gio-xoa",
+          "faq-bao-gia-het-han",
+          "faq-gio-dang-nhap"
+        ]
+      },
+      "cosine": 0.810927,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    },
+    {
+      "id": "H007",
+      "expected": "faq-xem-3d",
+      "selected": "faq-xem-3d",
+      "outcome": "correct",
+      "method": "hybrid",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 1038.919,
+      "orders": {
+        "semantic": [
+          "faq-xem-3d",
+          "hd-chieu-cao",
+          "faq-loc-mau",
+          "faq-loc-gia",
+          "faq-bien-the",
+          "faq-gio-giu",
+          "hd-dia-hinh",
+          "hd-do-thi",
+          "hd-khung-banh",
+          "sp-trek-marlin-5-gen-3",
+          "hd-duong-truong",
+          "hd-gravel"
+        ],
+        "keyword": [
+          "faq-xem-3d",
+          "faq-gio-tong",
+          "hd-chieu-cao",
+          "sp-camelbak-podium-dirt-series-21oz",
+          "faq-loc-mau",
+          "hd-duong-truong",
+          "hd-gravel",
+          "hd-so-hang",
+          "faq-bien-the",
+          "hd-dia-hinh",
+          "sp-giant-stance",
+          "sp-giro-fixture-mips-ii"
+        ],
+        "hybrid": [
+          "faq-xem-3d",
+          "hd-chieu-cao",
+          "faq-loc-mau",
+          "faq-bien-the",
+          "hd-duong-truong",
+          "hd-dia-hinh",
+          "hd-gravel",
+          "faq-gio-tong"
+        ]
+      },
+      "cosine": 0.813703,
+      "ranking": {
+        "semantic": 1,
+        "keyword": 1,
+        "rrf": 0.0327868852,
+        "hybrid": 1
+      },
+      "fields": []
+    }
+  ]
+}

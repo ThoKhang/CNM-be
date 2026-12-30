@@ -1,0 +1,215 @@
+{
+  "dataset": "4e",
+  "mode": "saved_semantic_order",
+  "date_utc": "2026-12-30T02:23:33+00:00",
+  "sha256": "084e13644b762e6ab5390ee347191fe48a7e344d3ca55142c5307e62e038866b",
+  "corpus_sha256": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+  "requests": 0,
+  "summary": {
+    "replayed": 28,
+    "hit1": 20,
+    "evidence_confirmed": 20,
+    "no_call": 6,
+    "negative_without_scores": 8
+  },
+  "results": [
+    {
+      "id": "H001",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "hd-etrto"
+    },
+    {
+      "id": "H002",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "hd-mu-bao-hiem"
+    },
+    {
+      "id": "H003",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "hd-gravel-mtb"
+    },
+    {
+      "id": "H004",
+      "from": "recheck",
+      "check": "rank_and_selected_evidence",
+      "first": "hd-mot-dia"
+    },
+    {
+      "id": "H005",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "hd-luu-kho"
+    },
+    {
+      "id": "H006",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "faq-gio-tong"
+    },
+    {
+      "id": "H007",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "faq-xem-3d"
+    },
+    {
+      "id": "H008",
+      "from": "recheck",
+      "check": "rank_and_selected_evidence",
+      "first": "faq-gia-thay-doi"
+    },
+    {
+      "id": "H009",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "faq-phi-van-chuyen"
+    },
+    {
+      "id": "H010",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "faq-bao-gia"
+    },
+    {
+      "id": "H011",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "sp-giant-revolt-2"
+    },
+    {
+      "id": "H012",
+      "from": "recheck",
+      "check": "rank_and_selected_evidence",
+      "first": "sp-giant-revolt-advanced-2"
+    },
+    {
+      "id": "H013",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "sp-trek-fx-2-gen-4"
+    },
+    {
+      "id": "H014",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "sp-specialized-allez-sport"
+    },
+    {
+      "id": "H015",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "sp-lezyne-lite-drive-1200-plus"
+    },
+    {
+      "id": "H016",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "sp-giant-talon-2"
+    },
+    {
+      "id": "H017",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "co-giant-talon-2"
+    },
+    {
+      "id": "H018",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "co-giant-escape-3"
+    },
+    {
+      "id": "H019",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "co-trek-checkpoint-alr-5-gen-3"
+    },
+    {
+      "id": "H020",
+      "from": "initial",
+      "check": "rank_and_selected_evidence",
+      "first": "co-trek-fx-2-gen-4"
+    },
+    {
+      "id": "H021",
+      "from": "initial",
+      "check": "rank_only",
+      "first": "sp-trek-fx-2-gen-4"
+    },
+    {
+      "id": "H022",
+      "from": "initial",
+      "check": "rank_only",
+      "first": "sp-giant-revolt-advanced-2"
+    },
+    {
+      "id": "H023",
+      "from": "initial",
+      "check": "rank_only",
+      "first": "co-giant-talon-2"
+    },
+    {
+      "id": "H024",
+      "from": "recheck",
+      "check": "rank_only",
+      "first": "sp-giant-revolt-advanced-2"
+    },
+    {
+      "id": "H025",
+      "from": "initial",
+      "check": "rank_only",
+      "first": "sp-specialized-allez-sport"
+    },
+    {
+      "id": "H026",
+      "from": "initial",
+      "check": "rank_only",
+      "first": "sp-lezyne-lite-drive-1200-plus"
+    },
+    {
+      "id": "H027",
+      "from": "initial",
+      "check": "rank_only",
+      "first": "hd-touring"
+    },
+    {
+      "id": "H028",
+      "from": "initial",
+      "check": "rank_only",
+      "first": "hd-ap-suat"
+    },
+    {
+      "id": "H029",
+      "check": "local",
+      "result": "can_tach_mau"
+    },
+    {
+      "id": "H030",
+      "check": "local",
+      "result": "can_tach_mau"
+    },
+    {
+      "id": "H031",
+      "check": "local",
+      "result": "thieu_luc_siet"
+    },
+    {
+      "id": "H032",
+      "check": "local",
+      "result": "thieu_ap_suat"
+    },
+    {
+      "id": "H033",
+      "check": "local",
+      "result": "ngoai_kho"
+    },
+    {
+      "id": "H034",
+      "check": "local",
+      "result": "ngoai_kho"
+    }
+  ]
+}

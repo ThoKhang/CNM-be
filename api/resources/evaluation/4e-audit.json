@@ -1,0 +1,109 @@
+[
+  {
+    "id": "A001",
+    "question": "Nếu giao dịch nào cũng thêm cùng một biến thể vào giỏ hai lần thì số lượng được cộng thế nào?",
+    "expected": "faq-cong-so-luong",
+    "fields": [],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "A002",
+    "question": "Trước lúc đạp xe buổi tối, cần kiểm tra đèn thế nào cho dễ nhận ra?",
+    "expected": "hd-den-xe",
+    "fields": [],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "A003",
+    "question": "Giant Contend 3 ban My doi 2025 dung tay de va phanh gi?",
+    "expected": "sp-giant-contend-3",
+    "fields": [
+      "Tay đề",
+      "Phanh"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "A004",
+    "question": "Phuộc và líp của Cannondale Quick 3 bản Mỹ năm 2026 là loại nào?",
+    "expected": "sp-cannondale-quick-3",
+    "fields": [
+      "Phuộc",
+      "Líp"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "A005",
+    "question": "Đèn Lezyne Hecto Drive 500XL có dung lượng pin và cổng sạc thế nào?",
+    "expected": "sp-lezyne-hecto-drive-500xl",
+    "fields": [
+      "Dung lượng pin",
+      "Cổng sạc"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "A006",
+    "question": "Cao 175 cm thì bảng cỡ Cannondale Quick 3 cho phép thử khung M và L không?",
+    "expected": "co-cannondale-quick-3",
+    "fields": [
+      "khoang_chieu_cao"
+    ],
+    "action": "select",
+    "local_stop": false
+  },
+  {
+    "id": "A007",
+    "question": "Giant Contend 3 đời 2020 bản Mỹ có phanh gì?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": false
+  },
+  {
+    "id": "A008",
+    "question": "Khung XXL của Cannondale Quick 3 có dành cho người cao 176 cm không?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": false
+  },
+  {
+    "id": "A009",
+    "question": "So sánh cỡ bánh Cannondale Quick 3 và Giant Roam 2 Disc.",
+    "expected": null,
+    "fields": [],
+    "action": "clarify",
+    "local_stop": true
+  },
+  {
+    "id": "A010",
+    "question": "Mức bơm chính xác cho lốp 29 inch có luôn là 45 PSI không?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": true
+  },
+  {
+    "id": "A011",
+    "question": "Cần siết bu lông cổ lái mã FW-77 bao nhiêu Nm?",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": true
+  },
+  {
+    "id": "A012",
+    "question": "Cho mình xin voucher mua nón bảo hiểm tháng sau.",
+    "expected": null,
+    "fields": [],
+    "action": "abstain",
+    "local_stop": true
+  }
+]

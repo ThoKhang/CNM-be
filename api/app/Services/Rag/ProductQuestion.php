@@ -19,16 +19,20 @@ final readonly class ProductQuestion
         'jp' => 'JP', 'japan' => 'JP', 'nhat ban' => 'JP',
     ];
 
+    // Khi hỏi vật liệu một bộ phận, không lấy thêm “Chất liệu” chung của xe.
+    // Sau khi tách tên mẫu có thể còn “phuộc trước của … dùng vật liệu gì”.
+    private const MATERIAL_SUFFIX = '(?: (?:(?:cua|tren) (?:xe )?)?(?:(?:co|bang|(?:su )?dung|(?:duoc )?lam (?:tu|bang)) )?(?:chat|vat) lieu)?';
+
     // Mỗi tên là một khóa có thật trong metadata. Xử lý cụm dài trước từ đơn.
     private const FIELDS = [
         'Cách chọn' => 'cach chon|chon the nao',
         'Cách dùng' => 'cach (?:su )?dung|huong dan (?:su )?dung|(?:su )?dung (?:the nao|ra sao)',
         'Thiết kế' => 'thiet ke|(?:ghi dong|tay lai) (?:thang|cong)',
-        'Khung' => '(?:chat lieu |vat lieu )?khung(?: xe)?(?: bang)?(?: chat lieu| vat lieu)?',
+        'Khung' => '(?:(?:chat|vat) lieu (?:cua )?)?khung(?: xe)?'.self::MATERIAL_SUFFIX,
         'Cỡ bánh' => '(?:(?:kich thuoc|duong kinh|co|size) )?banh(?: xe)?',
         'Giảm xóc sau' => 'giam xoc sau|phuoc sau',
         // Vật liệu phuộc và vật liệu khung có thể khác nhau trên cùng một mẫu xe.
-        'Phuộc' => '(?:(?:chat|vat) lieu (?:cua )?)?(?:phuoc(?: truoc)?|giam xoc truoc)(?: (?:bang )?(?:chat|vat) lieu)?',
+        'Phuộc' => '(?:(?:chat|vat) lieu (?:cua )?)?(?:phuoc(?: truoc)?|giam xoc truoc)'.self::MATERIAL_SUFFIX,
         'Chất liệu' => 'chat lieu|vat lieu',
         'Phanh' => 'phanh|thang',
         'Lốp' => 'lop(?: xe)?|vo xe',

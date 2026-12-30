@@ -1,0 +1,899 @@
+{
+  "phase": "4C.4B",
+  "profile": {
+    "nha_cung_cap": "gemini",
+    "mo_hinh": "gemini-embedding-2",
+    "so_chieu": 1536,
+    "dinh_dang": "qa-v1"
+  },
+  "interval_seconds": 2,
+  "embed_cap_ms": 3500,
+  "batch_size": 10,
+  "limit_minute": 30,
+  "limit_24h": 500,
+  "ready_before": 16,
+  "created": 121,
+  "ready_after": 137,
+  "document_index_ms": {
+    "huong_dan": {
+      "n": 27,
+      "p50": 597.36,
+      "p95": 703.67,
+      "max": 717.33,
+      "mean": 602.931
+    },
+    "faq": {
+      "n": 37,
+      "p50": 548.42,
+      "p95": 645.71,
+      "max": 649.96,
+      "mean": 550.812
+    },
+    "san_pham": {
+      "n": 35,
+      "p50": 639.53,
+      "p95": 870.25,
+      "max": 909,
+      "mean": 683.697
+    },
+    "bang_co": {
+      "n": 22,
+      "p50": 671.5,
+      "p95": 752.23,
+      "max": 757.58,
+      "mean": 675.542
+    },
+    "all": {
+      "n": 121,
+      "p50": 608.67,
+      "p95": 799.87,
+      "max": 909,
+      "mean": 623.558
+    }
+  },
+  "batches": [
+    {
+      "batch": 1,
+      "finished_utc": "2026-12-29T19:08:38.749283+00:00",
+      "created": 10,
+      "ready": 26,
+      "used_24h": 18,
+      "results": [
+        {
+          "code": "hd-dia-hinh",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 717.33
+        },
+        {
+          "code": "hd-do-thi",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 670.23
+        },
+        {
+          "code": "hd-duong-truong",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 633.85
+        },
+        {
+          "code": "hd-etrto",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 639.63
+        },
+        {
+          "code": "hd-giam-xoc",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 535.86
+        },
+        {
+          "code": "hd-gravel",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 614.19
+        },
+        {
+          "code": "hd-gravel-mtb",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 620.66
+        },
+        {
+          "code": "hd-hai-co",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 703.67
+        },
+        {
+          "code": "hd-hybrid-road",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 650.62
+        },
+        {
+          "code": "hd-khung",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 686.46
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "finished_utc": "2026-12-29T19:09:10.406520+00:00",
+      "created": 10,
+      "ready": 36,
+      "used_24h": 28,
+      "results": [
+        {
+          "code": "hd-khung-banh",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 614.65
+        },
+        {
+          "code": "hd-khung-vat-lieu",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 620.53
+        },
+        {
+          "code": "hd-luc-siet",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 561.34
+        },
+        {
+          "code": "hd-luu-kho",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 555.12
+        },
+        {
+          "code": "hd-moi-tap",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 564.46
+        },
+        {
+          "code": "hd-mot-dia",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 560.86
+        },
+        {
+          "code": "hd-mu-bao-hiem",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 574
+        },
+        {
+          "code": "hd-ngan-sach",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 597.36
+        },
+        {
+          "code": "hd-phanh-vanh",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 560.41
+        },
+        {
+          "code": "hd-phu-kien",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 527.43
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "finished_utc": "2026-12-29T19:09:41.471309+00:00",
+      "created": 10,
+      "ready": 46,
+      "used_24h": 38,
+      "results": [
+        {
+          "code": "hd-phuoc",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 698.13
+        },
+        {
+          "code": "hd-road-gravel",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 569.63
+        },
+        {
+          "code": "hd-rua-xe",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 607.08
+        },
+        {
+          "code": "hd-shimano-sram",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 531.95
+        },
+        {
+          "code": "hd-so-hang",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 521.44
+        },
+        {
+          "code": "hd-touring",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 576.13
+        },
+        {
+          "code": "hd-truoc-khi-di",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 566.12
+        },
+        {
+          "code": "faq-bien-the",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 582.68
+        },
+        {
+          "code": "faq-cho-xac-nhan",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 594.68
+        },
+        {
+          "code": "faq-cong-so-luong",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 575.43
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "finished_utc": "2026-12-29T19:10:11.445490+00:00",
+      "created": 10,
+      "ready": 56,
+      "used_24h": 48,
+      "results": [
+        {
+          "code": "faq-dang-ky",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 604.82
+        },
+        {
+          "code": "faq-dang-nhap",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 561.32
+        },
+        {
+          "code": "faq-dang-xuat",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 492.29
+        },
+        {
+          "code": "faq-dat-mat-mang",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 451.01
+        },
+        {
+          "code": "faq-dia-chi",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 510.43
+        },
+        {
+          "code": "faq-dia-chi-dau",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 538.5
+        },
+        {
+          "code": "faq-dia-chi-don-cu",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 490.3
+        },
+        {
+          "code": "faq-doi-mat-khau",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 533.89
+        },
+        {
+          "code": "faq-don-da-giao",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 608.67
+        },
+        {
+          "code": "faq-gia-thay-doi",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 615.71
+        }
+      ]
+    },
+    {
+      "batch": 5,
+      "finished_utc": "2026-12-29T19:10:41.980928+00:00",
+      "created": 10,
+      "ready": 66,
+      "used_24h": 58,
+      "results": [
+        {
+          "code": "faq-gio-chon",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 566.59
+        },
+        {
+          "code": "faq-gio-dang-nhap",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 568
+        },
+        {
+          "code": "faq-gio-giu",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 504.28
+        },
+        {
+          "code": "faq-gio-hang",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 515.68
+        },
+        {
+          "code": "faq-gio-sau-dat",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 519.91
+        },
+        {
+          "code": "faq-gio-so-luong",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 512.53
+        },
+        {
+          "code": "faq-gio-tong",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 533.03
+        },
+        {
+          "code": "faq-gio-xoa",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 464.83
+        },
+        {
+          "code": "faq-go-lien-ket",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 567.85
+        },
+        {
+          "code": "faq-ho-so",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 566.01
+        }
+      ]
+    },
+    {
+      "batch": 6,
+      "finished_utc": "2026-12-29T19:11:12.243125+00:00",
+      "created": 10,
+      "ready": 76,
+      "used_24h": 68,
+      "results": [
+        {
+          "code": "faq-huy-don",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 548.42
+        },
+        {
+          "code": "faq-loc-gia",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 520.37
+        },
+        {
+          "code": "faq-loc-mau",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 512.23
+        },
+        {
+          "code": "faq-mua-lai",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 563.17
+        },
+        {
+          "code": "faq-phi-van-chuyen",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 543.52
+        },
+        {
+          "code": "faq-quen-mat-khau",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 624.86
+        },
+        {
+          "code": "faq-ten-dang-nhap",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 502.8
+        },
+        {
+          "code": "faq-thanh-toan",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 513.66
+        },
+        {
+          "code": "faq-theo-doi-don",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 645.71
+        },
+        {
+          "code": "faq-tim-don",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 649.96
+        }
+      ]
+    },
+    {
+      "batch": 7,
+      "finished_utc": "2026-12-29T19:11:43.843487+00:00",
+      "created": 10,
+      "ready": 86,
+      "used_24h": 78,
+      "results": [
+        {
+          "code": "faq-tim-kiem",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 577.79
+        },
+        {
+          "code": "faq-xac-thuc",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 593.31
+        },
+        {
+          "code": "faq-xem-3d",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 559.05
+        },
+        {
+          "code": "faq-xoa-dia-chi",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 546.75
+        },
+        {
+          "code": "sp-camelbak-podium-24oz",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 799.87
+        },
+        {
+          "code": "sp-camelbak-podium-chill-21oz",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 720.81
+        },
+        {
+          "code": "sp-camelbak-podium-dirt-series-21oz",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 601.07
+        },
+        {
+          "code": "sp-cannondale-quick-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 662.19
+        },
+        {
+          "code": "sp-cannondale-topstone-4",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 818.85
+        },
+        {
+          "code": "sp-cannondale-trail-5",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 563.01
+        }
+      ]
+    },
+    {
+      "batch": 8,
+      "finished_utc": "2026-12-29T19:12:15.309607+00:00",
+      "created": 10,
+      "ready": 96,
+      "used_24h": 88,
+      "results": [
+        {
+          "code": "sp-giant-contend-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 634.8
+        },
+        {
+          "code": "sp-giant-defy-advanced-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 798.73
+        },
+        {
+          "code": "sp-giant-escape-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 618.37
+        },
+        {
+          "code": "sp-giant-fastroad-ar-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 596.76
+        },
+        {
+          "code": "sp-giant-fathom-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 592.79
+        },
+        {
+          "code": "sp-giant-revolt-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 616.05
+        },
+        {
+          "code": "sp-giant-revolt-advanced-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 603.98
+        },
+        {
+          "code": "sp-giant-revolt-x-advanced-pro-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 810.92
+        },
+        {
+          "code": "sp-giant-roam-2-disc",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 570.08
+        },
+        {
+          "code": "sp-giant-stance",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 790.88
+        }
+      ]
+    },
+    {
+      "batch": 9,
+      "finished_utc": "2026-12-29T19:12:47.059652+00:00",
+      "created": 10,
+      "ready": 106,
+      "used_24h": 98,
+      "results": [
+        {
+          "code": "sp-giant-talon-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 652.91
+        },
+        {
+          "code": "sp-giant-tcr-advanced-2-kom",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 761.39
+        },
+        {
+          "code": "sp-giro-fixture-mips-ii",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 639.2
+        },
+        {
+          "code": "sp-giro-register-mips-ii",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 639.53
+        },
+        {
+          "code": "sp-giro-syntax-mips",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 870.25
+        },
+        {
+          "code": "sp-lezyne-hecto-drive-500xl",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 791.81
+        },
+        {
+          "code": "sp-lezyne-ktv-drive-pro-plus-rear",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 542.61
+        },
+        {
+          "code": "sp-lezyne-lite-drive-1200-plus",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 686.1
+        },
+        {
+          "code": "sp-lezyne-macro-floor-drive-abs",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 762.07
+        },
+        {
+          "code": "sp-lezyne-pocket-drive",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 718.08
+        }
+      ]
+    },
+    {
+      "batch": 10,
+      "finished_utc": "2026-12-29T19:13:18.798109+00:00",
+      "created": 10,
+      "ready": 116,
+      "used_24h": 108,
+      "results": [
+        {
+          "code": "sp-lezyne-pressure-drive",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 840.17
+        },
+        {
+          "code": "sp-specialized-allez-sport",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 558.51
+        },
+        {
+          "code": "sp-specialized-diverge-e5",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 535.97
+        },
+        {
+          "code": "sp-specialized-rockhopper-sport-29",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 573.53
+        },
+        {
+          "code": "sp-specialized-sirrus-2-0",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 618.14
+        },
+        {
+          "code": "sp-specialized-tarmac-sl8-comp",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 909
+        },
+        {
+          "code": "sp-trek-checkpoint-alr-5-gen-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 831.32
+        },
+        {
+          "code": "sp-trek-fx-2-gen-4",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 567.76
+        },
+        {
+          "code": "sp-trek-marlin-5-gen-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 631.89
+        },
+        {
+          "code": "co-cannondale-quick-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 630.6
+        }
+      ]
+    },
+    {
+      "batch": 11,
+      "finished_utc": "2026-12-29T19:13:51.556028+00:00",
+      "created": 10,
+      "ready": 126,
+      "used_24h": 118,
+      "results": [
+        {
+          "code": "co-cannondale-topstone-4",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 702.27
+        },
+        {
+          "code": "co-cannondale-trail-5",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 739.87
+        },
+        {
+          "code": "co-giant-contend-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 706.82
+        },
+        {
+          "code": "co-giant-defy-advanced-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 757.58
+        },
+        {
+          "code": "co-giant-escape-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 671.5
+        },
+        {
+          "code": "co-giant-fastroad-ar-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 733.19
+        },
+        {
+          "code": "co-giant-fathom-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 660.55
+        },
+        {
+          "code": "co-giant-revolt-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 623.63
+        },
+        {
+          "code": "co-giant-revolt-advanced-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 598.02
+        },
+        {
+          "code": "co-giant-revolt-x-advanced-pro-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 694.39
+        }
+      ]
+    },
+    {
+      "batch": 12,
+      "finished_utc": "2026-12-29T19:14:23.279703+00:00",
+      "created": 10,
+      "ready": 136,
+      "used_24h": 128,
+      "results": [
+        {
+          "code": "co-giant-roam-2-disc",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 653.16
+        },
+        {
+          "code": "co-giant-stance",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 704.23
+        },
+        {
+          "code": "co-giant-talon-2",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 601.63
+        },
+        {
+          "code": "co-giant-tcr-advanced-2-kom",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 674.08
+        },
+        {
+          "code": "co-specialized-allez-sport",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 688.23
+        },
+        {
+          "code": "co-specialized-rockhopper-sport-29",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 656.76
+        },
+        {
+          "code": "co-specialized-sirrus-2-0",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 683.27
+        },
+        {
+          "code": "co-specialized-tarmac-sl8-comp",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 616.25
+        },
+        {
+          "code": "co-trek-checkpoint-alr-5-gen-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 663.38
+        },
+        {
+          "code": "co-trek-fx-2-gen-4",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 650.29
+        }
+      ]
+    },
+    {
+      "batch": 13,
+      "finished_utc": "2026-12-29T19:14:30.922567+00:00",
+      "created": 1,
+      "ready": 137,
+      "used_24h": 129,
+      "results": [
+        {
+          "code": "co-trek-marlin-5-gen-3",
+          "part": 1,
+          "saved": true,
+          "elapsed_ms": 752.23
+        }
+      ]
+    }
+  ]
+}

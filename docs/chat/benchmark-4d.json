@@ -1,0 +1,385 @@
+{
+  "status": "complete",
+  "budget_after": {
+    "limit_minute": 30,
+    "limit_24h": 500,
+    "used_minute": 22,
+    "used_24h": 457,
+    "remaining_minute": 8,
+    "remaining_24h": 43,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "summary": {
+    "correct": 20,
+    "wrong": 0,
+    "missed": 0,
+    "rejected": 12,
+    "false_accept": 0
+  },
+  "semantic_ms": {
+    "n": 28,
+    "p50": 687.009,
+    "p95": 786.323,
+    "max": 818.32
+  },
+  "dataset": "4d",
+  "sha256": "4dbda37c619e75537bebcaf3d14d0b210d9d1258a384337a9d4947cf627e673e",
+  "audit": {
+    "expected": 137,
+    "observed": 137,
+    "ready": 137,
+    "dimensions": 1536,
+    "by_type": {
+      "bang_co": 22,
+      "faq": 40,
+      "huong_dan": 40,
+      "san_pham": 35
+    },
+    "corpus_sha256": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+    "issues": [],
+    "valid": true
+  },
+  "date_utc": "2026-12-29T19:59:48+00:00",
+  "cases": 32,
+  "max_requests": 28,
+  "embed_cap_ms": 900,
+  "budget_before": {
+    "limit_minute": 30,
+    "limit_24h": 500,
+    "used_minute": 0,
+    "used_24h": 429,
+    "remaining_minute": 30,
+    "remaining_24h": 71,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "results": [
+    {
+      "id": "D001",
+      "expected": "hd-gravel",
+      "selected": "hd-gravel",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_y_dinh",
+      "elapsed_ms": 725.697
+    },
+    {
+      "id": "D002",
+      "expected": "hd-phanh-dinh-dau",
+      "selected": "hd-phanh-dinh-dau",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 688.273
+    },
+    {
+      "id": "D003",
+      "expected": "hd-phu-kien",
+      "selected": "hd-phu-kien",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_y_dinh",
+      "elapsed_ms": 747.66
+    },
+    {
+      "id": "D004",
+      "expected": "hd-khung-banh",
+      "selected": "hd-khung-banh",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_y_dinh",
+      "elapsed_ms": 687.009
+    },
+    {
+      "id": "D005",
+      "expected": "hd-tra-dau",
+      "selected": "hd-tra-dau",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_y_dinh",
+      "elapsed_ms": 626.686
+    },
+    {
+      "id": "D006",
+      "expected": "hd-rua-xe",
+      "selected": "hd-rua-xe",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 725.395
+    },
+    {
+      "id": "D007",
+      "expected": "faq-xem-3d",
+      "selected": "faq-xem-3d",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 731.33
+    },
+    {
+      "id": "D008",
+      "expected": "faq-gio-chon",
+      "selected": "faq-gio-chon",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 658.618
+    },
+    {
+      "id": "D009",
+      "expected": "faq-dia-chi",
+      "selected": "faq-dia-chi",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_y_dinh",
+      "elapsed_ms": 754.066
+    },
+    {
+      "id": "D010",
+      "expected": "faq-gio-giu",
+      "selected": "faq-gio-giu",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 694.442
+    },
+    {
+      "id": "D011",
+      "expected": "faq-don-da-giao",
+      "selected": "faq-don-da-giao",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "ngu_nghia",
+      "elapsed_ms": 618.326
+    },
+    {
+      "id": "D012",
+      "expected": "sp-giant-revolt-2",
+      "selected": "sp-giant-revolt-2",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 757.08
+    },
+    {
+      "id": "D013",
+      "expected": "sp-giant-revolt-advanced-2",
+      "selected": "sp-giant-revolt-advanced-2",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 638.279
+    },
+    {
+      "id": "D014",
+      "expected": "sp-specialized-allez-sport",
+      "selected": "sp-specialized-allez-sport",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 706.242
+    },
+    {
+      "id": "D015",
+      "expected": "sp-lezyne-hecto-drive-500xl",
+      "selected": "sp-lezyne-hecto-drive-500xl",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 670.555
+    },
+    {
+      "id": "D016",
+      "expected": "sp-trek-fx-2-gen-4",
+      "selected": "sp-trek-fx-2-gen-4",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 645.83
+    },
+    {
+      "id": "D017",
+      "expected": "co-giant-revolt-2",
+      "selected": "co-giant-revolt-2",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 774.815
+    },
+    {
+      "id": "D018",
+      "expected": "co-giant-revolt-advanced-2",
+      "selected": "co-giant-revolt-advanced-2",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 786.323
+    },
+    {
+      "id": "D019",
+      "expected": "co-specialized-tarmac-sl8-comp",
+      "selected": "co-specialized-tarmac-sl8-comp",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 660.397
+    },
+    {
+      "id": "D020",
+      "expected": "co-trek-marlin-5-gen-3",
+      "selected": "co-trek-marlin-5-gen-3",
+      "outcome": "correct",
+      "method": "semantic",
+      "action": "select",
+      "reason": "dung_mau_va_bang_chung",
+      "elapsed_ms": 670.161
+    },
+    {
+      "id": "D021",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "semantic",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 707.657
+    },
+    {
+      "id": "D022",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "semantic",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 690.276
+    },
+    {
+      "id": "D023",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "semantic",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 638.271
+    },
+    {
+      "id": "D024",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "semantic",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 650.152
+    },
+    {
+      "id": "D025",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "semantic",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 818.32
+    },
+    {
+      "id": "D026",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "semantic",
+      "action": "abstain",
+      "reason": "thieu_bang_chung_mau",
+      "elapsed_ms": 621.532
+    },
+    {
+      "id": "D027",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "semantic",
+      "action": "abstain",
+      "reason": "diem_thap",
+      "elapsed_ms": 588.794
+    },
+    {
+      "id": "D028",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "semantic",
+      "action": "abstain",
+      "reason": "diem_thap",
+      "elapsed_ms": 577.616
+    },
+    {
+      "id": "D029",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "none",
+      "action": "abstain",
+      "reason": "thieu_luc_siet",
+      "elapsed_ms": 0.041
+    },
+    {
+      "id": "D030",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "none",
+      "action": "abstain",
+      "reason": "thieu_ap_suat",
+      "elapsed_ms": 0.028
+    },
+    {
+      "id": "D031",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "none",
+      "action": "abstain",
+      "reason": "ngoai_kho",
+      "elapsed_ms": 0.026
+    },
+    {
+      "id": "D032",
+      "expected": null,
+      "selected": null,
+      "outcome": "rejected",
+      "method": "none",
+      "action": "abstain",
+      "reason": "ngoai_kho",
+      "elapsed_ms": 0.043
+    }
+  ]
+}

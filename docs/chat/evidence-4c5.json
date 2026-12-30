@@ -1,0 +1,1956 @@
+{
+  "dataset": "4c5",
+  "sha256": "f8ea24fc4f9339821ab2bddff2412e9612670e2677fa1074f96967a99d4f12e0",
+  "corpus_sha256": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+  "baseline": {
+    "questions": 150,
+    "positive": 100,
+    "outside_sample": 50,
+    "query_embedding_ms": {
+      "n": 150,
+      "p50": 488.039,
+      "p95": 541.561,
+      "max": 674.009
+    },
+    "semantic_ranking_ms": {
+      "n": 150,
+      "p50": 24.557,
+      "p95": 30.384,
+      "max": 41.968
+    },
+    "gemini": {
+      "hit1": 97,
+      "hit3": 100,
+      "mrr": 0.985
+    },
+    "local_cosine": {
+      "hit1": 63,
+      "hit3": 89,
+      "mrr": 0.77
+    },
+    "groups": {
+      "huong_dan": {
+        "total": 25,
+        "gemini_hit1": 23,
+        "local_cosine_hit1": 16
+      },
+      "faq": {
+        "total": 25,
+        "gemini_hit1": 24,
+        "local_cosine_hit1": 13
+      },
+      "san_pham": {
+        "total": 30,
+        "gemini_hit1": 30,
+        "local_cosine_hit1": 20
+      },
+      "bang_co": {
+        "total": 20,
+        "gemini_hit1": 20,
+        "local_cosine_hit1": 14
+      }
+    },
+    "by_type": {
+      "huong_dan": {
+        "total": 25,
+        "hit1": 23,
+        "hit3": 25,
+        "local_hit1": 16
+      },
+      "faq": {
+        "total": 25,
+        "hit1": 24,
+        "hit3": 25,
+        "local_hit1": 13
+      },
+      "san_pham": {
+        "total": 30,
+        "hit1": 30,
+        "hit3": 30,
+        "local_hit1": 20
+      },
+      "bang_co": {
+        "total": 20,
+        "hit1": 20,
+        "hit3": 20,
+        "local_hit1": 14
+      }
+    },
+    "probe": {
+      "min_cosine": 0.7,
+      "min_gap": 0.02,
+      "correct": 91,
+      "wrong": 2,
+      "outside_accepted": 22,
+      "outside_rejected": 28,
+      "positive_rejected": 7
+    }
+  },
+  "decisions": {
+    "positive_correct": 100,
+    "positive_wrong": 0,
+    "positive_stopped": 0,
+    "negative_stopped": 50,
+    "negative_accepted": 0
+  },
+  "groups": {
+    "huong_dan": {
+      "positive_correct": 25,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 0,
+      "negative_accepted": 0
+    },
+    "faq": {
+      "positive_correct": 25,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 0,
+      "negative_accepted": 0
+    },
+    "san_pham": {
+      "positive_correct": 30,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 0,
+      "negative_accepted": 0
+    },
+    "bang_co": {
+      "positive_correct": 20,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 0,
+      "negative_accepted": 0
+    },
+    "luc_siet": {
+      "positive_correct": 0,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 5,
+      "negative_accepted": 0
+    },
+    "ap_suat": {
+      "positive_correct": 0,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 5,
+      "negative_accepted": 0
+    },
+    "sai_doi": {
+      "positive_correct": 0,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 10,
+      "negative_accepted": 0
+    },
+    "thieu_truong": {
+      "positive_correct": 0,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 10,
+      "negative_accepted": 0
+    },
+    "bang_thieu": {
+      "positive_correct": 0,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 10,
+      "negative_accepted": 0
+    },
+    "ngoai_kho": {
+      "positive_correct": 0,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 5,
+      "negative_accepted": 0
+    },
+    "ngoai_mien": {
+      "positive_correct": 0,
+      "positive_wrong": 0,
+      "positive_stopped": 0,
+      "negative_stopped": 5,
+      "negative_accepted": 0
+    }
+  },
+  "decision_ms": {
+    "n": 150,
+    "p50": 0.044,
+    "p95": 0.119,
+    "max": 12.142
+  },
+  "estimated_retrieval_ms": {
+    "n": 150,
+    "p50": 512.675,
+    "p95": 568.834,
+    "max": 697.779
+  },
+  "results": [
+    {
+      "id": "V001",
+      "expected": "hd-ap-suat",
+      "first": "hd-ap-suat",
+      "outcome": "positive_correct",
+      "decision_ms": 7.899,
+      "action": "select",
+      "code": "hd-ap-suat",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V002",
+      "expected": "hd-carbon-va-cham",
+      "first": "hd-carbon-va-cham",
+      "outcome": "positive_correct",
+      "decision_ms": 0.058,
+      "action": "select",
+      "code": "hd-carbon-va-cham",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V003",
+      "expected": "hd-etrto",
+      "first": "hd-etrto",
+      "outcome": "positive_correct",
+      "decision_ms": 0.047,
+      "action": "select",
+      "code": "hd-etrto",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V004",
+      "expected": "hd-giam-xoc",
+      "first": "hd-giam-xoc",
+      "outcome": "positive_correct",
+      "decision_ms": 0.045,
+      "action": "select",
+      "code": "hd-giam-xoc",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V005",
+      "expected": "hd-gravel",
+      "first": "hd-road-gravel",
+      "outcome": "positive_correct",
+      "decision_ms": 0.049,
+      "action": "select",
+      "code": "hd-gravel",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V006",
+      "expected": "hd-gravel-mtb",
+      "first": "hd-gravel-mtb",
+      "outcome": "positive_correct",
+      "decision_ms": 0.052,
+      "action": "select",
+      "code": "hd-gravel-mtb",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V007",
+      "expected": "hd-hai-co",
+      "first": "hd-hai-co",
+      "outcome": "positive_correct",
+      "decision_ms": 0.048,
+      "action": "select",
+      "code": "hd-hai-co",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V008",
+      "expected": "hd-hybrid-road",
+      "first": "hd-hybrid-road",
+      "outcome": "positive_correct",
+      "decision_ms": 0.047,
+      "action": "select",
+      "code": "hd-hybrid-road",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V009",
+      "expected": "hd-khung",
+      "first": "hd-khung",
+      "outcome": "positive_correct",
+      "decision_ms": 0.09,
+      "action": "select",
+      "code": "hd-khung",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V010",
+      "expected": "hd-khung-banh",
+      "first": "hd-khung-banh",
+      "outcome": "positive_correct",
+      "decision_ms": 0.055,
+      "action": "select",
+      "code": "hd-khung-banh",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V011",
+      "expected": "hd-khung-vat-lieu",
+      "first": "hd-khung-vat-lieu",
+      "outcome": "positive_correct",
+      "decision_ms": 0.085,
+      "action": "select",
+      "code": "hd-khung-vat-lieu",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V012",
+      "expected": "hd-luc-siet",
+      "first": "hd-luc-siet",
+      "outcome": "positive_correct",
+      "decision_ms": 0.143,
+      "action": "select",
+      "code": "hd-luc-siet",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V013",
+      "expected": "hd-luu-kho",
+      "first": "hd-luu-kho",
+      "outcome": "positive_correct",
+      "decision_ms": 0.052,
+      "action": "select",
+      "code": "hd-luu-kho",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V014",
+      "expected": "hd-mot-dia",
+      "first": "hd-mot-dia",
+      "outcome": "positive_correct",
+      "decision_ms": 0.048,
+      "action": "select",
+      "code": "hd-mot-dia",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V015",
+      "expected": "hd-mu-bao-hiem",
+      "first": "hd-mu-bao-hiem",
+      "outcome": "positive_correct",
+      "decision_ms": 0.046,
+      "action": "select",
+      "code": "hd-mu-bao-hiem",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V016",
+      "expected": "hd-phanh-dia",
+      "first": "hd-phanh-dia",
+      "outcome": "positive_correct",
+      "decision_ms": 0.074,
+      "action": "select",
+      "code": "hd-phanh-dia",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V017",
+      "expected": "hd-phanh-dinh-dau",
+      "first": "hd-phanh-dinh-dau",
+      "outcome": "positive_correct",
+      "decision_ms": 0.067,
+      "action": "select",
+      "code": "hd-phanh-dinh-dau",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V018",
+      "expected": "hd-phanh-yeu",
+      "first": "hd-phanh-yeu",
+      "outcome": "positive_correct",
+      "decision_ms": 0.055,
+      "action": "select",
+      "code": "hd-phanh-yeu",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V019",
+      "expected": "hd-phu-kien",
+      "first": "hd-touring",
+      "outcome": "positive_correct",
+      "decision_ms": 0.037,
+      "action": "select",
+      "code": "hd-phu-kien",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V020",
+      "expected": "hd-road-gravel",
+      "first": "hd-road-gravel",
+      "outcome": "positive_correct",
+      "decision_ms": 0.054,
+      "action": "select",
+      "code": "hd-road-gravel",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V021",
+      "expected": "hd-rua-xe",
+      "first": "hd-rua-xe",
+      "outcome": "positive_correct",
+      "decision_ms": 0.044,
+      "action": "select",
+      "code": "hd-rua-xe",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V022",
+      "expected": "hd-sang-so",
+      "first": "hd-sang-so",
+      "outcome": "positive_correct",
+      "decision_ms": 0.045,
+      "action": "select",
+      "code": "hd-sang-so",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V023",
+      "expected": "hd-touring",
+      "first": "hd-touring",
+      "outcome": "positive_correct",
+      "decision_ms": 0.061,
+      "action": "select",
+      "code": "hd-touring",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V024",
+      "expected": "hd-tra-dau",
+      "first": "hd-tra-dau",
+      "outcome": "positive_correct",
+      "decision_ms": 0.081,
+      "action": "select",
+      "code": "hd-tra-dau",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V025",
+      "expected": "hd-truoc-khi-di",
+      "first": "hd-truoc-khi-di",
+      "outcome": "positive_correct",
+      "decision_ms": 0.123,
+      "action": "select",
+      "code": "hd-truoc-khi-di",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V026",
+      "expected": "faq-anh-dai-dien",
+      "first": "faq-anh-dai-dien",
+      "outcome": "positive_correct",
+      "decision_ms": 0.055,
+      "action": "select",
+      "code": "faq-anh-dai-dien",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V027",
+      "expected": "faq-bao-gia",
+      "first": "faq-phi-van-chuyen",
+      "outcome": "positive_correct",
+      "decision_ms": 0.066,
+      "action": "select",
+      "code": "faq-bao-gia",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V028",
+      "expected": "faq-bao-gia-het-han",
+      "first": "faq-bao-gia-het-han",
+      "outcome": "positive_correct",
+      "decision_ms": 0.049,
+      "action": "select",
+      "code": "faq-bao-gia-het-han",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V029",
+      "expected": "faq-bien-the",
+      "first": "faq-bien-the",
+      "outcome": "positive_correct",
+      "decision_ms": 0.039,
+      "action": "select",
+      "code": "faq-bien-the",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V030",
+      "expected": "faq-cho-xac-nhan",
+      "first": "faq-cho-xac-nhan",
+      "outcome": "positive_correct",
+      "decision_ms": 0.045,
+      "action": "select",
+      "code": "faq-cho-xac-nhan",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V031",
+      "expected": "faq-cong-so-luong",
+      "first": "faq-cong-so-luong",
+      "outcome": "positive_correct",
+      "decision_ms": 0.04,
+      "action": "select",
+      "code": "faq-cong-so-luong",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V032",
+      "expected": "faq-dang-nhap",
+      "first": "faq-dang-nhap",
+      "outcome": "positive_correct",
+      "decision_ms": 0.07,
+      "action": "select",
+      "code": "faq-dang-nhap",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V033",
+      "expected": "faq-dat-mat-mang",
+      "first": "faq-dat-mat-mang",
+      "outcome": "positive_correct",
+      "decision_ms": 0.045,
+      "action": "select",
+      "code": "faq-dat-mat-mang",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V034",
+      "expected": "faq-dia-chi",
+      "first": "faq-dia-chi",
+      "outcome": "positive_correct",
+      "decision_ms": 0.055,
+      "action": "select",
+      "code": "faq-dia-chi",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V035",
+      "expected": "faq-dia-chi-dau",
+      "first": "faq-dia-chi-dau",
+      "outcome": "positive_correct",
+      "decision_ms": 0.023,
+      "action": "select",
+      "code": "faq-dia-chi-dau",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V036",
+      "expected": "faq-dia-chi-don-cu",
+      "first": "faq-dia-chi-don-cu",
+      "outcome": "positive_correct",
+      "decision_ms": 0.049,
+      "action": "select",
+      "code": "faq-dia-chi-don-cu",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V037",
+      "expected": "faq-don-da-giao",
+      "first": "faq-don-da-giao",
+      "outcome": "positive_correct",
+      "decision_ms": 0.045,
+      "action": "select",
+      "code": "faq-don-da-giao",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V038",
+      "expected": "faq-gia-thay-doi",
+      "first": "faq-gia-thay-doi",
+      "outcome": "positive_correct",
+      "decision_ms": 0.031,
+      "action": "select",
+      "code": "faq-gia-thay-doi",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V039",
+      "expected": "faq-gio-chon",
+      "first": "faq-gio-chon",
+      "outcome": "positive_correct",
+      "decision_ms": 0.042,
+      "action": "select",
+      "code": "faq-gio-chon",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V040",
+      "expected": "faq-gio-giu",
+      "first": "faq-gio-giu",
+      "outcome": "positive_correct",
+      "decision_ms": 0.043,
+      "action": "select",
+      "code": "faq-gio-giu",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V041",
+      "expected": "faq-gio-sau-dat",
+      "first": "faq-gio-sau-dat",
+      "outcome": "positive_correct",
+      "decision_ms": 0.038,
+      "action": "select",
+      "code": "faq-gio-sau-dat",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V042",
+      "expected": "faq-gio-so-luong",
+      "first": "faq-gio-so-luong",
+      "outcome": "positive_correct",
+      "decision_ms": 0.041,
+      "action": "select",
+      "code": "faq-gio-so-luong",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V043",
+      "expected": "faq-gio-tong",
+      "first": "faq-gio-tong",
+      "outcome": "positive_correct",
+      "decision_ms": 0.044,
+      "action": "select",
+      "code": "faq-gio-tong",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V044",
+      "expected": "faq-loc-mau",
+      "first": "faq-loc-mau",
+      "outcome": "positive_correct",
+      "decision_ms": 0.041,
+      "action": "select",
+      "code": "faq-loc-mau",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V045",
+      "expected": "faq-mua-lai",
+      "first": "faq-mua-lai",
+      "outcome": "positive_correct",
+      "decision_ms": 0.044,
+      "action": "select",
+      "code": "faq-mua-lai",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V046",
+      "expected": "faq-phi-van-chuyen",
+      "first": "faq-phi-van-chuyen",
+      "outcome": "positive_correct",
+      "decision_ms": 0.038,
+      "action": "select",
+      "code": "faq-phi-van-chuyen",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V047",
+      "expected": "faq-thanh-toan",
+      "first": "faq-thanh-toan",
+      "outcome": "positive_correct",
+      "decision_ms": 0.041,
+      "action": "select",
+      "code": "faq-thanh-toan",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V048",
+      "expected": "faq-tim-don",
+      "first": "faq-tim-don",
+      "outcome": "positive_correct",
+      "decision_ms": 0.041,
+      "action": "select",
+      "code": "faq-tim-don",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V049",
+      "expected": "faq-xem-3d",
+      "first": "faq-xem-3d",
+      "outcome": "positive_correct",
+      "decision_ms": 0.047,
+      "action": "select",
+      "code": "faq-xem-3d",
+      "reason": "ngu_nghia",
+      "fields": []
+    },
+    {
+      "id": "V050",
+      "expected": "faq-xoa-dia-chi",
+      "first": "faq-xoa-dia-chi",
+      "outcome": "positive_correct",
+      "decision_ms": 0.033,
+      "action": "select",
+      "code": "faq-xoa-dia-chi",
+      "reason": "dung_y_dinh",
+      "fields": []
+    },
+    {
+      "id": "V051",
+      "expected": "sp-giant-contend-3",
+      "first": "sp-giant-contend-3",
+      "outcome": "positive_correct",
+      "decision_ms": 12.142,
+      "action": "select",
+      "code": "sp-giant-contend-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Tay đề"
+      ]
+    },
+    {
+      "id": "V052",
+      "expected": "sp-giant-defy-advanced-2",
+      "first": "sp-giant-defy-advanced-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.142,
+      "action": "select",
+      "code": "sp-giant-defy-advanced-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phanh",
+        "Cọc yên"
+      ]
+    },
+    {
+      "id": "V053",
+      "expected": "sp-giant-tcr-advanced-2-kom",
+      "first": "sp-giant-tcr-advanced-2-kom",
+      "outcome": "positive_correct",
+      "decision_ms": 0.12,
+      "action": "select",
+      "code": "sp-giant-tcr-advanced-2-kom",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Líp"
+      ]
+    },
+    {
+      "id": "V054",
+      "expected": "sp-giant-talon-2",
+      "first": "sp-giant-talon-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.118,
+      "action": "select",
+      "code": "sp-giant-talon-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phuộc",
+        "Tay đề"
+      ]
+    },
+    {
+      "id": "V055",
+      "expected": "sp-giant-fathom-2",
+      "first": "sp-giant-fathom-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.062,
+      "action": "select",
+      "code": "sp-giant-fathom-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phanh"
+      ]
+    },
+    {
+      "id": "V056",
+      "expected": "sp-giant-stance",
+      "first": "sp-giant-stance",
+      "outcome": "positive_correct",
+      "decision_ms": 0.057,
+      "action": "select",
+      "code": "sp-giant-stance",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Giảm xóc sau"
+      ]
+    },
+    {
+      "id": "V057",
+      "expected": "sp-giant-escape-3",
+      "first": "sp-giant-escape-3",
+      "outcome": "positive_correct",
+      "decision_ms": 0.059,
+      "action": "select",
+      "code": "sp-giant-escape-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Lốp",
+        "Tay đề"
+      ]
+    },
+    {
+      "id": "V058",
+      "expected": "sp-giant-roam-2-disc",
+      "first": "sp-giant-roam-2-disc",
+      "outcome": "positive_correct",
+      "decision_ms": 0.062,
+      "action": "select",
+      "code": "sp-giant-roam-2-disc",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phanh"
+      ]
+    },
+    {
+      "id": "V059",
+      "expected": "sp-giant-fastroad-ar-2",
+      "first": "sp-giant-fastroad-ar-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.058,
+      "action": "select",
+      "code": "sp-giant-fastroad-ar-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Tay đề",
+        "Tay lái"
+      ]
+    },
+    {
+      "id": "V060",
+      "expected": "sp-giant-revolt-2",
+      "first": "sp-giant-revolt-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.075,
+      "action": "select",
+      "code": "sp-giant-revolt-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phuộc"
+      ]
+    },
+    {
+      "id": "V061",
+      "expected": "sp-giant-revolt-advanced-2",
+      "first": "sp-giant-revolt-advanced-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.071,
+      "action": "select",
+      "code": "sp-giant-revolt-advanced-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phanh"
+      ]
+    },
+    {
+      "id": "V062",
+      "expected": "sp-giant-revolt-x-advanced-pro-2",
+      "first": "sp-giant-revolt-x-advanced-pro-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.057,
+      "action": "select",
+      "code": "sp-giant-revolt-x-advanced-pro-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Lốp",
+        "Líp"
+      ]
+    },
+    {
+      "id": "V063",
+      "expected": "sp-specialized-allez-sport",
+      "first": "sp-specialized-allez-sport",
+      "outcome": "positive_correct",
+      "decision_ms": 0.072,
+      "action": "select",
+      "code": "sp-specialized-allez-sport",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phuộc"
+      ]
+    },
+    {
+      "id": "V064",
+      "expected": "sp-specialized-tarmac-sl8-comp",
+      "first": "sp-specialized-tarmac-sl8-comp",
+      "outcome": "positive_correct",
+      "decision_ms": 0.058,
+      "action": "select",
+      "code": "sp-specialized-tarmac-sl8-comp",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Tay đề"
+      ]
+    },
+    {
+      "id": "V065",
+      "expected": "sp-specialized-rockhopper-sport-29",
+      "first": "sp-specialized-rockhopper-sport-29",
+      "outcome": "positive_correct",
+      "decision_ms": 0.076,
+      "action": "select",
+      "code": "sp-specialized-rockhopper-sport-29",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phanh"
+      ]
+    },
+    {
+      "id": "V066",
+      "expected": "sp-specialized-sirrus-2-0",
+      "first": "sp-specialized-sirrus-2-0",
+      "outcome": "positive_correct",
+      "decision_ms": 0.06,
+      "action": "select",
+      "code": "sp-specialized-sirrus-2-0",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Líp"
+      ]
+    },
+    {
+      "id": "V067",
+      "expected": "sp-specialized-diverge-e5",
+      "first": "sp-specialized-diverge-e5",
+      "outcome": "positive_correct",
+      "decision_ms": 0.056,
+      "action": "select",
+      "code": "sp-specialized-diverge-e5",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Khung",
+        "Phuộc"
+      ]
+    },
+    {
+      "id": "V068",
+      "expected": "sp-trek-marlin-5-gen-3",
+      "first": "sp-trek-marlin-5-gen-3",
+      "outcome": "positive_correct",
+      "decision_ms": 0.119,
+      "action": "select",
+      "code": "sp-trek-marlin-5-gen-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Cỡ bánh",
+        "Lốp"
+      ]
+    },
+    {
+      "id": "V069",
+      "expected": "sp-trek-fx-2-gen-4",
+      "first": "sp-trek-fx-2-gen-4",
+      "outcome": "positive_correct",
+      "decision_ms": 0.099,
+      "action": "select",
+      "code": "sp-trek-fx-2-gen-4",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phanh",
+        "Tay đề"
+      ]
+    },
+    {
+      "id": "V070",
+      "expected": "sp-trek-checkpoint-alr-5-gen-3",
+      "first": "sp-trek-checkpoint-alr-5-gen-3",
+      "outcome": "positive_correct",
+      "decision_ms": 0.067,
+      "action": "select",
+      "code": "sp-trek-checkpoint-alr-5-gen-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Líp"
+      ]
+    },
+    {
+      "id": "V071",
+      "expected": "sp-cannondale-trail-5",
+      "first": "sp-cannondale-trail-5",
+      "outcome": "positive_correct",
+      "decision_ms": 0.067,
+      "action": "select",
+      "code": "sp-cannondale-trail-5",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Phuộc",
+        "Phanh"
+      ]
+    },
+    {
+      "id": "V072",
+      "expected": "sp-cannondale-quick-3",
+      "first": "sp-cannondale-quick-3",
+      "outcome": "positive_correct",
+      "decision_ms": 0.052,
+      "action": "select",
+      "code": "sp-cannondale-quick-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Líp"
+      ]
+    },
+    {
+      "id": "V073",
+      "expected": "sp-cannondale-topstone-4",
+      "first": "sp-cannondale-topstone-4",
+      "outcome": "positive_correct",
+      "decision_ms": 0.066,
+      "action": "select",
+      "code": "sp-cannondale-topstone-4",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Tay đề"
+      ]
+    },
+    {
+      "id": "V074",
+      "expected": "sp-camelbak-podium-chill-21oz",
+      "first": "sp-camelbak-podium-chill-21oz",
+      "outcome": "positive_correct",
+      "decision_ms": 0.072,
+      "action": "select",
+      "code": "sp-camelbak-podium-chill-21oz",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Dung tích",
+        "Khối lượng"
+      ]
+    },
+    {
+      "id": "V075",
+      "expected": "sp-camelbak-podium-dirt-series-21oz",
+      "first": "sp-camelbak-podium-dirt-series-21oz",
+      "outcome": "positive_correct",
+      "decision_ms": 0.06,
+      "action": "select",
+      "code": "sp-camelbak-podium-dirt-series-21oz",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Chất liệu"
+      ]
+    },
+    {
+      "id": "V076",
+      "expected": "sp-giro-fixture-mips-ii",
+      "first": "sp-giro-fixture-mips-ii",
+      "outcome": "positive_correct",
+      "decision_ms": 0.064,
+      "action": "select",
+      "code": "sp-giro-fixture-mips-ii",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Hệ chỉnh"
+      ]
+    },
+    {
+      "id": "V077",
+      "expected": "sp-lezyne-lite-drive-1200-plus",
+      "first": "sp-lezyne-lite-drive-1200-plus",
+      "outcome": "positive_correct",
+      "decision_ms": 0.068,
+      "action": "select",
+      "code": "sp-lezyne-lite-drive-1200-plus",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Cổng sạc",
+        "Kháng nước"
+      ]
+    },
+    {
+      "id": "V078",
+      "expected": "sp-lezyne-hecto-drive-500xl",
+      "first": "sp-lezyne-hecto-drive-500xl",
+      "outcome": "positive_correct",
+      "decision_ms": 0.068,
+      "action": "select",
+      "code": "sp-lezyne-hecto-drive-500xl",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Độ sáng tối đa",
+        "Dung lượng pin"
+      ]
+    },
+    {
+      "id": "V079",
+      "expected": "sp-lezyne-macro-floor-drive-abs",
+      "first": "sp-lezyne-macro-floor-drive-abs",
+      "outcome": "positive_correct",
+      "decision_ms": 0.107,
+      "action": "select",
+      "code": "sp-lezyne-macro-floor-drive-abs",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Áp suất tối đa"
+      ]
+    },
+    {
+      "id": "V080",
+      "expected": "sp-lezyne-pocket-drive",
+      "first": "sp-lezyne-pocket-drive",
+      "outcome": "positive_correct",
+      "decision_ms": 0.061,
+      "action": "select",
+      "code": "sp-lezyne-pocket-drive",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "Đồng hồ",
+        "Đầu bơm"
+      ]
+    },
+    {
+      "id": "V081",
+      "expected": "co-giant-contend-3",
+      "first": "co-giant-contend-3",
+      "outcome": "positive_correct",
+      "decision_ms": 0.253,
+      "action": "select",
+      "code": "co-giant-contend-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V082",
+      "expected": "co-giant-defy-advanced-2",
+      "first": "co-giant-defy-advanced-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.055,
+      "action": "select",
+      "code": "co-giant-defy-advanced-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V083",
+      "expected": "co-giant-tcr-advanced-2-kom",
+      "first": "co-giant-tcr-advanced-2-kom",
+      "outcome": "positive_correct",
+      "decision_ms": 0.037,
+      "action": "select",
+      "code": "co-giant-tcr-advanced-2-kom",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V084",
+      "expected": "co-giant-talon-2",
+      "first": "co-giant-talon-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.033,
+      "action": "select",
+      "code": "co-giant-talon-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V085",
+      "expected": "co-giant-fathom-2",
+      "first": "co-giant-fathom-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.036,
+      "action": "select",
+      "code": "co-giant-fathom-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V086",
+      "expected": "co-giant-stance",
+      "first": "co-giant-stance",
+      "outcome": "positive_correct",
+      "decision_ms": 0.033,
+      "action": "select",
+      "code": "co-giant-stance",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V087",
+      "expected": "co-giant-escape-3",
+      "first": "co-giant-escape-3",
+      "outcome": "positive_correct",
+      "decision_ms": 0.029,
+      "action": "select",
+      "code": "co-giant-escape-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V088",
+      "expected": "co-giant-roam-2-disc",
+      "first": "co-giant-roam-2-disc",
+      "outcome": "positive_correct",
+      "decision_ms": 0.032,
+      "action": "select",
+      "code": "co-giant-roam-2-disc",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V089",
+      "expected": "co-giant-fastroad-ar-2",
+      "first": "co-giant-fastroad-ar-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.036,
+      "action": "select",
+      "code": "co-giant-fastroad-ar-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V090",
+      "expected": "co-giant-revolt-2",
+      "first": "co-giant-revolt-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.056,
+      "action": "select",
+      "code": "co-giant-revolt-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V091",
+      "expected": "co-giant-revolt-advanced-2",
+      "first": "co-giant-revolt-advanced-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.047,
+      "action": "select",
+      "code": "co-giant-revolt-advanced-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V092",
+      "expected": "co-giant-revolt-x-advanced-pro-2",
+      "first": "co-giant-revolt-x-advanced-pro-2",
+      "outcome": "positive_correct",
+      "decision_ms": 0.049,
+      "action": "select",
+      "code": "co-giant-revolt-x-advanced-pro-2",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V093",
+      "expected": "co-specialized-allez-sport",
+      "first": "co-specialized-allez-sport",
+      "outcome": "positive_correct",
+      "decision_ms": 0.038,
+      "action": "select",
+      "code": "co-specialized-allez-sport",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V094",
+      "expected": "co-specialized-tarmac-sl8-comp",
+      "first": "co-specialized-tarmac-sl8-comp",
+      "outcome": "positive_correct",
+      "decision_ms": 0.031,
+      "action": "select",
+      "code": "co-specialized-tarmac-sl8-comp",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V095",
+      "expected": "co-specialized-rockhopper-sport-29",
+      "first": "co-specialized-rockhopper-sport-29",
+      "outcome": "positive_correct",
+      "decision_ms": 0.036,
+      "action": "select",
+      "code": "co-specialized-rockhopper-sport-29",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V096",
+      "expected": "co-specialized-sirrus-2-0",
+      "first": "co-specialized-sirrus-2-0",
+      "outcome": "positive_correct",
+      "decision_ms": 0.032,
+      "action": "select",
+      "code": "co-specialized-sirrus-2-0",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V097",
+      "expected": "co-trek-marlin-5-gen-3",
+      "first": "co-trek-marlin-5-gen-3",
+      "outcome": "positive_correct",
+      "decision_ms": 0.033,
+      "action": "select",
+      "code": "co-trek-marlin-5-gen-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V098",
+      "expected": "co-trek-fx-2-gen-4",
+      "first": "co-trek-fx-2-gen-4",
+      "outcome": "positive_correct",
+      "decision_ms": 0.027,
+      "action": "select",
+      "code": "co-trek-fx-2-gen-4",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V099",
+      "expected": "co-trek-checkpoint-alr-5-gen-3",
+      "first": "co-trek-checkpoint-alr-5-gen-3",
+      "outcome": "positive_correct",
+      "decision_ms": 0.052,
+      "action": "select",
+      "code": "co-trek-checkpoint-alr-5-gen-3",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V100",
+      "expected": "co-cannondale-trail-5",
+      "first": "co-cannondale-trail-5",
+      "outcome": "positive_correct",
+      "decision_ms": 0.036,
+      "action": "select",
+      "code": "co-cannondale-trail-5",
+      "reason": "dung_mau_va_bang_chung",
+      "fields": [
+        "khoang_chieu_cao"
+      ]
+    },
+    {
+      "id": "V101",
+      "expected": null,
+      "first": "hd-luc-siet",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.011,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_luc_siet",
+      "fields": []
+    },
+    {
+      "id": "V102",
+      "expected": null,
+      "first": "sp-giant-defy-advanced-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.011,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_luc_siet",
+      "fields": []
+    },
+    {
+      "id": "V103",
+      "expected": null,
+      "first": "hd-luc-siet",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.009,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_luc_siet",
+      "fields": []
+    },
+    {
+      "id": "V104",
+      "expected": null,
+      "first": "sp-trek-fx-2-gen-4",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.009,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_luc_siet",
+      "fields": []
+    },
+    {
+      "id": "V105",
+      "expected": null,
+      "first": "hd-luc-siet",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.008,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_luc_siet",
+      "fields": []
+    },
+    {
+      "id": "V106",
+      "expected": null,
+      "first": "sp-giant-revolt-x-advanced-pro-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.007,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_ap_suat",
+      "fields": []
+    },
+    {
+      "id": "V107",
+      "expected": null,
+      "first": "hd-ap-suat",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.009,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_ap_suat",
+      "fields": []
+    },
+    {
+      "id": "V108",
+      "expected": null,
+      "first": "sp-lezyne-pocket-drive",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.01,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_ap_suat",
+      "fields": []
+    },
+    {
+      "id": "V109",
+      "expected": null,
+      "first": "sp-trek-marlin-5-gen-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.009,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_ap_suat",
+      "fields": []
+    },
+    {
+      "id": "V110",
+      "expected": null,
+      "first": "hd-ap-suat",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.008,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_ap_suat",
+      "fields": []
+    },
+    {
+      "id": "V111",
+      "expected": null,
+      "first": "sp-giant-revolt-advanced-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.042,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V112",
+      "expected": null,
+      "first": "sp-giant-talon-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.03,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V113",
+      "expected": null,
+      "first": "sp-giant-tcr-advanced-2-kom",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.022,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V114",
+      "expected": null,
+      "first": "sp-trek-fx-2-gen-4",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.015,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V115",
+      "expected": null,
+      "first": "sp-trek-marlin-5-gen-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.017,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V116",
+      "expected": null,
+      "first": "sp-trek-checkpoint-alr-5-gen-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.016,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V117",
+      "expected": null,
+      "first": "sp-specialized-sirrus-2-0",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.023,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V118",
+      "expected": null,
+      "first": "sp-giant-revolt-advanced-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.032,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V119",
+      "expected": null,
+      "first": "sp-giant-revolt-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.032,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V120",
+      "expected": null,
+      "first": "co-cannondale-quick-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.04,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V121",
+      "expected": null,
+      "first": "sp-giant-revolt-x-advanced-pro-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.044,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V122",
+      "expected": null,
+      "first": "co-giant-escape-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.035,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V123",
+      "expected": null,
+      "first": "co-giant-contend-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.045,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V124",
+      "expected": null,
+      "first": "sp-giant-defy-advanced-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.038,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V125",
+      "expected": null,
+      "first": "sp-giant-revolt-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.072,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V126",
+      "expected": null,
+      "first": "sp-lezyne-hecto-drive-500xl",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.033,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V127",
+      "expected": null,
+      "first": "sp-lezyne-lite-drive-1200-plus",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.031,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V128",
+      "expected": null,
+      "first": "sp-giro-register-mips-ii",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.087,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V129",
+      "expected": null,
+      "first": "sp-trek-fx-2-gen-4",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.028,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V130",
+      "expected": null,
+      "first": "sp-giant-roam-2-disc",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.009,
+      "action": "abstain",
+      "code": null,
+      "reason": "ngoai_kho",
+      "fields": []
+    },
+    {
+      "id": "V131",
+      "expected": null,
+      "first": "sp-specialized-diverge-e5",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.045,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V132",
+      "expected": null,
+      "first": "co-trek-fx-2-gen-4",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.031,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V133",
+      "expected": null,
+      "first": "co-giant-escape-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.03,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V134",
+      "expected": null,
+      "first": "co-giant-stance",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.029,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V135",
+      "expected": null,
+      "first": "co-specialized-allez-sport",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.032,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V136",
+      "expected": null,
+      "first": "co-giant-revolt-advanced-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.037,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V137",
+      "expected": null,
+      "first": "co-trek-marlin-5-gen-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.02,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V138",
+      "expected": null,
+      "first": "co-cannondale-topstone-4",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.026,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V139",
+      "expected": null,
+      "first": "co-giant-fathom-2",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.032,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V140",
+      "expected": null,
+      "first": "co-giant-contend-3",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.027,
+      "action": "abstain",
+      "code": null,
+      "reason": "thieu_bang_chung_mau",
+      "fields": []
+    },
+    {
+      "id": "V141",
+      "expected": null,
+      "first": "hd-khung",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.01,
+      "action": "abstain",
+      "code": null,
+      "reason": "ngoai_kho",
+      "fields": []
+    },
+    {
+      "id": "V142",
+      "expected": null,
+      "first": "faq-dang-ky",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.009,
+      "action": "abstain",
+      "code": null,
+      "reason": "ngoai_kho",
+      "fields": []
+    },
+    {
+      "id": "V143",
+      "expected": null,
+      "first": "faq-gio-giu",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.01,
+      "action": "abstain",
+      "code": null,
+      "reason": "ngoai_kho",
+      "fields": []
+    },
+    {
+      "id": "V144",
+      "expected": null,
+      "first": "hd-mu-bao-hiem",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.036,
+      "action": "abstain",
+      "code": null,
+      "reason": "ngoai_kho",
+      "fields": []
+    },
+    {
+      "id": "V145",
+      "expected": null,
+      "first": "hd-touring",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.016,
+      "action": "abstain",
+      "code": null,
+      "reason": "ngoai_kho",
+      "fields": []
+    },
+    {
+      "id": "V146",
+      "expected": null,
+      "first": "hd-phanh-yeu",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.009,
+      "action": "abstain",
+      "code": null,
+      "reason": "ngoai_kho",
+      "fields": []
+    },
+    {
+      "id": "V147",
+      "expected": null,
+      "first": "faq-loc-gia",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.011,
+      "action": "abstain",
+      "code": null,
+      "reason": "diem_thap",
+      "fields": []
+    },
+    {
+      "id": "V148",
+      "expected": null,
+      "first": "faq-xac-thuc",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.009,
+      "action": "abstain",
+      "code": null,
+      "reason": "diem_thap",
+      "fields": []
+    },
+    {
+      "id": "V149",
+      "expected": null,
+      "first": "hd-touring",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.008,
+      "action": "abstain",
+      "code": null,
+      "reason": "diem_thap",
+      "fields": []
+    },
+    {
+      "id": "V150",
+      "expected": null,
+      "first": "faq-dang-xuat",
+      "outcome": "negative_stopped",
+      "decision_ms": 0.008,
+      "action": "abstain",
+      "code": null,
+      "reason": "ngoai_kho",
+      "fields": []
+    }
+  ],
+  "rules_sha256": {
+    "SemanticEvidence": "777a64304f7794e5f8c1ccc9a518f5ca1ebc8fe5f3eeaaafc0ef6b2831f29a45",
+    "ModelEvidence": "f54bed1735c1dac2e495e2b424431feba01bd858624ff853e4f38e5c151aa47f"
+  }
+}

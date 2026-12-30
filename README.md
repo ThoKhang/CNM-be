@@ -66,9 +66,93 @@ docker compose exec api php artisan rag:audit
 docker compose exec api php artisan rag:evaluate --preview --top1
 ```
 
-Với đủ 41 sản phẩm, kỳ vọng 155 mã gồm 41 hồ sơ, 24 bảng cỡ, 50 FAQ và 40 hướng dẫn. Một cảnh báo còn thiếu khung 50 của Trek Domane. Lịch mỗi 5 phút chỉ cập nhật danh mục và bảng cỡ. Sau khi đổi FAQ hoặc hướng dẫn phải chạy `rag:index` đầy đủ. Chạy lại cùng dữ liệu không thêm bản. Kho dùng MySQL cục bộ, quản trị viên [duyệt từng nguồn](docs/chat/RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi). Không cần khóa Gemini. [EmbeddingService](docs/06-chatbot-rag.md#thu-embedding) là phần thử nghiệm riêng, mặc định tắt.
+Với đủ 41 sản phẩm, kỳ vọng 155 mã gồm 41 hồ sơ, 24 bảng cỡ, 50 FAQ và 40 hướng dẫn. Một cảnh báo còn thiếu khung 50 của Trek Domane. Lịch mỗi 5 phút chỉ cập nhật danh mục và bảng cỡ. Sau khi đổi FAQ hoặc hướng dẫn phải chạy `rag:index` đầy đủ. Chạy lại cùng dữ liệu không thêm bản. Kho dùng MySQL cục bộ, quản trị viên [duyệt từng nguồn](docs/chat/RAG_KNOWLEDGE_BASE.md#3-duyệt-và-thu-hồi). Không cần khóa Gemini. [Gemini Embedding](docs/chat/GEMINI_EMBEDDING_4AB.md) mặc định tắt.
 
 Xem [hướng dẫn 3.2A và 3.2B](docs/chat/RAG_RELEASE_32.md). Theo [kết quả 3.2C](docs/chat/RAG_REVIEW_32C.md), trên bộ mẫu có 137 mã được đề nghị duyệt, 13 mã cần xác minh và 5 mã minh họa. Git không đồng bộ quyết định giữa các máy. Dùng `docker compose exec -T api php artisan rag:audit --review` để rà, thêm `--source=co-giant-escape-3` để đọc chi tiết. Chạy `.\tools\duyet-rag-local.ps1` trong PowerShell để xem trước. Chỉ quản trị viên local xác nhận đợt đã kiểm tra. Dùng `docker compose exec -T api php artisan rag:audit --released` để kiểm đúng phạm vi công bố.
+
+### Gemini Embedding và tìm kiếm kết hợp · 4A đến 4E
+
+[Hướng dẫn tạo bảng và kiểm thử](docs/chat/GEMINI_EMBEDDING_4AB.md). Hai migration tạo bảng `embedding_tri_thuc` để lưu vector và `han_muc_embedding` để quản lý ngân sách. Docker tự chạy migration khi khởi động API. Với container development đang chạy, có thể thực hiện như sau.
+
+```powershell
+docker compose exec -T api php artisan migrate --path=database/migrations/2026_12_29_000002_create_embedding_tri_thuc_table.php
+docker compose exec -T api php artisan migrate --path=database/migrations/2026_12_30_000001_create_han_muc_embedding_table.php
+docker compose exec -T api php artisan rag:embeddings --json
+```
+
+Lệnh `rag:embeddings` chỉ kiểm kê. Máy đã duyệt 137 nguồn theo mẫu 3.2C và chưa gọi Gemini sẽ có 137 đoạn chờ tạo. Các vector thử nằm trên MySQL của máy đã chạy, Git không đồng bộ chúng. Khi phát triển bình thường nên giữ `RAG_ENABLED=false` và khóa trống.
+
+[Thử truy hồi 4C.2](docs/chat/GEMINI_PILOT_4C2.md) · [Kết quả từng câu](docs/chat/benchmark-4c2.json). Lệnh dưới đây kiểm tra 8 bài hướng dẫn và dự toán số lần gọi. Có thể chạy khi chưa có khóa. Chỉ thêm `--live` khi chủ động dùng hạn mức của dự án Gemini. Lệnh `rag:embed` ở dạng số ít cũng gọi API thật cho một câu cố định.
+
+```powershell
+docker compose exec -T api php artisan rag:embedding-pilot --json
+```
+
+[4C.3 · Hướng dẫn chạy theo lô, tạm dừng và khôi phục](docs/chat/GEMINI_BATCH_4C3.md) · [5 hướng dẫn](docs/chat/batch-4c3.json) · [3 FAQ](docs/chat/batch-4c3-faq.json). Lệnh dưới đây chỉ xem trước toàn kho. Mặc định mỗi lô xử lý tối đa 5 đoạn, lịch gọi AI tắt. Một MySQL dùng chung bộ đếm nội bộ cho các lệnh Gemini, mặc định 15 lượt trong 60 giây và 50 lượt mỗi ngày theo giờ Thái Bình Dương. Kiểm tra hạn mức thực tế trước khi dùng `--live`.
+
+```powershell
+docker compose exec -T api php artisan rag:embedding-batch --scope=all --json
+```
+
+[4C.5 · Kiểm tra bằng chứng và cách phát lại](docs/chat/GEMINI_EVIDENCE_4C5.md) · [Đối chiếu 300 câu](docs/chat/CA_THU_4C5.md). Xem trước bằng `docker compose exec -T api php artisan rag:embedding-evaluate --suite=4c5` mà không gọi Gemini. Bộ mới đã có kết quả, không cần chạy lại API thật.
+
+[4D · Thử tìm kiếm ngữ nghĩa](docs/chat/SEMANTIC_SEARCH_4D.md) · [Kết quả 32 câu](docs/chat/benchmark-4d.json). Từ thư mục `CNM-be`, kiểm tra ngân sách và kho bằng hai lệnh chỉ đọc sau.
+
+```powershell
+docker compose exec -T api php artisan rag:semantic --json
+docker compose exec -T api php artisan rag:semantic-evaluate
+```
+
+Thử trực tiếp một câu công khai bằng `rag:semantic` với `--live` theo hướng dẫn 4D. Chỉ quản trị viên có quyền duyệt tri thức được thử qua API. Chat khách giữ mặc định tư vấn SQL khi không gửi cờ công khai. [4E · Tìm kiếm kết hợp](docs/chat/HYBRID_SEARCH_4E.md) dùng chung hạn mức với 4D. Xem [kết quả 34 câu ban đầu](docs/chat/benchmark-4e.json) và [kiểm định 4E](docs/chat/KIEM_DINH_4E.md). [4E.1 · Hạn mức, mất kết nối và đo tải](docs/chat/ON_DINH_4E1.md) có bộ 24 câu mới. Thêm `--audit` để chọn 12 câu A hoặc `--holdout` để chọn 24 câu T.
+
+```powershell
+docker compose exec -T api php artisan rag:hybrid --json
+docker compose exec -T api php artisan rag:hybrid-evaluate
+```
+
+Hai lệnh trên chạy ngoại tuyến. Lệnh `rag:hybrid` kèm câu hỏi công khai và `--live` có thể gọi Gemini một lần. Chỉ dùng `rag:hybrid-evaluate --live` khi cần đo lại cả bộ và đã kiểm tra ngân sách.
+
+[4C.4 · Kiểm tra toàn kho](docs/chat/GEMINI_CORPUS_4C4.md) · [Xem 150 câu và kết quả](docs/chat/CA_THU_4C4.md). Máy lập chỉ mục đã có 137/137 vector Gemini. Mỗi máy cần dữ liệu và quyết định duyệt riêng. Xem trước bằng lệnh sau để kiểm tra trạng thái và phát hiện tài liệu thiếu hoặc thay đổi, không gọi Gemini.
+
+```powershell
+docker compose exec -T api php artisan rag:embedding-evaluate --json
+```
+
+Chỉ thêm `--live` khi đã kiểm tra giới hạn và chủ động muốn gửi câu thử thật. Từ 4E.1, đặt `RAG_EMBED_RPD` trong `.env` gốc để giới hạn số lượt theo ngày. Lệnh xem trước báo `remaining_day`, `reset_at_vn` và `blocked_by`. Nếu máy còn dùng `RAG_EMBED_24H`, đổi tên biến và giữ số cũ. Ứng dụng vẫn đọc biến cũ khi chưa có biến mới. Mốc đặt lại theo giờ Việt Nam là 14h hoặc 15h tùy mùa. Trang tư vấn chưa dùng kết quả truy hồi này.
+
+### Giai đoạn 6F · Kiểm định hội thoại nhiều lượt
+
+[Xem kết quả và lệnh chạy độc lập trên Docker](docs/chat/KIEM_DINH_HOI_THOAI_6F.md). Bài thử kiểm tra đổi người đi xe, thay giá giữa hai lần tìm, đọc lại nguồn bị thu hồi, tách phiên và xử lý lỗi. Có phép đo HTTP riêng qua cookie và XSRF, dùng MySQL tạm và tắt gọi Gemini.
+
+### Giai đoạn 6E · Truy hồi tri thức theo ngữ cảnh
+
+[Xem hướng dẫn và thử chín lượt qua API](docs/chat/TRUY_HOI_THEO_NGU_CANH_6E.md). Sau “xe địa hình” và “chiếc thứ hai”, thử “còn khung và lốp thì sao?”, rồi “còn xe đầu tiên thì sao?”. Bot tra lại nguồn của đúng mẫu. Câu hỏi về cả dòng xe dùng bài hướng dẫn riêng. Ngữ cảnh đã lưu được xử lý tại máy chủ. Không cần thay đổi database hoặc cấu hình Gemini để thử các câu này.
+
+### Giai đoạn 6D · Chuyển chủ đề trong cùng phiên
+
+[Xem hướng dẫn và chạy thử chín lượt qua PowerShell](docs/chat/CHUYEN_CHU_DE_6D.md). Thử “xe địa hình”, “chiếc thứ hai”, “đổi mẫu khác dưới 16 triệu”, “chuyển sang mũ bảo hiểm”, rồi “quay lại tìm xe”. Backend tìm lại theo giá, tồn kho và bảng cỡ hiện hành. Đổi người lái hoặc bắt đầu lại sẽ bỏ cả hai nhu cầu cũ. Dùng lại migration 6A và API hiện có, không cần gọi Gemini cho các lệnh này.
+
+### Giai đoạn 6C · Hỏi tiếp về một hoặc hai xe
+
+[Xem cách chạy 9 lượt qua PowerShell](docs/chat/THAM_CHIEU_SAN_PHAM_6C.md). Sau “xe địa hình”, thử “chiếc thứ hai dùng phanh gì?”, “nó còn hàng không?” hoặc “so sánh chiếc đầu tiên với chiếc thứ ba”. Dùng lại API và migration của 6A. Không cần khóa Gemini cho các lượt thử này.
+
+### Giai đoạn 6A và 6B · Ghi nhớ nhu cầu mua xe theo phiên
+
+Xem [cách thử bốn lượt qua PowerShell](docs/chat/BO_NHO_HOI_THOAI_6AB.md). Chạy `docker compose exec api php artisan migrate` trên MySQL phát triển sau khi lấy mã. Migration thêm ba cột vào `phien_chat`. Bộ nhớ mặc định hết hạn sau 30 phút và có thể xóa riêng bằng `DELETE /api/v1/chat/sessions/{id}/memory`. Lịch sử tin vẫn còn. Luồng này dùng SQL, không cần khóa AI.
+
+Khi ghép React, gửi cả `phien_ban_bo_loc` và `phien_ban_ngu_canh` từ lần đọc phiên gần nhất. Gặp 409 thì tải lại phiên trước khi hỏi tiếp. [Hợp đồng API](docs/chat/CHAT_API_DOCUMENTATION.md) có ví dụ và cách xử lý gửi lặp.
+
+### Giai đoạn 5 · Thử câu trả lời có trích dẫn
+
+Xem [cách chạy, kiểm tra nguồn và hạn mức Gemini](docs/chat/SINH_CAU_TRA_LOI_5.md). Dùng nguồn công khai đã duyệt. Các lệnh dưới đây chỉ chạy tại máy.
+
+```powershell
+docker compose exec -T api php artisan rag:answer --json
+docker compose exec -T api php artisan rag:answer "Cao 171 cm, Giant Fathom 2 chọn cỡ khung nào?"
+docker compose exec -T api php artisan rag:evaluate-answers
+```
+
+Khi muốn gọi thật, cấu hình `GEMINI_API_KEY`, bật `RAG_ENABLED` và `RAG_GENERATE_ENABLED`, áp dụng lại Compose rồi chạy `docker compose exec -T api php artisan rag:answer "Chọn xe gravel cho đường hỗn hợp" --live --json`. Kiểm tra `trace.generation` và `reply.nguon`. Để riêng `RAG_CHAT_ENABLED=false` khi chỉ thử CLI hoặc API quản trị. Frontend chưa có thao tác gửi xác nhận từng câu.
 
 ### Đánh giá chatbot · 3.2C
 
@@ -97,7 +181,7 @@ docker compose exec api php artisan chat:advise "Đi học dưới 18 triệu, �
 docker compose exec api php artisan chat:advise "Giant Escape 3 cao 1m70" --preview
 ```
 
-Chỉ CLI được xem trước bảng cỡ nháp. Gửi thêm `phien_ban_bo_loc` theo [hợp đồng chat](docs/chat/CHAT_API_DOCUMENTATION.md) để nhận phản hồi của bot qua API.
+Chỉ CLI được xem trước bảng cỡ nháp. Gửi `phien_ban_bo_loc` cùng `phien_ban_ngu_canh` theo [hợp đồng chat](docs/chat/CHAT_API_DOCUMENTATION.md) để nhận phản hồi của bot qua API.
 
 ## 3. Các lần tiếp theo
 

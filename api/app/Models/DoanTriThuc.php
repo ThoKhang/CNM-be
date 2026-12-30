@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DoanTriThuc extends Model
 {
@@ -18,5 +19,10 @@ class DoanTriThuc extends Model
     public function source(): BelongsTo
     {
         return $this->belongsTo(NguonTriThuc::class, 'nguon_id');
+    }
+
+    public function embeddings(): HasMany
+    {
+        return $this->hasMany(EmbeddingTriThuc::class, 'doan_tri_thuc_id');
     }
 }

@@ -7,16 +7,56 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Sau BE #44](#hien-tai) · 29/12/2026** · Đã ghép đối soát #41 và bản sửa thiếu khóa #44 của Khang. Cần kiểm lại Sandbox trên cặp bản mới. |
+| Trạng thái | **[Rà soát develop · 30/12/2026](#hien-tai)** · Giữ phân biệt lỗi thiếu cấu hình và giao dịch chưa rõ kết quả. Cần kiểm chứng thu, đối soát và hoàn trên Stripe Sandbox. |
 | Người duyệt đề xuất | Trần Văn Thọ Khang (TK) |
 | Tên dùng trên nhánh | `duyquoc` |
 | Nhánh BE mẫu | `featurebe/duyquoc-thongbaotien` |
 | Commit và tiêu đề PR mẫu | `featurebe/duyquoc-thongbaotien: Ghép sự kiện thu và hoàn tiền với hàng đợi thư` |
 | Giờ dự kiến | 28 giờ BE ở mức cơ sở, tổng hai repo 45–59 giờ |
-| Phối hợp trong buổi tới | Quốc kiểm giao dịch cùng Công Huy, gửi số liệu cho Huỳnh và sự kiện thư cho Châu. Khang kiểm cấu hình môi trường. |
+| Phối hợp trong buổi tới | Công Huy kiểm hủy và hết hạn. Huỳnh kiểm doanh thu khác kỳ. Châu nhận sự kiện thu và hoàn đã xác nhận. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Việc cần làm sau khi ghép develop · 30/12/2026
+
+**Bản đã kiểm tra** · [FE 77d0f7e](https://github.com/ThoKhang/CNM/commit/77d0f7e91b0fcb96ca27398dfc5bda34e287bf02) · [BE 4dd5d5a](https://github.com/ThoKhang/CNM-be/commit/4dd5d5ab4edd21fd49f76081e5abbb1ff9d9d828) · [Phạm vi](#pham-vi) · [Ghi kết quả](#bao-cao)
+
+**Kết quả đã ghi nhận** · [BE #41](https://github.com/ThoKhang/CNM-be/pull/41) đã có đối soát. [BE #44](https://github.com/ThoKhang/CNM-be/pull/44) đã xử lý nhánh thiếu cấu hình. Trong đợt này API quản trị trả 200 với danh sách trống, đơn chưa mở giao dịch hủy được. Chưa gọi Stripe Sandbox.
+
+**Tiến độ chung của Lê Duy Quốc ở hai repo** · 17/28 mục có luồng chính, 11 mục làm một phần, 0 mục thiếu tích hợp. Ước tính **80,4%** khi mỗi mục một phần tính 0,5 điểm. Đây là số liệu rà soát kỹ thuật, chưa có xác nhận nghiệm thu.
+
+- Đang làm hoặc còn phải kiểm chứng · K09-01 → K09-03, K09-05 → K09-06, K09-08, A11-06 → A11-08, H02-01, H02-08.
+
+### 1. Bảo vệ hợp đồng tạo phiên · H02-01, K09-01 → K09-06
+
+- [ ] Kiểm [PhienThanhToanService](../../api/app/Services/ThanhToan/PhienThanhToanService.php#L115) với đơn còn hạn, chưa trả và môi trường thử không có khóa. Lần kiểm tra ghi nhận `503 STRIPE_CHUA_SAN_SANG` đúng điều kiện. Giao diện đang diễn giải sai. Gửi FE mẫu JSON đã che và xác nhận có hay chưa có yêu cầu đi tới Stripe trong từng nhánh.
+- [ ] Thêm hoặc giữ kiểm thử cho thiếu cấu hình, 202 đang xử lý, mất phản hồi sau khi gửi, khóa gửi lặp, hai tab và phiên đã hết hạn. Kiểm tra số bản ghi cùng đơn, số lần gọi cổng và URL trả về. Khi chưa biết kết quả, tra lại trước khi cho tạo phiên khác. Không đổi tất cả lỗi cổng thành lỗi cấu hình.
+- [ ] Với Công Huy, kiểm đơn chưa từng mở phiên có thể hủy khi thiếu khóa. Tạo ca khác khi có giao dịch đang mở và Stripe chưa xác định được trạng thái. Chờ đối soát an toàn, không tự trả kho rồi tiếp tục ghi nhận thu. Lựa chọn COD thuộc giao diện và chưa có hợp đồng xử lý trong K09.
+
+### 2. Hoàn tất một vòng giao dịch có bằng chứng · A11-06 → A11-08, H02-08
+
+- [ ] Theo [hướng dẫn Stripe](../12-thanh-toan-stripe.md), dùng môi trường Sandbox, đơn thử và webhook thử. Lấy số tiền từ đơn, đối chiếu mã tham chiếu, tiền tệ và số tiền ở cổng. Thử thành công, từ chối, bỏ trang trả về và quay lại trước webhook.
+- [ ] Phát lại cùng sự kiện và thử sự kiện đến muộn. Tại [XuLySuKienStripe](../../api/app/Services/ThanhToan/XuLySuKienStripe.php), kiểm một kết quả thu, không lùi trạng thái đã chốt, không tạo thêm thư hay biến động kho. So sánh với thao tác đối soát ở [DoiSoatService](../../api/app/Services/ThanhToan/DoiSoatService.php).
+- [ ] Dùng tài khoản quản trị yêu cầu hoàn toàn phần qua [HoanTienService](../../api/app/Services/ThanhToan/HoanTienService.php). Gửi lặp cùng yêu cầu khi đang chờ, kiểm cả nhánh thất bại và thành công. Đối chiếu số tiền đã hoàn thực tế với dashboard của Huỳnh ở kỳ thu, kỳ hoàn và khoảng bao trùm hai kỳ. Chỉ phát sự kiện cho Châu khi có kết quả xác nhận.
+
+### Kiểm tra và bàn giao BE-DQ
+
+Chạy trong `CNM-be` với Docker. [Cấu hình kiểm thử](../../compose.cart-test.yaml) dùng MySQL tạm riêng. Lưu kết quả trước khi dừng môi trường thử.
+
+```powershell
+docker compose -p kiemdq3012 -f compose.cart-test.yaml run --rm --build api php artisan test --filter='PhienThanhToanTest|WebhookStripeTest|BoDoiChieuThuHoanTest|DoiSoatSauHoanTest|DoiSoatTest|HoanTienTest|QuanTriThanhToanTest|ThuThongBaoThanhToanTest'
+docker compose -p kiemdq3012 -f compose.cart-test.yaml down
+```
+
+Lưu chuỗi thời điểm tạo đơn, mở phiên, webhook, đối soát và hoàn cùng số lần ghi nhận thực tế. Ghi riêng kết quả bộ thử tự động và Sandbox. Không dùng khóa live hoặc dữ liệu thẻ thật.
+
+Ghi thêm một dòng vào [nhật ký](#bao-cao) với mã yêu cầu, PR hoặc SHA hai repo, ca đạt và ca còn lỗi. Che dữ liệu cá nhân, khóa và thông tin phiên. Theo B05, nếu có thêm thư viện hoặc tài sản, ghi nguồn và cập nhật hướng dẫn cài đặt trong PR.
+
+---
+
+> **Lịch sử trước lần kiểm tra này** · Các ghi chú dưới đây phản ánh phiên bản tại thời điểm ghi. Dùng [việc cần làm ngày 30/12](#hien-tai) để xác định thứ tự xử lý.
+
 <a id="ra-soat-2912"></a>
 
 ## Sau khi ghép BE #44 · 29/12/2026
@@ -249,7 +289,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Lê Duy Quốc qua 
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Kết quả hiện tại** · [Xem hướng dẫn sau BE #44](#hien-tai). Dòng rà soát tích hợp do người kiểm tra ghi, thành viên tự bổ sung kết quả và PR khi hoàn thành.
+**Kết quả hiện tại** · [Rà soát develop ngày 30/12 và hướng dẫn kiểm lại](#hien-tai). Dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả của mình sau khi sửa và kiểm thử.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -257,6 +297,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
+| 30/12/2026 (UTC+7) | Kiểm tra chung · BE-DQ · K09, A11, H02 | [Đối chiếu sau merge](#hien-tai) | `4dd5d5a` | `77d0f7e` | Môi trường thiếu cấu hình trả 503 đúng mã. Truy vấn quản trị trả 200, danh sách trống. | Kiểm thu và hoàn Sandbox, webhook đến muộn và đối soát khác kỳ. |
 | 21/12/2026 02:17 (UTC+7) | BE-DQ-1 · H02-01, H03-07 | Thêm `stripe/stripe-php` v24, cổng `CongStripe`. Ánh xạ `thanh_toan`, `su_kien_webhook_stripe`. Migration `yeu_cau_hoan_tien` có UNIQUE trên cột sinh chống hoàn trùng, cột phiên và đối soát, `canh_bao_doi_soat`, `thong_bao_thanh_toan` | `ae00f9d` | — | Migration chạy trên MySQL 8.4 (DB dự án và `shop_xe_dap_test`). Kiểm khóa duy nhất theo phiên, lần mở và lần chốt bằng test | Chưa thử SDK với tài khoản thật, Checkout VND và `stripe listen`. Hạn 22/12 |
 | 21/12/2026 02:17 (UTC+7) | BE-DQ-2, BE-DQ-3 · K09-01, K09-05, K09-06, H02-02…H02-07 | `PhienThanhToanService` (chủ đơn, hạn, tiền BE, khóa chống lặp DB và Stripe, tái dùng phiên mở). Webhook xác minh chữ ký raw body, lưu trước 2xx. `XuLyKetQuaThanhToan` khớp đơn, tiền, VND, không lùi trạng thái, tiền muộn vào đối soát | `2856974` | — | Test T1, T2 đạt (mô phỏng). curl trên Apache: ký đúng 200, gửi lại 200 không xử lý lần hai, ký sai 400, route khác vẫn 419 khi thiếu CSRF | Ghép `xacNhanDaThu` với module của CH |
 | 21/12/2026 02:17 (UTC+7) | BE-DQ-4, BE-DQ-5, BE-DQ-6 · A11-01…A11-11, H02-08, K09-07, K09-08 | API quản trị danh sách, lọc, tìm mã Stripe, chi tiết, đối soát, hoàn toàn phần chống lặp, lịch sử và xử lý lại webhook (ghi người yêu cầu, số lần). Lệnh `thanh-toan:quet` chạy mỗi phút. Outbox thông báo đúng một lần. `GET /admin/payments/summary` cho NH | `2856974`, `462870f` | — | 73/73 test toàn repo đạt (550 assertion), Pint sạch. Chi tiết trong [tài liệu thanh toán](../12-thanh-toan-stripe.md) | Đối chiếu số lần thu và hoàn với Stripe sandbox. Gửi NC bản đầu phần báo cáo chung trước 31/12 |

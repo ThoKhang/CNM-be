@@ -19,8 +19,8 @@ class ShowroomBikeSeederTest extends TestCase
         $this->seed(ShopCatalogSeeder::class);
         $this->seed(ShowroomBikeSeeder::class);
         $this->assertDatabaseCount('san_pham', 41);
-        $this->assertDatabaseCount('bien_the_san_pham', 126);
-        $this->assertSame(735, (int) DB::table('bien_the_san_pham')->sum('so_luong_ton'));
+        $this->assertDatabaseCount('bien_the_san_pham', 129);
+        $this->assertSame(750, (int) DB::table('bien_the_san_pham')->sum('so_luong_ton'));
         $this->assertDatabaseMissing('san_pham', ['duong_dan_tinh' => 'mu-v1']);
 
         foreach ([
@@ -54,7 +54,7 @@ class ShowroomBikeSeederTest extends TestCase
         $this->assertDatabaseHas('mo_hinh_3d_san_pham', $model + ['trang_thai_hien_thi' => false]);
         $this->assertDatabaseCount('mo_hinh_3d_san_pham', 5);
         $this->assertDatabaseCount('hinh_anh_san_pham', 5);
-        $this->assertDatabaseCount('lich_su_ton_kho', 109);
+        $this->assertDatabaseCount('lich_su_ton_kho', 112);
     }
 
     public function test_a_conflicting_legacy_sku_cancels_the_import_and_keeps_the_original_bike(): void

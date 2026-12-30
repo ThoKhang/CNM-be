@@ -1,0 +1,74 @@
+{
+  "profile": {
+    "nha_cung_cap": "gemini",
+    "mo_hinh": "gemini-embedding-2",
+    "so_chieu": 1536,
+    "dinh_dang": "qa-v1"
+  },
+  "scope": "faq",
+  "batch_size": 3,
+  "interval_seconds": 4,
+  "inventory_before": {
+    "chua_tao": 40
+  },
+  "pending_before": 40,
+  "budget": {
+    "limit_minute": 15,
+    "limit_24h": 9,
+    "used_minute": 3,
+    "used_24h": 8,
+    "remaining_minute": 12,
+    "remaining_24h": 1,
+    "wait_seconds": 0,
+    "paused": false,
+    "blocked_by": null,
+    "consecutive_failures": 0,
+    "last_error": null
+  },
+  "max_requests": 3,
+  "plan": [
+    {
+      "code": "faq-anh-dai-dien",
+      "version": 1,
+      "part": 1,
+      "type": "faq",
+      "state": "chua_tao"
+    },
+    {
+      "code": "faq-bao-gia",
+      "version": 1,
+      "part": 1,
+      "type": "faq",
+      "state": "chua_tao"
+    },
+    {
+      "code": "faq-bao-gia-het-han",
+      "version": 1,
+      "part": 1,
+      "type": "faq",
+      "state": "chua_tao"
+    }
+  ],
+  "created": 3,
+  "results": [
+    {
+      "code": "faq-anh-dai-dien",
+      "part": 1,
+      "saved": true,
+      "elapsed_ms": 714.96
+    },
+    {
+      "code": "faq-bao-gia",
+      "part": 1,
+      "saved": true,
+      "elapsed_ms": 653.39
+    },
+    {
+      "code": "faq-bao-gia-het-han",
+      "part": 1,
+      "saved": true,
+      "elapsed_ms": 703.68
+    }
+  ],
+  "status": "batch_done"
+}

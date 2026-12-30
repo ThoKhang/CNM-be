@@ -1,0 +1,248 @@
+{
+  "31d": {
+    "dataset": "31d",
+    "sha256": "8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95",
+    "scope": "public",
+    "snapshot_sha256": "eb48545724e5b73140739a4ed030dd2e6ab7dc3c3d75753c19b45c4192600691",
+    "retrieval": {
+      "passed": 96,
+      "total": 100,
+      "timed": 100,
+      "p50_ms": 14.543,
+      "p95_ms": 32.546,
+      "positives": 80,
+      "available": 76,
+      "hit1": 76,
+      "hit4": 76,
+      "mrr4": 0.95,
+      "groups": {
+        "faq": {
+          "passed": 17,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 13.098,
+          "p95_ms": 16.274
+        },
+        "hd": {
+          "passed": 20,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 12.297,
+          "p95_ms": 15.916
+        },
+        "sp": {
+          "passed": 20,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 15.859,
+          "p95_ms": 19.857
+        },
+        "co": {
+          "passed": 19,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 30.38,
+          "p95_ms": 33.752
+        },
+        "negative": {
+          "passed": 20,
+          "total": 20,
+          "timed": 20,
+          "p50_ms": 0.016,
+          "p95_ms": 22.277
+        }
+      },
+      "checks": {
+        "thong_so": {
+          "passed": 20,
+          "total": 20
+        },
+        "khung": {
+          "passed": 19,
+          "total": 20
+        },
+        "khung_hoi": {
+          "passed": 12,
+          "total": 13
+        }
+      }
+    },
+    "advice": {
+      "passed": 40,
+      "total": 40,
+      "turns": {
+        "passed": 55,
+        "total": 55,
+        "timed": 55,
+        "p50_ms": 14.397,
+        "p95_ms": 81.284
+      },
+      "multi_turn": {
+        "passed": 10,
+        "total": 10
+      }
+    },
+    "errors": {
+      "nguon_chua_san_sang": 4
+    },
+    "status": "failed",
+    "failed_ids": [
+      "R006",
+      "R014",
+      "R017",
+      "R075"
+    ]
+  },
+  "31e": {
+    "dataset": "31e",
+    "sha256": "f72c55e716c635b3d420ef494f581605dffcc439bbb468f7f63c37fe0e994a36",
+    "scope": "public",
+    "snapshot_sha256": "eb48545724e5b73140739a4ed030dd2e6ab7dc3c3d75753c19b45c4192600691",
+    "retrieval": {
+      "passed": 60,
+      "total": 60,
+      "timed": 60,
+      "p50_ms": 15.572,
+      "p95_ms": 31.244,
+      "positives": 36,
+      "available": 36,
+      "hit1": 36,
+      "hit4": 36,
+      "mrr4": 1.0,
+      "groups": {
+        "faq": {
+          "passed": 5,
+          "total": 5,
+          "timed": 5,
+          "p50_ms": 12.175,
+          "p95_ms": 19.863
+        },
+        "hd": {
+          "passed": 7,
+          "total": 7,
+          "timed": 7,
+          "p50_ms": 13.08,
+          "p95_ms": 17.388
+        },
+        "sp": {
+          "passed": 12,
+          "total": 12,
+          "timed": 12,
+          "p50_ms": 15.96,
+          "p95_ms": 22.704
+        },
+        "co": {
+          "passed": 12,
+          "total": 12,
+          "timed": 12,
+          "p50_ms": 30.535,
+          "p95_ms": 33.395
+        },
+        "negative": {
+          "passed": 24,
+          "total": 24,
+          "timed": 24,
+          "p50_ms": 0.057,
+          "p95_ms": 31.362
+        }
+      },
+      "checks": {
+        "thong_so": {
+          "passed": 12,
+          "total": 12
+        },
+        "khung": {
+          "passed": 12,
+          "total": 12
+        },
+        "khung_hoi": {
+          "passed": 7,
+          "total": 7
+        }
+      }
+    },
+    "advice": {
+      "passed": 0,
+      "total": 0,
+      "turns": {
+        "passed": 0,
+        "total": 0,
+        "timed": 0,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "multi_turn": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "errors": [],
+    "status": "passed",
+    "failed_ids": []
+  },
+  "32c": {
+    "dataset": "32c",
+    "sha256": "ca3c2a00dd895b80472141ca02c077bcddc5570b9841d0480da1823304a617b9",
+    "scope": "public",
+    "snapshot_sha256": "eb48545724e5b73140739a4ed030dd2e6ab7dc3c3d75753c19b45c4192600691",
+    "retrieval": {
+      "passed": 32,
+      "total": 32,
+      "timed": 32,
+      "p50_ms": 12.01,
+      "p95_ms": 21.411,
+      "positives": 18,
+      "available": 18,
+      "hit1": 18,
+      "hit4": 18,
+      "mrr4": 1.0,
+      "groups": {
+        "hd": {
+          "passed": 16,
+          "total": 16,
+          "timed": 16,
+          "p50_ms": 12.277,
+          "p95_ms": 24.931
+        },
+        "sp": {
+          "passed": 2,
+          "total": 2,
+          "timed": 2,
+          "p50_ms": 14.701,
+          "p95_ms": 21.411
+        },
+        "negative": {
+          "passed": 14,
+          "total": 14,
+          "timed": 14,
+          "p50_ms": 0.01,
+          "p95_ms": 15.009
+        }
+      },
+      "checks": {
+        "thong_so": {
+          "passed": 2,
+          "total": 2
+        }
+      }
+    },
+    "advice": {
+      "passed": 0,
+      "total": 0,
+      "turns": {
+        "passed": 0,
+        "total": 0,
+        "timed": 0,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "multi_turn": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "errors": [],
+    "status": "passed",
+    "failed_ids": []
+  }
+}

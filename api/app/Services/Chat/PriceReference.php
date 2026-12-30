@@ -7,7 +7,7 @@ use InvalidArgumentException;
 /** Giá so sánh luôn đến từ SKU vừa đọc lại trong chính phiên hiện tại. */
 final class PriceReference
 {
-    private const POSITION = '/\b(?:(?:chiec|xe|model|con|cai) (?:thu |so )?|thu )([1-3]|dau(?: tien)?|nhat|hai|ba)\b/';
+    private const POSITION = '/\b(?:(?:chiec|xe|model|con|cai|san pham)(?: xe)?(?: dap)? (?:thu |so )?|thu |so )([1-3]|dau(?: tien)?|nhat|mot|hai|ba|cuoi(?: cung)?)\b/';
 
     public static function requested(string $text): bool
     {
@@ -26,9 +26,10 @@ final class PriceReference
             throw new InvalidArgumentException('Bạn muốn lấy chiếc nào làm mốc giá? Hãy chọn một chiếc theo thứ tự hiển thị.');
         }
         $position = match ($matches[1][0] ?? null) {
-            'dau', 'dau tien', 'nhat', '1' => 0,
+            'dau', 'dau tien', 'nhat', 'mot', '1' => 0,
             'hai', '2' => 1,
             'ba', '3' => 2,
+            'cuoi', 'cuoi cung' => count($cards) - 1,
             default => null,
         };
         if (! $cards) {

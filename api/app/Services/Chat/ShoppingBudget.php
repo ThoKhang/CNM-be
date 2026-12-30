@@ -13,6 +13,42 @@ final class ShoppingBudget
 
     private const UNCLEAR = 'Bạn cho biết mức tiền và đơn vị nhé, ví dụ từ 6 đến 8 triệu đồng.';
 
+    /** Khi khách sửa đích danh một đầu khoảng giá, giữ nguyên đầu kia và biên đóng/mở. */
+    public static function revise(string &$text, array &$previous): array
+    {
+        // Chỉ đọc phần còn lại sau khi tách số đo. “Nặng 58 kg” cũng có dạng bỏ dấu là “nang”.
+        if (preg_match('/\b(?:tang|nang|giam|ha|cong|tru)(?: (?:ngan sach|gia|tran|san))? (?:them |bot |di )?(?=\d)/', $text)
+            || preg_match('/\b(?:them|bot) \d+[.,]?\d*\s*(?:trieu|tr|cu|k|nghin|ngan|dong)\b/', $text)) {
+            throw new InvalidArgumentException('Bạn ghi tổng ngân sách mới thay vì mức tăng hoặc giảm nhé.');
+        }
+        $lower = preg_match('/\b(?:gia san|muc san|toi thieu|san (?:len|xuong))\b/', $text);
+        $upper = preg_match('/\b(?:gia tran|muc tran|toi da|tran (?:len|xuong))\b/', $text);
+        $text = preg_replace('/\b(?:gia san|muc san|toi thieu|san) (?:len |xuong |la |thanh |con )?(?=\d)/', 'toi thieu ', $text);
+        $text = preg_replace('/\b(?:gia tran|muc tran|toi da|tran) (?:len |xuong |la |thanh |con )?(?=\d)/', 'toi da ', $text);
+        $budget = self::extract($text);
+        if (! $budget) {
+            if ($lower || $upper) {
+                throw new InvalidArgumentException(self::UNCLEAR);
+            }
+
+            return [];
+        }
+        unset($previous['gia_re_nhat']);
+        if (! ($upper && ! $lower && ! isset($budget['gia_tu']))) {
+            unset($previous['gia_tu'], $previous['gom_gia_tu']);
+        }
+        if (! ($lower && ! $upper && ! isset($budget['gia_den']))) {
+            unset($previous['gia_den'], $previous['gom_gia_den'], $previous['gia_mong_muon']);
+        }
+        if (isset($budget['gia_tu'], $previous['gia_den']) || isset($budget['gia_den'], $previous['gia_tu'])) {
+            if (! ShoppingFilters::valid($budget + $previous)) {
+                throw new InvalidArgumentException('Mức giá mới xung đột với đầu còn lại. Bạn ghi lại cả khoảng giá giúp mình nhé.');
+            }
+        }
+
+        return $budget;
+    }
+
     /** Tách cụm giá khỏi câu để cỡ bánh, mã xe và chiều cao được kiểm độc lập. */
     public static function extract(string &$text): array
     {

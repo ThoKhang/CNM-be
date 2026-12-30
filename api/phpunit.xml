@@ -23,6 +23,9 @@
         <server name="LOG_CHANNEL" value="single"/>
         <server name="MAIL_MAILER" value="array"/>
         <server name="RAG_ENABLED" value="false"/>
+        <server name="RAG_EMBED_PROVIDER" value="gemini"/>
+        <server name="GEMINI_API_KEY" value=""/>
+        <server name="RAG_GEMINI_MODEL" value="gemini-embedding-2"/>
         <server name="OPENAI_API_KEY" value=""/>
         <server name="DB_CONNECTION" value="mysql"/>
         <server name="DB_DATABASE" value="shop_xe_dap_test"/>
@@ -32,6 +35,9 @@
         <server name="CACHE_STORE" value="array"/>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="RAG_ENABLED" value="false" force="true"/>
+        <env name="RAG_EMBED_PROVIDER" value="gemini" force="true"/>
+        <env name="GEMINI_API_KEY" value="" force="true"/>
+        <env name="RAG_GEMINI_MODEL" value="gemini-embedding-2" force="true"/>
         <env name="OPENAI_API_KEY" value="" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
