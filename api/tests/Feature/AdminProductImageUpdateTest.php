@@ -66,8 +66,13 @@ class AdminProductImageUpdateTest extends TestCase
         $this->patchJson(self::URL.'/'.$other->images()->firstOrFail()->getKey(), $body)->assertNotFound();
         $this->patchJson(self::URL.'/999999999', $body)->assertNotFound();
         $this->patchJson('/api/v1/admin/products/999999999/images/'.$this->common, $body)->assertNotFound();
+        $images = DB::table('hinh_anh_san_pham')->orderBy('ma_hinh_anh');
+        $before = $images->get();
         foreach ([$other->variants()->firstOrFail()->getKey(), 999999999] as $sku) {
-            $this->patchJson($url, ['ma_bien_the' => $sku])->assertUnprocessable()->assertJsonValidationErrors('ma_bien_the');
+            $this->patchJson($url, [
+                'ma_bien_the' => $sku, 'la_anh_chinh' => true, 'thu_tu_hien_thi' => 9,
+            ])->assertUnprocessable()->assertJsonValidationErrors('ma_bien_the');
+            $this->assertEquals($before, $images->get());
         }
         $this->assertSame($this->common, $this->cover(null));
     }
@@ -175,6 +180,39 @@ class AdminProductImageUpdateTest extends TestCase
         $data = $this->getJson('/api/v1/products/xe-mau-di-hoc-01')->assertOk()->json('data');
         $this->assertSame([$this->common], array_column($data['hinh_anh'], 'ma_hinh_anh'));
         $this->assertSame([$this->red, $a, $b], array_column($data['bien_the'][0]['hinh_anh'], 'ma_hinh_anh'));
+    }
+
+    public function test_same_color_sizes_share_a_path_but_not_cover_or_order_changes(): void
+    {
+        $this->login();
+        $medium = $this->add(101);
+        $large = $this->add(102, true);
+        $detail = '/api/v1/products/xe-mau-di-hoc-01';
+        $before = $this->getJson($detail)->assertOk()->json('data');
+        $this->assertSame(['M', 'L'], array_column($before['bien_the'], 'kich_thuoc_khung'));
+        $this->assertSame(['Đen', 'Đen'], array_column($before['bien_the'], 'mau_sac'));
+
+        $this->patchJson(self::URL.'/'.$medium, ['la_anh_chinh' => true, 'thu_tu_hien_thi' => 9])
+            ->assertOk()->assertJsonPath('data.ma_bien_the', '101');
+        $after = $this->getJson($detail)->assertOk()->json('data');
+        $this->assertSame($before['hinh_anh'], $after['hinh_anh']);
+        $this->assertSame($before['bien_the'][1], $after['bien_the'][1]);
+        $this->assertSame([$medium, $this->red], array_column($after['bien_the'][0]['hinh_anh'], 'ma_hinh_anh'));
+        $this->assertSame([$large], array_column($after['bien_the'][1]['hinh_anh'], 'ma_hinh_anh'));
+        foreach ($after['bien_the'] as $variant) {
+            $cover = $variant['hinh_anh'][0];
+            $this->assertSame($variant['ma_bien_the'], $cover['ma_bien_the']);
+            $this->assertSame('/images/extra.jpg', $cover['duong_dan_anh']);
+            $this->assertTrue($cover['la_anh_chinh']);
+        }
+
+        $this->patchJson(self::URL.'/'.$large, ['ma_bien_the' => null])
+            ->assertOk()->assertJsonPath('data.ma_bien_the', null)->assertJsonPath('data.la_anh_chinh', false);
+        $restored = $this->getJson($detail)->assertOk()->json('data');
+        $this->assertSame([$this->common, $large], array_column($restored['hinh_anh'], 'ma_hinh_anh'));
+        $this->assertSame($before['hinh_anh'][0], $restored['hinh_anh'][0]);
+        $this->assertSame($after['bien_the'][0], $restored['bien_the'][0]);
+        $this->assertSame([], $restored['bien_the'][1]['hinh_anh']);
     }
 
     public static function failures(): iterable
