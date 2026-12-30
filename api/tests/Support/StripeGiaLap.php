@@ -28,7 +28,7 @@ class StripeGiaLap implements CongStripe
 
     public int $soLanGoi = 0;
 
-    /** 'ket_noi' (trước khi Stripe nhận) hoặc 'tu_choi' */
+    /** 'ket_noi' (trước khi Stripe nhận), 'tu_choi' (tham số sai), hoặc LoiYeuCauStripe::XAC_THUC, TRUNG_KHOA */
     public ?string $loiLanToi = null;
 
     /** Stripe tạo xong nhưng phản hồi bị mất. */
@@ -200,7 +200,11 @@ class StripeGiaLap implements CongStripe
         if ($this->loiLanToi !== null) {
             $loi = $this->loiLanToi;
             $this->loiLanToi = null;
-            throw $loi === 'ket_noi' ? new LoiKetNoiStripe('Mất kết nối giả lập') : new LoiYeuCauStripe('Stripe từ chối giả lập', 'parameter_invalid');
+            throw match ($loi) {
+                'ket_noi' => new LoiKetNoiStripe('Mất kết nối giả lập'),
+                'tu_choi' => new LoiYeuCauStripe('Stripe từ chối giả lập', 'parameter_invalid'),
+                default => new LoiYeuCauStripe('Stripe từ chối giả lập: '.$loi, null, $loi),
+            };
         }
     }
 

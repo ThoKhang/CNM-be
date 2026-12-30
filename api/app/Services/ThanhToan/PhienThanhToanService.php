@@ -23,6 +23,9 @@ use Illuminate\Support\Facades\DB;
  */
 class PhienThanhToanService
 {
+    /** Stripe giữ khóa chống lặp ít nhất 24 giờ. Trừ một giờ dự phòng. */
+    private const GIO_GIU_KHOA_CHONG_LAP = 23;
+
     public function __construct(
         private readonly CongStripe $stripe,
         private readonly XuLyKetQuaThanhToan $ketQua,
@@ -37,7 +40,8 @@ class PhienThanhToanService
             // Phiên cũ đã quá hạn theo đồng hồ của BE: hỏi Stripe trước khi mở lần mới.
             try {
                 $this->ketQua->apDungPhien($this->stripe->layPhien($tt->ma_phien_stripe));
-            } catch (LoiKetNoiStripe) {
+            } catch (LoiKetNoiStripe|LoiYeuCauStripe) {
+                // Bị từ chối tra cứu cũng chưa cho biết phiên cũ đã thu tiền hay chưa: không mở lần mới.
                 return [202, $tt->refresh()];
             }
 
@@ -59,10 +63,10 @@ class PhienThanhToanService
     private function datCho(int $maNguoiDung, string $maHienThi, string $khoa): array
     {
         try {
-            return DB::transaction(fn () => $this->datChoTrongGiaoDich($maNguoiDung, $maHienThi, $khoa));
+            return DB::transaction(fn () => $this->datChoTrongGiaoDich($maNguoiDung, $maHienThi, $khoa), attempts: 3);
         } catch (UniqueConstraintViolationException) {
             // Hai yêu cầu cùng lúc: yêu cầu kia đã đặt chỗ trước. Đọc lại theo đúng quy tắc.
-            return DB::transaction(fn () => $this->datChoTrongGiaoDich($maNguoiDung, $maHienThi, $khoa));
+            return DB::transaction(fn () => $this->datChoTrongGiaoDich($maNguoiDung, $maHienThi, $khoa), attempts: 3);
         }
     }
 
@@ -77,7 +81,9 @@ class PhienThanhToanService
             throw new LoiThanhToan(404, 'KHONG_TIM_THAY', 'Không tìm thấy đơn hàng.');
         }
 
-        $theoKhoa = ThanhToan::query()->where('khoa_yeu_cau', $khoa)->lockForUpdate()->first();
+        // Khóa dòng đơn ở trên đã tuần tự hóa mọi thay đổi lần thu của đơn. Không FOR UPDATE ở đây: khi chưa có dòng nào,
+        // InnoDB khóa cả khoảng trống và hai khách mở phiên cùng lúc sẽ khóa chéo nhau. UNIQUE chặn khóa trùng.
+        $theoKhoa = ThanhToan::query()->where('khoa_yeu_cau', $khoa)->first();
         if ($theoKhoa) {
             if ((int) $theoKhoa->ma_don_hang !== (int) $don->ma_don_hang) {
                 throw new LoiThanhToan(409, 'KHOA_TRUNG_NOI_DUNG_KHAC', 'Khóa yêu cầu đã dùng cho đơn khác.');
@@ -95,7 +101,6 @@ class PhienThanhToanService
         $dangMo = ThanhToan::query()
             ->where('ma_don_hang', $don->ma_don_hang)
             ->whereIn('trang_thai_thanh_toan', ThanhToan::DANG_MO)
-            ->lockForUpdate()
             ->first();
         if ($dangMo) {
             return [$dangMo, $this->tinhHuongCuaLanMo($dangMo)];
@@ -169,14 +174,22 @@ class PhienThanhToanService
         try {
             $phien = $this->stripe->taoPhien($this->thamSoPhien($tt, $don), 'phien-thanh-toan-'.$tt->ma_thanh_toan);
         } catch (LoiKetNoiStripe $e) {
-            ThanhToan::query()->whereKey($tt->ma_thanh_toan)->update(['thong_bao_loi' => 'Chưa nhận phản hồi Stripe, sẽ đối soát lại.']);
-
-            return [202, $tt->refresh()];
+            return $this->choDoiSoat($tt, 'Chưa nhận phản hồi Stripe, sẽ đối soát lại.');
         } catch (LoiYeuCauStripe $e) {
+            // Lần gửi trước có thể đã tạo phiên còn trả tiền được. Lời từ chối này không nói gì về lần đó.
+            if ($e->loai === LoiYeuCauStripe::TRUNG_KHOA || ($e->loai === LoiYeuCauStripe::XAC_THUC && $maThanhCong !== 201)) {
+                return $this->choDoiSoat($tt, 'Stripe từ chối tra lại phiên đã gửi, cần đối soát.');
+            }
+
+            $capNhat = ['trang_thai_thanh_toan' => ThanhToan::THAT_BAI, 'thong_bao_loi' => mb_substr('Stripe từ chối tạo phiên: '.$e->getMessage(), 0, 1000)];
+            if ($tt->ngay_tao?->gt(now()->subHours(self::GIO_GIU_KHOA_CHONG_LAP))) {
+                // Stripe còn nhớ khóa chống lặp mà vẫn từ chối: chưa từng có phiên, không giữ dấu chua_ro chặn hủy đơn.
+                $capNhat['trang_thai_doi_soat'] = DB::raw("CASE WHEN trang_thai_doi_soat = 'chua_ro' THEN 'khop' ELSE trang_thai_doi_soat END");
+            }
             ThanhToan::query()->whereKey($tt->ma_thanh_toan)
                 ->where('trang_thai_thanh_toan', ThanhToan::CHUA_THANH_TOAN)
                 ->whereNull('ma_phien_stripe')
-                ->update(['trang_thai_thanh_toan' => ThanhToan::THAT_BAI, 'thong_bao_loi' => mb_substr('Stripe từ chối tạo phiên: '.$e->getMessage(), 0, 1000)]);
+                ->update($capNhat);
 
             // Yêu cầu song song của cùng lần thu đã lưu được phiên: dùng phiên đó, không đánh hỏng lần thu.
             if ($tt->refresh()->ma_phien_stripe !== null) {
@@ -205,6 +218,19 @@ class PhienThanhToanService
         }
 
         return [$maThanhCong, $tt->refresh()];
+    }
+
+    /**
+     * Chưa biết Stripe đã tạo phiên hay chưa: giữ lần thu đang mở để đối soát bằng cùng khóa chống lặp.
+     *
+     * @return array{0: int, 1: ThanhToan}
+     */
+    private function choDoiSoat(ThanhToan $tt, string $ghiChu): array
+    {
+        ThanhToan::query()->whereKey($tt->ma_thanh_toan)->whereNull('ma_phien_stripe')->update(['thong_bao_loi' => $ghiChu]);
+
+        // Yêu cầu song song của cùng lần thu có thể đã lưu được phiên.
+        return [$tt->refresh()->ma_phien_stripe !== null && $tt->trang_thai_thanh_toan !== ThanhToan::DANG_XU_LY ? 200 : 202, $tt];
     }
 
     private function thamSoPhien(ThanhToan $tt, DonHang $don): array

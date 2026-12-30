@@ -11,6 +11,8 @@ use App\Services\ThanhToan\Stripe\CongStripe;
 use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\StripeGiaLap;
 
 /** BE-DQ-2 · H02-01, K09-05, H03-07 và BE-DQ-T3 (thử lại cùng khóa sau mất mạng). */
@@ -243,5 +245,79 @@ class PhienThanhToanTest extends ThanhToanTestCase
         $res->assertJsonCount(1, 'data')->assertJsonPath('don_hang.trang_thai_don_hang', 'cho_thanh_toan');
         $this->assertArrayNotHasKey('khoa_yeu_cau', $res->json('data.0'));
         $this->assertArrayNotHasKey('ma_payment_intent_stripe', $res->json('data.0'));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function cacLoiKhongNoiVeLanTruoc(): array
+    {
+        return ['khóa Stripe sai hoặc thiếu quyền' => [LoiYeuCauStripe::XAC_THUC], 'cùng khóa khác tham số' => [LoiYeuCauStripe::TRUNG_KHOA]];
+    }
+
+    #[DataProvider('cacLoiKhongNoiVeLanTruoc')]
+    public function test_mat_phan_hoi_roi_bi_tu_choi_khong_mo_phien_thu_hai(string $loai): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        $this->stripe->matPhanHoiLanToi = true;
+        $this->moPhien($chu, $don, 'tra-chua-ro-0001')->assertStatus(202);
+
+        // Phiên cũ vẫn trả tiền được trên Stripe: cả khóa cũ lẫn khóa mới đều không được mở phiên khác.
+        foreach (['tra-chua-ro-0001', 'tra-chua-ro-0002'] as $khoa) {
+            $this->stripe->loiLanToi = $loai;
+            $this->moPhien($chu, $don, $khoa)->assertStatus(202)
+                ->assertJsonPath('data.trang_thai_phien', 'dang_tao')->assertJsonPath('data.url', null);
+        }
+        $this->stripe->loiLanToi = $loai;
+        Sanctum::actingAs($chu, ['orders']);
+        $this->postJson('/api/v1/orders/'.$don->ma_hien_thi_don_hang.'/cancel', ['ly_do_huy' => 'Đổi ý'])
+            ->assertConflict()->assertJsonPath('code', 'THANH_TOAN_CHUA_RO');
+
+        $tt = ThanhToan::query()->where('ma_don_hang', $don->ma_don_hang)->sole();
+        $this->assertSame(ThanhToan::CHUA_THANH_TOAN, $tt->trang_thai_thanh_toan);
+
+        $this->moPhien($chu, $don, 'tra-chua-ro-0003')->assertOk()
+            ->assertJsonPath('data.ma_thanh_toan', (string) $tt->ma_thanh_toan)
+            ->assertJsonPath('data.url', array_values($this->stripe->phien)[0]['url']);
+        $this->assertSame(1, $this->stripe->soLanTaoPhienThat);
+    }
+
+    public function test_khoa_stripe_sai_ngay_lan_dau_la_that_bai_ro_rang(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        $this->stripe->loiLanToi = LoiYeuCauStripe::XAC_THUC;
+
+        $this->moPhien($chu, $don, 'tra-khoa-sai-001')->assertStatus(502)->assertJsonPath('code', 'STRIPE_TU_CHOI');
+
+        $this->assertSame('that_bai', ThanhToan::query()->where('khoa_yeu_cau', 'tra-khoa-sai-001')->value('trang_thai_thanh_toan'));
+        $this->moPhien($chu, $don, 'tra-khoa-sai-002')->assertCreated();
+    }
+
+    public function test_phien_qua_han_ma_stripe_tu_choi_tra_cuu_thi_cho_doi_soat(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu, han: '+5 hours');
+        $cu = $this->thanhToanMoi($chu, $don);
+        ThanhToan::query()->whereKey($cu->getKey())->update(['het_han_phien' => now()->subMinutes(2)]);
+
+        $this->stripe->loiLanToi = LoiYeuCauStripe::XAC_THUC;
+        $this->moPhien($chu, $don)->assertStatus(202)->assertJsonPath('data.ma_thanh_toan', (string) $cu->getKey());
+
+        $this->assertSame(1, $this->stripe->soLanTaoPhienThat);
+        $this->assertSame(1, ThanhToan::query()->where('ma_don_hang', $don->ma_don_hang)->count());
+    }
+
+    public function test_phien_va_don_cung_het_han_thi_khong_mo_lan_moi(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        $cu = $this->thanhToanMoi($chu, $don);
+        $this->stripe->hetHan($cu->ma_phien_stripe);
+
+        $this->travel(65)->minutes();
+        $this->moPhien($chu, $don)->assertConflict()->assertJsonPath('code', 'DON_HET_HAN');
+
+        $this->assertSame(ThanhToan::HET_HAN, $cu->refresh()->trang_thai_thanh_toan);
+        $this->assertSame(1, $this->stripe->soLanTaoPhienThat);
     }
 }
