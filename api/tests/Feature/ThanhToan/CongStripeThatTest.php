@@ -57,6 +57,58 @@ class CongStripeThatTest extends ThanhToanTestCase
         $this->stripeTraVe($http, $loi)->taoPhien([], 'phien-thanh-toan-1');
     }
 
+    /** @return array<string, array{int, array<string, string>, string|null}> */
+    public static function cacLoaiTuChoi(): array
+    {
+        return [
+            'sai khóa bí mật' => [401, ['type' => 'invalid_request_error', 'message' => 'Invalid API Key'], LoiYeuCauStripe::XAC_THUC],
+            'khóa thiếu quyền' => [403, ['type' => 'invalid_request_error', 'message' => 'Thiếu quyền'], LoiYeuCauStripe::XAC_THUC],
+            'cùng khóa chống lặp khác tham số' => [400, ['type' => 'idempotency_error', 'message' => 'Khác tham số'], LoiYeuCauStripe::TRUNG_KHOA],
+            'tham số sai' => [400, ['type' => 'invalid_request_error', 'code' => 'parameter_invalid_integer', 'message' => 'Sai tham số'], null],
+        ];
+    }
+
+    #[DataProvider('cacLoaiTuChoi')]
+    public function test_ghi_loai_tu_choi_khong_chung_minh_duoc_lan_gui_truoc(int $http, array $loi, ?string $mongDoi): void
+    {
+        try {
+            $this->stripeTraVe($http, $loi)->taoPhien([], 'phien-thanh-toan-1');
+            $this->fail('Stripe từ chối phải ném lỗi.');
+        } catch (LoiYeuCauStripe $e) {
+            $this->assertSame($mongDoi, $e->loai);
+        }
+    }
+
+    public function test_thieu_cau_hinh_khong_gui_yeu_cau_nao_toi_stripe(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        $dem = new class implements ClientInterface
+        {
+            public int $soLan = 0;
+
+            public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
+            {
+                $this->soLan++;
+
+                return [json_encode(['error' => ['type' => 'api_error', 'message' => 'Tạm dừng']]), 503, []];
+            }
+        };
+        ApiRequestor::setHttpClient($dem);
+
+        $this->app->instance(CongStripe::class, new CongStripeThat(null));
+        $this->moPhien($chu, $don, 'tra-thieu-khoa-1')->assertStatus(503)->assertExactJson([
+            'message' => 'Thanh toán qua Stripe tạm thời chưa sẵn sàng. Vui lòng thử lại sau.',
+            'code' => 'STRIPE_CHUA_SAN_SANG',
+        ]);
+        $this->assertSame(0, $dem->soLan);
+
+        // Cùng mã 503 nhưng do Stripe trả về: yêu cầu đã đi nên phải là chưa rõ, không phải lỗi cấu hình.
+        $this->app->instance(CongStripe::class, new CongStripeThat('sk_test_gia_lap'));
+        $this->moPhien($chu, $don, 'tra-thieu-khoa-1')->assertStatus(202)->assertJsonPath('data.trang_thai_phien', 'dang_tao');
+        $this->assertSame(1, $dem->soLan);
+    }
+
     public function test_cau_hinh_stripe_loi_khong_giu_khoa_va_khong_bo_qua_kiem_tra_chu_don(): void
     {
         $chu = $this->taoNguoiDung();

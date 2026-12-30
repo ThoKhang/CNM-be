@@ -5,6 +5,9 @@ namespace App\Services\ThanhToan\Stripe;
 use Closure;
 use Stripe\Exception\ApiConnectionException;
 use Stripe\Exception\ApiErrorException;
+use Stripe\Exception\AuthenticationException;
+use Stripe\Exception\IdempotencyException;
+use Stripe\Exception\PermissionException;
 use Stripe\Exception\RateLimitException;
 use Stripe\StripeClient;
 use Stripe\StripeObject;
@@ -67,7 +70,11 @@ class CongStripeThat implements CongStripe
             if ($http >= 500 || $http === 409) {
                 throw new LoiKetNoiStripe($e->getMessage(), 0, $e);
             }
-            throw new LoiYeuCauStripe($e->getMessage(), $e->getStripeCode());
+            throw new LoiYeuCauStripe($e->getMessage(), $e->getStripeCode(), match (true) {
+                $e instanceof AuthenticationException, $e instanceof PermissionException => LoiYeuCauStripe::XAC_THUC,
+                $e instanceof IdempotencyException => LoiYeuCauStripe::TRUNG_KHOA,
+                default => null,
+            });
         }
     }
 

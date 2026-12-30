@@ -38,15 +38,35 @@ Cần đăng nhập. `{ma}` là mã hiển thị của đơn. Body `{"khoa_yeu_c
 | --- | --- |
 | 201 | Tạo lần thử mới và phiên Stripe |
 | 200 | Trả lại lần thử cũ theo cùng khóa, hoặc phiên còn mở của đơn |
-| 202 | Chưa biết kết quả từ Stripe (`trang_thai_phien: dang_tao`) hoặc thanh toán bất đồng bộ đang chờ (`dang_xu_ly`). Gọi lại với cùng khóa. Tab thứ hai mở cùng lúc cũng nhận 202 khi Stripe đang giữ khóa chống lặp (Stripe trả 409), gọi lại sẽ nhận đúng phiên của tab kia |
+| 202 | Chưa biết kết quả từ Stripe (`trang_thai_phien: dang_tao`) hoặc thanh toán bất đồng bộ đang chờ (`dang_xu_ly`). Gọi lại với cùng khóa. Tab thứ hai mở cùng lúc cũng nhận 202 khi Stripe đang giữ khóa chống lặp (Stripe trả 409), gọi lại sẽ nhận đúng phiên của tab kia. Lần gửi trước mất phản hồi rồi Stripe từ chối tra lại (401, 403, `idempotency_error`) cũng là 202 |
 | 404 `KHONG_TIM_THAY` | Đơn không có hoặc của người khác |
 | 409 `SAI_TRANG_THAI`, `DON_HET_HAN`, `HAN_QUA_GAN`, `KHOA_TRUNG_NOI_DUNG_KHAC` | Đơn không còn chờ trả, hết hạn, còn dưới khoảng 34 phút để mở phiên mới, khóa đã dùng cho đơn khác |
 | 502 `STRIPE_TU_CHOI` | Stripe từ chối tạo phiên. Lần thử chuyển `that_bai`, có thể bấm lại với khóa mới |
 | 503 `STRIPE_CHUA_SAN_SANG` | Chưa thể mở lần thanh toán mới vì thiếu khóa Stripe hoặc khóa có khoảng trắng. BE chưa tạo bản ghi thanh toán và chưa dùng khóa yêu cầu. Có thể thử lại sau khi sửa cấu hình. |
 
+**Yêu cầu đã tới Stripe hay chưa.** FE dựa vào mã HTTP và `code`, không suy ra từ câu thông báo.
+
+| Phản hồi | Đã gửi tới Stripe | Lần thu trong DB | FE nên làm |
+| --- | --- | --- | --- |
+| 503 `STRIPE_CHUA_SAN_SANG` | Chưa | Không tạo | Báo tạm chưa thanh toán được, cho thử lại hoặc hủy đơn |
+| 202 `dang_tao` | Có thể đã tới, chưa rõ kết quả | Giữ `chua_thanh_toan` | Gọi lại với cùng khóa, không báo là thất bại |
+| 502 `STRIPE_TU_CHOI` | Đã tới và bị từ chối dứt khoát | `that_bai` | Cho bấm lại với khóa mới |
+
+Mẫu 503 và 202 (đã che mã):
+
+```json
+{"message":"Thanh toán qua Stripe tạm thời chưa sẵn sàng. Vui lòng thử lại sau.","code":"STRIPE_CHUA_SAN_SANG"}
+```
+
+```json
+{"data":{"ma_thanh_toan":"…","so_tien":269000,"don_vi_tien_te":"VND","trang_thai_thanh_toan":"chua_thanh_toan","url":null,"trang_thai_phien":"dang_tao"}}
+```
+
 **Hủy và hết hạn khi mất cấu hình.** Nếu lần mở đầu tiên trả 503, đơn vẫn giữ hàng theo hạn ban đầu. Khách có thể hủy ngay hoặc để lệnh `don-hang:het-han` trả kho. Hủy lặp chỉ ghi một lần trả kho và một sự kiện thư.
 
 Nếu đã có lần thanh toán trước đó, thiếu mã phiên có thể do mất phản hồi sau khi Stripe đã nhận yêu cầu. Khi chưa xác minh được kết quả, hủy trả 409 `THANH_TOAN_CHUA_RO` và lệnh hết hạn giữ nguyên tồn. Khôi phục đúng khóa của môi trường ban đầu cho API và scheduler, sau đó để hệ thống đối soát theo khóa chống lặp cũ. Kiểm tra trạng thái thực tế trước khi xử lý đơn. Không xóa giao dịch hoặc cộng tồn thủ công chỉ vì thiếu mã phiên.
+
+Nếu yêu cầu chưa từng tới Stripe và khi gửi lại trong 23 giờ Stripe từ chối tham số (ví dụ `expires_at` còn dưới 30 phút), BE kết luận chưa có phiên, chuyển lần thu sang `that_bai`, gỡ `chua_ro` và cho hủy đơn. Quá 23 giờ thì giữ `chua_ro` vì Stripe có thể đã xóa khóa chống lặp.
 
 ```json
 {"data":{"ma_thanh_toan":"15","ma_don_hang":"42","so_tien":6430000,"don_vi_tien_te":"VND",
@@ -135,7 +155,7 @@ docker compose exec api php artisan test tests/Feature/ThanhToan
 
 ## 8. Giới hạn hiện tại
 
-- Đã chạy Checkout VND, webhook và hoàn tiền trên Stripe Sandbox ngày 27/12 và 29/12. Bằng chứng ở [phiếu Lê Duy Quốc](bao-cao/le-duy-quoc.md#bao-cao).
+- Đã chạy Checkout VND, webhook và hoàn tiền trên Stripe Sandbox ngày 27/12, 29/12 và 30/12. Bằng chứng ở [phiếu Lê Duy Quốc](bao-cao/le-duy-quoc.md#bao-cao).
 - Ca tiền đến sau khi hủy trên Sandbox phải đặt tay lần thu về `het_han` trước khi hủy, vì luồng hủy bình thường đã đóng phiên trên Stripe.
 - `thuc_thu` trong `GET /admin/payments/summary` trừ cả khoản hoàn của tiền không chốt, trong khi `tong_thu` không gồm khoản đó (nằm ở `thu_chua_chot`). Kỳ có tiền đến muộn đã hoàn sẽ thấp hơn thực tế đúng bằng khoản hoàn. Chờ thống nhất với Huỳnh trước khi đổi công thức.
 - `compose.yaml` đã có dịch vụ `scheduler` chạy `thanh-toan:quet` mỗi phút. Khi không dùng Compose cần `schedule:work` hoặc cron.

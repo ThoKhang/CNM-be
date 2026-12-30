@@ -19,7 +19,7 @@ docker compose exec -T api php artisan chat:benchmark
 docker compose exec -T api php artisan chat:benchmark --suite=31e
 ```
 
-- `--check` kiểm cấu trúc và dấu bộ đề. Mặc định là `31d`. Chỉ nhận tên `31d` và `31e`. Không kết hợp `--suite` với `--stdin`.
+- `--check` kiểm cấu trúc và dấu bộ đề. Mặc định là `31d` theo danh mục sau PR #49. Các lựa chọn khác gồm `31e`, `32c` và `31d-v1` dành cho [danh mục cũ](CHAT_BENCHMARK.md). Không kết hợp `--suite` với `--stdin`.
 - `--preview` đọc các bản mới nhất đủ điều kiện xem trước. Bỏ tùy chọn này để đo đường đọc công khai. Lệnh chỉ đọc, không gọi API AI, tạo phiên hay công bố bài.
 - Thêm `--json` để xem từng mã, thời gian, lỗi, nguồn và SKU trên bộ nội bộ. Mã thoát `0` khi đạt, `1` khi còn lệch kỳ vọng, `2` khi đầu vào hoặc lần đo không hợp lệ. Khi 0 nguồn công khai, hai lệnh cuối trả `1` vì còn thiếu dữ liệu.
 - Chạy kiểm thử trên MySQL riêng theo [hướng dẫn Docker thử](CHAT_BENCHMARK.md). Dùng `php artisan test --filter=KnowledgeLanguageTest` để kiểm các trường hợp tiếng Việt, `KnowledgeCurationTest` để kiểm khi thiếu nguồn, `ChatBenchmarkTest` để kiểm bộ chấm.
