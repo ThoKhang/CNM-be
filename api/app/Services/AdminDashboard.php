@@ -33,7 +33,7 @@ class AdminDashboard
                 ->whereHas('thanhToan', fn ($query) => $query->where('la_giao_dich_chot', true)
                     ->where('trang_thai_thanh_toan', ThanhToan::DA_THANH_TOAN));
 
-            // ngay_giao_hang is set at dispatch. The status log records actual delivery.
+            // Use the delivery transition for both older and current orders.
             $delivered = DB::table('lich_su_trang_thai_don_hang')
                 ->selectRaw('ma_don_hang, MIN(ngay_tao) AS da_giao_luc')
                 ->where('trang_thai_moi', DonHang::DA_GIAO)->groupBy('ma_don_hang');

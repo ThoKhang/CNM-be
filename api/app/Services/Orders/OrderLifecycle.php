@@ -43,7 +43,7 @@ class OrderLifecycle
             if ($to === DonHang::DA_XAC_NHAN) {
                 $locked->ngay_xac_nhan = now();
             }
-            if ($to === DonHang::DANG_GIAO) {
+            if ($to === DonHang::DA_GIAO) {
                 $locked->ngay_giao_hang = now();
             }
             $locked->save();

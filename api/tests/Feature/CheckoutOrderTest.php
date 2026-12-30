@@ -335,9 +335,41 @@ class CheckoutOrderTest extends CartDatabaseTestCase
 
         $this->assertSame(DonHang::DA_HUY, $model->refresh()->trang_thai_don_hang);
         $this->assertFalse($payment->refresh()->la_giao_dich_chot);
+        $this->assertSame('lech', $payment->trang_thai_doi_soat);
+        $this->assertSame(1, DB::table('canh_bao_doi_soat')->where('ma_thanh_toan', $payment->getKey())
+            ->where('loai_canh_bao', 'tien_den_muon')->count());
         $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
         $this->assertSame(2, DB::table('lich_su_ton_kho')->where('ma_don_hang', $model->getKey())->count());
         $this->assertSame(1, $this->orderMailCount($buyer, $model->getKey(), DonHang::DA_HUY));
+    }
+
+    public function test_repeat_late_webhook_after_manual_cancellation_does_not_reopen_the_order_or_double_release_stock(): void
+    {
+        Queue::fake([SendMailEvent::class]);
+        $this->setUpThanhToan();
+        $buyer = User::factory()->create()->refresh();
+        $sku = $this->sku($this->category(), stock: 1);
+        Sanctum::actingAs($buyer, ['orders']);
+        $order = $this->createOrder($buyer, $sku['ma_bien_the']);
+        $model = DonHang::query()->findOrFail($order['ma_don_hang']);
+        $payment = $this->thanhToanMoi($buyer, $model);
+
+        $cancelUrl = self::ORDERS.'/'.$order['ma_hien_thi_don_hang'].'/cancel';
+        $this->postJson($cancelUrl, ['ly_do_huy' => 'Khách đổi ý'])->assertOk()
+            ->assertJsonPath('data.trang_thai_don_hang', DonHang::DA_HUY);
+        $this->postJson($cancelUrl, ['ly_do_huy' => 'Khách đổi ý'])->assertOk()
+            ->assertJsonPath('data.trang_thai_don_hang', DonHang::DA_HUY);
+
+        $event = $this->suKien('checkout.session.completed', $this->stripe->traTien($payment->ma_phien_stripe));
+        $this->guiWebhook($event)->assertOk();
+        $this->guiWebhook($event)->assertOk();
+
+        $this->assertSame(DonHang::DA_HUY, $model->refresh()->trang_thai_don_hang);
+        $this->assertFalse($payment->refresh()->la_giao_dich_chot);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 1]);
+        $this->assertSame(1, DB::table('lich_su_ton_kho')->where('ma_don_hang', $model->getKey())->where('loai_bien_dong', 'giu_hang')->count());
+        $this->assertSame(1, DB::table('lich_su_ton_kho')->where('ma_don_hang', $model->getKey())->where('loai_bien_dong', 'tra_hang')->count());
+        $this->assertOrderMailMatchesHistory($buyer, $model, DonHang::DA_HUY);
     }
 
     public function test_webhook_committed_during_expiration_reconciliation_keeps_the_order_and_stock(): void
@@ -387,12 +419,29 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         foreach ([DonHang::DA_XAC_NHAN, DonHang::DANG_GIAO, DonHang::DA_GIAO] as $target) {
             $this->postJson($url, ['trang_thai_don_hang' => $target])->assertOk()->assertJsonPath('data.trang_thai_don_hang', $target);
             $this->postJson($url, ['trang_thai_don_hang' => $target])->assertOk()->assertJsonPath('data.trang_thai_don_hang', $target);
-            $this->assertSame(1, $this->orderMailCount($buyer, $model->getKey(), $target));
+            $this->assertOrderMailMatchesHistory($buyer, $model, $target);
+            if ($target === DonHang::DANG_GIAO) {
+                $this->assertNull($model->fresh()->ngay_giao_hang);
+            }
+            if ($target === DonHang::DA_GIAO) {
+                $this->assertNotNull($model->fresh()->ngay_giao_hang);
+            }
         }
         $this->postJson($url, ['trang_thai_don_hang' => DonHang::DA_HUY, 'ly_do_huy' => 'Đã giao'])
             ->assertConflict()->assertJsonPath('code', 'SAI_TRANG_THAI');
         $this->assertSame(5, DB::table('lich_su_trang_thai_don_hang')->where('ma_don_hang', $model->getKey())->count());
         $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku['ma_bien_the'], 'so_luong_ton' => 0]);
+    }
+
+    private function assertOrderMailMatchesHistory(User $recipient, DonHang $order, string $status): void
+    {
+        $history = DB::table('lich_su_trang_thai_don_hang')->where('ma_don_hang', $order->getKey())
+            ->where('trang_thai_moi', $status)->pluck('ma_lich_su');
+        $events = DB::table('su_kien_gui_mail')->where('ma_nguoi_nhan', $recipient->getKey())
+            ->where('loai_su_kien', $status)->where('du_lieu_an_toan->ma_don_hang', (int) $order->getKey())->pluck('ma_su_kien');
+
+        $this->assertCount(1, $history);
+        $this->assertSame(['don-hang:'.$history->first()], $events->all());
     }
 
     private function orderMailCount(User $recipient, int|string $orderId, string $status): int
