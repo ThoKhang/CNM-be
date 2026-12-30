@@ -50,6 +50,10 @@ final readonly class ConversationMemoryService
             } elseif (count($cards) === 1 && ($topic === 'sku' || count($chat->bo_loc['mau_xe'] ?? []) === 1)) {
                 $interest = $cards[0]['ma_san_pham'];
             }
+            // Danh sách để hỏi tiếp có thứ tự riêng, không được tính là gợi ý đã xác minh.
+            if (isset($message->thong_tin_tu_van['ma_tham_khao'])) {
+                $cards = [];
+            }
         }
 
         $saved = $chat->ngu_canh['tam_luu']['bo_loc'] ?? null;
@@ -117,7 +121,7 @@ final readonly class ConversationMemoryService
             return count($pointer) === 3;
         }
 
-        return count($pointer) === 2 && in_array($pointer['chu_de'] ?? null, ['tu_van', 'so_sanh', 'sku', 'kien_thuc', 'cho_moc_gia'], true);
+        return count($pointer) === 2 && in_array($pointer['chu_de'] ?? null, ['tu_van', 'so_sanh', 'sku', 'kien_thuc', 'cho_moc_gia', 'thu_xe'], true);
     }
 
     public function checkVersions(PhienChat $chat, ?int $filterVersion, ?int $contextVersion): void
@@ -207,6 +211,8 @@ final readonly class ConversationMemoryService
             $anchor = ['chu_de' => 'cho_moc_gia', 'ma_tin' => $chat->ngu_canh['ma_tin']];
         } elseif (($answer['rag'] ?? $answer['tham_chieu_nguon'] ?? false) && $mode === 'tu_van' && $answer['nguon']) {
             $anchor = ['chu_de' => 'kien_thuc', 'ma_tin' => (string) $bot->getKey()];
+        } elseif ($mode === 'thieu_nguon' && ! empty($answer['mau_tham_khao'])) {
+            $anchor = ['chu_de' => 'thu_xe', 'ma_tin' => (string) $bot->getKey()];
         } elseif (in_array($mode, ['tu_van', 'so_sanh', 'sku'], true) && $answer['san_pham']) {
             $anchor = ['chu_de' => $mode, 'ma_tin' => (string) $bot->getKey()];
         }
@@ -227,7 +233,7 @@ final readonly class ConversationMemoryService
     public function comparisonCards(PhienChat $chat, string $input): array
     {
         $topic = $chat->ngu_canh['chu_de'] ?? null;
-        if (! in_array($topic, ['tu_van', 'so_sanh', 'cho_moc_gia', 'tham_chieu'], true)) {
+        if (! in_array($topic, ['tu_van', 'so_sanh', 'cho_moc_gia', 'tham_chieu', 'thu_xe'], true)) {
             return [];
         }
         $text = CatalogVocabulary::fold($input);
@@ -285,13 +291,21 @@ final readonly class ConversationMemoryService
             return null;
         }
         $mode = ($meta['rag'] ?? $meta['tham_chieu_nguon'] ?? false) ? 'kien_thuc' : ($meta['che_do'] ?? null);
+        if (isset($meta['ma_tham_khao'])) {
+            $ids = $meta['ma_tham_khao'];
+            if ($mode !== 'thieu_nguon' || $meta['ma_bien_the'] || ! is_array($ids) || ! array_is_list($ids)
+                || ! $ids || count($ids) > 3 || ! array_all($ids, fn ($id) => is_string($id) && ctype_digit($id))) {
+                return null;
+            }
+            $mode = 'thu_xe';
+        }
         if ($topic === 'tham_chieu') {
-            if (! in_array($mode, ['tu_van', 'so_sanh', 'sku'], true) || isset($meta['vi_tri_tham_chieu'])
+            if (! in_array($mode, ['tu_van', 'so_sanh', 'sku', 'thu_xe'], true) || isset($meta['vi_tri_tham_chieu'])
                 || ! is_int($meta['phien_ban_ngu_canh'] ?? null) || $meta['phien_ban_ngu_canh'] >= $chat->phien_ban_ngu_canh) {
                 return null;
             }
         } elseif ($topic === 'cho_moc_gia') {
-            if (! in_array($mode, ['tu_van', 'so_sanh'], true)) {
+            if (! in_array($mode, ['tu_van', 'so_sanh', 'thu_xe'], true)) {
                 return null;
             }
         } elseif ($topic === 'kien_thuc' && ($chat->ngu_canh['cho_hoi'] ?? null) === 'vua') {
@@ -302,16 +316,19 @@ final readonly class ConversationMemoryService
             return null;
         }
         $this->reader->refreshCards(collect([$bot]));
+        if ($mode === 'thu_xe' && empty($bot->tuVan['mau_tham_khao'])) {
+            return null;
+        }
 
         return $topic === 'kien_thuc' && empty($bot->tuVan['nguon']) ? null : $bot;
     }
 
     private function ordered(TinNhanChat $bot): array
     {
-        $live = array_column($bot->tuVan['san_pham'], null, 'ma_bien_the');
+        $live = array_column($bot->tuVan['mau_tham_khao'] ?? $bot->tuVan['san_pham'], null, 'ma_bien_the');
 
         // Duy trì vị trí gốc kể cả khi một thẻ ở giữa không còn hiển thị.
-        return array_map(fn ($id) => $live[$id] ?? null, $bot->thong_tin_tu_van['ma_bien_the']);
+        return array_map(fn ($id) => $live[$id] ?? null, $bot->thong_tin_tu_van['ma_tham_khao'] ?? $bot->thong_tin_tu_van['ma_bien_the']);
     }
 
     /** Lấy khóa và kiểm tra lại hạn trước khi xóa, không đụng tới lịch sử hoặc thứ tự danh sách. */

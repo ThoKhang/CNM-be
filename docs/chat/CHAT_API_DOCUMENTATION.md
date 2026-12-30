@@ -106,6 +106,18 @@ Từ 3.1A và 3.1B, thẻ tư vấn mới có `xep_hang` gồm điểm thô, đi
 
 Ở 3.1C, `xep_hang.can_cu_muc_dich` có thể là `san_pham`, `danh_muc` hoặc `null`. Với `danh_muc` chỉ gợi ý theo nhóm. [Phiếu nội bộ](RAG_CURATION.md) chỉ xuất hiện khi xem chi tiết bằng API admin. Không gửi phiếu này qua thẻ tư vấn công khai.
 
+### 7A.1 · Xe cần thử và phương án ngoài ngân sách
+
+Hai thao tác **Xem xe ngoài ngân sách** và **Giữ ngân sách** là tin nhắn thông thường. Dùng cùng API, UUID và hai phiên bản như các lượt tư vấn khác. Mọi mức giá đều tính bằng đồng.
+
+| Trường trong phản hồi | Cách hiển thị |
+| --- | --- |
+| `mau_tham_khao` | Ở lượt `thieu_nguon`, hiển thị riêng danh sách cần thử, theo đúng thứ tự. `san_pham` và `nguon` vẫn rỗng. Không gắn nhãn vừa người hoặc dùng điểm xếp hạng giả định. |
+| `cho_xem_them` | Khi bằng `true`, cho phép hỏi lại về mức giá. Chỉ hiện nút cho tin bot mới nhất nếu ID phiên, phiên bản bộ lọc và phiên bản ngữ cảnh khớp. |
+| `ngoai_ngan_sach` | Lượt xem riêng có một thẻ trong `san_pham`. Ghi rõ mức gốc `moc_gia` và số tiền vượt `chenh_lech`. Khi chênh lệch bằng 0, giá chạm biên mà điều kiện “dưới” đã loại. Không đánh dấu là trong ngân sách. |
+
+Ngữ cảnh `thu_xe` cho phép hỏi “chiếc thứ hai” trong nhóm cần thử. Các xe đó không xuất hiện trong `ngu_canh.goi_y_gan_nhat`. Khi đọc lịch sử hoặc thử lại, dùng kết quả đã kiểm tra từ máy chủ. Không dựng lại đề xuất nếu thẻ đã bị ẩn, thay đổi giá, hết hàng hoặc mất nguồn. Không đưa thông tin đối chiếu nội bộ vào yêu cầu gửi lên.
+
 ### Bộ nhớ nhu cầu theo phiên
 
 [Hướng dẫn 6A và 6B](BO_NHO_HOI_THOAI_6AB.md) có ví dụ chạy thử, hạn và quy tắc đổi tiêu chí. `GET` chi tiết trả thêm `ngu_canh` gồm chủ đề, ID thẻ theo vị trí gốc và sản phẩm quan tâm khi có căn cứ. Danh sách phiên chỉ có bộ lọc, hai phiên bản và hạn ngữ cảnh. Dữ liệu do máy chủ cập nhật. Tin cũ có thể chưa có phiên bản ngữ cảnh.

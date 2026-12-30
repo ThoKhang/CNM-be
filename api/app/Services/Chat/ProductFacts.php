@@ -144,7 +144,7 @@ final readonly class ProductFacts
     {
         $chart = $this->knowledge->sizeRanges($card['ma_san_pham'], $height);
         $frame = $card['kich_thuoc_khung'];
-        if (! $chart || ! $frame) {
+        if (! $chart || ! $frame || ! in_array($frame, array_column($chart['nguon']['du_lieu_co']['khoang'], 'khung'), true)) {
             return null;
         }
         $frames = array_column($chart['khoang_phu_hop'], 'khung');

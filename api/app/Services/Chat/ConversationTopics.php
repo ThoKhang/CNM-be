@@ -19,7 +19,7 @@ final readonly class ConversationTopics
 
     public function __construct(
         private CatalogAdvisor $advisor,
-        private CatalogSearch $search,
+        private BudgetAlternative $budget,
         private ConversationMemoryService $memory,
         private ProductFollowup $followup,
         private ContextualKnowledge $knowledge,
@@ -30,6 +30,7 @@ final readonly class ConversationTopics
         $text = self::command($input);
 
         return ShoppingLanguage::negatedChange($text) || KnowledgeIntent::asksAboutCategory($text)
+            || BudgetAlternative::request($text) !== null
             || (bool) preg_match('~^(?:'.self::RETURN_TO.'\b|'.self::ALTERNATIVE.'|'.self::PAUSE.'$|(?:doi|chuyen)(?: model| xe)? (?:sang|qua)\b)~', $text)
             || (bool) preg_match('~^(?:(?:xem|mua|tim|chon|goi y|can|them) )?(?:phu kien|mu bao hiem|non bao hiem|binh nuoc|bom (?:tay|san|xe)|lamp(?: xe)?(?: truoc| sau)?|xe dap)$~', $text);
     }
@@ -51,6 +52,24 @@ final readonly class ConversationTopics
         }
 
         $command = self::command($input);
+        $choice = BudgetAlternative::request($command);
+        if ($choice === 'ngoai') {
+            return $this->budget->show($current);
+        }
+        if ($choice === 'giu') {
+            if (! isset($current['gia_den'])) {
+                return CatalogSearch::response('hoi_lai', 'Bạn muốn giữ mức tối đa bao nhiêu?') + ['bo_loc' => $current];
+            }
+            $answer = $this->advisor->results($current);
+            unset($answer['cho_xem_them']);
+            if ($answer['che_do'] === 'khong_khop' && isset($current['mau_sac'])) {
+                $answer['noi_dung'] = 'Mình giữ ngân sách ban đầu. Bạn có muốn bỏ lọc màu '.$current['mau_sac'].' để xem thêm xe cùng mức giá?';
+            } else {
+                $answer['noi_dung'] = 'Mình giữ ngân sách ban đầu. '.$answer['noi_dung'];
+            }
+
+            return $answer;
+        }
         if (KnowledgeIntent::asksAboutCategory($command)) {
             return $this->guide($chat) + ['bo_loc' => $current];
         }
@@ -87,7 +106,7 @@ final readonly class ConversationTopics
         if ($topic === 'kien_thuc') {
             $product = $this->memory->referencedProduct($chat);
             $category = $product ? $this->knowledge->category([$product]) : null;
-        } elseif (in_array($topic, ['tu_van', 'so_sanh', 'tham_chieu', 'sku'], true)) {
+        } elseif (in_array($topic, ['tu_van', 'so_sanh', 'tham_chieu', 'sku', 'thu_xe'], true)) {
             $cards = $this->memory->referenceCards($chat);
             $selection = $position ? [$cards[$position - 1] ?? null] : $cards;
             $category = $selection && ! in_array(null, $selection, true)
@@ -130,21 +149,15 @@ final readonly class ConversationTopics
         if (! $base) {
             return $missing;
         }
-        $answer = $this->rerun($base, $extra, $current, $user);
-        if ($answer['che_do'] === 'hoi_lai') {
-            return $answer;
-        }
-        $label = ShoppingFilters::group($base) === 'xe-dap' ? 'xe đạp' : 'phụ kiện';
-        $answer['noi_dung'] = "Mình vừa tìm lại $label theo nhu cầu của bạn. ".$answer['noi_dung'];
 
-        return $answer;
+        return $this->rerun($base, $extra, $current, $user);
     }
 
     /** Một truy vấn mới cho cả việc đổi mẫu lẫn khôi phục nhóm có sửa điều kiện. */
     private function rerun(array $base, string $extra, array $current, ?User $user, array $exclude = []): array
     {
         if ($extra === '' || preg_match('/^giu (?:nguyen )?(?:dieu kien|tieu chi|ngan sach|bo loc)(?: cu)?$/', $extra)) {
-            return $this->search->search($base, excludeProducts: $exclude) + ['bo_loc' => $base];
+            return $this->advisor->results($base, excludeProducts: $exclude);
         }
 
         $answer = $this->advisor->advise($extra, $base, $user, excludeProducts: $exclude);
@@ -164,7 +177,7 @@ final readonly class ConversationTopics
         $cards = $this->memory->referenceCards($chat, shoppingOnly: true);
         $position = $chat->ngu_canh['vi_tri'] ?? null;
         $exclude = array_column(array_filter($position ? [$cards[$position - 1] ?? null] : $cards), 'ma_san_pham');
-        if (! $current || ! $exclude || ! in_array($topic, ['tu_van', 'so_sanh', 'tham_chieu'], true)) {
+        if (! $current || ! $exclude || ! in_array($topic, ['tu_van', 'so_sanh', 'tham_chieu', 'thu_xe'], true)) {
             return CatalogSearch::response('hoi_lai', 'Bạn muốn đổi mẫu nào? Hãy xem lại danh sách hoặc nêu nhu cầu tìm xe nhé.') + ['bo_loc' => $current];
         }
 

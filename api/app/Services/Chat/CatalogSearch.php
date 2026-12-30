@@ -189,7 +189,13 @@ final readonly class CatalogSearch
                 return self::response('khong_khop', 'Không tìm thấy mã SKU trong danh mục công khai. Bạn kiểm tra lại mã nhé.');
             }
 
-            return self::response('khong_khop', 'Chưa tìm thấy biến thể còn bán phù hợp với tất cả điều kiện. Bạn muốn thay đổi tiêu chí nào?');
+            $message = 'Mình chưa tìm thấy xe hoặc phụ kiện còn hàng đáp ứng tất cả yêu cầu.';
+            if (isset($filters['gia_den']) && ShoppingFilters::group($filters) === 'xe-dap') {
+                $budget = ($filters['gom_gia_den'] ? 'tối đa ' : 'dưới ').number_format($filters['gia_den'], 0, ',', '.').' ₫';
+                $message = "Mình chưa tìm thấy xe còn hàng đáp ứng đủ yêu cầu với ngân sách $budget.";
+            }
+
+            return self::response('khong_khop', $message.' Bạn muốn thay đổi tiêu chí nào?');
         }
         if (isset($filters['ma_sku'])) {
             $item = $cards[0];
@@ -205,7 +211,11 @@ final readonly class CatalogSearch
             $difference = abs($cards[0]['gia_ban'] - $cards[1]['gia_ban']);
             $message = $difference ? 'Hai cấu hình chênh nhau '.number_format($difference, 0, ',', '.').' ₫.' : 'Hai cấu hình có cùng giá.';
         } else {
-            $message = 'Tìm thấy '.count($cards).' gợi ý theo bộ lọc.';
+            $purpose = match ($filters['muc_dich'] ?? []) {
+                ['di_hoc'] => ' xe đi học', ['di_lam'] => ' xe đi làm', ['di_tour'] => ' xe đi tour',
+                ['the_thao'] => ' xe tập thể thao', default => '',
+            };
+            $message = 'Mình tìm được '.count($cards)." mẫu$purpose còn hàng.";
             if (isset($filters['gia_re_nhat'])) {
                 $message .= ' Ưu tiên giá thấp nhất.';
             }
@@ -227,7 +237,10 @@ final readonly class CatalogSearch
                 : 'Cỡ khung chỉ để tham khảo. Bạn nên thử xe trước khi chọn.';
         }
         if (array_any($cards, fn ($card) => $card['minh_hoa'])) {
-            $message .= ' Danh sách có xe minh họa của showroom.';
+            $message .= ' Mẫu có nhãn “Minh họa” chỉ dùng để tham khảo.';
+        }
+        if (! $compare && ! $height && ! isset($filters['kich_thuoc_khung']) && count($purposes) === 1) {
+            $message .= ' Bạn cao bao nhiêu để mình kiểm tra cỡ khung?';
         }
 
         return self::response($compare ? 'so_sanh' : 'tu_van', $message, $cards, $sources);

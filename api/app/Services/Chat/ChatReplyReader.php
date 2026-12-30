@@ -32,11 +32,25 @@ final readonly class ChatReplyReader
         $resolved = [];
         foreach ($bots as $bot) {
             $meta = $bot->thong_tin_tu_van;
-            $cards = $refs = [];
+            $cards = $refs = $extra = [];
+            if (isset($meta['cho_xem_them'])) {
+                $extra['cho_xem_them'] = true;
+            }
+            $examplesValid = true;
             foreach ($meta['doi_chieu_khung'] ?? [] as $id => $fingerprint) {
                 if (! isset($current[$id]) || $fingerprint !== SizeGuidance::fingerprint($current[$id])) {
                     $bot->noi_dung = 'Lúc bạn hỏi, mình chưa đủ dữ liệu để xác nhận cỡ khung. Danh mục đã thay đổi, bạn hãy tìm lại xe để kiểm tra nhé.';
+                    $examplesValid = false;
                     break;
+                }
+            }
+            if ($examplesValid && ! empty($meta['ma_tham_khao'])) {
+                foreach ($meta['ma_tham_khao'] as $id) {
+                    if (! isset($meta['doi_chieu_khung'][$id], $current[$id])) {
+                        unset($extra['mau_tham_khao']);
+                        break;
+                    }
+                    $extra['mau_tham_khao'][] = $current[$id];
                 }
             }
             if (($meta['rag'] ?? $meta['tham_chieu_nguon'] ?? false) && $meta['che_do'] === 'tu_van') {
@@ -82,12 +96,23 @@ final readonly class ChatReplyReader
                     $refs[$index]['nhan'] = 'S'.($index + 1);
                 }
             }
-            $bot->tuVan = Arr::only($meta, ['che_do', 'kiem_tra_luc', 'phien_ban_bo_loc', 'phien_ban_ngu_canh', 'vi_tri_tham_chieu']) + [
+            $unchanged = isset($meta['doi_chieu_the']) && $cards && count($cards) === count($meta['ma_bien_the'])
+                && $meta['doi_chieu_the'] === array_map(SizeGuidance::fingerprint(...), $cards);
+            if (isset($meta['ngoai_ngan_sach'])) {
+                if ($unchanged) {
+                    $extra['ngoai_ngan_sach'] = $meta['ngoai_ngan_sach'];
+                } else {
+                    $cards = $refs = [];
+                    $meta['che_do'] = 'thieu_nguon';
+                    $extra['cho_xem_them'] = true;
+                }
+            }
+            $bot->tuVan = Arr::only($meta, ['che_do', 'kiem_tra_luc', 'phien_ban_bo_loc', 'phien_ban_ngu_canh', 'vi_tri_tham_chieu']) + $extra + [
                 'san_pham' => $cards, 'nguon' => $refs, 'da_cap_nhat' => true, 'cap_nhat_luc' => now('UTC')->toISOString(),
             ];
             // Giữ câu trả lời có nguồn khi vừa xác nhận lại đủ phiên bản. Giá và tồn luôn ở thẻ mới.
             $verified = isset($meta['vi_tri_tham_chieu']) && $refs && count($refs) === count($cards);
-            if ($meta['ma_bien_the'] && ! $verified) {
+            if ($meta['ma_bien_the'] && ! $verified && ! $unchanged) {
                 $bot->noi_dung = count($cards) === count($meta['ma_bien_the'])
                     ? 'Bạn có thể xem giá và tình trạng hiện tại của từng lựa chọn bên dưới.'
                     : 'Có gợi ý hoặc nguồn không còn khả dụng. Hãy hỏi lại để được tư vấn mới.';

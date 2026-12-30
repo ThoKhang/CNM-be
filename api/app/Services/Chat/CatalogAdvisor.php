@@ -80,16 +80,29 @@ final readonly class CatalogAdvisor
             return CatalogSearch::response('hoi_lai', 'Đã bỏ bộ lọc. Bạn muốn tìm xe hoặc phụ kiện nào?') + ['bo_loc' => []];
         }
 
+        $answer = $this->results($filters, $text, $preview, $excludeProducts);
+        if ($reset) {
+            $answer['dat_lai'] = true;
+        }
+        if (isset($anchor)) {
+            $answer['gia_tham_chieu'] = true;
+            $answer['noi_dung'] = 'Giá hiện tại của mẫu làm mốc là '.number_format($anchor, 0, ',', '.').' ₫. '.$answer['noi_dung'];
+        }
+
+        return $answer;
+    }
+
+    /** Áp dụng cùng quy tắc khi lọc mới, xem lại danh sách hoặc quay lại nhóm cũ. */
+    public function results(array $filters, string $text = '', bool $preview = false, array $excludeProducts = []): array
+    {
         $answer = $this->search->search($filters, $preview, $excludeProducts) + ['bo_loc' => $filters];
         if ($answer['che_do'] === 'thieu_nguon' && isset($filters['chieu_cao_cm'])
             && count($filters['mau_xe'] ?? []) < 2) {
             $answer = $this->sizes->explain($filters, $text, $preview, $excludeProducts) + $answer;
         }
-        if ($reset) {
-            $answer['dat_lai'] = true;
-        }
-        if (isset($anchor)) {
-            $answer['noi_dung'] = 'Giá hiện tại của mẫu làm mốc là '.number_format($anchor, 0, ',', '.').' ₫. '.$answer['noi_dung'];
+        if (! $excludeProducts && in_array($answer['che_do'], ['thieu_nguon', 'khong_khop'], true)
+            && BudgetAlternative::eligible($filters)) {
+            $answer['cho_xem_them'] = true;
         }
 
         return $answer;

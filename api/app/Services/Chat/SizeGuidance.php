@@ -2,6 +2,7 @@
 
 namespace App\Services\Chat;
 
+use App\Models\NguonTriThuc;
 use App\Services\Rag\KnowledgeReader;
 
 /** Mô tả màu và nhãn khung để khách thử xe. Không biến mẫu chưa kiểm cỡ thành thẻ gợi ý. */
@@ -19,19 +20,28 @@ final readonly class SizeGuidance
 
         // Chỉ bỏ chiều cao ở bản sao. Vẫn kiểm tra giá, tồn, mục đích và các điều kiện loại.
         $options = $this->search->search($filters, $preview, $excludeProducts)['san_pham'];
+        // Bảng từng được duyệt nhưng đã thu hồi, hết hạn hoặc sai phiên bản không phải mẫu thiếu dữ liệu ban đầu.
+        $reviewed = NguonTriThuc::where('loai', 'bang_co')->whereNotNull('ngay_duyet')
+            ->whereIn('ma_san_pham', array_column($options, 'ma_san_pham'))->pluck('ma_san_pham')->flip();
         $style = ShoppingLanguage::asksAboutStyle($text);
         $preferred = $filters['mau_sac'] ?? $filters['uu_tien_mau_sac'] ?? null;
-        $descriptions = $colors = $checks = [];
+        $descriptions = $colors = $checks = $examples = [];
         foreach ($options as $card) {
             if ($preferred && $card['mau_sac'] !== $preferred) {
                 continue;
             }
             $chart = $this->reader->sizeRanges($card['ma_san_pham'], $height, $preview);
+            if (! $chart && $reviewed->has($card['ma_san_pham'])) {
+                continue;
+            }
             $frame = $card['kich_thuoc_khung'];
             // Có bảng cho khung này nhưng chiều cao nằm ngoài khoảng khác với thiếu bảng.
             if ($chart && in_array($frame, array_column($chart['nguon']['du_lieu_co']['khoang'], 'khung'), true)) {
                 continue;
             }
+            // Không dùng điểm xếp hạng đã tính khi chưa kiểm cỡ.
+            unset($card['xep_hang']);
+            $examples[] = $card;
             $description = $card['ten_san_pham'];
             if ($card['mau_sac']) {
                 $colors[] = $color = mb_strtolower($card['mau_sac']);
@@ -58,21 +68,18 @@ final readonly class SizeGuidance
         $names = count($descriptions) === 2 ? implode(' và ', $descriptions) : implode(', ', $descriptions);
         $colors = array_unique($colors);
         if ($preferred) {
-            $message = "Trong nhóm xe$purpose$budget, $names đúng màu bạn chọn. Tuy nhiên, mình chưa đủ dữ liệu về cỡ khung cho chiều cao $height cm. Bạn nên thử xe trực tiếp trước khi chọn.";
+            $message = "Trong nhóm xe$purpose$budget, $names đúng màu bạn chọn. Với chiều cao $height cm, bạn nên thử xe trực tiếp vì mình chưa có bảng cỡ cho khung này.";
         } elseif ($style) {
-            $message = "Về màu xe$purpose$budget, bạn có thể tham khảo $names. Mình vẫn cần kiểm tra cỡ khung cho chiều cao $height cm. ";
+            $message = "Nếu chọn xe$purpose$budget theo màu, bạn có thể xem $names. Mình chưa xác nhận được cỡ khung cho chiều cao $height cm. ";
             $message .= count($colors) === 2
                 ? 'Bạn thích màu '.implode(' hay ', $colors).'?'
                 : 'Bạn thích màu nào để mình lọc tiếp?';
         } else {
-            $message = "Với chiều cao $height cm, mình chưa thể xác nhận cỡ khung cho $names vì thiếu bảng cỡ tương ứng. ";
-            $message .= "Nếu vẫn muốn tìm xe$purpose$budget, bạn nên thử trực tiếp. ";
-            $message .= $budget && ! isset($filters['mau_xe'])
-                ? 'Bạn cũng có thể nhập mức tối đa mới để mình tìm thêm xe có bảng cỡ.'
-                : 'Bạn muốn kiểm tra thêm mẫu nào?';
+            $message = "Để chọn xe$purpose$budget, bạn có thể xem $names. ";
+            $message .= "Với chiều cao $height cm, mình chưa thể xác nhận xe nào vừa vì thiếu bảng cỡ cho đúng mẫu. Bạn nên thử xe trực tiếp.";
         }
 
-        return ['noi_dung' => $message, 'doi_chieu_khung' => $checks];
+        return ['noi_dung' => $message, 'doi_chieu_khung' => $checks, 'mau_tham_khao' => $examples];
     }
 
     // Chỉ lưu dấu đối chiếu trong metadata. Khi đọc lịch sử, bỏ mô tả nếu SKU đã đổi.

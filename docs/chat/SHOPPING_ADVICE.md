@@ -49,6 +49,16 @@ Mở một cuộc trò chuyện mới tại [Tư vấn](http://localhost:5173/tu
 
 Ở các lượt thiếu bảng cỡ, [SizeGuidance](../../api/app/Services/Chat/SizeGuidance.php) chỉ mô tả nhãn khung và màu để tham khảo. Phản hồi vẫn là `thieu_nguon`, trường `san_pham` và `nguon` rỗng. Khung đã có bảng nhưng nằm ngoài khoảng chiều cao sẽ bị loại khỏi phần mô tả. Khi tải lại lịch sử hoặc gửi lại cùng mã, máy chủ kiểm tra các SKU được nhắc qua `doi_chieu_khung` trong metadata nội bộ. Nếu SKU bị ẩn, hết hàng hoặc thay đổi giá, máy chủ ẩn mô tả cũ. Xem [kiểm thử hội thoại](../../api/tests/Feature/ConversationSizeGuidanceTest.php).
 
+### 7A.1 · Kiểm tra ngân sách và phương án thay thế
+
+1. Thử ba câu đầu của bảng trên. Chọn **Chiếc thứ hai** bằng cách nhập tin nhắn. Với dữ liệu mẫu chưa thay đổi, kết quả phải là City S1 Classic. Hỏi tiếp về độ vừa vẫn cần nguồn cho đúng mẫu và khung.
+2. Gửi **Xem lại danh sách**, rồi **Xem xe ngoài ngân sách**. Máy chủ tìm phương án rẻ nhất bên ngoài giới hạn bằng bản sao bộ lọc. Các điều kiện bắt buộc khác như chiều cao, màu, hãng, mục đích và tồn kho vẫn áp dụng. Chỉ nhận xe có khung nằm trong khoảng của nguồn đã duyệt nếu khách khai chiều cao.
+3. Với bảng cỡ Giant Escape 3 đang hoạt động và SKU GES3-A-M còn giá 8.490.000 ₫, phản hồi ghi chênh 1.490.000 ₫. Kiểm tra `bo_loc.gia_den` vẫn là 7000000 và `gom_gia_den` vẫn là false. Giá đúng mốc “dưới” nằm ngoài khoảng, chênh 0 ₫. Giá đúng mốc “tối đa” nằm trong khoảng.
+4. Gửi **Giữ ngân sách** để tra lại trong mức cũ. Muốn đổi mức, gửi tổng mới như **Tối đa 8.490.000 ₫**. Khi không có xe đáp ứng, thử bỏ một điều kiện như **Bỏ lọc màu**. Kiểm tra chiều cao và giới hạn giá không đổi.
+5. Thu hồi bảng cỡ trong môi trường thử hoặc thay đổi giá SKU rồi đọc lại hội thoại. Giá chênh đã cũ và đề xuất hết hiệu lực phải biến mất. Nếu khách đã xóa bộ nhớ, tin nhắn vẫn còn nhưng các nút đổi mức phải ẩn.
+
+[Kiểm thử tự động](../../api/tests/Feature/ConversationBudgetTest.php) chạy trên MySQL thử riêng. Từ `CNM-be` chạy `docker compose -f compose.cart-test.yaml run --rm api php artisan test --filter=ConversationBudgetTest`. Xem thêm [các trường API](CHAT_API_DOCUMENTATION.md#7a1--xe-cần-thử-và-phương-án-ngoài-ngân-sách).
+
 ## 2. Cách xử lý một lượt
 
 1. [CatalogAdvisor](../../api/app/Services/Chat/CatalogAdvisor.php) tách thao tác tài khoản, tra đơn, từ chối yêu cầu chưa hỗ trợ và chuyển nhu cầu mua hàng sang bộ lọc. Luồng này dùng quy tắc tiếng Việt, chưa gọi mô hình, embedding hay API ngoài.

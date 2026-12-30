@@ -8,7 +8,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Tư vấn trên web · 30/12/2026](#hien-tai)** · Đã ghép React và kiểm tra luồng hỏi tiếp khi thiếu bảng cỡ. Còn bốn nguồn 31d, kiểm định độc lập và đo với Gemini thật. |
+| Trạng thái | **[7A.1 · 30/12/2026](#hien-tai)** · Đã kiểm tra hỏi tiếp theo vị trí và xem xe ngoài ngân sách trên web. Còn bốn nguồn 31d, kiểm định độc lập và đo với Gemini thật. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-gemini` |
@@ -18,6 +18,12 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## 7A.1 · Tư vấn khi thiếu cỡ hoặc vượt ngân sách · 30/12/2026
+
+- Bản cục bộ dựa trên BE `9ec15bc` và FE `bc951fc`. Đã tách thẻ xe cần thử khỏi kết quả có bảng cỡ. Hỗ trợ hỏi tiếp theo vị trí, xem giá chênh lệch theo yêu cầu, giữ hoặc đổi mức tối đa. [Cách thử](../chat/SHOPPING_ADVICE.md#7a1--kiểm-tra-ngân-sách-và-phương-án-thay-thế).
+- Lần kiểm tra đầu phát hiện xe có bảng cỡ vừa bị thu hồi vẫn được dùng để hỏi tiếp khi quay lại từ phụ kiện. Đã chặn trường hợp này và thêm [kiểm thử](../../api/tests/Feature/ConversationBudgetTest.php). Sau khi sửa, 186/186 bài liên quan đạt với 7.678 kiểm tra trên MySQL riêng. Pint đạt trên 10 tệp PHP.
+- Dữ liệu chiều cao giữ nguyên. Chưa có căn cứ để kết luận Đi Học 01 và City S1 Classic vừa người cao 175 cm. Luồng này chạy nội bộ, không gọi Gemini.
 
 ## Sau 7A · Hỏi tiếp khi xe thiếu bảng cỡ · 30/12/2026
 

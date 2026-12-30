@@ -147,14 +147,23 @@ final readonly class ChatMessageService
         ]);
         $bot->du_lieu_goi_y = array_column($answer['san_pham'], 'ma_san_pham');
         $bot->nguon_trich_dan = array_map(fn ($ref) => Arr::only($ref, ['ma_nguon', 'phien_ban', 'ma_doan']), $answer['nguon']);
-        $meta = Arr::only($answer, ['che_do', 'kiem_tra_luc', 'vi_tri_tham_chieu']) + [
+        $meta = Arr::only($answer, ['che_do', 'kiem_tra_luc', 'vi_tri_tham_chieu', 'cho_xem_them', 'ngoai_ngan_sach']) + [
             'phien_ban_bo_loc' => $chat->phien_ban_bo_loc,
             'phien_ban_ngu_canh' => $chat->phien_ban_ngu_canh,
         ];
-        $bot->thong_tin_tu_van = $meta + Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon', 'doi_chieu_khung']) + ['ma_bien_the' => array_column($answer['san_pham'], 'ma_bien_the')];
+        $internal = Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon', 'doi_chieu_khung']);
+        if (! empty($answer['mau_tham_khao'])) {
+            // MySQL có thể sắp lại khóa của object JSON. Giữ thứ tự thẻ bằng mảng riêng.
+            $internal['ma_tham_khao'] = array_column($answer['mau_tham_khao'], 'ma_bien_the');
+        }
+        if ($answer['san_pham'] && $answer['che_do'] === 'tu_van'
+            && ! isset($answer['vi_tri_tham_chieu']) && ! isset($answer['gia_tham_chieu'])) {
+            $internal['doi_chieu_the'] = array_map(SizeGuidance::fingerprint(...), $answer['san_pham']);
+        }
+        $bot->thong_tin_tu_van = $meta + $internal + ['ma_bien_the' => array_column($answer['san_pham'], 'ma_bien_the')];
         $bot->save();
         $this->memory->remember($chat, $bot, $answer, $saved);
-        $bot->tuVan = $meta + Arr::only($answer, ['san_pham', 'nguon']) + ['da_cap_nhat' => false];
+        $bot->tuVan = $meta + Arr::only($answer, ['san_pham', 'nguon', 'mau_tham_khao']) + ['da_cap_nhat' => false];
 
         return $bot;
     }
