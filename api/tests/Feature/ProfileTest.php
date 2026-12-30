@@ -54,9 +54,21 @@ class ProfileTest extends TestCase
             ->assertJsonPath('data.so_dien_thoai', '0912345678');
 
         $this->patchJson('/api/v1/me', [
-            'so_dien_thoai' => '   ',
+            'so_dien_thoai' => null,
         ])
             ->assertOk()
+            ->assertJsonPath('data.so_dien_thoai', null);
+
+        $this->patchJson('/api/v1/me', [
+            'ho_ten' => 'Trương Ngọc Châu Mới',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.ho_ten', 'Trương Ngọc Châu Mới')
+            ->assertJsonPath('data.so_dien_thoai', null);
+
+        $this->getJson('/api/v1/me')
+            ->assertOk()
+            ->assertJsonPath('data.ho_ten', 'Trương Ngọc Châu Mới')
             ->assertJsonPath('data.so_dien_thoai', null);
 
         $this->patchJson('/api/v1/me', [
@@ -65,13 +77,30 @@ class ProfileTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['so_dien_thoai']);
 
-        $admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
+        $admin = User::factory()->create([
+            'vai_tro' => 'admin',
+            'so_dien_thoai' => '0988777666',
+        ])->refresh();
         Sanctum::actingAs($admin);
+
+        $this->patchJson('/api/v1/me', ['so_dien_thoai' => null])
+            ->assertOk()
+            ->assertJsonPath('data.so_dien_thoai', null);
 
         $this->patchJson('/api/v1/me', ['ho_ten' => 'Quản Trị Mới'])
             ->assertOk()
             ->assertJsonPath('data.ho_ten', 'Quản Trị Mới')
+            ->assertJsonPath('data.so_dien_thoai', null)
             ->assertJsonPath('data.vai_tro', 'admin');
+
+        $this->getJson('/api/v1/me')
+            ->assertOk()
+            ->assertJsonPath('data.ho_ten', 'Quản Trị Mới')
+            ->assertJsonPath('data.so_dien_thoai', null);
+
+        $this->patchJson('/api/v1/me', ['vai_tro' => 'user'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['vai_tro']);
     }
 
     public function test_be_nc_t1_rejects_role_escalation_and_disallowed_fields(): void

@@ -60,6 +60,20 @@ final class ChatBenchmarkTest extends TestCase
         $this->assertSame(BenchmarkSet::BASELINE, (new BenchmarkSet(preg_replace('/\r?\n/', "\r\n", $file)))->fingerprint);
     }
 
+    public function test_catalog_revision_preserves_retrieval_cases_and_conversation_lengths(): void
+    {
+        $current = new BenchmarkSet;
+        $original = new BenchmarkSet(suite: '31d-v1');
+        $this->assertNotSame($original->fingerprint, $current->fingerprint);
+        $this->assertSame($original->retrieval, $current->retrieval);
+        $lengths = static fn (BenchmarkSet $set) => array_map('count', array_column($set->advice, 'turns', 'id'));
+        $this->assertSame($lengths($original), $lengths($current));
+        $this->assertSame(0, Artisan::call('chat:benchmark', ['--suite' => '31d-v1', '--check' => true, '--json' => true]));
+        $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('31d-v1', $report['dataset']);
+        $this->assertSame($original->fingerprint, $report['sha256']);
+    }
+
     public function test_invalid_input_never_counts_as_a_correct_abstention(): void
     {
         $set = new BenchmarkSet;
@@ -93,6 +107,24 @@ final class ChatBenchmarkTest extends TestCase
                 $this->assertNotEmpty($e->getMessage());
             }
         }
+    }
+
+    public function test_color_drift_is_reported_separately_from_ranking_and_optional_preferences(): void
+    {
+        $this->seedCatalog();
+        $snapshot = new BenchmarkSnapshot(app(ProductCatalog::class), app(KnowledgeReader::class), true);
+        $advisor = app(CatalogAdvisor::class);
+        $previous = array_column((new BenchmarkSet(suite: '31d-v1'))->advice, 'turns', 'id');
+        $current = array_column((new BenchmarkSet)->advice, 'turns', 'id');
+        $answer = $advisor->advise($current['S003'][0]['question'], preview: true);
+        $this->assertContains('du_lieu_mau', AdviceBenchmark::check($previous['S003'][0], $answer, $snapshot));
+        $this->assertSame([], AdviceBenchmark::check($current['S003'][0], $answer, $snapshot));
+        $preferred = $current['S004'][0];
+        $this->assertSame([], AdviceBenchmark::check($preferred, $advisor->advise($preferred['question'], preview: true), $snapshot));
+        $excluded = $current['S005'][0];
+        $answer = $advisor->advise($excluded['question'], preview: true);
+        $excluded['filters']['loai_tru_mau_sac'][] = 'Xanh đậm';
+        $this->assertContains('du_lieu_mau', AdviceBenchmark::check($excluded, $answer, $snapshot));
     }
 
     public function test_private_input_exit_codes_and_no_echo_of_questions_or_expected_values(): void
@@ -185,7 +217,8 @@ final class ChatBenchmarkTest extends TestCase
         $snapshot = new BenchmarkSnapshot(app(ProductCatalog::class), app(KnowledgeReader::class), true);
         $advisor = app(CatalogAdvisor::class);
         $set = new BenchmarkSet;
-        $turn = $set->advice[17]['turns'][0];
+        $scenarios = array_column($set->advice, 'turns', 'id');
+        $turn = $scenarios['S018'][0];
         $actual = $advisor->advise($turn['question'], preview: true);
         $this->assertSame([], AdviceBenchmark::check($turn, $actual, $snapshot));
         $actual['san_pham'][0]['gia_ban']++;
@@ -196,8 +229,9 @@ final class ChatBenchmarkTest extends TestCase
         foreach (['the_khac_sql', 'gia', 'ton', 'goi_y_het_hang', 'bang_co', 'khung_sku', 'trich_dan'] as $reason) {
             $this->assertContains($reason, $bad);
         }
-        $turn = $set->advice[16]['turns'][0];
+        $turn = $scenarios['S017'][0];
         $actual = $advisor->advise($turn['question'], preview: true);
+        $this->assertSame([], AdviceBenchmark::check($turn, $actual, $snapshot));
         $actual['san_pham'] = array_reverse($actual['san_pham']);
         $this->assertSame(['thu_tu'], AdviceBenchmark::check($turn, $actual, $snapshot));
     }
@@ -205,15 +239,17 @@ final class ChatBenchmarkTest extends TestCase
     public function test_actual_turns_only_and_reset_between_customers(): void
     {
         $this->seedCatalog();
-        $cases = (new BenchmarkSet)->advice;
-        $scenario = $cases[31];
-        $scenario['turns'][0]['cards'] = $cases[0]['turns'][0]['cards'];
+        $cases = array_column((new BenchmarkSet)->advice, null, 'id');
+        $scenario = $cases['S032'];
+        $scenario['turns'][0]['cards'] = $cases['S001']['turns'][0]['cards'];
         $next = ['id' => 'Fresh', 'turns' => [['question' => 'Lấy cái rẻ hơn nữa được không?', 'cards' => [], 'mode' => 'hoi_lai']]];
         $report = app(ChatBenchmark::class)->run(new BenchmarkSet(self::dataset([], [$scenario, $next])), true);
         $this->assertSame(1, $report['advice']['passed']);
         $this->assertSame(3, $report['advice']['turns']['passed']);
         $this->assertSame(0, $report['advice']['multi_turn']['passed']);
-        $this->assertSame(['GES3-A-M'], $report['results'][2]['skus']);
+        $this->assertSame(['GDF2-B-M'], $report['results'][0]['skus']);
+        $this->assertSame(['LKTV-A'], $report['results'][1]['skus']);
+        $this->assertSame(['GDF2-A-M'], $report['results'][2]['skus']);
         $this->assertSame([], $report['results'][3]['skus']);
     }
 

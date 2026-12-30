@@ -11,10 +11,11 @@ use InvalidArgumentException;
 /** Bộ chấm nằm ngoài thư viện nguồn và không tham gia khâu lập chỉ mục. */
 final readonly class BenchmarkSet
 {
-    public const BASELINE = '8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95';
+    public const BASELINE = '01171c4b908c177fc2a4e0c6db53faf0fab63a938a68d424a312c46d4d8a9960';
 
     private const SUITES = [
         '31d' => self::BASELINE,
+        '31d-v1' => '8c78a89bfa5760751550ee1bbb264e40fcc5cf829e6bf0f7a0125313cdc49b95',
         '32c' => 'ca3c2a00dd895b80472141ca02c077bcddc5570b9841d0480da1823304a617b9',
         '31e' => 'f72c55e716c635b3d420ef494f581605dffcc439bbb468f7f63c37fe0e994a36',
     ];
@@ -39,7 +40,7 @@ final readonly class BenchmarkSet
     public function __construct(?string $input = null, string $suite = '31d')
     {
         if (! isset(self::SUITES[$suite]) || ($input !== null && $suite !== '31d')) {
-            throw new InvalidArgumentException('Chọn bộ 31d, 31e, 32c hoặc truyền riêng bằng --stdin.');
+            throw new InvalidArgumentException('Chọn bộ 31d, 31d-v1, 31e, 32c hoặc truyền riêng bằng --stdin.');
         }
         $raw = $input ?? @file_get_contents(resource_path("evaluation/$suite.json"), length: KnowledgeFile::MAX_BYTES + 1);
         if (! is_string($raw) || strlen($raw) > KnowledgeFile::MAX_BYTES) {

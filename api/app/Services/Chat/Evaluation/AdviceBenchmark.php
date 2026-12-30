@@ -70,7 +70,10 @@ final readonly class AdviceBenchmark
         }
         foreach ($expected as $sku => $target) {
             $live = $snapshot->variants[$sku] ?? null;
-            if (! $live || $live['gia_ban'] !== $target['price'] || $live['con_hang'] !== $target['stock']) {
+            // Màu bắt buộc có thể đổi dù mã, giá và tồn vẫn giữ nguyên. Màu ưu tiên chỉ dùng xếp hạng.
+            if (! $live || $live['gia_ban'] !== $target['price'] || $live['con_hang'] !== $target['stock']
+                || (isset($filters['mau_sac']) && $live['mau_sac'] !== $filters['mau_sac'])
+                || in_array($live['mau_sac'], (array) ($filters['loai_tru_mau_sac'] ?? []), true)) {
                 $errors[] = 'du_lieu_mau';
             }
         }
