@@ -7,18 +7,62 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Rà soát develop · 30/12/2026](#hien-tai)** · Giữ phân biệt lỗi thiếu cấu hình và giao dịch chưa rõ kết quả. Cần kiểm chứng thu, đối soát và hoàn trên Stripe Sandbox. |
+| Trạng thái | **[Sau merge · 31/12/2026](#hien-tai)** · Đã có cơ chế chống tạo trùng và bằng chứng Sandbox. Máy kiểm tra thiếu hai khóa. Cần nghiệm thu vòng thanh toán trên bản chung. |
 | Người duyệt đề xuất | Trần Văn Thọ Khang (TK) |
 | Tên dùng trên nhánh | `duyquoc` |
 | Nhánh BE mẫu | `featurebe/duyquoc-thongbaotien` |
 | Commit và tiêu đề PR mẫu | `featurebe/duyquoc-thongbaotien: Ghép sự kiện thu và hoàn tiền với hàng đợi thư` |
 | Giờ dự kiến | 28 giờ BE ở mức cơ sở, tổng hai repo 45–59 giờ |
-| Phối hợp trong buổi tới | Công Huy kiểm hủy và hết hạn. Huỳnh kiểm doanh thu khác kỳ. Châu nhận sự kiện thu và hoàn đã xác nhận. |
+| Phối hợp trong buổi tới | Công Huy kiểm đơn và giữ hàng, Huỳnh kiểm thu ròng. Bàn giao kết quả thu và hoàn cho Châu gửi thư. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
 
-## Việc cần làm sau khi ghép develop · 30/12/2026
+## Cấu hình Stripe thử và đối chiếu giao dịch sau merge · 31/12/2026
+
+**Kiểm tra chung trên develop** · [FE 91af4a5](https://github.com/ThoKhang/CNM/commit/91af4a59e3d78cc9103d9beb3c3479f73478a52c) · [BE a6e655f](https://github.com/ThoKhang/CNM-be/commit/a6e655f085c46e37d5db46f7a15f3978d36444bd) · [Sáu mã việc BE](#pham-vi) · [Nhật ký](#bao-cao)
+
+**Ước tính chung FE và BE · 96,4%**. Trong 28 yêu cầu có 26 mục đã có luồng chính, 2 mục một phần và 0 mục chưa tích hợp. Mỗi mục một phần tính 0,5 điểm. Đây là kết quả rà soát kỹ thuật, chưa thay thế nghiệm thu.
+
+**Còn một phần** · K09-01, K09-03.
+
+### Đã hoàn thành và kiểm chứng
+
+- [x] [BE #57](https://github.com/ThoKhang/CNM-be/pull/57) củng cố [tạo phiên](../../api/app/Services/ThanhToan/PhienThanhToanService.php) khi gửi đồng thời hoặc mất phản hồi. Kiểm thử phiên, webhook, đối soát, hoàn và thu khác kỳ đạt trên MySQL thử.
+- [x] Báo cáo cá nhân có bằng chứng Stripe Sandbox cho thẻ bị từ chối, thu, hoàn, webhook lặp và mất phản hồi. Trong lần kiểm chung, khi thiếu khóa đã nhận đúng 503 và hủy đơn thành công.
+
+### Lỗi và việc chưa hoàn thành
+
+Trên API đang chạy, `STRIPE_SECRET` và `STRIPE_WEBHOOK_SECRET` chưa được thiết lập. K09-01 và K09-03 cần thử lại với cấu hình Sandbox. Chưa có căn cứ kết luận cơ chế thanh toán bị lỗi từ kết quả 503 này.
+
+### Các bước xử lý
+
+1. **BE-DQ-1 và 2.** Làm theo [hướng dẫn Stripe](../12-thanh-toan-stripe.md). Trên máy thử, cấu hình khóa thử và bí mật ký webhook đúng môi trường trong `.env` của Compose. Chuyển webhook thử về `POST /api/v1/stripe/webhook`. Tạo lại các dịch vụ đọc cấu hình, chỉ kiểm có giá trị, không xuất khóa hoặc đưa vào Git.
+
+2. **BE-DQ-2 và 3.** Đặt một đơn thử, mở ở hai tab, mô phỏng mất phản hồi sau tạo phiên. Đối chiếu khóa yêu cầu và số phiên. Thử thẻ bị từ chối, trả lại thành công, nhận webhook lặp, đến muộn và sai chữ ký. Khi kết quả chưa rõ phải giữ tồn đến khi đối soát.
+
+3. **BE-DQ-4 đến 6.** Hoàn toàn phần hai lần đồng thời. So giao dịch, số lần hoàn, cảnh báo, đơn và doanh thu ở kỳ thu, kỳ hoàn, cả hai kỳ. Khi hoàn bị đảo từ thành công sang thất bại, kiểm lại số thu cùng Huỳnh và bàn giao trạng thái mới cho Châu xử lý thư.
+
+### Kiểm tra lại và báo cáo
+
+Báo cáo tách hai cấu hình thiếu khóa và Sandbox. Ghi số lần thu, số lần hoàn, kết quả webhook, biến động tồn và doanh thu đã che định danh. Bộ kiểm thử dưới đây không chứng minh đã giao dịch với dịch vụ ngoài.
+
+Tại `CNM-be`, chạy nhóm kiểm thử trên MySQL tạm riêng. Lệnh `down` cuối chỉ dọn môi trường thử này.
+
+```powershell
+docker compose -p velo7dqcheck -f compose.cart-test.yaml run --rm --build -T api php artisan test --filter="PhienDongThoiTest|PhienThanhToanTest|WebhookStripeTest|HoanTienTest|DoiSoatTest|BoDoiChieuThuHoanTest"
+docker compose -p velo7dqcheck -f compose.cart-test.yaml down
+```
+
+Ghi thêm vào [nhật ký](#bao-cao) mã việc, PR hoặc SHA hai repo, dữ liệu thử, kết quả mong đợi và thực tế, minh chứng đã che thông tin riêng và phần còn vướng. Chỉ tự xác nhận các ca đã chạy.
+
+---
+
+<a id="kiem-tra-3012"></a>
+
+## Lịch sử rà soát develop · 30/12/2026
+
+> Các số liệu và ô việc dưới đây thuộc lần kiểm tra trước. Dùng [kết quả sau khi ghép PR #38](#hien-tai) để xác định việc cần làm tiếp.
 
 **Bản đã kiểm tra** · [FE 77d0f7e](https://github.com/ThoKhang/CNM/commit/77d0f7e91b0fcb96ca27398dfc5bda34e287bf02) · [BE 4dd5d5a](https://github.com/ThoKhang/CNM-be/commit/4dd5d5ab4edd21fd49f76081e5abbb1ff9d9d828) · [Phạm vi](#pham-vi) · [Ghi kết quả](#bao-cao)
 
@@ -55,7 +99,7 @@ Ghi thêm một dòng vào [nhật ký](#bao-cao) với mã yêu cầu, PR hoặ
 
 ---
 
-> **Lịch sử trước lần kiểm tra này** · Các ghi chú dưới đây phản ánh phiên bản tại thời điểm ghi. Dùng [việc cần làm ngày 30/12](#hien-tai) để xác định thứ tự xử lý.
+> **Lịch sử trước lần kiểm tra này** · Các ghi chú dưới đây phản ánh phiên bản tại thời điểm ghi. Dùng [kết quả mới nhất](#hien-tai) để xác định thứ tự xử lý.
 
 <a id="ra-soat-2912"></a>
 
@@ -188,7 +232,7 @@ Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-c
 <details>
 <summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
 
-Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 29/12/2026](#hien-tai) để chọn việc tiếp theo.
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [kết quả mới nhất](#hien-tai) để chọn việc tiếp theo.
 
 ## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
 
@@ -251,14 +295,14 @@ CH chốt thứ tự khóa, cách xác nhận thu, hủy và hết hạn. NC nh�
 
 ## Việc phải giao tại BE
 
-Ngày cạnh mã là lịch gốc. Phần in đậm ghi kết quả rà soát sau [BE #44](#hien-tai). Mỗi thành viên tự đánh dấu khi đủ minh chứng.
+Ngày cạnh mã là lịch gốc. Phần in đậm ghi [kết quả chung ngày 31/12](#hien-tai). Ô đánh dấu dành cho thành viên tự xác nhận sau khi có minh chứng.
 
-- [ ] **BE-DQ-1 · 21–22/12** — **Đã có tích hợp và bằng chứng Sandbox trước merge.** Thử SDK Stripe, Checkout VND, URL quay về và webhook bằng CLI. Ánh xạ thanh_toan và su_kien_webhook_stripe. Kiểm khóa duy nhất theo phiên, lần mở và lần chốt. Viết migration bổ sung yeu_cau_hoan_tien và chống hoàn trùng.
-- [ ] **BE-DQ-2 · 25–27/12** — **Đã ghép #44 và kiểm tra điều kiện tạo phiên.** Kiểm chủ đơn, thời hạn và tiền BE. Dùng khóa chống lặp tại DB và Stripe. Tái sử dụng phiên còn mở. Xác minh chữ ký raw body, lưu sự kiện trước 2xx. Khớp đơn, tiền, tiền tệ và kết quả trước khi báo CH.
-- [ ] **BE-DQ-3 · 28–30/12** — **Đã có ca tiền đến muộn, cần đối chiếu xuyên suốt.** Xử lý thất bại, hết hạn, tiền đến muộn, lặp và đảo thứ tự. Không ghi đè trạng thái đã chốt. Đối soát theo mã thật trước khi mở lại hoặc báo CH trả kho. Ghi cảnh báo lệch.
-- [ ] **BE-DQ-4 · 31/12–02/01** — **Đã hoàn thử trên Sandbox, chờ kiểm lại bản chung.** API quản trị lịch sử lần thử, lọc và đối soát. Tạo hoàn toàn phần chống lặp, lưu ID, theo dõi trạng thái chờ hoặc lỗi, đồng bộ kết quả và thông báo NC sau commit.
-- [ ] **BE-DQ-5 · 02/01** — **Đã có webhook quản trị và cơ chế phát lại.** Đặt quyền xử lý lại sự kiện đã xác minh, ghi ai yêu cầu và số lần. Quét sự kiện chờ bị bỏ sót. Giao NH dữ liệu tính thu trừ hoàn theo kỳ.
-- [ ] **BE-DQ-6 · 27/12–02/01** — **Chờ đối chiếu số liệu và thư với Huỳnh và Châu.** Dùng khóa sự kiện và điều kiện nghiệp vụ riêng. Phục hồi sự kiện đã lưu nhưng job chưa chạy. Tách trạng thái đối soát khi chưa biết kết quả. Đồng bộ tiền đến muộn, chuyển CH và NC đúng một lần sau chốt, lưu bằng chứng trước và sau.
+- [ ] **BE-DQ-1 · 21–22/12** — **Đã có bằng chứng Sandbox, còn cấu hình máy demo.** Thử SDK Stripe, Checkout VND, URL quay về và webhook bằng CLI. Ánh xạ thanh_toan và su_kien_webhook_stripe. Kiểm khóa duy nhất theo phiên, lần mở và lần chốt. Viết migration bổ sung yeu_cau_hoan_tien và chống hoàn trùng.
+- [ ] **BE-DQ-2 · 25–27/12** — **Đã xử lý tạo phiên đồng thời và lỗi thiếu cấu hình.** Kiểm chủ đơn, thời hạn và tiền BE. Dùng khóa chống lặp tại DB và Stripe. Tái sử dụng phiên còn mở. Xác minh chữ ký raw body, lưu sự kiện trước 2xx. Khớp đơn, tiền, tiền tệ và kết quả trước khi báo CH.
+- [ ] **BE-DQ-3 · 28–30/12** — **Đã có ca tiền đến muộn và mất phản hồi, còn kiểm thẻ bị từ chối trên bản chung.** Xử lý thất bại, hết hạn, tiền đến muộn, lặp và đảo thứ tự. Không ghi đè trạng thái đã chốt. Đối soát theo mã thật trước khi mở lại hoặc báo CH trả kho. Ghi cảnh báo lệch.
+- [ ] **BE-DQ-4 · 31/12–02/01** — **Đã có bằng chứng đối soát và hoàn đồng thời trên Sandbox.** API quản trị lịch sử lần thử, lọc và đối soát. Tạo hoàn toàn phần chống lặp, lưu ID, theo dõi trạng thái chờ hoặc lỗi, đồng bộ kết quả và thông báo NC sau commit.
+- [ ] **BE-DQ-5 · 02/01** — **Đã có API webhook quản trị và phát lại.** Đặt quyền xử lý lại sự kiện đã xác minh, ghi ai yêu cầu và số lần. Quét sự kiện chờ bị bỏ sót. Giao NH dữ liệu tính thu trừ hoàn theo kỳ.
+- [ ] **BE-DQ-6 · 27/12–02/01** — **Đã kiểm thu, hoàn khác kỳ. Cần đối chiếu thư khi hoàn bị đảo trạng thái.** Dùng khóa sự kiện và điều kiện nghiệp vụ riêng. Phục hồi sự kiện đã lưu nhưng job chưa chạy. Tách trạng thái đối soát khi chưa biết kết quả. Đồng bộ tiền đến muộn, chuyển CH và NC đúng một lần sau chốt, lưu bằng chứng trước và sau.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -289,7 +333,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Lê Duy Quốc qua 
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Kết quả hiện tại** · [Rà soát develop ngày 30/12 và hướng dẫn kiểm lại](#hien-tai). Dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả của mình sau khi sửa và kiểm thử.
+**Kết quả hiện tại** · [Kiểm tra chung ngày 31/12 sau PR #38](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và người duyệt xác nhận riêng.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -297,7 +341,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| 30/12/2026 (UTC+7) | Kiểm tra chung · BE-DQ · K09, A11, H02 | [Đối chiếu sau merge](#hien-tai) | `4dd5d5a` | `77d0f7e` | Môi trường thiếu cấu hình trả 503 đúng mã. Truy vấn quản trị trả 200, danh sách trống. | Kiểm thu và hoàn Sandbox, webhook đến muộn và đối soát khác kỳ. |
+| 31/12/2026 (UTC+7) | Kiểm tra chung · BE-DQ | [Sau khi ghép PR #38](#hien-tai) | `a6e655f` | `91af4a5` | Bộ kiểm thử thanh toán đạt. Máy phát triển thiếu khóa, hủy khi chưa mở phiên thành công. | Thiết lập Sandbox trên máy demo và đối chiếu kết quả lặp, lỗi thẻ và hoàn. |
+| 30/12/2026 (UTC+7) | Kiểm tra chung · BE-DQ · K09, A11, H02 | [Đối chiếu sau merge](#kiem-tra-3012) | `4dd5d5a` | `77d0f7e` | Môi trường thiếu cấu hình trả 503 đúng mã. Truy vấn quản trị trả 200, danh sách trống. | Kiểm thu và hoàn Sandbox, webhook đến muộn và đối soát khác kỳ. |
 | 21/12/2026 02:17 (UTC+7) | BE-DQ-1 · H02-01, H03-07 | Thêm `stripe/stripe-php` v24, cổng `CongStripe`. Ánh xạ `thanh_toan`, `su_kien_webhook_stripe`. Migration `yeu_cau_hoan_tien` có UNIQUE trên cột sinh chống hoàn trùng, cột phiên và đối soát, `canh_bao_doi_soat`, `thong_bao_thanh_toan` | `ae00f9d` | — | Migration chạy trên MySQL 8.4 (DB dự án và `shop_xe_dap_test`). Kiểm khóa duy nhất theo phiên, lần mở và lần chốt bằng test | Chưa thử SDK với tài khoản thật, Checkout VND và `stripe listen`. Hạn 22/12 |
 | 21/12/2026 02:17 (UTC+7) | BE-DQ-2, BE-DQ-3 · K09-01, K09-05, K09-06, H02-02…H02-07 | `PhienThanhToanService` (chủ đơn, hạn, tiền BE, khóa chống lặp DB và Stripe, tái dùng phiên mở). Webhook xác minh chữ ký raw body, lưu trước 2xx. `XuLyKetQuaThanhToan` khớp đơn, tiền, VND, không lùi trạng thái, tiền muộn vào đối soát | `2856974` | — | Test T1, T2 đạt (mô phỏng). curl trên Apache: ký đúng 200, gửi lại 200 không xử lý lần hai, ký sai 400, route khác vẫn 419 khi thiếu CSRF | Ghép `xacNhanDaThu` với module của CH |
 | 21/12/2026 02:17 (UTC+7) | BE-DQ-4, BE-DQ-5, BE-DQ-6 · A11-01…A11-11, H02-08, K09-07, K09-08 | API quản trị danh sách, lọc, tìm mã Stripe, chi tiết, đối soát, hoàn toàn phần chống lặp, lịch sử và xử lý lại webhook (ghi người yêu cầu, số lần). Lệnh `thanh-toan:quet` chạy mỗi phút. Outbox thông báo đúng một lần. `GET /admin/payments/summary` cho NH | `2856974`, `462870f` | — | 73/73 test toàn repo đạt (550 assertion), Pint sạch. Chi tiết trong [tài liệu thanh toán](../12-thanh-toan-stripe.md) | Đối chiếu số lần thu và hoàn với Stripe sandbox. Gửi NC bản đầu phần báo cáo chung trước 31/12 |
@@ -319,6 +364,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 | Mã test và ngày | Điều kiện và thao tác hoặc lệnh | Mong đợi | Thực tế | Đạt, lỗi hoặc chưa chạy | Link bằng chứng |
 | --- | --- | --- | --- | --- | --- |
+| H02-01 · 31/12/2026 | Tạo phiên trên Laravel thử không có khóa | Trả 503 có mã, không giữ khách ở trạng thái chờ | STRIPE_CHUA_SAN_SANG, hủy đơn 200 | Đạt nhánh thiếu cấu hình | [Kết quả chung](#hien-tai) |
 | BE-DQ-T1 · 21/12 | `WebhookStripeTest`, MySQL test, khách đã có lần thử mở. Gửi chữ ký sai, payload bị sửa, cùng event hai lần, `completed` và `async_payment_succeeded` cùng phiên | 400 không lưu. Một dòng sự kiện, một lần chốt, một thông báo | Như mong đợi. `so_lan_xu_ly = 1`, sự kiện thứ hai ghi `khong_doi` | Đạt (mô phỏng Stripe, chữ ký thật) | `php artisan test tests/Feature/ThanhToan` |
 | BE-DQ-T2 · 21/12 | `DoiSoatTest`. Đơn `da_huy` rồi nhận `completed`. Phiên trả 1.000 đ cho đơn 6.430.000 đ. Metadata trỏ đơn khác. Thu muộn sau khi lần khác đã chốt | Không mở lại đơn, không chốt, cảnh báo đúng loại | `da_thanh_toan`, `la_giao_dich_chot = 0`, `lech`, cảnh báo `tien_den_muon`, `lech_so_tien`, `lech_don_hang`, `thu_trung` | Đạt (mô phỏng) | Như trên |
 | BE-DQ-T3 · 21/12 | `PhienThanhToanTest`, `HoanTienTest`. Stripe tạo phiên nhưng mất phản hồi rồi gửi lại cùng khóa. Hai yêu cầu hoàn khác khóa. Chèn thẳng dòng hoàn thứ hai vào DB | Một phiên Stripe. Một yêu cầu hoàn hợp lệ, lần sau 409 | Một phiên, cùng `ma_thanh_toan`. Lần hai `409 DA_CO_YEU_CAU_HOAN`, DB báo vi phạm UNIQUE | Đạt (mô phỏng, tuần tự). Chưa chạy hai tiến trình song song thật | Như trên |

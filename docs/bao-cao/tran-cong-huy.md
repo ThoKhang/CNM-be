@@ -7,18 +7,62 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Rà soát develop · 30/12/2026](#hien-tai)** · Giữ kết quả giữ và trả kho đã đạt. Kiểm hủy đồng thời với webhook, hết hạn, trạng thái đánh giá và sự kiện gửi thư. |
+| Trạng thái | **[Sau merge · 31/12/2026](#hien-tai)** · PR #51 đã ghép ngày giao, worker và ca webhook đến muộn. Cần phối hợp Châu trả trạng thái đánh giá trên chi tiết đơn. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
 | Nhánh BE mẫu | `featurebe/conghuy-phiendonhang` |
 | Commit và tiêu đề PR mẫu | `featurebe/conghuy-phiendonhang: Kết thúc phiên bị khóa trên API đơn hàng` |
 | Giờ dự kiến | 29 giờ BE ở mức cơ sở, tổng hai repo 47–61 giờ |
-| Phối hợp trong buổi tới | Quốc chốt trạng thái thu và hoàn. Đức Huy đối chiếu sổ kho. Châu chốt dữ liệu đánh giá và thư đơn hàng. |
+| Phối hợp trong buổi tới | Chốt trạng thái đánh giá từng dòng với Châu. Quốc kiểm phiên thanh toán. Đức Huy kiểm tồn và sổ kho. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
 
-## Việc cần làm sau khi ghép develop · 30/12/2026
+## Bổ sung trạng thái đánh giá cho từng dòng đơn · 31/12/2026
+
+**Kiểm tra chung trên develop** · [FE 91af4a5](https://github.com/ThoKhang/CNM/commit/91af4a59e3d78cc9103d9beb3c3479f73478a52c) · [BE a6e655f](https://github.com/ThoKhang/CNM-be/commit/a6e655f085c46e37d5db46f7a15f3978d36444bd) · [Sáu mã việc BE](#pham-vi) · [Nhật ký](#bao-cao)
+
+**Ước tính chung FE và BE · 97,9%**. Trong 47 yêu cầu có 45 mục đã có luồng chính, 2 mục một phần và 0 mục chưa tích hợp. Mỗi mục một phần tính 0,5 điểm. Đây là kết quả rà soát kỹ thuật, chưa thay thế nghiệm thu.
+
+**Còn một phần** · K10-04, A10-02.
+
+### Đã hoàn thành và kiểm chứng
+
+- [x] [BE #51](https://github.com/ThoKhang/CNM-be/pull/51) ghi `ngay_giao_hang` khi chuyển sang `da_giao`. [OrderLifecycle](../../api/app/Services/Orders/OrderLifecycle.php#L46) và [kiểm thử vòng đời](../../api/tests/Feature/CheckoutOrderTest.php#L319) đã bao phủ giao theo thứ tự, hủy tay, quá hạn và webhook đến muộn.
+- [x] Tạo đơn 201, hủy 200 khi Stripe chưa cấu hình và tồn quay về 6. Worker Compose đã chạy. Job hủy ở DB thử ghi đúng sự kiện `da_huy` qua mailer log.
+
+### Lỗi và việc chưa hoàn thành
+
+[OrderQueries::detail](../../api/app/Services/Orders/OrderQueries.php#L83) chưa cung cấp trạng thái đánh giá từng dòng để FE biết khi nào ẩn nút. Châu đã chặn ghi trùng ở API. Cần bổ sung dữ liệu cho chi tiết đơn, không thay đổi điều kiện ghi đánh giá.
+
+### Các bước xử lý
+
+1. **BE-CH-4.** Cùng Châu thống nhất trường boolean `da_danh_gia` trong từng phần tử `dong`. Truy vấn theo `ma_chi_tiet_don_hang` bằng `EXISTS` hoặc một lần truy vấn cho cả đơn. Không ghép theo mã sản phẩm vì cùng mẫu có thể xuất hiện ở nhiều đơn.
+
+2. Kiểm quyền đọc của chủ và admin như hiện có. Không đưa nội dung nhận xét hay thông tin cá nhân khác vào chi tiết đơn. Nếu trả thêm quyền viết, admin luôn bị tắt. Giao ví dụ JSON chưa giao, đã giao và đã đánh giá cho FE.
+
+3. Bổ sung kiểm thử đơn hai dòng, chỉ đánh giá dòng thứ hai rồi đọc lại. Kiểm chủ khác không truy cập được. Giữ các ca quá hạn, hủy lặp, thu muộn, không trả tồn hai lần, không mở lại đơn và không đăng ký thư trùng.
+
+### Kiểm tra lại và báo cáo
+
+So chi tiết trước và sau POST đánh giá, lịch sử chuyển bước và số lần trả kho. Thử GET sau khi tải lại ở hai vai trò. Đối chiếu sự kiện thư với Châu, khoản thu muộn với Quốc.
+
+Tại `CNM-be`, chạy nhóm kiểm thử trên MySQL tạm riêng. Lệnh `down` cuối chỉ dọn môi trường thử này.
+
+```powershell
+docker compose -p velo7chcheck -f compose.cart-test.yaml run --rm --build -T api php artisan test --filter="CheckoutOrderTest|CheckoutConcurrencyTest|ReviewTest|AdminInventoryOrderTest"
+docker compose -p velo7chcheck -f compose.cart-test.yaml down
+```
+
+Ghi thêm vào [nhật ký](#bao-cao) mã việc, PR hoặc SHA hai repo, dữ liệu thử, kết quả mong đợi và thực tế, minh chứng đã che thông tin riêng và phần còn vướng. Chỉ tự xác nhận các ca đã chạy.
+
+---
+
+<a id="kiem-tra-3012"></a>
+
+## Lịch sử rà soát develop · 30/12/2026
+
+> Các số liệu và ô việc dưới đây thuộc lần kiểm tra trước. Dùng [kết quả sau khi ghép PR #38](#hien-tai) để xác định việc cần làm tiếp.
 
 **Bản đã kiểm tra** · [FE 77d0f7e](https://github.com/ThoKhang/CNM/commit/77d0f7e91b0fcb96ca27398dfc5bda34e287bf02) · [BE 4dd5d5a](https://github.com/ThoKhang/CNM-be/commit/4dd5d5ab4edd21fd49f76081e5abbb1ff9d9d828) · [Phạm vi](#pham-vi) · [Ghi kết quả](#bao-cao)
 
@@ -58,7 +102,7 @@ Ghi thêm một dòng vào [nhật ký](#bao-cao) với mã yêu cầu, PR hoặ
 
 ---
 
-> **Lịch sử trước lần kiểm tra này** · Các ghi chú dưới đây phản ánh phiên bản tại thời điểm ghi. Dùng [việc cần làm ngày 30/12](#hien-tai) để xác định thứ tự xử lý.
+> **Lịch sử trước lần kiểm tra này** · Các ghi chú dưới đây phản ánh phiên bản tại thời điểm ghi. Dùng [kết quả mới nhất](#hien-tai) để xác định thứ tự xử lý.
 
 <a id="ra-soat-2912"></a>
 
@@ -200,7 +244,7 @@ Sau khi làm xong, ghi kết quả thực tế vào [báo cáo cá nhân](#bao-c
 <details>
 <summary>Lịch sử kiểm tra từ 25/12 đến trước đợt ghép 6 PR · Xem để đối chiếu</summary>
 
-Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [cập nhật ngày 29/12/2026](#hien-tai) để chọn việc tiếp theo.
+Các hướng dẫn trong phần này gắn với phiên bản cũ. Dùng [kết quả mới nhất](#hien-tai) để chọn việc tiếp theo.
 
 ## Phân công tại thời điểm 27/12/2026 · BE `170ac29`
 
@@ -301,14 +345,14 @@ MH giao chủ phiên, DH giao hàm ghi sổ, NC giao địa chỉ. DQ và CH ch�
 
 ## Việc phải giao tại BE
 
-Ngày cạnh mã là lịch gốc. Phần in đậm ghi kết quả rà soát sau [BE #44](#hien-tai). Mỗi thành viên tự đánh dấu khi đủ minh chứng.
+Ngày cạnh mã là lịch gốc. Phần in đậm ghi [kết quả chung ngày 31/12](#hien-tai). Ô đánh dấu dành cho thành viên tự xác nhận sau khi có minh chứng.
 
 - [ ] **BE-CH-1 · 21–24/12** — **Đã có giỏ và kiểm quyền chủ.** Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
-- [ ] **BE-CH-2 · 25–26/12** — **Đã có báo giá, đặt và tra lại chống trùng.** Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
-- [ ] **BE-CH-3 · 27–28/12** — **Đã nối xác nhận thu và lịch sử, chờ ghép Sandbox.** Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
-- [ ] **BE-CH-4 · 29–30/12** — **Đã có chuyển bước, hủy, mua lại và phát sự kiện thư.** Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
-- [ ] **BE-CH-5 · 30/12** — **Đã thử cạnh tranh tự động, còn đối chiếu Sandbox.** Kiểm tra đồng thời hết hạn với webhook và đơn nhiều dòng. Trả lỗi 409 có mã thống nhất, không âm kho hoặc mở lại đơn hủy.
-- [ ] **BE-CH-6 · 24–30/12** — **Đã ghép sổ kho chung và tra cứu theo khóa.** Viết giuHang và traHang, khóa các SKU theo ID tăng dần, kiểm lại giá và lượng, ghi sổ qua DH cùng transaction. Khóa đơn trước khi chuyển trạng thái. Khi đối soát ngoài DB, đọc lại trạng thái dưới khóa trước khi hủy. Cung cấp API tra đơn theo khóa ý định. Không giữ khóa khi gọi Stripe.
+- [ ] **BE-CH-2 · 25–26/12** — **Đã kiểm báo giá, tạo đơn và tra cứu chống trùng.** Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
+- [ ] **BE-CH-3 · 27–28/12** — **Đã có xác nhận thu và lịch sử. Đối chiếu cùng Quốc khi chạy Sandbox trên bản chung.** Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
+- [ ] **BE-CH-4 · 29–30/12** — **Đã sửa ngày giao và kiểm chuyển bước, còn dữ liệu đánh giá từng dòng.** Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
+- [ ] **BE-CH-5 · 30/12** — **Đã kiểm webhook muộn trên đơn hủy và quá hạn.** Kiểm tra đồng thời hết hạn với webhook và đơn nhiều dòng. Trả lỗi 409 có mã thống nhất, không âm kho hoặc mở lại đơn hủy.
+- [ ] **BE-CH-6 · 24–30/12** — **Đã ghép sổ kho và xác nhận trả tồn khi hủy.** Viết giuHang và traHang, khóa các SKU theo ID tăng dần, kiểm lại giá và lượng, ghi sổ qua DH cùng transaction. Khóa đơn trước khi chuyển trạng thái. Khi đối soát ngoài DB, đọc lại trạng thái dưới khóa trước khi hủy. Cung cấp API tra đơn theo khóa ý định. Không giữ khóa khi gọi Stripe.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -341,7 +385,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Công Huy qu
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Kết quả hiện tại** · [Rà soát develop ngày 30/12 và hướng dẫn kiểm lại](#hien-tai). Dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả của mình sau khi sửa và kiểm thử.
+**Kết quả hiện tại** · [Kiểm tra chung ngày 31/12 sau PR #38](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và người duyệt xác nhận riêng.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -349,7 +393,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| 30/12/2026 (UTC+7) | Kiểm tra chung · BE-CH · K08, K10, A10, H03 | [Đối chiếu sau merge](#hien-tai) | `4dd5d5a` | `77d0f7e` | Giỏ 201, báo giá 200, đặt 201, hủy 200, mua lại 200. Tồn GES3-A-M từ 6 xuống 5 rồi về 6. | Kiểm tranh chấp và quá hạn. Thống nhất quyền đánh giá theo dòng. |
+| 31/12/2026 (UTC+7) | Kiểm tra chung · BE-CH | [Sau khi ghép PR #38](#hien-tai) | `a6e655f` | `91af4a5` | Đã kiểm hủy khi thiếu khóa, trả tồn, một lần ghi log thư và webhook đến muộn. | Bổ sung trạng thái đánh giá theo từng dòng trong chi tiết đơn. |
+| 30/12/2026 (UTC+7) | Kiểm tra chung · BE-CH · K08, K10, A10, H03 | [Đối chiếu sau merge](#kiem-tra-3012) | `4dd5d5a` | `77d0f7e` | Giỏ 201, báo giá 200, đặt 201, hủy 200, mua lại 200. Tồn GES3-A-M từ 6 xuống 5 rồi về 6. | Kiểm tranh chấp và quá hạn. Thống nhất quyền đánh giá theo dòng. |
 | 25/12/2026 · **Kiểm tra chung** | BE-CH-1 · K07 | Giỏ `d0b21d9` đến `207356d`. Kiểm tra trên MySQL 8.4 | `7dcdc53` | `7954182` | 31/35 bài giỏ đạt. 4 lỗi 1062 | Sửa dữ liệu giỏ và cấu hình Compose thử |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-CH-1 đến BE-CH-6 · K07, K08, K10, A10, H03 | [Kiểm tra đơn, quyền và đường ghi sổ](#sau-6-pr) | `d6ff801` | `c274890` | Hai ca phiên đã qua, có kiểm thử giữ tồn và hoàn tác. | Ghép sự kiện, sổ kho và ca thanh toán đồng thời. |
 | 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#moc-2812) | BE-CH-1, 2, 6 · K07, K08 | Giỏ, báo giá, lưu giá lúc mua, tạo đơn, tra bằng khóa sau mất phản hồi và giữ hàng. | [#8](https://github.com/ThoKhang/CNM-be/pull/8) · `5280a0f`, [#16](https://github.com/ThoKhang/CNM-be/pull/16) · `bbfc075` | FE `cdebafb` + sửa cục bộ | 35 ca giỏ gồm tính tổng, quyền, thao tác và đồng thời. [Tạo đơn](../../api/tests/Feature/CheckoutOrderTest.php) qua HTTP đạt. | 29/12 bàn giao mẫu cho FE và thống nhất sổ kho. |
@@ -364,6 +409,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 | Mã test và ngày | Điều kiện và thao tác hoặc lệnh | Mong đợi | Thực tế | Đạt, lỗi hoặc chưa chạy | Link bằng chứng |
 | --- | --- | --- | --- | --- | --- |
+| K08 và H03 · 31/12/2026 | Đặt một GES3-A-M, thử Stripe thiếu khóa rồi hủy | Hủy được khi chưa tạo phiên và hoàn lại tồn | Tạo 201, mở Stripe 503, hủy 200, tồn cuối 6 | Đạt | [Kết quả chung](#hien-tai) |
 | BE-CH-T1 | — | — | — | Chưa chạy | — |
 | BE-CH-T2 | — | — | — | Chưa chạy | — |
 | BE-CH-T3 | — | — | — | Chưa chạy | — |
