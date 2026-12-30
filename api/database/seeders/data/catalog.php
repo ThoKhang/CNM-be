@@ -2,6 +2,7 @@
 
 // Giá, màu, cỡ và tồn kho là dữ liệu phát triển. Xem nguồn tên mẫu trong docs/13-du-lieu-mau.md.
 // Từng biến thể gồm SKU, màu, cỡ khung, cỡ bánh, tồn đầu và giá riêng (nếu có).
+// mau_cu cho phép cập nhật đúng màu mẫu trước đây. ngung_ban giữ SKU và sổ kho của màu không có ảnh.
 return [
     'giant-contend-3' => [
         'ten' => 'Giant Contend 3',
@@ -12,10 +13,10 @@ return [
         'mo_ta' => 'Tập chuyển tay nắm và làm quen xe đua trên những cung đường nhựa ngắn.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Ghi đông cong'],
         'bien_the' => [
-            ['GCT3-A-S', 'Đen', 'S', '700C', 4],
-            ['GCT3-A-M', 'Đen', 'M', '700C', 1],
-            ['GCT3-A-L', 'Đen', 'L', '700C', 8],
-            ['GCT3-B-M', 'Xanh dương', 'M', '700C', 3, 15490000],
+            ['GCT3-A-S', 'Xám than', 'S', '700C', 4, 'mau_cu' => 'Đen'],
+            ['GCT3-A-M', 'Xám than', 'M', '700C', 1, 'mau_cu' => 'Đen'],
+            ['GCT3-A-L', 'Xám than', 'L', '700C', 8, 'mau_cu' => 'Đen'],
+            ['GCT3-B-M', 'Xanh dương', 'M', '700C', 3, 15490000, 'ngung_ban' => true],
         ],
     ],
     'giant-defy-advanced-2' => [
@@ -27,10 +28,10 @@ return [
         'mo_ta' => 'Dành cho buổi đạp dài cuối tuần, ưu tiên tư thế ổn định và thoải mái trên đường nhựa không bằng phẳng.',
         'thong_so' => ['Chất liệu' => 'Carbon', 'Thiết kế' => 'Đường trường sức bền'],
         'bien_the' => [
-            ['GDF2-A-S', 'Xanh đậm', 'S', '700C', 10],
-            ['GDF2-A-M', 'Xanh đậm', 'M', '700C', 4],
-            ['GDF2-A-ML', 'Xanh đậm', 'M/L', '700C', 1],
-            ['GDF2-B-M', 'Xám', 'M', '700C', 8],
+            ['GDF2-A-S', 'Đen', 'S', '700C', 10, 'mau_cu' => 'Xanh đậm'],
+            ['GDF2-A-M', 'Đen', 'M', '700C', 4, 'mau_cu' => 'Xanh đậm'],
+            ['GDF2-A-ML', 'Đen', 'M/L', '700C', 1, 'mau_cu' => 'Xanh đậm'],
+            ['GDF2-B-M', 'Đỏ', 'M', '700C', 8, 'mau_cu' => 'Xám'],
         ],
     ],
     'giant-tcr-advanced-2-kom' => [
@@ -42,10 +43,11 @@ return [
         'mo_ta' => 'Phù hợp tập leo đèo và tăng tốc cùng nhóm trên đường nhựa.',
         'thong_so' => ['Chất liệu' => 'Carbon', 'Thiết kế' => 'Xe đua leo dốc'],
         'bien_the' => [
-            ['GTC2-A-S', 'Đen', 'S', '700C', 2],
-            ['GTC2-A-M', 'Đen', 'M', '700C', 10],
-            ['GTC2-A-ML', 'Đen', 'M/L', '700C', 4],
-            ['GTC2-B-M', 'Đỏ', 'M', '700C', 1],
+            ['GTC2-A-S', 'Đen phối xanh dương', 'S', '700C', 2, 'mau_cu' => 'Đen'],
+            ['GTC2-A-M', 'Đen phối xanh dương', 'M', '700C', 10, 'mau_cu' => 'Đen'],
+            ['GTC2-A-ML', 'Đen phối xanh dương', 'M/L', '700C', 4, 'mau_cu' => 'Đen'],
+            ['GTC2-B-M', 'Xanh ngọc', 'M', '700C', 1, 'mau_cu' => 'Đỏ'],
+            ['GTC2-C-M', 'Xám đậm', 'M', '700C', 5],
         ],
     ],
     'trek-domane-al-2-gen-4' => [
@@ -57,10 +59,10 @@ return [
         'mo_ta' => 'Một lựa chọn để đạp đi làm trong tuần và đi tour ngắn với ghi đông cong vào cuối tuần.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Đường trường sức bền'],
         'bien_the' => [
-            ['TDA2-A-50', 'Xanh lam', '50', '700C', 6],
-            ['TDA2-A-52', 'Xanh lam', '52', '700C', 2],
-            ['TDA2-A-54', 'Xanh lam', '54', '700C', 10],
-            ['TDA2-B-52', 'Đen', '52', '700C', 4],
+            ['TDA2-A-50', 'Trắng kem', '50', '700C', 6, 'mau_cu' => 'Xanh lam'],
+            ['TDA2-A-52', 'Trắng kem', '52', '700C', 2, 'mau_cu' => 'Xanh lam'],
+            ['TDA2-A-54', 'Trắng kem', '54', '700C', 10, 'mau_cu' => 'Xanh lam'],
+            ['TDA2-B-52', 'Đen', '52', '700C', 4, 'ngung_ban' => true],
         ],
     ],
     'specialized-allez-sport' => [
@@ -72,10 +74,11 @@ return [
         'mo_ta' => 'Cho người muốn chuyển từ xe tay lái thẳng sang tập tốc độ và giữ nhịp trên đường trường.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Ghi đông cong'],
         'bien_the' => [
-            ['SALS-A-49', 'Đỏ', '49', '700C', 0],
-            ['SALS-A-52', 'Đỏ', '52', '700C', 6],
-            ['SALS-A-54', 'Đỏ', '54', '700C', 2],
-            ['SALS-B-52', 'Trắng', '52', '700C', 10, 33490000],
+            ['SALS-A-49', 'Xanh cổ vịt', '49', '700C', 0, 'mau_cu' => 'Đỏ'],
+            ['SALS-A-52', 'Xanh cổ vịt', '52', '700C', 6, 'mau_cu' => 'Đỏ'],
+            ['SALS-A-54', 'Xanh cổ vịt', '54', '700C', 2, 'mau_cu' => 'Đỏ'],
+            ['SALS-B-52', 'Xám bạc', '52', '700C', 10, 33490000, 'mau_cu' => 'Trắng'],
+            ['SALS-C-52', 'Xanh nhạt', '52', '700C', 5],
         ],
     ],
     'specialized-tarmac-sl8-comp' => [
@@ -87,10 +90,10 @@ return [
         'mo_ta' => 'Dành cho người tập đua, thích tư thế thấp khi bứt tốc và leo dốc trên đường nhựa.',
         'thong_so' => ['Chất liệu' => 'Carbon', 'Thiết kế' => 'Xe đua hiệu năng cao'],
         'bien_the' => [
-            ['STS8-A-49', 'Trắng', '49', '700C', 3],
-            ['STS8-A-52', 'Trắng', '52', '700C', 0],
-            ['STS8-A-54', 'Trắng', '54', '700C', 6],
-            ['STS8-B-52', 'Đen', '52', '700C', 2],
+            ['STS8-A-49', 'Đen carbon', '49', '700C', 3, 'mau_cu' => 'Trắng'],
+            ['STS8-A-52', 'Đen carbon', '52', '700C', 0, 'mau_cu' => 'Trắng'],
+            ['STS8-A-54', 'Đen carbon', '54', '700C', 6, 'mau_cu' => 'Trắng'],
+            ['STS8-B-52', 'Đen', '52', '700C', 2, 'ngung_ban' => true],
         ],
     ],
     'giant-talon-2' => [
@@ -102,9 +105,9 @@ return [
         'mo_ta' => 'Xe địa hình đuôi cứng để làm quen đường đất, lối mòn nhẹ và đoạn đường xen sỏi.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Phuộc trước'],
         'bien_the' => [
-            ['GTL2-A-M', 'Xanh rêu', 'M', '29', 8],
-            ['GTL2-A-L', 'Xanh rêu', 'L', '29', 3],
-            ['GTL2-A-XL', 'Xanh rêu', 'XL', '29', 0],
+            ['GTL2-A-M', 'Vàng cát', 'M', '29', 8, 'mau_cu' => 'Xanh rêu'],
+            ['GTL2-A-L', 'Vàng cát', 'L', '29', 3, 'mau_cu' => 'Xanh rêu'],
+            ['GTL2-A-XL', 'Vàng cát', 'XL', '29', 0, 'mau_cu' => 'Xanh rêu'],
             ['GTL2-B-L', 'Đen', 'L', '29', 6],
         ],
     ],
@@ -117,9 +120,9 @@ return [
         'mo_ta' => 'Bánh 27.5 cho những đoạn đường mòn nhiều khúc cua, thích hợp luyện kỹ năng đổi hướng.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Đuôi cứng bánh 27.5'],
         'bien_the' => [
-            ['GFT2-A-S', 'Xám', 'S', '27.5', 1],
-            ['GFT2-A-M', 'Xám', 'M', '27.5', 8],
-            ['GFT2-A-L', 'Xám', 'L', '27.5', 3],
+            ['GFT2-A-S', 'Đỏ đất', 'S', '27.5', 1, 'mau_cu' => 'Xám'],
+            ['GFT2-A-M', 'Đỏ đất', 'M', '27.5', 8, 'mau_cu' => 'Xám'],
+            ['GFT2-A-L', 'Đỏ đất', 'L', '27.5', 3, 'mau_cu' => 'Xám'],
             ['GFT2-B-M', 'Xanh đậm', 'M', '27.5', 0],
         ],
     ],
@@ -132,10 +135,10 @@ return [
         'mo_ta' => 'Dành cho buổi đi rừng trên đường mòn gồ ghề, cần giảm chấn cả hai bánh.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Giảm xóc trước và sau'],
         'bien_the' => [
-            ['GST1-A-M', 'Xanh rêu', 'M', '29', 4],
-            ['GST1-A-L', 'Xanh rêu', 'L', '29', 1],
-            ['GST1-A-XL', 'Xanh rêu', 'XL', '29', 8],
-            ['GST1-B-L', 'Xám', 'L', '29', 3, 46490000],
+            ['GST1-A-M', 'Đen', 'M', '29', 4, 'mau_cu' => 'Xanh rêu'],
+            ['GST1-A-L', 'Đen', 'L', '29', 1, 'mau_cu' => 'Xanh rêu'],
+            ['GST1-A-XL', 'Đen', 'XL', '29', 8, 'mau_cu' => 'Xanh rêu'],
+            ['GST1-B-L', 'Be', 'L', '29', 3, 46490000, 'mau_cu' => 'Xám'],
         ],
     ],
     'trek-marlin-5-gen-3' => [
@@ -147,9 +150,9 @@ return [
         'mo_ta' => 'Lựa chọn cho người xen kẽ đi học, đi làm và đạp đường mòn nhẹ cuối tuần.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Đuôi cứng'],
         'bien_the' => [
-            ['TM53-A-M', 'Đen', 'M', '29', 10],
-            ['TM53-A-ML', 'Đen', 'M/L', '29', 4],
-            ['TM53-A-L', 'Đen', 'L', '29', 1],
+            ['TM53-A-M', 'Xanh đậm', 'M', '29', 10, 'mau_cu' => 'Đen'],
+            ['TM53-A-ML', 'Xanh đậm', 'M/L', '29', 4, 'mau_cu' => 'Đen'],
+            ['TM53-A-L', 'Xanh đậm', 'L', '29', 1, 'mau_cu' => 'Đen'],
             ['TM53-B-ML', 'Đỏ', 'M/L', '29', 8],
         ],
     ],
@@ -165,7 +168,7 @@ return [
             ['SRH9-A-M', 'Đỏ', 'M', '29', 2],
             ['SRH9-A-L', 'Đỏ', 'L', '29', 10],
             ['SRH9-A-XL', 'Đỏ', 'XL', '29', 4],
-            ['SRH9-B-L', 'Đen', 'L', '29', 1],
+            ['SRH9-B-L', 'Hồng phối kem', 'L', '29', 1, 'mau_cu' => 'Đen'],
         ],
     ],
     'cannondale-trail-5' => [
@@ -177,10 +180,10 @@ return [
         'mo_ta' => 'Cho người muốn tập đạp địa hình quanh hồ, đường công viên và lối đất ngoài đô thị.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Đuôi cứng'],
         'bien_the' => [
-            ['CTL5-A-M', 'Xanh lá', 'M', '29', 6],
-            ['CTL5-A-L', 'Xanh lá', 'L', '29', 2],
-            ['CTL5-A-XL', 'Xanh lá', 'XL', '29', 10],
-            ['CTL5-B-L', 'Đen', 'L', '29', 4],
+            ['CTL5-A-M', 'Đỏ', 'M', '29', 6, 'mau_cu' => 'Xanh lá'],
+            ['CTL5-A-L', 'Đỏ', 'L', '29', 2, 'mau_cu' => 'Xanh lá'],
+            ['CTL5-A-XL', 'Đỏ', 'XL', '29', 10, 'mau_cu' => 'Xanh lá'],
+            ['CTL5-B-L', 'Đen', 'L', '29', 4, 'ngung_ban' => true],
         ],
     ],
     'giant-escape-3' => [
@@ -192,10 +195,10 @@ return [
         'mo_ta' => 'Đi học và đi làm hằng ngày trên đường nhựa, dễ thay đổi tư thế khi dừng đèn đỏ.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Tay lái thẳng'],
         'bien_the' => [
-            ['GES3-A-S', 'Đen', 'S', '700C', 0],
-            ['GES3-A-M', 'Đen', 'M', '700C', 6],
-            ['GES3-A-L', 'Đen', 'L', '700C', 2],
-            ['GES3-B-M', 'Xanh dương', 'M', '700C', 10, 8990000],
+            ['GES3-A-S', 'Xanh đậm', 'S', '700C', 0, 'mau_cu' => 'Đen'],
+            ['GES3-A-M', 'Xanh đậm', 'M', '700C', 6, 'mau_cu' => 'Đen'],
+            ['GES3-A-L', 'Xanh đậm', 'L', '700C', 2, 'mau_cu' => 'Đen'],
+            ['GES3-B-M', 'Xanh dương', 'M', '700C', 10, 8990000, 'ngung_ban' => true],
         ],
     ],
     'giant-roam-2-disc' => [
@@ -207,10 +210,10 @@ return [
         'mo_ta' => 'Hợp với tuyến đi làm có cả đường lát gạch, đường nhựa và những đoạn đất nén.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Phuộc trước, phanh đĩa'],
         'bien_the' => [
-            ['GRM2-A-S', 'Xám', 'S', '700C', 3],
-            ['GRM2-A-M', 'Xám', 'M', '700C', 0],
-            ['GRM2-A-L', 'Xám', 'L', '700C', 6],
-            ['GRM2-B-M', 'Xanh lá', 'M', '700C', 2],
+            ['GRM2-A-S', 'Tím mận đậm', 'S', '700C', 3, 'mau_cu' => 'Xám'],
+            ['GRM2-A-M', 'Tím mận đậm', 'M', '700C', 0, 'mau_cu' => 'Xám'],
+            ['GRM2-A-L', 'Tím mận đậm', 'L', '700C', 6, 'mau_cu' => 'Xám'],
+            ['GRM2-B-M', 'Xanh lá', 'M', '700C', 2, 'ngung_ban' => true],
         ],
     ],
     'giant-fastroad-ar-2' => [
@@ -222,10 +225,10 @@ return [
         'mo_ta' => 'Dành cho buổi đạp thể lực trước giờ làm, ưu tiên tốc độ nhưng vẫn thích tay lái thẳng.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Xe thể thao tay lái thẳng'],
         'bien_the' => [
-            ['GFR2-A-S', 'Xanh đậm', 'S', '700C', 8],
-            ['GFR2-A-M', 'Xanh đậm', 'M', '700C', 3],
-            ['GFR2-A-ML', 'Xanh đậm', 'M/L', '700C', 0],
-            ['GFR2-B-M', 'Đen', 'M', '700C', 6],
+            ['GFR2-A-S', 'Xanh bạc', 'S', '700C', 8, 'mau_cu' => 'Xanh đậm'],
+            ['GFR2-A-M', 'Xanh bạc', 'M', '700C', 3, 'mau_cu' => 'Xanh đậm'],
+            ['GFR2-A-ML', 'Xanh bạc', 'M/L', '700C', 0, 'mau_cu' => 'Xanh đậm'],
+            ['GFR2-B-M', 'Đen', 'M', '700C', 6, 'ngung_ban' => true],
         ],
     ],
     'trek-fx-2-gen-4' => [
@@ -237,10 +240,10 @@ return [
         'mo_ta' => 'Phù hợp hành trình từ nhà tới văn phòng và tập sức bền nhẹ trên đường bằng.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Xe hybrid đô thị'],
         'bien_the' => [
-            ['TF24-A-S', 'Đỏ', 'S', '700C', 1],
-            ['TF24-A-M', 'Đỏ', 'M', '700C', 8],
-            ['TF24-A-L', 'Đỏ', 'L', '700C', 3],
-            ['TF24-B-M', 'Đen', 'M', '700C', 0],
+            ['TF24-A-S', 'Xanh da trời', 'S', '700C', 1, 'mau_cu' => 'Đỏ'],
+            ['TF24-A-M', 'Xanh da trời', 'M', '700C', 8, 'mau_cu' => 'Đỏ'],
+            ['TF24-A-L', 'Xanh da trời', 'L', '700C', 3, 'mau_cu' => 'Đỏ'],
+            ['TF24-B-M', 'Đen', 'M', '700C', 0, 'ngung_ban' => true],
         ],
     ],
     'specialized-sirrus-2-0' => [
@@ -252,10 +255,10 @@ return [
         'mo_ta' => 'Cho những chuyến đi quanh thành phố, từ quãng ngắn trong khu dân cư tới đường ven sông.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Tay lái thẳng'],
         'bien_the' => [
-            ['SSR2-A-S', 'Trắng', 'S', '700C', 4],
-            ['SSR2-A-M', 'Trắng', 'M', '700C', 1],
-            ['SSR2-A-L', 'Trắng', 'L', '700C', 8],
-            ['SSR2-B-M', 'Xám', 'M', '700C', 3, 16490000],
+            ['SSR2-A-S', 'Đen ánh đồng', 'S', '700C', 4, 'mau_cu' => 'Trắng'],
+            ['SSR2-A-M', 'Đen ánh đồng', 'M', '700C', 1, 'mau_cu' => 'Trắng'],
+            ['SSR2-A-L', 'Đen ánh đồng', 'L', '700C', 8, 'mau_cu' => 'Trắng'],
+            ['SSR2-B-M', 'Xám', 'M', '700C', 3, 16490000, 'ngung_ban' => true],
         ],
     ],
     'cannondale-quick-3' => [
@@ -267,10 +270,11 @@ return [
         'mo_ta' => 'Dành cho người kết hợp di chuyển trong phố với các bài tập tăng nhịp đạp trên đường nhựa.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Xe hybrid thể thao'],
         'bien_the' => [
-            ['CQU3-A-S', 'Đen', 'S', '700C', 10],
-            ['CQU3-A-M', 'Đen', 'M', '700C', 4],
-            ['CQU3-A-L', 'Đen', 'L', '700C', 1],
+            ['CQU3-A-S', 'Đỏ', 'S', '700C', 10, 'mau_cu' => 'Đen'],
+            ['CQU3-A-M', 'Đỏ', 'M', '700C', 4, 'mau_cu' => 'Đen'],
+            ['CQU3-A-L', 'Đỏ', 'L', '700C', 1, 'mau_cu' => 'Đen'],
             ['CQU3-B-M', 'Xanh lá', 'M', '700C', 8],
+            ['CQU3-C-M', 'Trắng', 'M', '700C', 5],
         ],
     ],
     'giant-revolt-2' => [
@@ -282,10 +286,10 @@ return [
         'mo_ta' => 'Làm quen đường sỏi và tour ngoại ô khi lộ trình chuyển từ đường nhựa sang đường đất.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Gravel ghi đông cong'],
         'bien_the' => [
-            ['GRV2-A-S', 'Xanh rêu', 'S', '700C', 2],
-            ['GRV2-A-M', 'Xanh rêu', 'M', '700C', 10],
-            ['GRV2-A-ML', 'Xanh rêu', 'M/L', '700C', 4],
-            ['GRV2-B-M', 'Xám', 'M', '700C', 1],
+            ['GRV2-A-S', 'Xám xanh', 'S', '700C', 2, 'mau_cu' => 'Xanh rêu'],
+            ['GRV2-A-M', 'Xám xanh', 'M', '700C', 10, 'mau_cu' => 'Xanh rêu'],
+            ['GRV2-A-ML', 'Xám xanh', 'M/L', '700C', 4, 'mau_cu' => 'Xanh rêu'],
+            ['GRV2-B-M', 'Xám', 'M', '700C', 1, 'ngung_ban' => true],
         ],
     ],
     'giant-revolt-advanced-2' => [
@@ -300,7 +304,7 @@ return [
             ['GRA2-A-S', 'Đen', 'S', '700C', 6],
             ['GRA2-A-M', 'Đen', 'M', '700C', 2],
             ['GRA2-A-ML', 'Đen', 'M/L', '700C', 10],
-            ['GRA2-B-M', 'Xanh lam', 'M', '700C', 4],
+            ['GRA2-B-M', 'Xanh lam', 'M', '700C', 4, 'ngung_ban' => true],
         ],
     ],
     'giant-revolt-x-advanced-pro-2' => [
@@ -312,10 +316,10 @@ return [
         'mo_ta' => 'Cho lộ trình sỏi đá nhiều rãnh và đường rừng nhẹ, cần giảm chấn phía trước.',
         'thong_so' => ['Chất liệu' => 'Carbon', 'Thiết kế' => 'Gravel có phuộc trước'],
         'bien_the' => [
-            ['GRX2-A-S', 'Xám', 'S', '700C', 0],
-            ['GRX2-A-M', 'Xám', 'M', '700C', 0],
-            ['GRX2-A-ML', 'Xám', 'M/L', '700C', 0],
-            ['GRX2-B-M', 'Xanh rêu', 'M', '700C', 0, 100400000],
+            ['GRX2-A-S', 'Xanh rêu nhạt', 'S', '700C', 0, 'mau_cu' => 'Xám'],
+            ['GRX2-A-M', 'Xanh rêu nhạt', 'M', '700C', 0, 'mau_cu' => 'Xám'],
+            ['GRX2-A-ML', 'Xanh rêu nhạt', 'M/L', '700C', 0, 'mau_cu' => 'Xám'],
+            ['GRX2-B-M', 'Xanh rêu', 'M', '700C', 0, 100400000, 'ngung_ban' => true],
         ],
     ],
     'trek-checkpoint-alr-5-gen-3' => [
@@ -327,10 +331,10 @@ return [
         'mo_ta' => 'Dành cho chuyến đạp mang hành lý gọn qua đường làng, sỏi nhỏ và đường liên tỉnh.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Gravel du lịch'],
         'bien_the' => [
-            ['TCP5-A-S', 'Đỏ', 'S', '700C', 3],
-            ['TCP5-A-M', 'Đỏ', 'M', '700C', 0],
-            ['TCP5-A-ML', 'Đỏ', 'ML', '700C', 6],
-            ['TCP5-B-M', 'Xanh rêu', 'M', '700C', 2],
+            ['TCP5-A-S', 'Đen', 'S', '700C', 3, 'mau_cu' => 'Đỏ'],
+            ['TCP5-A-M', 'Đen', 'M', '700C', 0, 'mau_cu' => 'Đỏ'],
+            ['TCP5-A-ML', 'Đen', 'ML', '700C', 6, 'mau_cu' => 'Đỏ'],
+            ['TCP5-B-M', 'Xanh rêu', 'M', '700C', 2, 'ngung_ban' => true],
         ],
     ],
     'specialized-diverge-e5' => [
@@ -342,10 +346,10 @@ return [
         'mo_ta' => 'Phù hợp người muốn một xe ghi đông cong để vừa đi làm vừa khám phá đường đất cuối tuần.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Gravel đa địa hình'],
         'bien_the' => [
-            ['SDE5-A-49', 'Xanh đậm', '49', '700C', 8],
-            ['SDE5-A-52', 'Xanh đậm', '52', '700C', 3],
-            ['SDE5-A-54', 'Xanh đậm', '54', '700C', 0],
-            ['SDE5-B-52', 'Xám', '52', '700C', 6],
+            ['SDE5-A-49', 'Trắng ngà', '49', '700C', 8, 'mau_cu' => 'Xanh đậm'],
+            ['SDE5-A-52', 'Trắng ngà', '52', '700C', 3, 'mau_cu' => 'Xanh đậm'],
+            ['SDE5-A-54', 'Trắng ngà', '54', '700C', 0, 'mau_cu' => 'Xanh đậm'],
+            ['SDE5-B-52', 'Xám', '52', '700C', 6, 'ngung_ban' => true],
         ],
     ],
     'cannondale-topstone-4' => [
@@ -357,10 +361,10 @@ return [
         'mo_ta' => 'Cho chuyến đi trong ngày trên đường sỏi và đường đê, dễ phối hợp với túi khung nhỏ.',
         'thong_so' => ['Chất liệu' => 'Nhôm', 'Thiết kế' => 'Gravel đường hỗn hợp'],
         'bien_the' => [
-            ['CTS4-A-S', 'Xanh rêu', 'S', '700C', 1],
-            ['CTS4-A-M', 'Xanh rêu', 'M', '700C', 8],
-            ['CTS4-A-L', 'Xanh rêu', 'L', '700C', 3],
-            ['CTS4-B-M', 'Đen', 'M', '700C', 0],
+            ['CTS4-A-S', 'Đen phối kem', 'S', '700C', 1, 'mau_cu' => 'Xanh rêu'],
+            ['CTS4-A-M', 'Đen phối kem', 'M', '700C', 8, 'mau_cu' => 'Xanh rêu'],
+            ['CTS4-A-L', 'Đen phối kem', 'L', '700C', 3, 'mau_cu' => 'Xanh rêu'],
+            ['CTS4-B-M', 'Đen', 'M', '700C', 0, 'ngung_ban' => true],
         ],
     ],
     'camelbak-podium-chill-21oz' => [
@@ -373,7 +377,7 @@ return [
         'thong_so' => ['Dung tích' => '21 oz'],
         'bien_the' => [
             ['CPC21-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 24],
-            ['CPC21-B', 'Trắng', 'khong_ap_dung', 'khong_ap_dung', 4],
+            ['CPC21-B', 'Trắng', 'khong_ap_dung', 'khong_ap_dung', 4, 'ngung_ban' => true],
         ],
     ],
     'camelbak-podium-dirt-series-21oz' => [
@@ -386,7 +390,7 @@ return [
         'thong_so' => ['Dung tích' => '21 oz'],
         'bien_the' => [
             ['CPD21-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 8],
-            ['CPD21-B', 'Xanh dương', 'khong_ap_dung', 'khong_ap_dung', 15],
+            ['CPD21-B', 'Xanh dương', 'khong_ap_dung', 'khong_ap_dung', 15, 'ngung_ban' => true],
         ],
     ],
     'camelbak-podium-24oz' => [
@@ -398,8 +402,8 @@ return [
         'mo_ta' => 'Bình dung tích lớn để mang nước khi đi làm hoặc đạp quãng dài.',
         'thong_so' => ['Dung tích' => '24 oz'],
         'bien_the' => [
-            ['CP24-A', 'Xám', 'khong_ap_dung', 'khong_ap_dung', 19],
-            ['CP24-B', 'Trắng', 'khong_ap_dung', 'khong_ap_dung', 26],
+            ['CP24-A', 'Xanh bạc hà', 'khong_ap_dung', 'khong_ap_dung', 19, 'mau_cu' => 'Xám'],
+            ['CP24-B', 'Trắng', 'khong_ap_dung', 'khong_ap_dung', 26, 'ngung_ban' => true],
         ],
     ],
     'giro-register-mips-ii' => [
@@ -412,7 +416,7 @@ return [
         'thong_so' => ['Kiểu mũ' => 'Thể thao đa dụng'],
         'bien_the' => [
             ['GRMII-A', 'Trắng', 'khong_ap_dung', 'khong_ap_dung', 3],
-            ['GRMII-B', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 10],
+            ['GRMII-B', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 10, 'ngung_ban' => true],
         ],
     ],
     'giro-syntax-mips' => [
@@ -424,8 +428,8 @@ return [
         'mo_ta' => 'Mũ dáng gọn cho buổi tập đường trường. Chọn cỡ theo vòng đầu thực tế.',
         'thong_so' => ['Kiểu mũ' => 'Đường trường'],
         'bien_the' => [
-            ['GSYN-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 14],
-            ['GSYN-B', 'Trắng', 'khong_ap_dung', 'khong_ap_dung', 21],
+            ['GSYN-A', 'Đen phối đỏ', 'khong_ap_dung', 'khong_ap_dung', 14, 'mau_cu' => 'Đen'],
+            ['GSYN-B', 'Trắng', 'khong_ap_dung', 'khong_ap_dung', 21, 'ngung_ban' => true],
         ],
     ],
     'giro-fixture-mips-ii' => [
@@ -437,8 +441,8 @@ return [
         'mo_ta' => 'Mũ có vành che phía trước, dùng khi đạp trên đường mòn. Kiểm tra độ ôm và quai khi thử.',
         'thong_so' => ['Kiểu mũ' => 'Địa hình'],
         'bien_the' => [
-            ['GFMII-A', 'Xanh rêu', 'khong_ap_dung', 'khong_ap_dung', 25],
-            ['GFMII-B', 'Xám', 'khong_ap_dung', 'khong_ap_dung', 5],
+            ['GFMII-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 25, 'mau_cu' => 'Xanh rêu'],
+            ['GFMII-B', 'Xám', 'khong_ap_dung', 'khong_ap_dung', 5, 'ngung_ban' => true],
         ],
     ],
     'lezyne-hecto-drive-500xl' => [
@@ -451,7 +455,7 @@ return [
         'thong_so' => ['Vị trí' => 'Đèn trước'],
         'bien_the' => [
             ['LHD5-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 9],
-            ['LHD5-B', 'Bạc', 'khong_ap_dung', 'khong_ap_dung', 16],
+            ['LHD5-B', 'Bạc', 'khong_ap_dung', 'khong_ap_dung', 16, 'ngung_ban' => true],
         ],
     ],
     'lezyne-ktv-drive-pro-plus-rear' => [
@@ -463,8 +467,8 @@ return [
         'mo_ta' => 'Đèn báo phía sau gắn trên cọc yên, thuận tiện khi di chuyển trong phố.',
         'thong_so' => ['Vị trí' => 'Đèn sau'],
         'bien_the' => [
-            ['LKTV-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 20],
-            ['LKTV-B', 'Đỏ', 'khong_ap_dung', 'khong_ap_dung', 0],
+            ['LKTV-A', 'Đen phối đỏ', 'khong_ap_dung', 'khong_ap_dung', 20, 'mau_cu' => 'Đen'],
+            ['LKTV-B', 'Đỏ', 'khong_ap_dung', 'khong_ap_dung', 0, 'ngung_ban' => true],
         ],
     ],
     'lezyne-lite-drive-1200-plus' => [
@@ -477,7 +481,7 @@ return [
         'thong_so' => ['Vị trí' => 'Đèn trước'],
         'bien_the' => [
             ['LLD12-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 4],
-            ['LLD12-B', 'Bạc', 'khong_ap_dung', 'khong_ap_dung', 11],
+            ['LLD12-B', 'Bạc', 'khong_ap_dung', 'khong_ap_dung', 11, 'ngung_ban' => true],
         ],
     ],
     'lezyne-pocket-drive' => [
@@ -490,7 +494,7 @@ return [
         'thong_so' => ['Loại bơm' => 'Bơm tay nhỏ gọn'],
         'bien_the' => [
             ['LPD-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 15],
-            ['LPD-B', 'Bạc', 'khong_ap_dung', 'khong_ap_dung', 22],
+            ['LPD-B', 'Bạc', 'khong_ap_dung', 'khong_ap_dung', 22, 'ngung_ban' => true],
         ],
     ],
     'lezyne-macro-floor-drive-abs' => [
@@ -503,7 +507,7 @@ return [
         'thong_so' => ['Loại bơm' => 'Bơm sàn'],
         'bien_the' => [
             ['LMFD-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 26],
-            ['LMFD-B', 'Đỏ', 'khong_ap_dung', 'khong_ap_dung', 6],
+            ['LMFD-B', 'Đỏ', 'khong_ap_dung', 'khong_ap_dung', 6, 'ngung_ban' => true],
         ],
     ],
     'lezyne-pressure-drive' => [
@@ -515,8 +519,8 @@ return [
         'mo_ta' => 'Bơm mang theo xe đường trường và gravel để xử lý khi lốp thiếu hơi giữa đường.',
         'thong_so' => ['Loại bơm' => 'Bơm tay'],
         'bien_the' => [
-            ['LPRS-A', 'Đen', 'khong_ap_dung', 'khong_ap_dung', 10],
-            ['LPRS-B', 'Xanh dương', 'khong_ap_dung', 'khong_ap_dung', 17],
+            ['LPRS-A', 'Đen phối bạc', 'khong_ap_dung', 'khong_ap_dung', 10, 'mau_cu' => 'Đen'],
+            ['LPRS-B', 'Xanh dương', 'khong_ap_dung', 'khong_ap_dung', 17, 'ngung_ban' => true],
         ],
     ],
 ];

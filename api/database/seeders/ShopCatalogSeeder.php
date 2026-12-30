@@ -86,7 +86,19 @@ class ShopCatalogSeeder extends Seeder
 
                     $existing = DB::table('bien_the_san_pham')->where('ma_sku', $sku)->lockForUpdate()->first();
                     if ($existing !== null) {
+                        $changes = [];
+                        if (isset($variant['mau_cu']) && $existing->mau_sac === $variant['mau_cu']) {
+                            $identity['mau_sac'] = $variant['mau_cu'];
+                            $changes['mau_sac'] = $color;
+                        }
                         $this->checkIdentity($existing, $identity, "SKU $sku");
+
+                        if (($variant['ngung_ban'] ?? false) && $existing->trang_thai_ban) {
+                            $changes['trang_thai_ban'] = false;
+                        }
+                        if ($changes !== []) {
+                            DB::table('bien_the_san_pham')->where('ma_bien_the', $existing->ma_bien_the)->update($changes);
+                        }
 
                         continue;
                     }
@@ -95,6 +107,7 @@ class ShopCatalogSeeder extends Seeder
                         'ma_sku' => $sku,
                         'gia_ban' => $variant[5] ?? $item['gia'],
                         'so_luong_ton' => $stock,
+                        'trang_thai_ban' => ! ($variant['ngung_ban'] ?? false),
                     ]);
                     $firstVariant = [];
 

@@ -158,6 +158,9 @@ final class ShoppingRankingTest extends ShoppingTestCase
 
     public function test_ranking_evaluates_expensive_matches_before_limiting_to_three_and_respects_caps(): void
     {
+        // Dữ liệu riêng cho ca ưu tiên màu và giới hạn giá trong giao dịch kiểm thử.
+        DB::table('bien_the_san_pham')->where('ma_sku', 'TF24-A-S')->update(['mau_sac' => 'Đỏ']);
+        DB::table('bien_the_san_pham')->where('ma_sku', 'GES3-B-M')->update(['trang_thai_ban' => true]);
         foreach (['ưu tiên Trek', 'thích xe màu đỏ', 'ưu tiên hãng Trek và thích màu đỏ'] as $want) {
             $cards = $this->ask('đi học dưới 18 triệu '.$want)['san_pham'];
             $this->assertCount(3, $cards);
@@ -180,7 +183,7 @@ final class ShoppingRankingTest extends ShoppingTestCase
 
     public function test_full_weight_breakdown_is_grounded_and_preview_cannot_bypass_publication(): void
     {
-        $query = 'đi học cao mét bảy dưới 10 triệu ưu tiên màu đen, thích khung nhôm';
+        $query = 'đi học cao mét bảy dưới 10 triệu ưu tiên màu xanh đậm, thích khung nhôm';
         $draft = app(SourceImporter::class)->stage('co-giant-escape-3');
         $this->assertSame('thieu_nguon', $this->ask($query)['che_do']);
         $review = app(KnowledgeReview::class);
