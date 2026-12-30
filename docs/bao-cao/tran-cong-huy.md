@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Rà soát develop · 30/12/2026](#hien-tai)** · Giữ kết quả giữ và trả kho đã đạt. Kiểm hủy đồng thời với webhook, hết hạn, trạng thái đánh giá và sự kiện gửi thư. |
+| Trạng thái | **[Kết quả thực hiện](#kiem-thu-danh-gia-don)** · Đã trả trạng thái đánh giá theo dòng đơn và kiểm tra báo giá, tồn kho, hết hạn và chuyển bước Admin. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
 | Nhánh BE mẫu | `featurebe/conghuy-phiendonhang` |
@@ -55,6 +55,19 @@ docker compose -p kiemch3012 -f compose.cart-test.yaml down
 Gửi bảng trước và sau từng tình huống gồm trạng thái đơn, giao dịch, tồn, số biến động và số sự kiện thư. Ghi rõ nhánh thử bằng mô phỏng Stripe. Xác nhận riêng ca quá hạn có webhook đến muộn với Quốc.
 
 Ghi thêm một dòng vào [nhật ký](#bao-cao) với mã yêu cầu, PR hoặc SHA hai repo, ca đạt và ca còn lỗi. Che dữ liệu cá nhân, khóa và thông tin phiên. Theo B05, nếu có thêm thư viện hoặc tài sản, ghi nguồn và cập nhật hướng dẫn cài đặt trong PR.
+
+<a id="kiem-thu-danh-gia-don"></a>
+
+### Kết quả thực hiện trên nhánh `featurebe/conghuy-danhgiadonhang`
+
+| Ca kiểm tra | Kết quả trên MySQL 8.4 thử |
+| --- | --- |
+| Báo giá và đặt đơn · K08-08 | `GES3-A-M` có giá 8.490.000 ₫, phí 30.000 ₫ và tổng 8.520.000 ₫. Đổi địa chỉ, đổi số lượng hoặc dùng báo giá hết hạn trả 409 trước khi giữ kho. Gửi cùng khóa hoặc tra lại sau khi tạo trả đúng mã đơn. Hai khách tranh chiếc cuối chỉ tạo được một đơn. |
+| Chi tiết đơn và đánh giá · K10-04, A10-02 | Chi tiết trả `da_danh_gia` theo `ma_chi_tiet_don_hang`. Hai dòng của cùng sản phẩm có thể lần lượt ở trạng thái `true` và `false`. Khách khác đọc đơn trả 404. API chặn đánh giá của Admin và của khách khi đơn chưa giao. |
+| Hết hạn và webhook · H03-02 | Đơn chưa tới hạn giữ nguyên. Đơn quá hạn có giao dịch chưa rõ vẫn giữ hàng tới khi đối soát được. Webhook thu đến muộn sau khi hủy giữ đơn ở `da_huy`, không chốt khoản thu cho đơn đó. Sổ ghi một lần giữ và một lần trả, cùng một sự kiện thư hủy. |
+| Chuyển bước · A10-07 → A10-09 | Từ xác nhận đến đã giao, mỗi bước ghi đúng người thực hiện và một sự kiện thư. Gửi lặp cùng bước từ Admin thứ hai trả 200 với trạng thái hiện tại. Nhảy bước hoặc gửi lại bước cũ trả 409. Khách gọi API chuyển bước trả 403. |
+
+**45/45 PHPUnit đạt với 878 lượt xác nhận**, chạy các nhóm giỏ, đặt, cạnh tranh SKU, tồn theo đơn, phát lại thanh toán và đánh giá. Pint đạt cả 4 tệp PHP thay đổi. Các tình huống hết hạn, đối soát và webhook dùng Stripe giả lập. [Kiểm thử đơn](../../api/tests/Feature/CheckoutOrderTest.php) · [Kiểm thử đánh giá](../../api/tests/Feature/ReviewTest.php)
 
 ---
 
@@ -349,6 +362,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
+| 30/12/2026 | K08-08, K10-04, A10-02, A10-07 → A10-09, H03-02 | [Kết quả thực hiện](#kiem-thu-danh-gia-don) | `featurebe/conghuy-danhgiadonhang` | `featurefe/conghuy-danhgiadonhang` | 45/45 test MySQL, 878 lượt xác nhận và Pint 4/4 đạt | Đối chiếu cặp nhánh sau tích hợp và xác nhận bước bàn giao với Quốc, Châu. |
 | 30/12/2026 (UTC+7) | Kiểm tra chung · BE-CH · K08, K10, A10, H03 | [Đối chiếu sau merge](#hien-tai) | `4dd5d5a` | `77d0f7e` | Giỏ 201, báo giá 200, đặt 201, hủy 200, mua lại 200. Tồn GES3-A-M từ 6 xuống 5 rồi về 6. | Kiểm tranh chấp và quá hạn. Thống nhất quyền đánh giá theo dòng. |
 | 25/12/2026 · **Kiểm tra chung** | BE-CH-1 · K07 | Giỏ `d0b21d9` đến `207356d`. Kiểm tra trên MySQL 8.4 | `7dcdc53` | `7954182` | 31/35 bài giỏ đạt. 4 lỗi 1062 | Sửa dữ liệu giỏ và cấu hình Compose thử |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-CH-1 đến BE-CH-6 · K07, K08, K10, A10, H03 | [Kiểm tra đơn, quyền và đường ghi sổ](#sau-6-pr) | `d6ff801` | `c274890` | Hai ca phiên đã qua, có kiểm thử giữ tồn và hoàn tác. | Ghép sự kiện, sổ kho và ca thanh toán đồng thời. |
