@@ -559,6 +559,125 @@ Sau POST, PATCH hoặc DELETE thành công, tải lại các phạm vi bị tác
 - Chỉ sau khi commit mới dọn file do API upload quản lý và không còn tham chiếu. Ảnh seed, URL ngoài và đường dẫn ngoài phạm vi chỉ bị gỡ khỏi DB. File đã mất không cản trở xóa bản ghi. Nếu dọn file thất bại, server ghi cảnh báo để đối soát và vẫn trả 204 vì bản ghi đã xóa.
 - Thiếu phiên trả 401, tài khoản khóa hoặc thiếu quyền trả 403. Thiếu sản phẩm, ảnh sai sản phẩm hoặc gọi lại sau khi đã xóa trả 404. Gửi thêm trường dữ liệu, kể cả đường dẫn, trả 422.
 
+### Tích hợp quản trị kho · BE-DH-4 · A09
+
+Ba API dùng phiên Sanctum của quản trị viên đang hoạt động. Gửi `Accept: application/json` và cookie phiên. Khi POST từ SPA, gửi thêm `Content-Type: application/json` và `X-XSRF-TOKEN` lấy từ cookie `XSRF-TOKEN` đã giải mã URL theo luồng đăng nhập. Giữ ID dạng chuỗi. Trong các đường dẫn dưới đây, `{id}` là `ma_bien_the`.
+
+| Method | Đường dẫn | FE sử dụng |
+| --- | --- | --- |
+| GET | `/api/v1/admin/inventory` | FE-DH-4 tìm SKU, xem tồn và trạng thái kinh doanh. |
+| GET | `/api/v1/admin/inventory/{id}/history` | FE-DH-4 và FE-DH-6 đối chiếu biến động của một SKU. |
+| POST | `/api/v1/admin/inventory/{id}/movements` | FE-DH-4 nhập hàng hoặc điều chỉnh theo chênh lệch có dấu. |
+
+Khi tra đơn hủy, chọn SKU, đặt `q` bằng mã đơn hiển thị, ví dụ `GET /api/v1/admin/inventory/101/history?q=XD-20261229-ABC123`. Bỏ `loai_bien_dong` để thấy cả giữ và trả. Tìm kiếm khớp một phần, nên đối chiếu lại `ma_hien_thi_don_hang` khi cần đúng một đơn. Xem `trang_thai_don_hang` để biết trạng thái hiện tại. Mỗi dòng thỏa `so_luong_truoc + so_luong_thay_doi = so_luong_sau`. Đặt lại `page=1` khi đổi bộ lọc. Sau POST 201, tải lại danh sách và lịch sử SKU.
+
+| HTTP | Mã lỗi | Cách xử lý |
+| --- | --- | --- |
+| 401 | `CHUA_DANG_NHAP` | Đăng nhập lại. |
+| 403 | `KHONG_CO_QUYEN` | Kiểm tra quyền admin và trạng thái tài khoản. |
+| 404 | `KHONG_TIM_THAY` | Tải lại danh sách nếu SKU không còn tồn tại. |
+| 409 | `TON_KHO_KHONG_HOP_LE` | Đọc lại tồn trước khi điều chỉnh. Giao dịch bị từ chối. |
+| 419 | `CSRF_KHONG_HOP_LE` | Làm mới phiên và token CSRF của SPA. |
+| 422 | `DU_LIEU_KHONG_HOP_LE` | Hiển thị thông báo theo tên trường trong `errors`. |
+| 500 | `LOI_HE_THONG` | Giữ `request_id` để đối soát, kiểm tra lịch sử trước khi thử lại. |
+
+Ví dụ phản hồi 409 khi giảm 13 trên SKU chỉ còn 12. Mã truy vết thay đổi theo request.
+
+```json
+{
+  "message": "Tồn sau biến động phải từ 0 đến 2147483647. Vui lòng kiểm tra lại tồn hiện tại.",
+  "code": "TON_KHO_KHONG_HOP_LE",
+  "errors": {},
+  "request_id": "9ade2893-db28-44e6-8f4c-85b08cb9878e"
+}
+```
+
+### Danh sách tồn kho quản trị · BE-DH-4 · A09-01, A09-05, A09-06, A09-07
+
+`GET /api/v1/admin/inventory` dùng phiên Sanctum của admin đang hoạt động. Gửi `Accept: application/json`. Mỗi dòng là một SKU, xếp theo `ma_bien_the` tăng dần. Giữ cả SKU và sản phẩm ngừng bán để quản lý tồn. `trang_thai_ban` là cờ của SKU, `trang_thai_ban_san_pham` là cờ của sản phẩm. Dùng ảnh SKU trước, sau đó ảnh chung, cuối cùng là `null`.
+
+| Query | Quy tắc |
+| --- | --- |
+| `q` | Tối đa 280 ký tự, tìm một phần mã SKU hoặc tên sản phẩm. Bỏ khoảng trắng hai đầu, bỏ lọc nếu trống. Không phân biệt hoa thường. Các ký tự `%`, `_`, `!` được tìm theo nghĩa đen. |
+| `trang_thai_ton` | Bỏ qua hoặc `tat_ca` để xem tất cả. `het_hang` khi tồn bằng 0, `sap_het` từ 1 đến 3, `con_hang` từ 4 trở lên. Dùng chung ngưỡng với A02 trong `config/inventory.php`. |
+| `page` | Số nguyên từ 1 đến 2147483647, mặc định 1. |
+| `per_page` | Số nguyên từ 1 đến 50, mặc định 12. |
+
+Ví dụ `GET /api/v1/admin/inventory?q=den-m&trang_thai_ton=sap_het&page=1&per_page=12` trả 200 trên dữ liệu ProductDemoSeeder.
+
+```json
+{
+  "data": [{
+    "ma_bien_the": "101", "ma_san_pham": "11", "ma_sku": "DH01-DEN-M-275",
+    "mau_sac": "Đen", "kich_thuoc_khung": "M", "kich_thuoc_banh": "27.5",
+    "so_luong_ton": 1, "trang_thai_ban": true, "ten_san_pham": "Xe mẫu Đi Học 01",
+    "anh_dai_dien": "/images/xe3.jpg", "trang_thai_ban_san_pham": true,
+    "trang_thai_ton": "sap_het"
+  }],
+  "meta": {"page": 1, "per_page": 12, "total": 1, "last_page": 1}
+}
+```
+
+Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403. Tham số lạ hoặc sai trả 422 với `code=DU_LIEU_KHONG_HOP_LE`, `message`, `request_id` và lỗi từng trường, ví dụ `errors.per_page=["Giá trị phải từ 1 đến 50."]`.
+
+### Lịch sử tồn kho theo SKU · BE-DH-4 · A09-04 và A09-08
+
+`GET /api/v1/admin/inventory/{id}/history` yêu cầu phiên Sanctum của admin đang hoạt động. Dùng `ma_bien_the` từ danh sách tồn kho làm `id`. Trả 200 theo `ngay_tao` giảm dần, sau đó `ma_lich_su_ton_kho` giảm dần. SKU chưa phát sinh biến động trả `data: []`. Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403, SKU không tồn tại trả 404, tham số sai trả 422.
+
+| Query tùy chọn | Quy tắc |
+| --- | --- |
+| `loai_bien_dong` | `nhap_hang` tăng, `dieu_chinh` tăng hoặc giảm, `giu_hang` giảm theo đơn, `tra_hang` tăng theo đơn. Bỏ qua để xem tất cả. |
+| `q` | Tối đa 40 ký tự, khớp một phần `ma_hien_thi_don_hang`. Nếu bỏ trống vẫn lấy biến động không có đơn. |
+| `tu_ngay`, `den_ngay` | Ngày phát sinh biến động theo Asia/Ho_Chi_Minh, định dạng YYYY-MM-DD, tính cả hai ngày. Có thể gửi từng mốc riêng. |
+| `page`, `per_page` | Như danh sách kho, mặc định trang 1, 12 dòng, tối đa 50 dòng mỗi trang. |
+
+Các bộ lọc kết hợp theo AND. Số lượng và ghi chú lấy từ sổ kho. Tên sản phẩm, SKU, trạng thái đơn và tên quản trị viên phản ánh dữ liệu hiện tại. Chỉ hiển thị tên người thực hiện nếu tài khoản là admin. Khi không có liên kết, các trường liên quan trả `null`. Thời điểm trả về theo UTC.
+
+Ví dụ HTTP 200 từ MySQL thử với `GET /api/v1/admin/inventory/101/history?q=ABC123&loai_bien_dong=tra_hang`.
+
+```json
+{
+  "data": [{
+    "ma_lich_su_ton_kho": "93", "ma_bien_the": "101", "loai_bien_dong": "tra_hang",
+    "so_luong_truoc": 0, "so_luong_thay_doi": 1, "so_luong_sau": 1, "ghi_chu": null,
+    "ma_don_hang": "53", "ma_nguoi_thuc_hien": null, "ma_sku": "DH01-DEN-M-275",
+    "ten_san_pham": "Xe mẫu Đi Học 01", "ma_hien_thi_don_hang": "XD-20261229-ABC123",
+    "trang_thai_don_hang": "da_huy", "ten_nguoi_thuc_hien": null,
+    "ngay_tao": "2026-12-29T15:06:58.000000Z"
+  }],
+  "meta": {"page": 1, "per_page": 12, "total": 1, "last_page": 1}
+}
+```
+
+### Nhập và điều chỉnh tồn kho · BE-DH-4 · A09-02 và A09-03
+
+`POST /api/v1/admin/inventory/{id}/movements` nhận mã biến thể trên URL. Dùng phiên admin đang hoạt động, CSRF cho SPA, `Accept: application/json` và `Content-Type: application/json`. Chỉ gửi ba trường JSON dưới đây, không gửi query.
+
+| Trường | Quy tắc |
+| --- | --- |
+| `loai_bien_dong` | Chỉ `nhap_hang` hoặc `dieu_chinh`. Giữ và trả thuộc nghiệp vụ đơn hàng. |
+| `so_luong_thay_doi` | Chênh lệch có dấu, số nguyên JSON trong INT MySQL, khác 0. Nhập bắt buộc dương. Điều chỉnh có thể tăng hoặc giảm về 0. |
+| `ghi_chu` | Lý do bắt buộc cho cả hai loại, phải có ký tự khác khoảng trắng và tối đa 65.535 byte UTF-8. |
+
+Ví dụ nhập `{"loai_bien_dong":"nhap_hang","so_luong_thay_doi":5,"ghi_chu":"Nhận hàng"}`, điều chỉnh `{"loai_bien_dong":"dieu_chinh","so_luong_thay_doi":-7,"ghi_chu":"Kiểm kê thử"}`. Cho phép kiểm kê và nhập SKU ngừng bán, giữ nguyên trạng thái bán. Máy chủ lấy người thực hiện từ phiên và tính tồn từ dòng SKU đã khóa.
+
+Phản hồi 201 cùng cấu trúc một dòng lịch sử. Ví dụ thực tế khi điều chỉnh SKU 101 trên MySQL thử.
+
+```json
+{
+  "data": {
+    "ma_lich_su_ton_kho": "84", "ma_bien_the": "101", "loai_bien_dong": "dieu_chinh",
+    "so_luong_truoc": 10, "so_luong_thay_doi": -7, "so_luong_sau": 3,
+    "ghi_chu": "Kiểm kê thử", "ma_don_hang": null, "ma_nguoi_thuc_hien": "128",
+    "ma_sku": "DH01-DEN-M-275", "ten_san_pham": "Xe mẫu Đi Học 01",
+    "ma_hien_thi_don_hang": null, "trang_thai_don_hang": null,
+    "ten_nguoi_thuc_hien": "Quản trị viên", "ngay_tao": "2026-12-29T15:12:38.000000Z"
+  }
+}
+```
+
+Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403, không tìm thấy SKU trả 404. Sai dữ liệu hoặc gửi thêm trường trả 422. Nếu tồn sau nằm ngoài 0–2147483647, trả 409 `TON_KHO_KHONG_HOP_LE` và giữ nguyên tồn cùng lịch sử. Mỗi POST hợp lệ là một thao tác riêng. Nếu mất phản hồi, đối chiếu tồn và lịch sử trước khi gửi lại.
+
 ### Từ báo giá tới đơn
 
 1. `POST /checkout/quote` nhận `nguon, ma_dia_chi, dong` như mẫu dưới nhưng chưa có `ma_bao_gia`. Với `gio_hang` gửi ID dòng giỏ và số lượng, BE xác thực chủ, đối chiếu số lượng với giỏ và tự tìm SKU. Với `mua_ngay` chỉ gửi một dòng gồm `ma_bien_the, so_luong`.

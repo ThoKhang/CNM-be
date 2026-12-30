@@ -44,7 +44,7 @@ class AdminDashboard
             $stock = DB::table('bien_the_san_pham as bt')
                 ->join('san_pham as sp', 'sp.ma_san_pham', '=', 'bt.ma_san_pham')
                 ->where('bt.trang_thai_ban', true)->where('sp.trang_thai_ban', true)
-                ->where('bt.so_luong_ton', '<=', 3);
+                ->where('bt.so_luong_ton', '<=', config('inventory.low_stock_threshold'));
             $stockCounts = (clone $stock)->selectRaw(
                 'COUNT(CASE WHEN bt.so_luong_ton = 0 THEN 1 END) AS het_hang, COUNT(CASE WHEN bt.so_luong_ton > 0 THEN 1 END) AS sap_het'
             )->first();

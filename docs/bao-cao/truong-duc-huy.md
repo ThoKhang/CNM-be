@@ -341,6 +341,25 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 28/12/2026 · [Tổng hợp từ mã và kiểm thử](#moc-2812) | BE-DH-3, 6 · A08, H03 | Đối chiếu sau BE #28 với FE #22. Xác nhận lỗi GD phụ thuộc image, API ảnh đã hoạt động trên bản dựng mới. | [#28](https://github.com/ThoKhang/CNM-be/pull/28) · `78d43c4` | FE `cdebafb` + sửa cục bộ | [Quản lý ảnh](../../api/app/Services/AdminProductImageService.php) qua 45 ca. Còn tích hợp sổ kho với đơn. | 29–30/12 bàn giao kho và kiểm hoàn tác. |
 | 29/12/2026 · **Kiểm tra chung** | BE-DH-1 đến BE-DH-6 · rà soát | [ProductImageController.php](../../api/app/Http/Controllers/Admin/ProductImageController.php) · Đã có dữ liệu ảnh, seeder và API ảnh. Còn thiếu ánh xạ theo SKU, API quản lý tồn và ghép sổ kho. | [fe99596](https://github.com/ThoKhang/CNM-be/commit/fe9959600ddc2d364440930539d4f5fe98069aac) | [e2af8a5](https://github.com/ThoKhang/CNM/commit/e2af8a54a985834b8c74ed9f3afad81cc92cdab7) | [Kết quả kiểm tra](#hien-tai) · Pint đạt 268 tệp. PHPUnit đạt 644/644 test với 7.224 lần xác nhận trên MySQL tạm. | Gắn ảnh đã xác minh vào SKU, giao API kho và thống nhất sổ với Công Huy. 30/12 · ảnh và kho |
 | 29/12/2026 · **Rà soát sau BE #44** | BE-DH-1 đến BE-DH-6 | Sổ kho đã được #42 sử dụng. API ảnh đã có, còn thiếu API quản trị tồn và ánh xạ ảnh theo SKU. | [96a3c46](https://github.com/ThoKhang/CNM-be/commit/96a3c46) | [2c1e769](https://github.com/ThoKhang/CNM/commit/2c1e769) | 211/211 ca của các lớp kiểm thử bên dưới đạt trên MySQL thử. [Chi tiết và cách kiểm](#hien-tai) | Chốt hợp đồng nhập và điều chỉnh với FE, kiểm số tồn cùng Công Huy, bàn giao nguồn cỡ cho Khang. |
+| 29/12/2026 · BE-DH-4 phần 1/4 | A09-01, A09-05, A09-06, A09-07 | [Danh sách tồn kho theo SKU](../../api/app/Http/Controllers/Admin/InventoryController.php) | Cục bộ trên nền `c412581` | Chưa ghép FE | [14 ca A09](../../api/tests/Feature/AdminInventoryTest.php), 202 ca hồi quy và Pint 8 tệp đạt | Còn lịch sử và thao tác ghi kho. |
+| 29/12/2026 · BE-DH-4 phần 2/4 | A09-04, A09-08 | [Lịch sử theo SKU](../../api/app/Http/Controllers/Admin/InventoryController.php) | Cục bộ trên nền `0bc4e12` | Chưa ghép FE | [10 ca lịch sử](../../api/tests/Feature/AdminInventoryHistoryTest.php), 66 ca hồi quy, Pint 6 tệp đạt | Còn nhập và điều chỉnh. |
+| 29/12/2026 · BE-DH-4 phần 3/4 | A09-02, A09-03 | [Nhập và điều chỉnh kho](../../api/app/Services/Inventory/AdminInventoryService.php) | Cục bộ trên nền `a228a41` | Chưa ghép FE | [33 ca mới](../../api/tests/Feature/AdminInventoryMovementTest.php), 76 ca hồi quy, Pint 6 tệp đạt | Cần đối soát nếu mất phản hồi POST. |
+
+### Tự kiểm nhập và điều chỉnh kho · BE-DH-4 phần 3/4
+
+- [Hợp đồng POST](../08-hop-dong-api.md#nhập-và-điều-chỉnh-tồn-kho--be-dh-4--a09-02-và-a09-03). Mức thay đổi có dấu. SKU ngừng bán vẫn quản lý tồn. Khóa SKU bằng `lockForUpdate`, kiểm tra lại quyền admin, lưu tồn một lần và gọi `ghiBienDong` một lần trong cùng transaction. Không đổi service dùng chung hoặc nghiệp vụ đơn hàng.
+- 109 ca đạt với 1.326 lần xác nhận trên MySQL tạm. Đã chặn lưu SKU và gây lỗi sau INSERT sổ kho, cả hai đều giữ nguyên tồn và số dòng lịch sử. Hồi quy gồm hai API đọc, dịch vụ ghi sổ, đặt đơn và cạnh tranh mua chiếc cuối.
+- Thử riêng qua HTTP với hai phiên admin. Quan sát MySQL có hai truy vấn chờ khóa SKU 101. Tồn 1 nhập +5 và +4 thành 10. Hai lượt giảm 7 trả 201 và 409, còn 3. Khi `OrderInventory::change` giữ 1 trước, yêu cầu giảm 3 bị từ chối. Sau `release` trả 1, nhập thêm 5 thành 8. Đối chiếu đủ 6 dòng sổ liên tiếp. Đây là thử nghiệm gọi trực tiếp dịch vụ giữ và trả, chưa mô phỏng tải kéo dài hay lỗi mạng sau commit.
+
+### Tự kiểm lịch sử tồn kho · BE-DH-4 phần 2/4
+
+- [Hợp đồng GET và mẫu JSON](../08-hop-dong-api.md#lịch-sử-tồn-kho-theo-sku--be-dh-4--a09-04-và-a09-08). Đọc sổ `lich_su_ton_kho` theo mã biến thể. Đã kiểm tra cả bốn loại, dấu số lượng, bản ghi không có đơn hoặc người thao tác, thứ tự cùng giây và hai biên ngày Việt Nam. Số truy vấn không tăng khi đổi kích thước trang từ 2 lên 50.
+- MySQL tạm và phiên admin HTTP. Tra mã hiển thị đơn hủy kết hợp `tra_hang` trả 200. Khoảng ngày đảo ngược trả 422. Tổng cộng 76 ca, 936 lần xác nhận, gồm 14 ca danh sách, 39 ca ghi sổ, 12 ca đặt đơn và 1 ca cạnh tranh mua chiếc cuối.
+
+### Tự kiểm danh sách tồn kho · BE-DH-4 phần 1/4
+
+- [Hợp đồng GET và mẫu dữ liệu](../08-hop-dong-api.md#danh-sách-tồn-kho-quản-trị--be-dh-4--a09-01-a09-05-a09-06-a09-07). Đọc trực tiếp `bien_the_san_pham.so_luong_ton`. Giữ SKU ngừng bán, dùng ngưỡng 3 của A02. Kiểm tra số truy vấn không tăng khi đổi kích thước trang từ 1 lên 50.
+- MySQL 8.4.11 tạm và Laravel 13.48.0. Đã thử phiên admin qua HTTP với Origin `http://localhost:5173` theo cấu hình Compose. Tìm `den-m` kết hợp `sap_het` trả 200 với SKU 101. `per_page=51` trả 422. Bộ hồi quy gồm K06, A06, A07, A08, DashboardMailReplayTest và InventoryMovementServiceTest.
 
 <a id="dh-a08-5"></a>
 
