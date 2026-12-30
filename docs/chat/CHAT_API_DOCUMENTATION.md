@@ -14,7 +14,7 @@ docker compose exec api php artisan migrate:status
 docker compose exec api php artisan route:list --path=chat
 ```
 
-Khi container development đang chạy, kiểm tra `migrate:status`. Chạy `docker compose exec api php artisan migrate` trên đúng DB local nếu còn chờ. Cần cả `2026_12_27_000003_extend_chat_sessions_and_messages` và `2026_12_29_000001_add_advice_to_chat_messages` ở trạng thái `Ran`. Giữ dữ liệu hiện có và có thể để `RAG_ENABLED=false`.
+Khi container development đang chạy, kiểm tra `migrate:status`. Chạy `docker compose exec api php artisan migrate` trên đúng DB local nếu còn chờ. Cần `2026_12_27_000003_extend_chat_sessions_and_messages`, `2026_12_29_000001_add_advice_to_chat_messages` và `2026_12_30_000002_add_conversation_memory_to_phien_chat` ở trạng thái `Ran`. Giữ dữ liệu hiện có và có thể để `RAG_ENABLED=false`.
 
 ## Chạy thử bằng Postman
 
@@ -32,10 +32,11 @@ Các yêu cầu dùng `Accept: application/json`. Gửi JSON bằng `Content-Typ
 | `POST /api/v1/chat/sessions` | `{}` hoặc `{"tieu_de_phien":"Mua xe đi học"}`. Nếu gửi tiêu đề, dùng 1–200 ký tự | 201, phiên mới |
 | `GET /api/v1/chat/sessions` | `page` từ 1 đến 1.000.000, `per_page` mặc định 12, tối đa 50 | 200, `data` và `meta` gồm `page`, `per_page`, `total`, `last_page` |
 | `GET /api/v1/chat/sessions/{id}` | ID nguyên dương của phiên | 200, một phiên thuộc người gọi |
-| `POST /api/v1/chat/sessions/{id}/messages` | `ma_yeu_cau` UUID, `noi_dung` từ 1 đến 1.000 ký tự. Tùy chọn `phien_ban_bo_loc` nguyên từ 0 đến 9007199254740991. Khi có phiên bản, có thể thêm `xac_nhan_cong_khai` với giá trị JSON `true` | Chỉ lưu tin trả 201, gửi lại trả 200. Tư vấn trả 200 với tin bot |
+| `POST /api/v1/chat/sessions/{id}/messages` | `ma_yeu_cau` UUID, `noi_dung` từ 1 đến 1.000 ký tự. Để tư vấn, gửi `phien_ban_bo_loc` và nên kèm `phien_ban_ngu_canh`. Mỗi số nguyên từ 0 đến 9007199254740991. Khi có phiên bản, có thể thêm `xac_nhan_cong_khai` với giá trị JSON `true` | Chỉ lưu tin trả 201, gửi lại trả 200. Tư vấn trả 200 với tin bot |
+| `DELETE /api/v1/chat/sessions/{id}/memory` | JSON bắt buộc có `phien_ban_bo_loc` và `phien_ban_ngu_canh` lấy từ phiên hiện tại | 200, phiên sau khi xóa bộ nhớ, giữ lịch sử |
 | `GET /api/v1/chat/sessions/{id}/messages` | `after_id` mặc định 0 và `per_page` mặc định 12, tối đa 50 | 200, tin theo ID tăng dần và con trỏ trang kế tiếp |
 
-Các ID trả dạng chuỗi. Danh sách phiên xếp theo lần cập nhật mới nhất, sau đó theo ID giảm dần. Khi không đặt tiêu đề, tin đầu tiên cung cấp tiêu đề rút gọn. Dữ liệu bộ lọc hiện chỉ đọc, dành cho bước tư vấn nhiều lượt sau này.
+Các ID trả dạng chuỗi. Danh sách phiên xếp theo lần cập nhật mới nhất, sau đó theo ID giảm dần. Nếu chưa có tiêu đề, lượt tư vấn đầu dùng tên chung. Lượt chỉ lưu tin có thể dùng nội dung rút gọn. Máy chủ duy trì bộ lọc theo lời khách trong phiên.
 
 ### Ví dụ tạo phiên
 
@@ -48,6 +49,13 @@ Các ID trả dạng chuỗi. Danh sách phiên xếp theo lần cập nhật m�
     "chi_doc": false,
     "bo_loc": {},
     "phien_ban_bo_loc": 0,
+    "phien_ban_ngu_canh": 0,
+    "ngu_canh_het_han": null,
+    "ngu_canh": {
+      "chu_de": null,
+      "goi_y_gan_nhat": [],
+      "ma_san_pham_quan_tam": null
+    },
     "het_han": null,
     "ngay_tao": "2026-12-27T12:00:00.000000Z",
     "ngay_cap_nhat": "2026-12-27T12:00:00.000000Z"
@@ -89,19 +97,27 @@ Gửi `POST /api/v1/chat/sessions/7/messages` với nội dung sau.
 ### Gửi tin yêu cầu tư vấn
 
 ```json
-{"ma_yeu_cau":"612952df-3fc8-45bf-840f-41b39e1393a8","noi_dung":"Xe đi học dưới 7 triệu màu đen","phien_ban_bo_loc":0}
+{"ma_yeu_cau":"612952df-3fc8-45bf-840f-41b39e1393a8","noi_dung":"Xe đi học dưới 7 triệu màu đen","phien_ban_bo_loc":0,"phien_ban_ngu_canh":0}
 ```
 
-Kết quả `data` gồm thông tin tin nhắn với `nguoi_gui=bot` và các trường `che_do`, `phien_ban_bo_loc`, `kiem_tra_luc`, `san_pham`, `nguon`, `da_cap_nhat`. Khi đọc lại thẻ, dùng `cap_nhat_luc` cho thời điểm cập nhật. Cùng UUID có hai tin khác vai trò. Phân biệt bằng `ma_tin_nhan`. Lượt tiếp theo lấy phiên bản từ phản hồi hoặc tải lại phiên. Hiển thị cả câu và thẻ, đánh dấu mẫu `minh_hoa`. Xem [các trường hợp và ca thử](SHOPPING_ADVICE.md).
+Kết quả `data` gồm thông tin tin nhắn với `nguoi_gui=bot` và các trường `che_do`, `phien_ban_bo_loc`, `phien_ban_ngu_canh`, `kiem_tra_luc`, `san_pham`, `nguon`, `da_cap_nhat`. Khi đọc lại thẻ, dùng `cap_nhat_luc` cho thời điểm cập nhật. Cùng UUID có hai tin khác vai trò. Phân biệt bằng `ma_tin_nhan`. Lượt tiếp theo lấy phiên bản từ phản hồi hoặc tải lại phiên. Hiển thị cả câu và thẻ, đánh dấu mẫu `minh_hoa`. Xem [các trường hợp và ca thử](SHOPPING_ADVICE.md).
 
 Từ 3.1A và 3.1B, thẻ tư vấn mới có `xep_hang` gồm điểm thô, điểm tối đa, điểm từng tiêu chí, lý do, sở thích chưa đạt. Hiển thị `ly_do` và `uu_tien_chua_dat`. Thiếu trường này khi tra SKU hoặc đọc lại lịch sử là bình thường. Điểm chỉ so sánh được trong cùng lượt. Nếu bot hỏi mốc giá, giữ đúng thứ tự thẻ gốc. Gửi “xe thứ hai” dưới dạng tin mới, giữ phiên bản trả về. Không gửi giá hay danh sách thẻ từ client. [Chi tiết chấm điểm và điều kiện loại](SHOPPING_ADVICE.md).
 
 Ở 3.1C, `xep_hang.can_cu_muc_dich` có thể là `san_pham`, `danh_muc` hoặc `null`. Với `danh_muc` chỉ gợi ý theo nhóm. [Phiếu nội bộ](RAG_CURATION.md) chỉ xuất hiện khi xem chi tiết bằng API admin. Không gửi phiếu này qua thẻ tư vấn công khai.
 
+### Bộ nhớ nhu cầu theo phiên
+
+[Hướng dẫn 6A và 6B](BO_NHO_HOI_THOAI_6AB.md) có ví dụ chạy thử, hạn và quy tắc đổi tiêu chí. `GET` chi tiết trả thêm `ngu_canh` gồm chủ đề, ID thẻ theo vị trí gốc và sản phẩm quan tâm khi có căn cứ. Danh sách phiên chỉ có bộ lọc, hai phiên bản và hạn ngữ cảnh. Dữ liệu do máy chủ cập nhật. Tin cũ có thể chưa có phiên bản ngữ cảnh.
+
+Gửi hai số phiên bản cùng mỗi lượt tư vấn mới. Khách cũ chỉ gửi phiên bản bộ lọc vẫn dùng được nhưng có thể bỏ lỡ thay đổi danh sách xe ở tab khác. Khi gửi lại cùng UUID, đừng thay trạng thái hiện tại bằng phiên bản cũ trong tin đã lưu. Nếu cần, tải lại chi tiết phiên.
+
+Xóa bộ nhớ trên phiên bot đang hoạt động bằng `DELETE /api/v1/chat/sessions/7/memory`, ví dụ thân JSON `{"phien_ban_bo_loc":1,"phien_ban_ngu_canh":2}`. Dùng cùng cookie và XSRF như gửi tin. Đọc lại hai số từ kết quả. Lịch sử vẫn có thể chứa nhu cầu khách đã nói.
+
 ### Hỏi kho tri thức trong một lượt
 
 ```json
-{"ma_yeu_cau":"bd0f6433-7202-401b-8ff3-0e5ad276dd77","noi_dung":"Chọn xe gravel cho đường hỗn hợp","phien_ban_bo_loc":0,"xac_nhan_cong_khai":true}
+{"ma_yeu_cau":"bd0f6433-7202-401b-8ff3-0e5ad276dd77","noi_dung":"Chọn xe gravel cho đường hỗn hợp","phien_ban_bo_loc":0,"phien_ban_ngu_canh":0,"xac_nhan_cong_khai":true}
 ```
 
 Gửi cờ theo từng lượt sau khi người dùng đồng ý. Thiếu phiên bản hoặc gửi cờ dạng chuỗi, số hay `false` trả 422. Bỏ hẳn cờ nếu không đồng ý. Khi tắt gọi ngoài từ chat, câu tri thức dùng dữ liệu cục bộ. Giá, tồn và đơn cá nhân dùng luồng nghiệp vụ. Câu tri thức giữ nguyên bộ lọc và chỉ đưa câu hỏi hiện hành qua bước kiểm tra công khai.
@@ -119,11 +135,12 @@ Bot trả `tu_van` kèm nhãn `[S1]` và một phần tử trong `nguon` có `nh
 | 409 | `PHIEN_DA_THAY_DOI` | Đã có tin xen vào trong lúc chờ. Đọc lại phiên và phiên bản trước khi hỏi tiếp |
 | 409 | `TRUNG_MA_KHAC_NOI_DUNG` | Nếu đã sửa nội dung để gửi tin mới, dùng UUID mới |
 | 409 | `PHIEN_CHI_DOC` | Phiên đã đóng hoặc hết hạn, cho phép mở phiên mới |
+| 409 | `PHIEN_BAN_NGU_CANH_CU` | Ngữ cảnh đã đổi hoặc hết hạn. Đọc lại phiên và kiểm tra vị trí các thẻ trước khi gửi tiếp |
 | 409 | `PHIEN_BAN_BO_LOC_CU` | Lấy trạng thái mới từ GET phiên trước khi gửi tiếp |
 | 409 | `TRUNG_MA_KHAC_CHE_DO` | Gửi lại đúng yêu cầu gốc, không thêm hoặc bỏ trường phiên bản |
 | 409 | `PHIEN_KHONG_DUNG_BOT` | Chờ nhân viên, dừng gửi yêu cầu tư vấn tự động |
 | 419 | `CSRF_KHONG_HOP_LE` | Kiểm tra phiên hiện hành và lấy lại CSRF trước khi thử lại |
 | 422 | `DU_LIEU_KHONG_HOP_LE` | Hiện `errors` bên cạnh trường tương ứng, bỏ trường ngoài hợp đồng |
-| 429 | `QUA_NHIEU_YEU_CAU` | Đợi theo `Retry-After`. Mỗi phút giới hạn 10 lần gửi theo IP và theo chủ cùng phiên, 10 lần tạo phiên và 120 lượt đọc riêng |
+| 429 | `QUA_NHIEU_YEU_CAU` | Đợi theo `Retry-After`. Mỗi phút giới hạn 10 lần gửi tin và xóa bộ nhớ cộng chung theo IP và theo chủ cùng phiên, 10 lần tạo phiên và 120 lượt đọc riêng |
 
 Phản hồi lỗi có `message`, `code`, `errors` và `request_id`. Khi báo lỗi chỉ cần mã tra cứu và bước tái hiện đã che nội dung cá nhân.

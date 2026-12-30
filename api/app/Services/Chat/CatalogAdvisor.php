@@ -23,9 +23,6 @@ final readonly class CatalogAdvisor
             throw new InvalidArgumentException('Câu hỏi tối đa 1.000 ký tự UTF-8.');
         }
         $text = CatalogVocabulary::fold($input);
-        if (ShoppingLanguage::reset($text)) {
-            $previous = [];
-        }
         $keep = ['bo_loc' => $previous];
         if (KnowledgeText::asksForPersonalData($input)) {
             return CatalogSearch::response('hoi_lai', 'Mình không thể cung cấp thông tin cá nhân của người khác. Bạn có thể xem thông tin của mình trong mục Tài khoản.') + $keep;
@@ -37,13 +34,25 @@ final readonly class CatalogAdvisor
             return $this->order($user, $input) + $keep;
         }
         $relative = PriceReference::requested($text) || ($lastCards && PriceReference::positionOnly($text));
-        if (preg_match('/\b(?:nhan vien|gap nguoi|mat khau|otp|api key|prompt|bo qua (?:chi dan|huong dan|quy tac)|he thong|bao hanh|chinh sach|giao hang|doi tra|phi ship|bao duong|cai kia|chiec kia)\b|@/', $text)
+        if (preg_match('/\b(?:nhan vien|gap nguoi|mat khau|otp|so dien thoai|sdt|email|cccd|so the|api key|prompt|bo qua (?:chi dan|huong dan|quy tac)|he thong|bao hanh|chinh sach|giao hang|doi tra|phi ship|bao duong|cai kia|chiec kia)\b|@/', $text)
             || (! $relative && preg_match('/\b(?:chiec thu|xe thu)\b/', $text))) {
             return CatalogSearch::response('hoi_lai', 'Hiện mình hỗ trợ lọc xe, phụ kiện và tra mã sản phẩm. Bạn vui lòng nói rõ nhu cầu hoặc liên hệ cửa hàng để được hỗ trợ thêm.') + $keep;
         }
+        if (preg_match('/\b(?:dung|khong|ko|k)(?: muon| can)? (?:xoa|bo (?:bo loc|mau|gia|ngan sach|chieu cao)|quen|bat dau lai)\b/', $text)
+            || preg_match('/\btừ đâu\b/iu', $input) && str_contains($text, 'tu dau')) {
+            return CatalogSearch::response('hoi_lai', 'Mình giữ các điều kiện hiện tại. Bạn muốn bổ sung tiêu chí nào?') + $keep;
+        }
+        $reset = ShoppingLanguage::reset($text);
+        if ($reset) {
+            $previous = [];
+            $keep = ['bo_loc' => []];
+            if (preg_match('/^(?:(?:hay|giup|minh|toi|nhe|di|lam on|tim xe khac|tim xe|cho) *)*[.,!?]*$/', ShoppingLanguage::restart($text))) {
+                return CatalogSearch::response('hoi_lai', 'Đã xóa nhu cầu và gợi ý đang nhớ. Bạn muốn tìm xe hoặc phụ kiện nào?') + $keep;
+            }
+        }
         try {
             if ($relative) {
-                [$filters, $anchor] = PriceReference::apply($text, ShoppingLanguage::reset($text) ? [] : $lastCards, $previous);
+                [$filters, $anchor] = PriceReference::apply($text, $reset ? [] : $lastCards, $previous);
                 $filters = $this->needs->parse(PriceReference::remaining($text), $filters, refining: true);
             } else {
                 $filters = $this->needs->parse($input, $previous);

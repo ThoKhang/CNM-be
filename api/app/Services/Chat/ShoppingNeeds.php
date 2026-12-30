@@ -7,7 +7,7 @@ use InvalidArgumentException;
 
 final readonly class ShoppingNeeds
 {
-    private const CATEGORIES = [
+    public const CATEGORIES = [
         'mu-bao-hiem' => 'mu bao hiem|non bao hiem|mu xe dap',
         'binh-nuoc' => 'binh nuoc|binh dung nuoc',
         'bom-xe' => 'bom tay|bom san|bom xe|may bom',
@@ -18,7 +18,7 @@ final readonly class ShoppingNeeds
         'do-thi' => 'do thi|hybrid|xe pho|city bike',
     ];
 
-    private const PURPOSES = [
+    public const PURPOSES = [
         'di_hoc' => 'di hoc|den truong',
         'di_lam' => 'di lam|di lm|di cong ty|di lai hang ngay',
         'duong_mon' => 'duong mon|duong rung|dat da|leo nui',
@@ -52,6 +52,7 @@ final readonly class ShoppingNeeds
             return ['ma_sku' => $sku];
         }
         $text = ShoppingLanguage::normalize($text);
+        $text = ShoppingLanguage::restart($text);
         $reset = $this->removeCriteria($text, $previous);
         $filters = $this->names->extract($text);
         if (preg_match('/\b3d\b/', $text)) {
@@ -65,7 +66,19 @@ final readonly class ShoppingNeeds
         if (isset($filters['uu_tien_thuong_hieu']) || isset($filters['thuong_hieu']) || isset($filters['loai_tru_thuong_hieu'])) {
             $exclude = array_unique([...($previous['loai_tru_thuong_hieu'] ?? []), ...($filters['loai_tru_thuong_hieu'] ?? [])]);
             $exclude = array_values(array_diff($exclude, $filters['thuong_hieu'] ?? [], $filters['uu_tien_thuong_hieu'] ?? []));
-            unset($previous['mau_xe'], $previous['thuong_hieu'], $previous['uu_tien_thuong_hieu'], $previous['loai_tru_thuong_hieu']);
+            unset($previous['loai_tru_thuong_hieu']);
+            if (isset($filters['thuong_hieu']) || isset($filters['uu_tien_thuong_hieu'])) {
+                unset($previous['mau_xe'], $previous['thuong_hieu'], $previous['uu_tien_thuong_hieu']);
+            } else {
+                foreach (['thuong_hieu', 'uu_tien_thuong_hieu'] as $key) {
+                    if (isset($previous[$key])) {
+                        $previous[$key] = array_values(array_diff($previous[$key], $exclude));
+                        if (! $previous[$key]) {
+                            unset($previous[$key]);
+                        }
+                    }
+                }
+            }
             if ($exclude) {
                 $filters['loai_tru_thuong_hieu'] = $exclude;
             }
@@ -78,11 +91,7 @@ final readonly class ShoppingNeeds
         }
 
         $this->dimensions($text, $filters);
-        $budget = ShoppingBudget::extract($text);
-        if ($budget) {
-            unset($previous['gia_tu'], $previous['gia_den'], $previous['gom_gia_tu'], $previous['gom_gia_den'], $previous['gia_mong_muon'], $previous['gia_re_nhat']);
-            $filters += $budget;
-        }
+        $filters += ShoppingBudget::revise($text, $previous);
         if (preg_match('/\d|\b(?:trieu|usd|eur|nghin|doi \w+ tr)\b|[$€]/u', $text)) {
             throw new InvalidArgumentException('Mình chưa rõ con số hoặc tên mẫu. Bạn ghi ngân sách kèm đơn vị, cỡ bánh hoặc chiều cao kèm cm nhé.');
         }
@@ -110,14 +119,22 @@ final readonly class ShoppingNeeds
             throw new InvalidArgumentException('Bạn cho biết tên phụ kiện cần xem. Bảng cỡ xe chỉ dùng cho xe đạp.');
         }
 
+        if (! ShoppingFilters::valid($result)) {
+            throw new InvalidArgumentException('Các điều kiện chưa khớp. Bạn cho mình biết điều kiện mới muốn giữ nhé.');
+        }
+
         return $result;
     }
 
     private function removeCriteria(string &$text, array &$previous): bool
     {
+        // "Bỏ màu" gỡ lọc, còn "bỏ màu đen" loại đúng màu đó.
+        $text = preg_replace('~\b(?:bo|xoa) mau (?=(?:'.implode('|', array_keys(ShoppingPreferences::COLORS)).')\b)~', 'loai tru mau ', $text);
         $remove = [
+            'gia toi thieu|muc san|gia san' => ['gia_tu', 'gom_gia_tu'],
+            'gia toi da|muc tran|gia tran' => ['gia_den', 'gom_gia_den', 'gia_mong_muon'],
             'gia|ngan sach' => ['gia_tu', 'gia_den', 'gom_gia_tu', 'gom_gia_den', 'gia_mong_muon', 'gia_re_nhat'],
-            'mau' => ['mau_sac', 'uu_tien_mau_sac', 'loai_tru_mau_sac'], 'khung|co khung|size' => ['kich_thuoc_khung'],
+            'mau sac|mau' => ['mau_sac', 'uu_tien_mau_sac', 'loai_tru_mau_sac'], 'khung|co khung|size' => ['kich_thuoc_khung'],
             'chieu cao' => ['chieu_cao_cm'], 'co banh|banh' => ['kich_thuoc_banh'],
             'hang|thuong hieu' => ['thuong_hieu', 'uu_tien_thuong_hieu', 'loai_tru_thuong_hieu'], '3d' => ['co_3d', 'uu_tien_3d'],
             'muc dich' => ['muc_dich'], 'chat lieu' => ['chat_lieu', 'uu_tien_chat_lieu', 'loai_tru_chat_lieu'],
@@ -166,7 +183,11 @@ final readonly class ShoppingNeeds
         if ($type === 'phu-kien') {
             unset($previous['chieu_cao_cm'], $previous['kich_thuoc_khung'], $previous['kich_thuoc_banh'], $previous['muc_dich']);
         } elseif ($purposes) {
-            $filters['muc_dich'] = $purposes;
+            $adding = preg_match('/\b(?:them|cung|ngoai ra|ket hop|kiem|con di|ca di|va di|cuoi tuan(?: con)? di)\b/', $text)
+                && ! preg_match('/\b(?:chi|thay vi|doi sang|chuyen sang|thay bang)\b/', $text);
+            $filters['muc_dich'] = $adding
+                ? array_values(array_unique([...($previous['muc_dich'] ?? []), ...$purposes]))
+                : $purposes;
         }
         if ($category || isset($filters['mau_xe']) || $accessory) {
             unset($previous['mau_xe'], $previous['danh_muc'], $previous['vi_tri'], $previous['loai_bom']);

@@ -247,21 +247,26 @@ LIMIT 1;
 
 Giả sử có hai thẻ trên màn hình. Với “so chiếc thứ hai với chiếc đầu” dùng thứ tự thẻ của lượt gần nhất **trong đúng phiên**, kiểm lại hai ID thuộc danh sách đã hiển thị, đọc lại dữ liệu công khai. Nếu một mẫu đã ẩn hoặc người dùng đổi chủ đề, hỏi lại. Không tự chọn chiếc rẻ nhất rồi coi như khách đã chỉ định.
 
-**Bộ nhớ phiên** lưu dữ liệu có cấu trúc trong `phien_chat.bo_loc JSON`, `phien_ban_bo_loc bigint` và thứ tự ID thẻ gần nhất. Chỉ server cập nhật. Lưu chiều cao khi cần trong phiên tư vấn và xóa khi kết thúc theo chính sách. Không đưa chiều cao vào khóa cache chia sẻ hoặc lịch sử gửi nhà cung cấp. Ví dụ trạng thái sau lượt đầu.
+**[Bộ nhớ phiên 6A và 6B](chat/BO_NHO_HOI_THOAI_6AB.md)** lưu tiêu chí trong `phien_chat.bo_loc`. `ngu_canh` trỏ tới tin bot của chính phiên. Thứ tự thẻ gốc nằm trong tin này. Chỉ máy chủ cập nhật bộ nhớ. Hết hạn hoặc xóa ngữ cảnh thì dừng sử dụng các điều kiện đã nhớ. Tin gốc vẫn có trong lịch sử. Ví dụ rút gọn khi chưa có thẻ đáp ứng yêu cầu.
 
 ```json
 {
   "phien_ban_bo_loc": 1,
+  "phien_ban_ngu_canh": 1,
+  "ngu_canh_het_han": "2026-12-30T06:30:00.000000Z",
   "bo_loc": {
-    "muc_dich": "di_hoc",
-    "mau_sac": "den",
+    "nhom": "xe-dap",
+    "muc_dich": ["di_hoc"],
+    "mau_sac": "Đen",
     "gia_den": 7000000,
-    "bao_gom_gia_bien": true,
-    "chieu_cao_cm": 165,
-    "kich_thuoc_khung": null,
-    "ma_san_pham": null
+    "gom_gia_den": true,
+    "chieu_cao_cm": 165
   },
-  "bien_the_vua_hien": ["101"]
+  "ngu_canh": {
+    "chu_de": "nhu_cau",
+    "goi_y_gan_nhat": [],
+    "ma_san_pham_quan_tam": null
+  }
 }
 ```
 
@@ -269,7 +274,7 @@ Giả sử có hai thẻ trên màn hình. Với “so chiếc thứ hai với c
 2. Ánh xạ từ đồng nghĩa vào danh sách cho phép, ví dụ “đen” và “màu đen” về cùng giá trị màu. Không tự thay “đi làm” bằng “địa hình”. Chuẩn hóa thuộc tính cho SQL theo hợp đồng NH. Gửi cụm tư vấn đã làm sạch cho tìm kiếm ngữ nghĩa, ví dụ “xe đi học đường đô thị” nếu khách đã nói rõ cả hai tiêu chí.
 3. Cập nhật từng trường theo ba tình huống. Trường không được nhắc thì giữ. Trường được sửa thì thay. “Bỏ giới hạn giá” xóa cả `gia_den` lẫn điều kiện biên. “Tìm xe khác từ đầu” xóa lựa chọn cũ. “Đổi sang phụ kiện” bỏ chiều cao, cỡ khung, cỡ bánh và xe đang so sánh.
 4. Khi chỉ thay một điều kiện, không chép lại kết quả cũ. Ví dụ “còn màu trắng?” vẫn dùng giá tối đa 7 triệu. “Nâng lên 8 triệu” chỉ đổi mức giá, màu vẫn trắng. Nếu câu sau là “cho con mình”, không tái sử dụng số đo của người trước.
-5. Khi có mâu thuẫn như “từ 8 triệu đến 6 triệu”, giữ trạng thái hợp lệ trước đó và hỏi lại. Trên UI thể hiện màu, giá, mục đích bằng thành phần chọn có nút bỏ riêng. Gửi thay đổi có `phien_ban_bo_loc` dự kiến. Khi phiên bản cũ trả 409, FE tải lại trạng thái mới trước khi gửi tiếp.
+5. Khi có mâu thuẫn như “từ 8 triệu đến 6 triệu”, giữ trạng thái hợp lệ trước đó và hỏi lại. Trên UI thể hiện màu, giá, mục đích bằng thành phần chọn có nút bỏ riêng. Gửi thay đổi có `phien_ban_bo_loc` và `phien_ban_ngu_canh` dự kiến. Khi phiên bản cũ trả 409, FE tải lại trạng thái mới trước khi gửi tiếp.
 
 ### 4.3. Đọc danh mục bằng điều kiện cứng
 

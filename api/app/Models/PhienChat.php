@@ -24,6 +24,9 @@ class PhienChat extends Model
     protected $casts = [
         'het_han' => 'datetime',
         'bo_loc' => 'array',
+        'ngu_canh' => 'array',
+        'phien_ban_ngu_canh' => 'integer',
+        'ngu_canh_het_han' => 'datetime',
         'phien_ban_bo_loc' => 'integer',
     ];
 
@@ -34,6 +37,6 @@ class PhienChat extends Model
 
     public function readOnly(): bool
     {
-        return $this->che_do === 'da_dong' || $this->het_han?->isPast();
+        return $this->che_do === 'da_dong' || ($this->het_han !== null && ! $this->het_han->isFuture());
     }
 }

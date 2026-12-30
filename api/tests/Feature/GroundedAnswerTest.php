@@ -6,6 +6,7 @@ use App\Models\NguonTriThuc;
 use App\Models\PhienChat;
 use App\Models\User;
 use App\Services\Chat\ChatMessageService;
+use App\Services\Chat\ChatSessionService;
 use App\Services\Rag\EmbeddingBudget;
 use App\Services\Rag\EmbeddingStore;
 use App\Services\Rag\GeminiAnswerGenerator;
@@ -362,12 +363,29 @@ final class GroundedAnswerTest extends ShoppingTestCase
             ->assertJsonPath('data.nguon.0.nhan', 'S1')->assertJsonPath('data.noi_dung', $reply['noi_dung']);
         $this->postJson($url, ['noi_dung' => 'khác'] + $payload)->assertConflict();
         $this->postJson($url, array_diff_key($payload, ['xac_nhan_cong_khai' => true]))->assertConflict();
+        $this->getJson(self::CHAT."/$id")->assertOk()->assertJsonPath('data.ngu_canh.chu_de', 'kien_thuc')
+            ->assertJsonPath('data.phien_ban_ngu_canh', 1);
         $this->review($source, false);
+        $this->getJson(self::CHAT."/$id")->assertOk()->assertJsonPath('data.ngu_canh.chu_de', null);
         $this->getJson($url)->assertOk()->assertJsonCount(3, 'data')->assertJsonPath('data.2.che_do', 'thieu_nguon')
             ->assertJsonPath('data.2.nguon', [])->assertJsonMissing(['noi_dung' => $reply['noi_dung']]);
         $this->postJson($url, $payload)->assertOk()->assertJsonPath('data.che_do', 'thieu_nguon');
         $this->assertSame(1, $this->queries);
         $this->assertSame(1, $this->calls);
+    }
+
+    public function test_forgetting_memory_during_generation_discards_result_even_for_a_legacy_client(): void
+    {
+        $this->publish();
+        [$id, $url, $payload] = $this->chat();
+        $this->onGenerate = function ($a) use ($id) {
+            app(ChatSessionService::class)->forget($id, 0, 0);
+
+            return self::payload($a);
+        };
+        $this->postJson($url, $payload)->assertConflict()->assertJsonPath('code', 'PHIEN_BAN_NGU_CANH_CU');
+        $this->assertSame(1, $this->calls);
+        $this->assertSame(0, PhienChat::findOrFail($id)->messages()->count());
     }
 
     public function test_session_change_while_waiting_does_not_store_partial_turn_or_retry(): void

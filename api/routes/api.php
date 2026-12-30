@@ -66,6 +66,8 @@ Route::prefix('chat/sessions')->name('chat.')
     ->group(function (): void {
         Route::post('/', [ChatSessionController::class, 'store'])
             ->middleware('throttle:10,1,chat-create-')->name('sessions.store');
+        Route::delete('/{id}/memory', [ChatSessionController::class, 'destroyMemory'])
+            ->middleware('throttle:chat-messages')->name('memory.destroy');
         Route::post('/{id}/messages', [ChatMessageController::class, 'store'])
             ->middleware('throttle:chat-messages')->name('messages.store');
         Route::middleware('throttle:120,1,chat-read-')->group(function (): void {

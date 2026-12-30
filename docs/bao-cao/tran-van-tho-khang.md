@@ -8,16 +8,25 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Giai đoạn 5 · 30/12/2026](#hien-tai)** · Đã ghép sinh câu có kiểm chứng trên backend. Hai đợt đo có kết nối đạt 24/24 mỗi đợt. Chat khách mặc định chưa gọi Gemini. |
+| Trạng thái | **[Giai đoạn 6A và 6B · 30/12/2026](#hien-tai)** · Backend đã nhớ nhu cầu theo phiên, xử lý hết hạn và từ chối ghi đè giữa hai tab. Tiếp theo là 6C. Chưa ghép React. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-gemini` |
-| Commit và tiêu đề PR mẫu | `featurebe/thokhang-gemini: Kết hợp tìm kiếm từ khóa và ngữ nghĩa cho chatbot` |
+| Commit và tiêu đề PR mẫu | `featurebe/thokhang-gemini: Thêm bộ nhớ phiên và cập nhật nhu cầu tư vấn qua nhiều lượt` |
 | Giờ dự kiến | 30 giờ BE ở mức cơ sở, tổng hai repo 47–62 giờ |
 | Phối hợp trong buổi tới | Đức Huy và Huỳnh kiểm phuộc, nhãn khung Domane và bảng chiều cao Diverge. Quốc kiểm 6 FAQ thanh toán, Châu kiểm K11. Khang ghép chat và kiểm 3 FAQ. Tiếp tục kiểm worker với Minh Huy. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Giai đoạn 6A và 6B · Bộ nhớ và nhu cầu mua xe · 30/12/2026
+
+- **Đã làm** · [Bộ nhớ theo phiên](../chat/BO_NHO_HOI_THOAI_6AB.md) dùng lại bộ lọc và tin bot. Thêm ba cột vào `phien_chat`, giới hạn nhớ mặc định 30 phút, dọn mỗi 5 phút. Có API xóa ngữ cảnh và giữ lịch sử. Kiểm quyền chủ phiên, gửi lặp UUID, phiên bản bộ lọc và phiên bản ngữ cảnh.
+- **Đã kiểm tra** · Dùng cookie và XSRF qua HTTP với 4 lượt trên backend phát triển. Khi nâng trần lên 12 triệu, bot giữ mức sàn 6 triệu, đi học, cao 172 cm và sở thích màu đen. Xóa bộ nhớ vẫn đọc được 8 tin. Xóa lần nữa với phiên bản cũ nhận 409. Đã dọn các phiên thử riêng. Kiểm tra migration xuống và lên trên MySQL thử với 2 bộ lọc cũ, giữ thời gian cập nhật.
+- **Đã sửa khi kiểm thử** · Câu “tăng 2tr” từng bị hiểu thành ngân sách mới. Bot hiện hỏi lại tổng tiền. Tách cân nặng trước khi đọc thay đổi ngân sách để “nặng 58 kg” vẫn dùng được cùng chiều cao. Hỗ trợ đổi mục đích, thêm nhu cầu, gỡ tiêu chí và chuyển người lái.
+- **Kiểm thử tự động** · [16 ca bộ nhớ](../../api/tests/Feature/ConversationMemoryTest.php) gồm 120 tổ hợp sửa điều kiện. [Hai tiến trình MySQL](../../api/tests/Integration/ConversationMemoryConcurrencyTest.php) kiểm tra hai tab cùng phiên bản và hai lần gửi cùng UUID. [Câu trả lời đang chờ](../../api/tests/Feature/GroundedAnswerTest.php) bị loại khi chủ phiên xóa ngữ cảnh. Không gọi Gemini thật trong đợt 6A và 6B.
+- **Kết quả bản cuối** · Laravel đạt 948/948 ca với 18.223 kiểm tra. Bộ tích hợp chạy riêng đạt 4/4 ca với 671 kiểm tra. Pint đạt 376 tệp. Kiểm tra qua HTTP tại máy đạt 200 ở đường dẫn sức khỏe. Trong bộ 31d, 95% lượt tư vấn cục bộ hoàn tất trong khoảng 77,3 ms hoặc nhanh hơn. Số đo này không gồm trình duyệt hoặc thời gian gọi Gemini.
+- **Còn thiếu** · 6C cần xử lý “xe thứ hai dùng phanh gì?” và các đại từ khi đổi mẫu. Còn kiểm định độc lập B04, giao diện React và chuyển nhân viên. Truy hồi 31d còn 4 câu thiếu nguồn R006, R014, R017, R075. Lịch sử tin gốc vẫn có thể chứa thông tin người dùng sau khi xóa bộ nhớ.
 
 ## Giai đoạn 5 · Sinh câu trả lời có nguồn · 30/12/2026
 
@@ -154,7 +163,7 @@ Giao dịch thử đã được hoàn tác. Sau đó đã xác nhận riêng hai
 
 ### Việc cần làm tiếp
 
-**Sau giai đoạn 5** · Phát triển bộ nhớ phiên tối thiểu. Thử câu tiếp nối như “còn mẫu đó thì cỡ nào”, thay chủ đề, đổi tài khoản và thu hồi sản phẩm. Kiểm lại giá và nguồn ở từng lượt. Phối hợp Nguyễn Huỳnh đo độc lập trên B04 và rà soát quyền trước khi cho khách sử dụng Gemini.
+**Sau 6A và 6B** · Ở 6C, giải câu chỉ vị trí và đại từ theo đúng những thẻ người dùng vừa thấy. Kiểm lại khả năng hiển thị, nguồn phiên bản, giá và tồn trước khi trả lời. Hỏi rõ khi có nhiều mẫu hoặc thẻ đã bị ẩn. Phối hợp Nguyễn Huỳnh đo độc lập trên B04 và rà quyền trước khi cho khách dùng Gemini.
 
 1. **Kiểm môi trường nhóm.** [Dùng công cụ local](../../tools/duyet-rag-local.ps1) để xem trước, đọc nội dung và xác nhận đúng đợt trên từng máy. Chạy `rag:audit --released` sau duyệt. Không dùng `--preview` cho khách.
 2. **Đối chiếu kho.** [13 mã chờ xác minh](../chat/RAG_REVIEW_32C.md) gồm 10 FAQ, 2 bảng cỡ và 1 hồ sơ. Kiểm nhãn SKU `TDA2-A-50`, đối chiếu phuộc Domane AL và SL, tìm bảng cỡ Diverge E5 xác nhận chiều cao cho cỡ 49. Giữ riêng 5 xe minh họa.
@@ -512,6 +521,7 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 30/12/2026 · **4E trực tiếp** | BE-TK-2, 3, 5 | Kiểm đủ 34 câu, sửa vật liệu khung và phuộc, kiểm cả hành động và tập trường. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Kết quả](../chat/verified-4e.json) | Cần đo độ ổn định kết nối ở mức chờ mặc định. |
 | 30/12/2026 · **4E.1** | BE-TK-2, 3, 5 | Đổi hạn mức theo ngày, xử lý gián đoạn, kiểm tra tải đồng thời và sửa T009. | `featurebe/thokhang-gemini` nền `42076f8` | Không đổi FE | [Cách đo](../chat/ON_DINH_4E1.md) | Đo toàn luồng khi ghép bước sinh. |
 | 30/12/2026 · **5** | BE-TK-2, 3, 5 | Sinh câu có nguồn, kiểm đầu ra, ghép phiên có xác nhận, chia ngân sách theo tác vụ. | `featurebe/thokhang-gemini` nền `42076f8` | Chưa sửa React | [Cách chạy](../chat/SINH_CAU_TRA_LOI_5.md) | Hoàn thiện ngữ cảnh trước khi ghép UI. |
+| 30/12/2026 · **6A và 6B** | BE-TK-2, 3, 5 | [Bộ nhớ nhu cầu theo phiên](../chat/BO_NHO_HOI_THOAI_6AB.md), khóa khi ghi, lịch dọn, xóa ngữ cảnh, giữ thứ tự thẻ | `featurebe/thokhang-gemini`, chưa tạo PR | Chưa ghép | HTTP 4 lượt, xóa riêng, xung đột 409, 120 tổ hợp thay tiêu chí | Giải tham chiếu 6C, đo B04 |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -565,6 +575,7 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | BE-TK-2, 3, 5 · 4E trực tiếp · 30/12/2026 | `rag:hybrid-evaluate --live`, MySQL riêng, Laravel, Pint. | 20 nguồn đúng cả trường, 12 dừng, 2 hỏi lại. | 34/34 câu H. Trung vị / P95 là 1.153 / 1.404 ms. Laravel 899/899 với 16.736 lần xác nhận. Tích hợp 2/2 với 522 lần xác nhận. Pint 355 tệp. | Hai lần gián đoạn ở 900 ms. Đạt ở 1.800 ms. | [Báo cáo và các lượt đo](../chat/KIEM_DINH_4E.md) |
 | BE-TK-2, 3, 5 · 4E.1 · 30/12/2026 | Các bộ H, A, T, MySQL riêng và đo tải cục bộ. | Đúng trường, từ chối an toàn, không vượt hạn mức. | Sau sửa 70/70 câu. Laravel 910/910, tích hợp 3/3, Pint 359 tệp. | Độ trễ tải 6 tiến trình chưa tính Gemini. 31d vẫn 96/100. | [Kiểm định](../chat/ON_DINH_4E1.md) |
 | BE-TK-2, 3, 5 · 5 · 30/12/2026 | `rag:evaluate-answers` ngoại tuyến và `--live`, HTTP giả, MySQL riêng, Pint. | Dẫn đúng nguồn, không tự sinh dữ kiện, bảo toàn quyền và chế độ dự phòng. | Bộ T 24/24, riêng giai đoạn 5 có 20/20 ca. Laravel 930/930, tích hợp 3/3, Pint 368 tệp. | Chưa đo độ trễ qua React, 31d còn 96/100. | [Báo cáo lần cuối](../chat/answers-recheck-5.json) |
+| BE-TK-2, 3, 5 · 6A và 6B · 30/12/2026 | MySQL thử tách biệt, kiểm tra API thật tại máy, `chat:benchmark` 31d, 31e và 32c, `rag:evaluate-answers` cục bộ | Không ghi lặp, lẫn phiên hoặc hạ độ chính xác | Tư vấn 40/40, 55/55 lượt, 10/10 nhiều lượt. Truy hồi 96/100, 60/60, 32/32. Nội dung cục bộ 24/24 | Bộ nhớ đạt các ca đã thử. 31d còn 4 câu thiếu nguồn | [Cách tái hiện](../chat/BO_NHO_HOI_THOAI_6AB.md) · [Đồng thời](../../api/tests/Integration/ConversationMemoryConcurrencyTest.php) |
 
 ### Chốt bàn giao
 

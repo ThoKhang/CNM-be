@@ -103,18 +103,19 @@ API trả `san_pham[].xep_hang` gồm `diem`, `diem_toi_da`, `chi_tiet`, `ly_do`
 
 ## 3. Nối API và kiểm tra hai tab
 
-Theo [cách gửi cookie và XSRF](CHAT_API_DOCUMENTATION.md), tạo phiên bằng `POST /api/v1/chat/sessions`. Lấy ID và `phien_ban_bo_loc` từ kết quả. Gửi từng lượt tới `POST /api/v1/chat/sessions/{id}/messages`.
+Theo [cách gửi cookie và XSRF](CHAT_API_DOCUMENTATION.md), tạo phiên bằng `POST /api/v1/chat/sessions`. Lấy ID, `phien_ban_bo_loc` và `phien_ban_ngu_canh` từ kết quả. Xem [bộ nhớ nhiều lượt](BO_NHO_HOI_THOAI_6AB.md). Gửi từng lượt tới `POST /api/v1/chat/sessions/{id}/messages`.
 
 ```json
 {
   "ma_yeu_cau": "612952df-3fc8-45bf-840f-41b39e1393a8",
   "phien_ban_bo_loc": 0,
+  "phien_ban_ngu_canh": 0,
   "noi_dung": "Tìm xe đi học dưới 7 triệu màu đen"
 }
 ```
 
-- Có phiên bản thì nhận HTTP 200 và tin bot. Đọc `data.che_do`, `noi_dung`, `san_pham`, `nguon`, `kiem_tra_luc` và `phien_ban_bo_loc`. Hiển thị thẻ và gắn nhãn xe minh họa. Khi máy chủ nhận cùng UUID và nội dung cùng chế độ thì trả tin đã lưu, không thêm bản ghi. Thiếu phiên bản thì API vẫn chỉ lưu tin người dùng theo hợp đồng cũ.
-- Lấy phiên bản từ phản hồi trước, đổi UUID và gửi “còn màu xanh nhạt?”. Kỳ vọng giữ mục đích đi học và mốc dưới 7 triệu. Dữ liệu ban đầu chuyển từ Đi Học 01 sang City S1 Classic. Phiên bản chỉ tăng khi tiêu chí thay đổi. `GET /api/v1/chat/sessions/{id}` trả bộ lọc hiện tại cho chủ phiên. Không gửi trực tiếp `bo_loc`, ID chủ hay nhãn người gửi.
+- Có phiên bản thì nhận HTTP 200 và tin bot. Đọc `data.che_do`, `noi_dung`, `san_pham`, `nguon`, `kiem_tra_luc`, `phien_ban_bo_loc` và `phien_ban_ngu_canh`. Hiển thị thẻ và gắn nhãn xe minh họa. Khi máy chủ nhận cùng UUID và nội dung cùng chế độ thì trả tin đã lưu, không thêm bản ghi. Thiếu phiên bản thì API vẫn chỉ lưu tin người dùng theo hợp đồng cũ.
+- Lấy phiên bản từ phản hồi trước, đổi UUID và gửi “còn màu xanh nhạt?”. Kỳ vọng giữ mục đích đi học và mốc dưới 7 triệu. Dữ liệu ban đầu chuyển từ Đi Học 01 sang City S1 Classic. Phiên bản bộ lọc chỉ tăng khi tiêu chí thay đổi. Phiên bản ngữ cảnh tăng sau mỗi lượt bot. `GET /api/v1/chat/sessions/{id}` trả bộ lọc hiện tại cho chủ phiên. Không gửi trực tiếp `bo_loc`, ID chủ hay nhãn người gửi.
 - Dùng UUID mới và phiên bản cũ ở tab khác phải trả HTTP 409. Đọc lại phiên, cho người dùng kiểm tra điều kiện trước khi gửi tiếp. “Từ 8 đến 6 triệu” phải hỏi lại và giữ bộ lọc. “Bỏ giới hạn giá”, “bỏ màu”, “bỏ chiều cao”, “bỏ khung”, “bỏ cỡ bánh”, “bỏ hãng” và “bỏ 3D” gỡ riêng từng tiêu chí. Khi đổi nhóm xe và phụ kiện, hệ thống bỏ điều kiện riêng của nhóm cũ, giữ ngân sách và màu nếu chưa đổi. “Tìm xe khác từ đầu” xóa lựa chọn cũ.
 - `tu_van`, `so_sanh` và `sku` trả thẻ. `hoi_lai` yêu cầu làm rõ. `khong_khop` báo không có cấu hình thỏa điều kiện. `thieu_nguon` báo thiếu căn cứ xác nhận cỡ. `don_cua_toi` chỉ trả trạng thái tại lần tra cứu sau khi kiểm chủ đơn. `huong_dan_thao_tac` hướng khách tự xác nhận trên giao diện.
 - Hai tin người dùng và bot được ghi trong một giao dịch MySQL. `du_lieu_goi_y` lưu các ID sản phẩm. `thong_tin_tu_van` giữ mã biến thể theo thứ tự, thời điểm, chế độ và phiên bản bộ lọc. `nguon_trich_dan` giữ mã nguồn, phiên bản và mã đoạn. Lịch sử và gửi lại cùng UUID đọc mới giá và trạng thái của đúng SKU, loại thẻ ẩn hoặc nguồn bị thu hồi, trả `da_cap_nhat=true` cùng `cap_nhat_luc`. Các thẻ cũ có thể không còn thỏa ngân sách. Để tư vấn lại, gửi một lượt mới.

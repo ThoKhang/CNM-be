@@ -1,0 +1,227 @@
+<?php
+
+namespace App\Services\Chat;
+
+use App\Models\PhienChat;
+use App\Models\TinNhanChat;
+use Illuminate\Support\Facades\DB;
+use LogicException;
+
+/**
+ * Bộ nhớ chỉ tồn tại trên phiên đã được phân quyền. Các thao tác ghi chạy
+ * dưới khóa hàng phien_chat cùng giao dịch với cặp tin người dùng và bot.
+ */
+final readonly class ConversationMemoryService
+{
+    public function __construct(private ChatReplyReader $reader) {}
+
+    /** Cùng phép chiếu khi xem và khi gửi. GET không ghi DB hay gia hạn. */
+    public function snapshot(PhienChat $session, bool $detail): array
+    {
+        $chat = clone $session;
+        $this->expire($chat);
+        $data = [
+            'bo_loc' => (object) ($chat->bo_loc ?? []),
+            'phien_ban_bo_loc' => $chat->phien_ban_bo_loc,
+            'phien_ban_ngu_canh' => $chat->phien_ban_ngu_canh,
+            'ngu_canh_het_han' => $chat->ngu_canh_het_han?->toISOString(),
+        ];
+        if (! $detail) {
+            return $data;
+        }
+
+        $topic = $chat->bo_loc ? 'nhu_cau' : null;
+        $cards = [];
+        $interest = null;
+        if ($message = $this->anchor($chat)) {
+            $topic = $chat->ngu_canh['chu_de'];
+            foreach ($this->ordered($message) as $index => $card) {
+                if ($card) {
+                    $cards[] = ['vi_tri' => $index + 1, 'ma_san_pham' => $card['ma_san_pham'], 'ma_bien_the' => $card['ma_bien_the']];
+                }
+            }
+            // Một thẻ do xếp hạng không chứng minh người dùng đã chọn mẫu đó.
+            if ($topic === 'kien_thuc') {
+                $interest = $message->tuVan['nguon'][0]['ma_san_pham'] ?? null;
+            } elseif (count($cards) === 1 && ($topic === 'sku' || count($chat->bo_loc['mau_xe'] ?? []) === 1)) {
+                $interest = $cards[0]['ma_san_pham'];
+            }
+        }
+
+        return $data + ['ngu_canh' => [
+            'chu_de' => $topic, 'goi_y_gan_nhat' => $cards, 'ma_san_pham_quan_tam' => $interest,
+        ]];
+    }
+
+    private function expire(PhienChat $chat): bool
+    {
+        if ($chat->bo_loc === null && $chat->ngu_canh === null && $chat->ngu_canh_het_han === null) {
+            return false;
+        }
+        if ($chat->readOnly() || ! $chat->ngu_canh_het_han?->isFuture()
+            || ! ShoppingFilters::valid($chat->bo_loc ?? []) || ! $this->validPointer($chat->ngu_canh)) {
+            $this->forget($chat);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private function validPointer(mixed $pointer): bool
+    {
+        return $pointer === null || (is_array($pointer) && count($pointer) === 2
+            && in_array($pointer['chu_de'] ?? null, ['tu_van', 'so_sanh', 'sku', 'kien_thuc', 'cho_moc_gia'], true)
+            && is_string($pointer['ma_tin'] ?? null) && preg_match('/^[1-9][0-9]{0,19}$/D', $pointer['ma_tin']));
+    }
+
+    public function checkVersions(PhienChat $chat, ?int $filterVersion, ?int $contextVersion): void
+    {
+        $this->expire($chat);
+        if ($contextVersion !== null && $contextVersion !== $chat->phien_ban_ngu_canh) {
+            throw new ChatConflict('PHIEN_BAN_NGU_CANH_CU', 'Ngữ cảnh đã thay đổi hoặc hết hạn. Hãy tải lại phiên.');
+        }
+        if ($filterVersion !== null && $filterVersion !== $chat->phien_ban_bo_loc) {
+            throw new ChatConflict('PHIEN_BAN_BO_LOC_CU', 'Bộ lọc đã thay đổi. Vui lòng tải lại phiên.');
+        }
+    }
+
+    public function forget(PhienChat $chat): void
+    {
+        if ($chat->bo_loc !== null) {
+            $chat->phien_ban_bo_loc++;
+        }
+        $chat->bo_loc = null;
+        $chat->ngu_canh = null;
+        $chat->ngu_canh_het_han = null;
+        $chat->phien_ban_ngu_canh++;
+    }
+
+    /** Tin lưu thường không là lời đồng ý tư vấn, cũng không thể nối tiếp mốc giá cũ. */
+    public function interrupt(PhienChat $chat): void
+    {
+        if ($chat->ngu_canh !== null) {
+            $chat->ngu_canh = null;
+            if (! $chat->bo_loc) {
+                $chat->ngu_canh_het_han = null;
+            }
+            $chat->phien_ban_ngu_canh++;
+        }
+    }
+
+    public function applyFilters(PhienChat $chat, array $answer): void
+    {
+        $next = $answer['bo_loc'];
+        if (! isset($next['ma_sku']) && ($chat->bo_loc ?? []) != $next) {
+            if (! ShoppingFilters::valid($next)) {
+                throw new LogicException('Bộ lọc do máy chủ tạo không đúng hợp đồng.');
+            }
+            $chat->bo_loc = $next ?: null;
+            $chat->phien_ban_bo_loc++;
+        }
+        // SKU và kết quả RAG có thể làm thay đổi đối tượng đang xem dù bộ lọc giữ nguyên.
+        $chat->phien_ban_ngu_canh++;
+    }
+
+    public function remember(PhienChat $chat, TinNhanChat $bot, array $answer): void
+    {
+        $mode = $answer['che_do'];
+        $anchor = null;
+        if (($answer['cho_moc_gia'] ?? false) && isset($chat->ngu_canh['ma_tin'])) {
+            $anchor = ['chu_de' => 'cho_moc_gia', 'ma_tin' => $chat->ngu_canh['ma_tin']];
+        } elseif (($answer['rag'] ?? false) && $mode === 'tu_van' && $answer['nguon']) {
+            $anchor = ['chu_de' => 'kien_thuc', 'ma_tin' => (string) $bot->getKey()];
+        } elseif (in_array($mode, ['tu_van', 'so_sanh', 'sku'], true) && $answer['san_pham']) {
+            $anchor = ['chu_de' => $mode, 'ma_tin' => (string) $bot->getKey()];
+        }
+        $chat->ngu_canh = $anchor;
+        if (! $chat->bo_loc && ! $anchor) {
+            $chat->ngu_canh_het_han = null;
+
+            return;
+        }
+        // Các tin riêng, thao tác tài khoản và câu không rõ không giữ số đo lâu hơn.
+        if ($anchor || $chat->isDirty('bo_loc') || in_array($mode, ['khong_khop', 'thieu_nguon'], true) && empty($answer['rag'])) {
+            $until = now()->addMinutes(max(1, min(1440, (int) config('chat.memory_minutes'))))->startOfSecond();
+            $chat->ngu_canh_het_han = $chat->het_han?->lt($until) ? $chat->het_han : $until;
+        }
+    }
+
+    public function comparisonCards(PhienChat $chat, string $input): array
+    {
+        $topic = $chat->ngu_canh['chu_de'] ?? null;
+        if (! in_array($topic, ['tu_van', 'so_sanh', 'cho_moc_gia'], true)) {
+            return [];
+        }
+        $text = CatalogVocabulary::fold($input);
+        if (! PriceReference::requested($text) && ($topic !== 'cho_moc_gia' || ! PriceReference::positionOnly($text))) {
+            return [];
+        }
+        $last = $this->anchor($chat);
+        if (! $last) {
+            return [];
+        }
+
+        return $this->ordered($last);
+    }
+
+    private function anchor(PhienChat $chat): ?TinNhanChat
+    {
+        $id = $chat->ngu_canh['ma_tin'] ?? null;
+        if (! $id) {
+            return null;
+        }
+        $bot = $chat->messages()->whereKey($id)->where('nguoi_gui', 'bot')->first();
+        $meta = $bot?->thong_tin_tu_van;
+        $topic = $chat->ngu_canh['chu_de'];
+        if (! $bot || (string) $bot->getKey() !== $id
+            || ($meta['phien_ban_bo_loc'] ?? null) !== $chat->phien_ban_bo_loc
+            || ! is_array($meta['ma_bien_the'] ?? null) || ! array_is_list($meta['ma_bien_the'])
+            || count($meta['ma_bien_the']) > 3
+            || ! array_all($meta['ma_bien_the'], fn ($sku) => is_string($sku) && ctype_digit($sku))) {
+            return null;
+        }
+        $mode = ($meta['rag'] ?? false) ? 'kien_thuc' : ($meta['che_do'] ?? null);
+        if ($topic === 'cho_moc_gia') {
+            if (! in_array($mode, ['tu_van', 'so_sanh'], true)) {
+                return null;
+            }
+        } elseif ($topic !== $mode || ($meta['phien_ban_ngu_canh'] ?? null) !== $chat->phien_ban_ngu_canh) {
+            return null;
+        }
+        $this->reader->refreshCards(collect([$bot]));
+
+        return $topic === 'kien_thuc' && empty($bot->tuVan['nguon']) ? null : $bot;
+    }
+
+    private function ordered(TinNhanChat $bot): array
+    {
+        $live = array_column($bot->tuVan['san_pham'], null, 'ma_bien_the');
+
+        // Duy trì vị trí gốc kể cả khi một thẻ ở giữa không còn hiển thị.
+        return array_map(fn ($id) => $live[$id] ?? null, $bot->thong_tin_tu_van['ma_bien_the']);
+    }
+
+    /** Lấy khóa và kiểm tra lại hạn trước khi xóa, không đụng tới lịch sử hoặc thứ tự danh sách. */
+    public function prune(): int
+    {
+        $count = 0;
+        $stale = PhienChat::query()->whereNotNull('ngu_canh_het_han')->where(fn ($q) => $q
+            ->where('ngu_canh_het_han', '<=', now())->orWhere('che_do', 'da_dong')->orWhere('het_han', '<=', now()));
+        foreach ($stale->select('ma_phien_chat')->lazyById(100, 'ma_phien_chat') as $item) {
+            $count += DB::transaction(function () use ($item) {
+                $chat = PhienChat::lockForUpdate()->find($item->getKey());
+                if (! $chat || ! $this->expire($chat)) {
+                    return 0;
+                }
+                DB::table('phien_chat')->where('ma_phien_chat', $chat->getKey())->update(
+                    $chat->getDirty() + ['ngay_cap_nhat' => DB::raw('ngay_cap_nhat')]
+                );
+
+                return 1;
+            }, 3);
+        }
+
+        return $count;
+    }
+}

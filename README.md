@@ -120,6 +120,12 @@ docker compose exec -T api php artisan rag:embedding-evaluate --json
 
 Chỉ thêm `--live` khi đã kiểm tra giới hạn và chủ động muốn gửi câu thử thật. Từ 4E.1, đặt `RAG_EMBED_RPD` trong `.env` gốc để giới hạn số lượt theo ngày. Lệnh xem trước báo `remaining_day`, `reset_at_vn` và `blocked_by`. Nếu máy còn dùng `RAG_EMBED_24H`, đổi tên biến và giữ số cũ. Ứng dụng vẫn đọc biến cũ khi chưa có biến mới. Mốc đặt lại theo giờ Việt Nam là 14h hoặc 15h tùy mùa. Trang tư vấn chưa dùng kết quả truy hồi này.
 
+### Giai đoạn 6A và 6B · Ghi nhớ nhu cầu mua xe theo phiên
+
+Xem [cách thử bốn lượt qua PowerShell](docs/chat/BO_NHO_HOI_THOAI_6AB.md). Chạy `docker compose exec api php artisan migrate` trên MySQL phát triển sau khi lấy mã. Migration thêm ba cột vào `phien_chat`. Bộ nhớ mặc định hết hạn sau 30 phút và có thể xóa riêng bằng `DELETE /api/v1/chat/sessions/{id}/memory`. Lịch sử tin vẫn còn. Luồng này dùng SQL, không cần khóa AI.
+
+Khi ghép React, gửi cả `phien_ban_bo_loc` và `phien_ban_ngu_canh` từ lần đọc phiên gần nhất. Gặp 409 thì tải lại phiên trước khi hỏi tiếp. [Hợp đồng API](docs/chat/CHAT_API_DOCUMENTATION.md) có ví dụ và cách xử lý gửi lặp.
+
 ### Giai đoạn 5 · Thử câu trả lời có trích dẫn
 
 Xem [cách chạy, kiểm tra nguồn và hạn mức Gemini](docs/chat/SINH_CAU_TRA_LOI_5.md). Dùng nguồn công khai đã duyệt. Các lệnh dưới đây chỉ chạy tại máy.
@@ -159,7 +165,7 @@ docker compose exec api php artisan chat:advise "Đi học dưới 18 triệu, �
 docker compose exec api php artisan chat:advise "Giant Escape 3 cao 1m70" --preview
 ```
 
-Chỉ CLI được xem trước bảng cỡ nháp. Gửi thêm `phien_ban_bo_loc` theo [hợp đồng chat](docs/chat/CHAT_API_DOCUMENTATION.md) để nhận phản hồi của bot qua API.
+Chỉ CLI được xem trước bảng cỡ nháp. Gửi `phien_ban_bo_loc` cùng `phien_ban_ngu_canh` theo [hợp đồng chat](docs/chat/CHAT_API_DOCUMENTATION.md) để nhận phản hồi của bot qua API.
 
 ## 3. Các lần tiếp theo
 

@@ -37,7 +37,31 @@ final class ShoppingLanguage
 
     public static function reset(string $text): bool
     {
-        return (bool) preg_match('~\b(?:tu dau|bat dau lai|xoa bo loc|'.self::NEW_RIDER.')\b~', $text);
+        return self::differentRider($text) || self::restart($text) !== $text;
+    }
+
+    public static function restart(string $text): string
+    {
+        // "Xóa bộ lọc màu" chỉ thay đổi màu, không xóa cả hồ sơ.
+        return trim(preg_replace('~\b(?:tu dau|bat dau lai|(?:xoa|quen) (?:het|tat ca)(?: bo loc| nhu cau| ngu canh)?|(?:xoa|quen) (?:nhu cau|ngu canh)|(?:xoa|bo) bo loc(?! (?:mau|gia|ngan sach|hang|khung|chieu cao|banh|size|chat lieu|3d|muc dich|thuong hieu)\b))\b~', ' ', $text));
+    }
+
+    /** Những lượt chỉ bổ sung tiêu chí mua đi vào SQL, kể cả khi bật hỏi kiến thức công khai. */
+    public static function isRefinement(string $input): bool
+    {
+        $text = CatalogVocabulary::fold($input);
+        if (self::reset($text) || PriceReference::positionOnly($text)
+            || preg_match('~\b(?:(?:bo|xoa|quen) (?:bo loc |loc |gioi han )?(?:mau|hang|khung|chieu cao|banh|size|chat lieu|3d|muc dich|thuong hieu)|uu tien|loai tru|khong (?:lay|thich|muon|chon)|doi sang|doi thanh|mau nao cung duoc|mau khac|re nhat)\b~', $text)) {
+            return true;
+        }
+        // Giữ đường hỏi bảng cỡ theo tên xe, kiến thức và cách chọn xe.
+        if (preg_match('~\b(?:chon (?:xe|khung|co|size)|co nao|khung nao|size nao|bang co|nen|huong dan|la gi|vi sao|nhu the nao|khac nhau|bao duong|chinh sach)\b~', $text)) {
+            return false;
+        }
+
+        return RiderSize::mentionsMeasurement($text)
+            || (bool) preg_match('~\b(?:cao \d{3}|di hoc|di lam|di phuot|di tour|tap the duc|di duong dai|tap luyen|thich (?:mau|khung|xe)|mau (?:black|red|trang|xanh|den|xam|do)|co 3d)\b~', $text)
+            || (bool) preg_match('~^(?:(?:con|chi|lay|chon|them|muon|toi|minh|xe|hang|khung|size|mau|banh) )*(?:'.implode('|', array_keys(ShoppingPreferences::COLORS + ShoppingPreferences::MATERIALS)).'|xxs|xs|s|ml|m|l|xl|xxl|26|27[.,]5|29|700c|mtb|road|gravel|do thi|dia hinh|duong truong)(?: nhe| thi sao)?[.?!]*$~', $text);
     }
 
     public static function differentRider(string $text): bool
@@ -53,9 +77,14 @@ final class ShoppingLanguage
         $text = preg_replace('/\b(?:cao khoang|chieu cao la|cao tam|cao co|cao la) (?=\d)/', 'cao ', $text);
         $text = preg_replace('/\b(?:toi da|khoang|tam|duoi|tren|co|gia|ngan sach)\s+\K(\d{1,3})\s*chai\b(?! nuoc)/', '$1 trieu', $text);
         $text = preg_replace('/\b(?:khong|ko) (?:can|muon) (?:gioi han|loc) gia\b/', 'bo gia', $text);
+        $text = preg_replace('/\b(?:xoa|bo) bo loc /', 'bo ', $text);
+        $text = preg_replace('/\b(?:quen|khong can nho) (?=chieu cao|mau|ngan sach|gia|muc dich|thuong hieu)/', 'bo ', $text);
         $text = RiderSize::spokenHeight($text);
         $text = self::spokenBudget($text);
         $text = preg_replace('/\bcao\s+([12]\d{2})(?![.,]\d|\s*(?:tr|cu|nghin|ngan|k|vnd|dong|d\b|₫|cm|m))\b/u', 'cao $1 cm', $text);
+        if (preg_match('/\b(?:khong (?:phai )?(?:cao|chieu cao|ngan sach)\b|khong phai (?:la )?(?=\d))/', $text)) {
+            throw new InvalidArgumentException('Bạn ghi lại chiều cao hoặc tổng ngân sách mới, kèm đơn vị nhé.');
+        }
         if (self::differentRider($text)
             && preg_match('~(?:\d\s*(?:cm|m\b|m\d).*\b(?:'.self::NEW_RIDER.')\b|(?:^|[,.] |nhung |con )(?:toi|minh) cao\b)~', $text)) {
             throw new InvalidArgumentException('Bạn ghi riêng chiều cao của người sẽ đi xe giúp mình nhé.');
