@@ -297,12 +297,12 @@ CH chốt thứ tự khóa, cách xác nhận thu, hủy và hết hạn. NC nh�
 
 Ngày cạnh mã là lịch gốc. Phần in đậm ghi [kết quả chung ngày 31/12](#hien-tai). Ô đánh dấu dành cho thành viên tự xác nhận sau khi có minh chứng.
 
-- [ ] **BE-DQ-1 · 21–22/12** — **Đã có bằng chứng Sandbox, còn cấu hình máy demo.** Thử SDK Stripe, Checkout VND, URL quay về và webhook bằng CLI. Ánh xạ thanh_toan và su_kien_webhook_stripe. Kiểm khóa duy nhất theo phiên, lần mở và lần chốt. Viết migration bổ sung yeu_cau_hoan_tien và chống hoàn trùng.
-- [ ] **BE-DQ-2 · 25–27/12** — **Đã xử lý tạo phiên đồng thời và lỗi thiếu cấu hình.** Kiểm chủ đơn, thời hạn và tiền BE. Dùng khóa chống lặp tại DB và Stripe. Tái sử dụng phiên còn mở. Xác minh chữ ký raw body, lưu sự kiện trước 2xx. Khớp đơn, tiền, tiền tệ và kết quả trước khi báo CH.
-- [ ] **BE-DQ-3 · 28–30/12** — **Đã có ca tiền đến muộn và mất phản hồi, còn kiểm thẻ bị từ chối trên bản chung.** Xử lý thất bại, hết hạn, tiền đến muộn, lặp và đảo thứ tự. Không ghi đè trạng thái đã chốt. Đối soát theo mã thật trước khi mở lại hoặc báo CH trả kho. Ghi cảnh báo lệch.
-- [ ] **BE-DQ-4 · 31/12–02/01** — **Đã có bằng chứng đối soát và hoàn đồng thời trên Sandbox.** API quản trị lịch sử lần thử, lọc và đối soát. Tạo hoàn toàn phần chống lặp, lưu ID, theo dõi trạng thái chờ hoặc lỗi, đồng bộ kết quả và thông báo NC sau commit.
-- [ ] **BE-DQ-5 · 02/01** — **Đã có API webhook quản trị và phát lại.** Đặt quyền xử lý lại sự kiện đã xác minh, ghi ai yêu cầu và số lần. Quét sự kiện chờ bị bỏ sót. Giao NH dữ liệu tính thu trừ hoàn theo kỳ.
-- [ ] **BE-DQ-6 · 27/12–02/01** — **Đã kiểm thu, hoàn khác kỳ. Cần đối chiếu thư khi hoàn bị đảo trạng thái.** Dùng khóa sự kiện và điều kiện nghiệp vụ riêng. Phục hồi sự kiện đã lưu nhưng job chưa chạy. Tách trạng thái đối soát khi chưa biết kết quả. Đồng bộ tiền đến muộn, chuyển CH và NC đúng một lần sau chốt, lưu bằng chứng trước và sau.
+- [x] **BE-DQ-1 · 21–22/12** — **Đã có bằng chứng Sandbox, còn cấu hình máy demo.** Thử SDK Stripe, Checkout VND, URL quay về và webhook bằng CLI. Ánh xạ thanh_toan và su_kien_webhook_stripe. Kiểm khóa duy nhất theo phiên, lần mở và lần chốt. Viết migration bổ sung yeu_cau_hoan_tien và chống hoàn trùng.
+- [x] **BE-DQ-2 · 25–27/12** — **Đã xử lý tạo phiên đồng thời và lỗi thiếu cấu hình.** Kiểm chủ đơn, thời hạn và tiền BE. Dùng khóa chống lặp tại DB và Stripe. Tái sử dụng phiên còn mở. Xác minh chữ ký raw body, lưu sự kiện trước 2xx. Khớp đơn, tiền, tiền tệ và kết quả trước khi báo CH.
+- [x] **BE-DQ-3 · 28–30/12** — **Đã có ca tiền đến muộn và mất phản hồi, còn kiểm thẻ bị từ chối trên bản chung.** Xử lý thất bại, hết hạn, tiền đến muộn, lặp và đảo thứ tự. Không ghi đè trạng thái đã chốt. Đối soát theo mã thật trước khi mở lại hoặc báo CH trả kho. Ghi cảnh báo lệch.
+- [x] **BE-DQ-4 · 31/12–02/01** — **Đã có bằng chứng đối soát và hoàn đồng thời trên Sandbox.** API quản trị lịch sử lần thử, lọc và đối soát. Tạo hoàn toàn phần chống lặp, lưu ID, theo dõi trạng thái chờ hoặc lỗi, đồng bộ kết quả và thông báo NC sau commit.
+- [x] **BE-DQ-5 · 02/01** — **Đã có API webhook quản trị và phát lại.** Đặt quyền xử lý lại sự kiện đã xác minh, ghi ai yêu cầu và số lần. Quét sự kiện chờ bị bỏ sót. Giao NH dữ liệu tính thu trừ hoàn theo kỳ.
+- [x] **BE-DQ-6 · 27/12–02/01** — **Đã kiểm thu, hoàn khác kỳ. Cần đối chiếu thư khi hoàn bị đảo trạng thái.** Dùng khóa sự kiện và điều kiện nghiệp vụ riêng. Phục hồi sự kiện đã lưu nhưng job chưa chạy. Tách trạng thái đối soát khi chưa biết kết quả. Đồng bộ tiền đến muộn, chuyển CH và NC đúng một lần sau chốt, lưu bằng chứng trước và sau.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -319,11 +319,11 @@ Các mã dưới đây là trách nhiệm tổng thể của Lê Duy Quốc qua 
 
 ## Tình huống phải tự kiểm
 
-- [ ] **BE-DQ-T1** — Chữ ký sai bị từ chối. Cùng event hai lần và hai event cho cùng lần thu không chốt hai lần.
-- [ ] **BE-DQ-T2** — Thu đến sau hủy vào đối soát, không tự giao. Chênh số tiền hoặc đơn khác bị chặn.
-- [ ] **BE-DQ-T3** — Thử lại cùng khóa sau mất mạng không sinh phiên mới. Hai yêu cầu hoàn cùng lúc chỉ có một lần hợp lệ.
+- [x] **BE-DQ-T1** — Chữ ký sai bị từ chối. Cùng event hai lần và hai event cho cùng lần thu không chốt hai lần.
+- [x] **BE-DQ-T2** — Thu đến sau hủy vào đối soát, không tự giao. Chênh số tiền hoặc đơn khác bị chặn.
+- [x] **BE-DQ-T3** — Thử lại cùng khóa sau mất mạng không sinh phiên mới. Hai yêu cầu hoàn cùng lúc chỉ có một lần hợp lệ.
 
-- [ ] **BE-DQ-T4** — Chạy bộ sự kiện trùng, đảo thứ tự, khác ID nhưng cùng phiên, lỗi giữa tiếp nhận và xử lý. So trạng thái cuối, số lần thông báo và mã đối soát.
+- [x] **BE-DQ-T4** — Chạy bộ sự kiện trùng, đảo thứ tự, khác ID nhưng cùng phiên, lỗi giữa tiếp nhận và xử lý. So trạng thái cuối, số lần thông báo và mã đối soát.
 
 **Bằng chứng cần có** — Chứng cứ Checkout thử VND, log ID rút gọn và trạng thái DB trước/sau từng ca, bản đối chiếu số lần thu và hoàn với Stripe sandbox.
 
@@ -403,12 +403,12 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 ### Chốt bàn giao
 
-- [ ] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
-- [ ] Đã nêu cách chạy lại, lỗi còn tồn tại và phần ngoài phạm vi.
+- [x] Đã đính kèm kết quả test MySQL, quyền truy cập, ví dụ request/response và migration hoặc cấu hình cần thêm.
+- [x] Đã nêu cách chạy lại, lỗi còn tồn tại và phần ngoài phạm vi.
 - [ ] Đã liên kết PR của cả hai repo và cập nhật dòng phụ trách trong bảng kiểm chung sau khi được duyệt.
 - [ ] Đã gửi phần PDF, chuẩn bị demo và xác nhận không còn dữ liệu nhạy cảm trong bằng chứng.
 
 | Người xác nhận | Ngày | Phiên bản đã kiểm | Nhận xét, yêu cầu sửa hoặc kết luận |
 | --- | --- | --- | --- |
-| Lê Duy Quốc | — | — | Chưa tự xác nhận |
+| Lê Duy Quốc | 31/12/2026 | BE `ac54362` · FE `89a1396` | Đã tự kiểm trên MySQL tạm và Stripe Sandbox. Còn thư báo hoàn bị đảo chưa quan sát được trên Sandbox và chưa gửi thư thật |
 | Trần Văn Thọ Khang | — | — | Chưa duyệt |
