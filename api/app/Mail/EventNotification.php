@@ -17,6 +17,7 @@ final class EventNotification extends Mailable
         [$this->title, $this->messageText] = match ($type) {
             'da_thu' => ['Thanh toán thành công', 'VELO7 đã nhận được khoản thanh toán của bạn.'],
             'hoan_tien', 'hoan_tien_thanh_cong' => ['Hoàn tiền thành công', 'VELO7 đã hoàn tiền về phương thức thanh toán ban đầu của bạn.'],
+            'hoan_tien_that_bai' => ['Hoàn tiền chưa thành công', 'Khoản hoàn tiền VELO7 đã báo trước đó chưa về phương thức thanh toán của bạn. Cửa hàng sẽ kiểm tra và xử lý lại khoản hoàn này.'],
             'xac_nhan_don', 'da_xac_nhan' => ['Xác nhận đơn hàng', 'VELO7 đã xác nhận đơn hàng và đang chuẩn bị hàng cho bạn.'],
             'dang_giao' => ['Đơn hàng đang được giao', 'Đơn hàng của bạn đã được bàn giao cho đơn vị vận chuyển.'],
             'da_giao' => ['Giao hàng thành công', 'Đơn hàng của bạn đã được giao. Cảm ơn bạn đã mua sắm tại VELO7.'],
