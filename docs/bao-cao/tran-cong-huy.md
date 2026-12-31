@@ -100,6 +100,19 @@ Gửi bảng trước và sau từng tình huống gồm trạng thái đơn, gi
 
 Ghi thêm một dòng vào [nhật ký](#bao-cao) với mã yêu cầu, PR hoặc SHA hai repo, ca đạt và ca còn lỗi. Che dữ liệu cá nhân, khóa và thông tin phiên. Theo B05, nếu có thêm thư viện hoặc tài sản, ghi nguồn và cập nhật hướng dẫn cài đặt trong PR.
 
+<a id="kiem-thu-danh-gia-don"></a>
+
+### Kết quả thực hiện trên nhánh `featurebe/conghuy-danhgiadonhang`
+
+| Ca kiểm tra | Kết quả trên MySQL 8.4 thử |
+| --- | --- |
+| Báo giá và đặt đơn · K08-08 | `GES3-A-M` có giá 8.490.000 ₫, phí 30.000 ₫ và tổng 8.520.000 ₫. Đổi địa chỉ, đổi số lượng hoặc dùng báo giá hết hạn trả 409 trước khi giữ kho. Gửi cùng khóa hoặc tra lại sau khi tạo trả đúng mã đơn. Hai khách tranh chiếc cuối chỉ tạo được một đơn. |
+| Chi tiết đơn và đánh giá · K10-04, A10-02 | Chi tiết trả `da_danh_gia` theo `ma_chi_tiet_don_hang`. Hai dòng của cùng sản phẩm có thể lần lượt ở trạng thái `true` và `false`. Khách khác đọc đơn trả 404. API chặn đánh giá của Admin và của khách khi đơn chưa giao. |
+| Hết hạn và webhook · H03-02 | Đơn chưa tới hạn giữ nguyên. Đơn quá hạn có giao dịch chưa rõ vẫn giữ hàng tới khi đối soát được. Webhook thu đến muộn sau khi hủy giữ đơn ở `da_huy`, không chốt khoản thu cho đơn đó. Sổ ghi một lần giữ và một lần trả, cùng một sự kiện thư hủy. |
+| Chuyển bước · A10-07 → A10-09 | Từ xác nhận đến đã giao, mỗi bước ghi đúng người thực hiện và một sự kiện thư. Gửi lặp cùng bước từ Admin thứ hai trả 200 với trạng thái hiện tại. Nhảy bước hoặc gửi lại bước cũ trả 409. Khách gọi API chuyển bước trả 403. |
+
+**45/45 PHPUnit đạt với 878 lượt xác nhận**, chạy các nhóm giỏ, đặt, cạnh tranh SKU, tồn theo đơn, phát lại thanh toán và đánh giá. Pint đạt cả 4 tệp PHP thay đổi. Các tình huống hết hạn, đối soát và webhook dùng Stripe giả lập. [Kiểm thử đơn](../../api/tests/Feature/CheckoutOrderTest.php) · [Kiểm thử đánh giá](../../api/tests/Feature/ReviewTest.php)
+
 ---
 
 > **Lịch sử trước lần kiểm tra này** · Các ghi chú dưới đây phản ánh phiên bản tại thời điểm ghi. Dùng [kết quả mới nhất](#hien-tai) để xác định thứ tự xử lý.

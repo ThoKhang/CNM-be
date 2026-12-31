@@ -713,6 +713,8 @@ Thiếu phiên trả 401, thiếu quyền hoặc tài khoản khóa trả 403, k
 6. Đề xuất hạn giữ hàng 60 phút. [Stripe Checkout](https://docs.stripe.com/api/checkout/sessions/create) quy định `expires_at` từ 30 phút đến 24 giờ sau lúc tạo phiên. Căn hạn phiên theo hạn đơn, có dự phòng sai lệch đồng hồ. Nếu còn dưới ngưỡng cho phép, chỉ dùng phiên còn hợp lệ, nếu không có thì hướng dẫn hủy an toàn rồi đặt lại. Không tự kéo dài giữ kho qua mỗi lần bấm.
 7. Khi quay về, FE gọi lại trạng thái theo chu kỳ có giới hạn và có nút kiểm tra lại. Kết thúc polling khi đã rõ, khi rời trang hoặc quá thời gian. URL quay về hay nút hủy Stripe không tự đổi trạng thái đơn.
 
+Trong chi tiết đơn, mỗi phần tử `data.dong` có `da_danh_gia` kiểu boolean, đối chiếu theo `ma_chi_tiet_don_hang`. Khách chỉ có thể gửi đánh giá cho dòng chưa đánh giá thuộc đơn của mình đã giao. API ghi đánh giá kiểm tra lại các điều kiện này và từ chối lượt gửi trùng.
+
 ### Hợp đồng nội bộ
 
 | Bên phát → bên nhận | Sự kiện hoặc thao tác | Dữ liệu và điều kiện |

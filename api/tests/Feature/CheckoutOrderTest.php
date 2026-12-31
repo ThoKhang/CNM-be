@@ -10,6 +10,7 @@ use App\Models\YeuCauHoanTien;
 use App\Services\ThanhToan\DoiSoatService;
 use App\Services\ThanhToan\Stripe\CongStripe;
 use App\Services\ThanhToan\Stripe\CongStripeThat;
+use Database\Seeders\ShopCatalogSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -110,6 +111,40 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         DB::table('bien_the_san_pham')->where('ma_bien_the', $sku['ma_bien_the'])->update(['gia_ban' => 6_600_000]);
         $this->postJson(self::ORDERS.'/'.$order['ma_hien_thi_don_hang'].'/reorder')
             ->assertOk()->assertJsonPath('data.dong.0.so_luong', 2)->assertJsonPath('data.dong.0.gia_ban', 6_600_000);
+    }
+
+    public function test_seeded_bike_requires_a_new_quote_when_address_quantity_or_expiry_changes(): void
+    {
+        $this->seed(ShopCatalogSeeder::class);
+        $buyer = User::factory()->create()->refresh();
+        $sku = DB::table('bien_the_san_pham')->where('ma_sku', 'GES3-A-M')->firstOrFail();
+        Sanctum::actingAs($buyer, ['orders']);
+        $input = [
+            'nguon' => 'mua_ngay',
+            'ma_dia_chi' => $this->shippingAddress($buyer),
+            'dong' => [['ma_bien_the' => (string) $sku->ma_bien_the, 'so_luong' => 1]],
+        ];
+        $quote = $this->postJson(self::QUOTE, $input)->assertOk()
+            ->assertJsonPath('data.tam_tinh', 8_490_000)
+            ->assertJsonPath('data.phi_van_chuyen', 30_000)
+            ->assertJsonPath('data.tong_tien', 8_520_000)->json('data');
+        $input['ma_bao_gia'] = $quote['ma_bao_gia'];
+        $headers = ['Idempotency-Key' => 'escape-quote-changes'];
+        $changed = array_replace($input, ['ma_dia_chi' => $this->shippingAddress($buyer)]);
+        $this->postJson(self::ORDERS, $changed, $headers)->assertConflict()->assertJsonPath('code', 'BAO_GIA_KHONG_KHOP');
+        $changed['dong'][0]['so_luong'] = 2;
+        $this->postJson(self::ORDERS, array_replace($input, ['dong' => $changed['dong']]), $headers)
+            ->assertConflict()->assertJsonPath('code', 'BAO_GIA_KHONG_KHOP');
+
+        $this->travel((int) config('orders.quote_minutes') + 1)->minutes();
+        $this->postJson(self::ORDERS, $input, $headers)->assertConflict()->assertJsonPath('code', 'BAO_GIA_HET_HAN');
+        $this->assertDatabaseMissing('don_hang', ['ma_nguoi_dung' => $buyer->getKey()]);
+        $this->assertDatabaseHas('bien_the_san_pham', ['ma_bien_the' => $sku->ma_bien_the, 'so_luong_ton' => $sku->so_luong_ton]);
+
+        unset($changed['ma_bao_gia']);
+        $changed['ma_bao_gia'] = $this->postJson(self::QUOTE, $changed)->assertOk()
+            ->assertJsonPath('data.tong_tien', 17_010_000)->json('data.ma_bao_gia');
+        $this->postJson(self::ORDERS, $changed, $headers)->assertCreated()->assertJsonPath('data.dong.0.so_luong', 2);
     }
 
     public function test_failed_stock_history_write_rolls_back_order_stock_and_quote_consumption(): void
@@ -279,11 +314,12 @@ class CheckoutOrderTest extends CartDatabaseTestCase
     {
         $this->setUpThanhToan();
         $buyer = User::factory()->create();
-        $sku = $this->sku($this->category(), stock: 3);
+        $sku = $this->sku($this->category(), stock: 4);
         Sanctum::actingAs($buyer->refresh(), ['orders']);
         $expired = $this->createOrder($buyer, $sku['ma_bien_the']);
         $paid = $this->createOrder($buyer, $sku['ma_bien_the']);
         $unknown = $this->createOrder($buyer, $sku['ma_bien_the']);
+        $fresh = $this->createOrder($buyer, $sku['ma_bien_the']);
         $expiredModel = DonHang::query()->findOrFail($expired['ma_don_hang']);
         $paidModel = DonHang::query()->findOrFail($paid['ma_don_hang']);
         $unknownModel = DonHang::query()->findOrFail($unknown['ma_don_hang']);
@@ -303,6 +339,8 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         $this->assertSame(DonHang::DA_HUY, $unknownModel->refresh()->trang_thai_don_hang);
         $this->artisan('don-hang:het-han')->assertSuccessful();
         $this->assertSame(DonHang::DA_HUY, $expiredModel->refresh()->trang_thai_don_hang);
+        $this->assertSame(DonHang::CHO_THANH_TOAN, DonHang::findOrFail($fresh['ma_don_hang'])->trang_thai_don_hang);
+        $this->assertDatabaseMissing('lich_su_ton_kho', ['ma_don_hang' => $fresh['ma_don_hang'], 'loai_bien_dong' => 'tra_hang']);
 
         Sanctum::actingAs($buyer->refresh(), ['orders']);
         $this->postJson(self::ORDERS.'/'.$paid['ma_hien_thi_don_hang'].'/cancel', ['ly_do_huy' => 'Đổi ý'])
@@ -407,6 +445,7 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         $this->setUpThanhToan();
         $buyer = User::factory()->create();
         $admin = User::factory()->create(['vai_tro' => 'admin']);
+        $otherAdmin = User::factory()->create(['vai_tro' => 'admin']);
         $sku = $this->sku($this->category(), stock: 1);
         Sanctum::actingAs($buyer->refresh(), ['orders']);
         $order = $this->createOrder($buyer, $sku['ma_bien_the']);
@@ -414,12 +453,26 @@ class CheckoutOrderTest extends CartDatabaseTestCase
         $payment = $this->thanhToanMoi($buyer, $model);
         $this->guiWebhook($this->suKien('checkout.session.completed', $this->stripe->traTien($payment->ma_phien_stripe)))->assertOk();
 
-        Sanctum::actingAs($admin->refresh(), ['orders:admin']);
         $url = '/api/v1/admin/orders/'.$order['ma_hien_thi_don_hang'].'/transition';
+        $this->postJson($url, ['trang_thai_don_hang' => DonHang::DA_XAC_NHAN])->assertForbidden();
+        Sanctum::actingAs($admin->refresh(), ['orders:admin']);
+        $this->postJson($url, ['trang_thai_don_hang' => DonHang::DA_GIAO])
+            ->assertConflict()->assertJsonPath('code', 'SAI_TRANG_THAI');
         foreach ([DonHang::DA_XAC_NHAN, DonHang::DANG_GIAO, DonHang::DA_GIAO] as $target) {
             $this->postJson($url, ['trang_thai_don_hang' => $target])->assertOk()->assertJsonPath('data.trang_thai_don_hang', $target);
+            Sanctum::actingAs($otherAdmin->refresh(), ['orders:admin']);
             $this->postJson($url, ['trang_thai_don_hang' => $target])->assertOk()->assertJsonPath('data.trang_thai_don_hang', $target);
+            if ($target !== DonHang::DA_XAC_NHAN) {
+                $this->postJson($url, ['trang_thai_don_hang' => DonHang::DA_XAC_NHAN])
+                    ->assertConflict()->assertJsonPath('code', 'SAI_TRANG_THAI');
+            }
+            Sanctum::actingAs($admin->refresh(), ['orders:admin']);
             $this->assertOrderMailMatchesHistory($buyer, $model, $target);
+            $this->assertDatabaseHas('lich_su_trang_thai_don_hang', [
+                'ma_don_hang' => $model->getKey(),
+                'trang_thai_moi' => $target,
+                'ma_nguoi_thuc_hien' => $admin->getKey(),
+            ]);
             if ($target === DonHang::DANG_GIAO) {
                 $this->assertNull($model->fresh()->ngay_giao_hang);
             }

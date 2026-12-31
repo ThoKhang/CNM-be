@@ -17,7 +17,7 @@ class ReviewTest extends TestCase
 {
     use DatabaseTransactions;
 
-    private function seedOrderItem(User $user, string $orderStatus = DonHang::DA_GIAO, ?Product $product = null): array
+    private function seedOrderItem(User $user, string $orderStatus = DonHang::DA_GIAO, ?Product $product = null, ?int $orderId = null): array
     {
         if (! $product) {
             $category = Category::create([
@@ -50,7 +50,7 @@ class ReviewTest extends TestCase
             'trang_thai_ban' => true,
         ]);
 
-        $orderId = DB::table('don_hang')->insertGetId([
+        $orderId ??= DB::table('don_hang')->insertGetId([
             'ma_hien_thi_don_hang' => 'DH-'.Str::upper(Str::random(8)),
             'ma_nguoi_dung' => $user->getKey(),
             'khoa_yeu_cau_dat_hang' => 'req-'.Str::uuid(),
@@ -181,6 +181,47 @@ class ReviewTest extends TestCase
         $this->getJson('/api/v1/me/reviews')
             ->assertOk()
             ->assertJsonCount(2, 'data');
+    }
+
+    public function test_order_detail_reports_review_status_for_each_purchased_line(): void
+    {
+        $owner = User::factory()->create()->refresh();
+        $other = User::factory()->create()->refresh();
+        $admin = User::factory()->create(['vai_tro' => 'admin'])->refresh();
+        [$product, $orderId, $firstLine] = $this->seedOrderItem($owner);
+        [, , $secondLine] = $this->seedOrderItem($owner, product: $product, orderId: $orderId);
+        [, $pendingId, $pendingLine] = $this->seedOrderItem($owner, DonHang::DANG_GIAO, $product);
+        [, , $adminLine] = $this->seedOrderItem($admin, product: $product);
+        DB::table('don_hang')->where('ma_don_hang', $orderId)->update(['tam_tinh' => 10_000_000, 'tong_tien' => 10_000_000]);
+        $code = DonHang::findOrFail($orderId)->ma_hien_thi_don_hang;
+        $pendingCode = DonHang::findOrFail($pendingId)->ma_hien_thi_don_hang;
+
+        Sanctum::actingAs($owner, ['orders']);
+        $this->postJson('/api/v1/reviews', ['ma_chi_tiet_don_hang' => $firstLine, 'so_sao' => 5])->assertCreated();
+        $this->getJson('/api/v1/orders/'.$code)->assertOk()
+            ->assertJsonCount(2, 'data.dong')
+            ->assertJsonPath('data.dong.0.ma_chi_tiet_don_hang', (string) $firstLine)
+            ->assertJsonPath('data.dong.0.da_danh_gia', true)
+            ->assertJsonPath('data.dong.1.ma_chi_tiet_don_hang', (string) $secondLine)
+            ->assertJsonPath('data.dong.1.da_danh_gia', false);
+        $this->getJson('/api/v1/orders/'.$pendingCode)->assertOk()
+            ->assertJsonPath('data.trang_thai_don_hang', DonHang::DANG_GIAO)
+            ->assertJsonPath('data.dong.0.da_danh_gia', false);
+        $this->postJson('/api/v1/reviews', ['ma_chi_tiet_don_hang' => $pendingLine, 'so_sao' => 5])->assertUnprocessable();
+
+        Sanctum::actingAs($other, ['orders']);
+        $this->getJson('/api/v1/orders/'.$code)->assertNotFound();
+
+        Sanctum::actingAs($admin, ['orders:admin']);
+        $this->getJson('/api/v1/admin/orders/'.$code)->assertOk()
+            ->assertJsonPath('data.dong.0.da_danh_gia', true)
+            ->assertJsonPath('data.dong.1.da_danh_gia', false);
+        $this->postJson('/api/v1/reviews', ['ma_chi_tiet_don_hang' => $secondLine, 'so_sao' => 5])->assertForbidden();
+        $this->postJson('/api/v1/reviews', ['ma_chi_tiet_don_hang' => $adminLine, 'so_sao' => 5])->assertForbidden();
+
+        Sanctum::actingAs($owner, ['orders']);
+        $this->postJson('/api/v1/reviews', ['ma_chi_tiet_don_hang' => $secondLine, 'so_sao' => 4])->assertCreated();
+        $this->getJson('/api/v1/orders/'.$code)->assertOk()->assertJsonPath('data.dong.1.da_danh_gia', true);
     }
 
     public function test_admin_can_list_filter_and_view_reviews_while_customer_is_forbidden(): void
