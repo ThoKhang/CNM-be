@@ -6,8 +6,10 @@ use App\Models\ThanhToan;
 use App\Models\User;
 use App\Models\YeuCauHoanTien;
 use App\Services\ThanhToan\HoanTienService;
+use App\Services\ThanhToan\Stripe\LoiYeuCauStripe;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /** BE-DQ-T3 (hoàn đồng thời) · BE-DQ-4 · A11-07, A11-08, H02-08, K09-08. */
 class HoanTienTest extends ThanhToanTestCase
@@ -100,6 +102,39 @@ class HoanTienTest extends ThanhToanTestCase
         $yc->refresh();
         $this->assertSame('dang_xu_ly', $yc->trang_thai_hoan);
         $this->assertNotNull($yc->ma_hoan_stripe);
+        $this->assertSame(1, $this->stripe->soLanTaoHoanThat);
+    }
+
+    /** Lần gửi đầu đã tạo khoản hoàn nhưng tiến trình dừng, lần gửi lại bị Stripe từ chối vì khóa. */
+    #[TestWith([LoiYeuCauStripe::XAC_THUC])]
+    #[TestWith([LoiYeuCauStripe::TRUNG_KHOA])]
+    public function test_gui_lai_bi_tu_choi_van_giu_yeu_cau_cho_doi_soat(string $loai): void
+    {
+        $tt = $this->daThu();
+        $this->stripe->matPhanHoiLanToi = true;
+        $this->hoan($tt, 'hoan-tu-choi-lai')->assertStatus(202);
+        $yc = YeuCauHoanTien::query()->where('khoa_yeu_cau', 'hoan-tu-choi-lai')->firstOrFail();
+        $yc->forceFill(['trang_thai_hoan' => YeuCauHoanTien::CHO_GUI])->save();
+
+        $this->stripe->loiLanToi = $loai;
+        $this->hoan($tt, 'hoan-tu-choi-lai')->assertStatus(202)->assertJsonPath('data.trang_thai_hoan', 'can_kiem_tra');
+        $this->hoan($tt, 'hoan-khoa-moi-02')->assertConflict()->assertJsonPath('code', 'DA_CO_YEU_CAU_HOAN');
+
+        // Khôi phục khóa: đối soát nhận lại đúng khoản hoàn đã tạo ở lần đầu.
+        $this->stripe->datTrangThaiHoan(array_key_first($this->stripe->hoan), 'succeeded');
+        app(HoanTienService::class)->doiSoatYeuCau($yc->refresh());
+        $this->assertSame('thanh_cong', $yc->refresh()->trang_thai_hoan);
+        $this->assertSame('hoan_tien', $tt->refresh()->trang_thai_thanh_toan);
+        $this->assertSame(1, $this->stripe->soLanTaoHoanThat);
+    }
+
+    public function test_khoa_stripe_sai_ngay_lan_gui_dau_la_hoan_that_bai_ro_rang(): void
+    {
+        $tt = $this->daThu();
+        $this->stripe->loiLanToi = LoiYeuCauStripe::XAC_THUC;
+
+        $this->hoan($tt, 'hoan-sai-khoa-01')->assertCreated()->assertJsonPath('data.trang_thai_hoan', 'that_bai');
+        $this->hoan($tt, 'hoan-sai-khoa-02')->assertStatus(202);
         $this->assertSame(1, $this->stripe->soLanTaoHoanThat);
     }
 

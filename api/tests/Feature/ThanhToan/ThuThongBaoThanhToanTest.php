@@ -7,6 +7,7 @@ use App\Contracts\MailSendResult;
 use App\Events\ThongBaoThanhToanDaGhi;
 use App\Jobs\SendMailEvent;
 use App\Listeners\DangKyThuThanhToan;
+use App\Mail\EventNotification;
 use App\Models\MailEvent;
 use App\Models\ThanhToan;
 use App\Models\ThongBaoThanhToan;
@@ -149,6 +150,59 @@ class ThuThongBaoThanhToanTest extends ThanhToanTestCase
         $this->assertSame(0, $this->suKienThu($tt->ma_don_hang, 'hoan_tien_thanh_cong')->count());
         $this->assertSame(0, $this->suKienThu($tt->ma_don_hang, 'hoan_tien_that_bai')->count());
         $this->assertSame(1, $this->suKienThu($tt->ma_don_hang)->count(), 'Chỉ còn thư đã thu');
+    }
+
+    public function test_hoan_bi_dao_sau_khi_da_bao_thanh_cong_thi_gui_mot_thu_dinh_chinh(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $tt = $this->daThu($chu);
+        $maHoan = $this->hoan($tt, 'hoan-bi-dao-01')->json('data.ma_hoan_stripe');
+        $this->guiWebhook($this->suKien('refund.updated', $this->stripe->datTrangThaiHoan($maHoan, 'succeeded')))->assertOk();
+        $thatBai = $this->suKien('refund.failed', $this->stripe->datTrangThaiHoan($maHoan, 'failed', 'expired_or_canceled_card'));
+        $this->guiWebhook($thatBai)->assertOk();
+        $this->guiWebhook($thatBai)->assertOk();
+        $this->guiWebhook($this->suKien('refund.updated', $this->stripe->hoan[$maHoan]))->assertOk();
+
+        $tb = $this->thongBao($tt->ma_don_hang, ThongBaoThanhToan::HOAN_THAT_BAI);
+        ThongBaoThanhToan::phat(ThongBaoThanhToan::HOAN_THAT_BAI, (int) $tb->ma_tham_chieu);
+
+        $mail = $this->suKienThu($tt->ma_don_hang, 'hoan_tien_that_bai')->sole();
+        $this->assertSame('hoan_tien_that_bai:'.$tb->ma_thong_bao, $mail->ma_su_kien);
+        $this->assertSame($chu->getKey(), $mail->ma_nguoi_nhan);
+        $this->assertSame((int) $tb->ma_tham_chieu, $mail->du_lieu_an_toan['ma_yeu_cau_hoan']);
+        $this->assertSame((int) $tt->so_tien, $mail->du_lieu_an_toan['so_tien']);
+        Queue::assertPushed(SendMailEvent::class, 3);
+
+        $thu = new EventNotification($mail->loai_su_kien, $mail->du_lieu_an_toan);
+        $thu->assertHasSubject('[VELO7] Hoàn tiền chưa thành công');
+        $thu->assertSeeInText('chưa về phương thức thanh toán của bạn');
+        $thu->assertSeeInText('#'.$tb->ma_tham_chieu);
+    }
+
+    public function test_khong_phat_muon_thu_hoan_thanh_cong_khi_khoan_hoan_da_that_bai(): void
+    {
+        $tt = $this->daThu();
+        $maHoan = $this->hoan($tt, 'hoan-phat-muon-01')->json('data.ma_hoan_stripe');
+        // Hàng đợi thư lỗi đúng lúc hoàn thành công, thông báo chờ lệnh quét.
+        $loi = true;
+        MailEvent::creating(function () use (&$loi): void {
+            if ($loi) {
+                $loi = false;
+                throw new RuntimeException('Hàng đợi thư không phản hồi');
+            }
+        });
+        $this->guiWebhook($this->suKien('refund.updated', $this->stripe->datTrangThaiHoan($maHoan, 'succeeded')))->assertOk();
+        $tb = $this->thongBao($tt->ma_don_hang, ThongBaoThanhToan::HOAN_THANH_CONG);
+        $this->assertSame('cho_phat', $tb->trang_thai_phat);
+        $this->guiWebhook($this->suKien('refund.failed', $this->stripe->datTrangThaiHoan($maHoan, 'failed')))->assertOk();
+
+        ThongBaoThanhToan::query()->whereKey($tb->getKey())->update(['ngay_tao' => now()->subMinutes(3)]);
+        $this->artisan('thanh-toan:quet')->assertSuccessful();
+
+        // Khách chưa từng được báo hoàn thành công: không có gì để đính chính.
+        $this->assertSame('da_phat', $tb->refresh()->trang_thai_phat);
+        $this->assertSame(['da_thu'], $this->suKienThu($tt->ma_don_hang)->pluck('loai_su_kien')->all());
+        MailEvent::flushEventListeners();
     }
 
     public function test_loi_dang_ky_thu_khong_hong_webhook_va_quet_phat_lai_mot_lan(): void

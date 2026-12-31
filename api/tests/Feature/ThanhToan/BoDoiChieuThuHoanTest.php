@@ -85,7 +85,8 @@ class BoDoiChieuThuHoanTest extends CartDatabaseTestCase
     private function thuThanhToan(): array
     {
         return DB::table('su_kien_gui_mail')->where('ma_nguoi_nhan', $this->khach->getKey())
-            ->whereIn('loai_su_kien', ['da_thu', 'hoan_tien_thanh_cong'])->orderBy('ma_su_kien')->pluck('loai_su_kien')->all();
+            ->whereIn('loai_su_kien', ['da_thu', 'hoan_tien_thanh_cong', 'hoan_tien_that_bai'])
+            ->orderBy('du_lieu_an_toan->ma_thong_bao')->pluck('loai_su_kien')->all();
     }
 
     public function test_bo_thu_hai_tab_mot_phien_va_phat_lai_khong_doi_so_lieu(): void
@@ -240,5 +241,48 @@ class BoDoiChieuThuHoanTest extends CartDatabaseTestCase
         $this->guiWebhook($this->suKien('refund.updated', $daHoan))->assertOk();
         $this->assertSame(ThanhToan::HOAN_TIEN, $tt->refresh()->trang_thai_thanh_toan);
         $doiChieu();
+    }
+
+    public function test_hoan_bi_dao_tra_lai_doanh_thu_va_hoan_lai_chi_tinh_mot_lan(): void
+    {
+        $tien = 6430000;
+        $luc = fn (int $ngay) => now('Asia/Ho_Chi_Minh')->startOfDay()->addDays($ngay)->setTime(10, 0);
+        $moc = [$luc(10), $luc(11), $luc(12)]; // Ngày thu, ngày hoàn rồi bị đảo, ngày hoàn lại.
+        $ky = array_map(fn ($m) => $m->toDateString(), $moc);
+        $tong = fn (int $tu, int $den) => array_values(collect($this->quanTri('GET', "dashboard?tu_ngay={$ky[$tu]}&den_ngay={$ky[$den]}")
+            ->assertOk()->json('data.tong'))->only(['tong_thu', 'tong_hoan', 'thuc_thu'])->all());
+
+        $don = $this->taoDon($this->khach, $tien, '+14 days');
+        $this->travelTo($moc[0]->copy()->utc());
+        $tt = $this->thanhToanMoi($this->khach, $don);
+        $this->guiWebhook($this->suKien('checkout.session.completed', $this->stripe->traTien($tt->ma_phien_stripe)))->assertOk();
+        $soKho = DB::table('lich_su_ton_kho')->where('ma_don_hang', $don->getKey())->count();
+        $hoan = function (string $khoa, string $trangThai) use ($tt): array {
+            $ma = $this->quanTri('POST', "payments/{$tt->ma_thanh_toan}/refund", ['khoa_yeu_cau' => $khoa, 'ly_do' => 'Khách trả hàng'])
+                ->assertStatus(202)->json('data.ma_hoan_stripe');
+            $suKien = $this->suKien('refund.updated', $this->stripe->datTrangThaiHoan($ma, $trangThai));
+            $this->guiWebhook($suKien)->assertOk();
+
+            return [$ma, $suKien];
+        };
+
+        $this->travelTo($moc[1]->copy()->utc());
+        [$maDau, $thanhCong] = $hoan('hoan-bi-dao-ky-1', 'succeeded');
+        $this->assertSame([0, $tien, -$tien], $tong(1, 1));
+
+        $this->guiWebhook($this->suKien('refund.failed', $this->stripe->datTrangThaiHoan($maDau, 'failed', 'expired_or_canceled_card')))->assertOk();
+        $this->guiWebhook($thanhCong)->assertOk();
+        $this->guiWebhook($this->suKien('refund.updated', $thanhCong['data']['object']))->assertOk(); // Bản succeeded cũ đến sau.
+        $this->assertSame([0, 0, 0], $tong(1, 1));
+        $this->assertSame([$tien, 0, $tien], $tong(0, 2));
+        $this->assertSame(ThanhToan::DA_THANH_TOAN, $tt->refresh()->trang_thai_thanh_toan);
+        $this->quanTri('GET', 'payments?bat_thuong=1&q='.$tt->ma_phien_stripe)->assertOk()->assertJsonCount(1, 'data');
+
+        $this->travelTo($moc[2]->copy()->utc());
+        $hoan('hoan-bi-dao-ky-2', 'succeeded');
+        $this->assertSame([[$tien, 0, $tien], [0, 0, 0], [0, $tien, -$tien], [$tien, $tien, 0]], [$tong(0, 0), $tong(1, 1), $tong(2, 2), $tong(0, 2)]);
+        $this->quanTri('GET', 'payments?bat_thuong=1&q='.$tt->ma_phien_stripe)->assertOk()->assertJsonCount(0, 'data');
+        $this->assertSame($soKho, DB::table('lich_su_ton_kho')->where('ma_don_hang', $don->getKey())->count());
+        $this->assertSame(['da_thu', 'hoan_tien_thanh_cong', 'hoan_tien_that_bai', 'hoan_tien_thanh_cong'], $this->thuThanhToan());
     }
 }

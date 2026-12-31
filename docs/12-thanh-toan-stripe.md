@@ -121,6 +121,8 @@ Người dùng thường nhận `403 KHONG_CO_QUYEN`, khách chưa đăng nhập
 - **Chốt một lần**: chỉ chốt khi khớp đơn, số tiền, VND và CH nhận tiền. Cột sinh `ma_don_hang_chot` có UNIQUE.
 - **Tiền đến muộn**: đơn đã hủy hoặc đã chốt bằng lần khác thì khoản thu ghi `da_thanh_toan`, `la_giao_dich_chot = 0`, `trang_thai_doi_soat = lech` và cảnh báo `tien_den_muon` hoặc `thu_trung`. Không mở lại đơn, quản trị quyết định hoàn. Hoàn đủ thì cảnh báo được khép (`da_xu_ly = 1`, `ma_nguoi_xu_ly`, `ngay_xu_ly`), giao dịch rời danh sách `bat_thuong` và không còn chặn hủy đơn.
 - **Chống hoàn trùng**: khóa yêu cầu UNIQUE, khóa dòng `thanh_toan`, và UNIQUE trên cột sinh `ma_thanh_toan_hieu_luc`. Gọi Stripe bằng `Idempotency-Key = hoan-tien-{ma_yeu_cau_hoan}`.
+- **Hoàn chưa rõ**: gửi lại một yêu cầu đã gửi mà Stripe trả 401, 403 hoặc `idempotency_error` thì ghi `can_kiem_tra`, không ghi `that_bai`. Yêu cầu vẫn chiếm chỗ nên không mở được lần hoàn thứ hai cho tới khi đối soát xong.
+- **Hoàn bị đảo**: Stripe báo `succeeded` rồi `failed` thì lần thu về `da_thanh_toan`, khoản hoàn không còn trừ doanh thu ở ngày hoàn, cảnh báo `hoan_that_bai` mở và quản trị tạo được yêu cầu hoàn mới. Kho không đổi.
 - **Thông báo đúng một lần**: `thong_bao_thanh_toan` có UNIQUE `(loai_thong_bao, ma_tham_chieu)` ghi cùng transaction, phát event `App\Events\ThongBaoThanhToanDaGhi` sau commit.
 - **Thứ tự khóa**: `su_kien_webhook_stripe → don_hang → thanh_toan → yeu_cau_hoan_tien`. Không gọi Stripe khi đang giữ khóa.
 
@@ -131,7 +133,7 @@ Người dùng thường nhận `403 KHONG_CO_QUYEN`, khách chưa đăng nhập
 | DQ → CH | `App\Contracts\DonHangThanhToan::xacNhanDaThu()` | Gọi trong transaction của DQ, đơn đã bị khóa. Trả `false` nếu đơn không còn nhận tiền. Bản mặc định chuyển `cho_thanh_toan → cho_xac_nhan` và ghi lịch sử. CH bind lớp của mình trong provider |
 | CH → DQ | `DoiSoatService::doiSoatTruocHuy($maDonHang)` | Đóng phiên còn mở trên Stripe. Trả `co_the_huy`, `da_thu[]`, `chua_ro[]`. Chỉ trả kho khi `co_the_huy = true` |
 | CH → DQ | `HoanTienService::deNghiHoan($maThanhToan, $khoa, $lyDo, 'huy_don')` | Dùng khóa ổn định, ví dụ `huy-don-{ma_don_hang}` |
-| DQ → NC | Event `ThongBaoThanhToanDaGhi` với `loai_thong_bao` `da_thu`, `hoan_tien_thanh_cong`, `hoan_tien_that_bai` | Chống lặp theo `ma_thong_bao` |
+| DQ → NC | Event `ThongBaoThanhToanDaGhi` với `loai_thong_bao` `da_thu`, `hoan_tien_thanh_cong`, `hoan_tien_that_bai` | Chống lặp theo `ma_thong_bao`. Thư `hoan_tien_that_bai` chỉ đăng ký khi thư `hoan_tien_thanh_cong` của cùng yêu cầu đã đăng ký trước đó. Hoàn thất bại ngay từ đầu không gửi thư cho khách. Thư hoàn thành công chưa kịp đăng ký mà khoản hoàn đã thất bại thì bỏ qua |
 | DQ → NH | `BaoCaoThanhToan::theoKy()` hoặc `GET /admin/payments/summary` | Thu = lần chốt theo `thoi_gian_thanh_toan`. Hoàn = yêu cầu thành công theo `ngay_hoan_tat`. Khoản thu không chốt tách riêng ở `thu_chua_chot` |
 
 ## 7. Chạy và kiểm thử
@@ -155,7 +157,9 @@ docker compose exec api php artisan test tests/Feature/ThanhToan
 
 ## 8. Giới hạn hiện tại
 
-- Đã chạy Checkout VND, webhook và hoàn tiền trên Stripe Sandbox ngày 27/12, 29/12 và 30/12. Bằng chứng ở [phiếu Lê Duy Quốc](bao-cao/le-duy-quoc.md#bao-cao).
+- Đã chạy Checkout VND, webhook và hoàn tiền trên Stripe Sandbox ngày 27/12, 29/12, 30/12 và 31/12. Bằng chứng ở [phiếu Lê Duy Quốc](bao-cao/le-duy-quoc.md#bao-cao).
 - Ca tiền đến sau khi hủy trên Sandbox phải đặt tay lần thu về `het_han` trước khi hủy, vì luồng hủy bình thường đã đóng phiên trên Stripe.
 - `thuc_thu` trong `GET /admin/payments/summary` trừ cả khoản hoàn của tiền không chốt, trong khi `tong_thu` không gồm khoản đó (nằm ở `thu_chua_chot`). Kỳ có tiền đến muộn đã hoàn sẽ thấp hơn thực tế đúng bằng khoản hoàn. Chờ thống nhất với Huỳnh trước khi đổi công thức.
+- `GET /admin/payments/summary` chia ngày theo UTC, còn dashboard chia theo giờ Việt Nam. Cùng tham số ngày, giao dịch từ 00:00 đến 07:00 giờ Việt Nam nằm ở hai ngày khác nhau. Khi đối chiếu với dashboard cần tính theo cùng múi giờ.
+- Nếu thư hoàn thành công phải gửi lại do lỗi SMTP tạm thời, thư này có thể tới sau thư báo hoàn chưa thành công. Hai thư có cùng mã yêu cầu hoàn để đối chiếu.
 - `compose.yaml` đã có dịch vụ `scheduler` chạy `thanh-toan:quet` mỗi phút. Khi không dùng Compose cần `schedule:work` hoặc cron.

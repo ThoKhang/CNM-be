@@ -92,6 +92,7 @@ class HoanTienService
     {
         $tt = ThanhToan::query()->findOrFail($yeuCau->ma_thanh_toan);
         YeuCauHoanTien::query()->whereKey($yeuCau->getKey())->increment('so_lan_gui');
+        $guiLai = (int) YeuCauHoanTien::query()->whereKey($yeuCau->getKey())->value('so_lan_gui') > 1;
 
         try {
             $hoan = $this->stripe->taoHoan([
@@ -109,6 +110,13 @@ class HoanTienService
 
             return $yeuCau->refresh();
         } catch (LoiYeuCauStripe $e) {
+            // Lần gửi trước có thể đã hoàn tiền. Lời từ chối này không nói gì về lần đó nên chưa được ghi thất bại.
+            if ($e->loai === LoiYeuCauStripe::TRUNG_KHOA || ($e->loai === LoiYeuCauStripe::XAC_THUC && $guiLai)) {
+                $this->datTrangThai($yeuCau->getKey(), YeuCauHoanTien::CAN_KIEM_TRA, 'Stripe từ chối tra lại yêu cầu đã gửi, cần đối soát.');
+
+                return $yeuCau->refresh();
+            }
+
             $this->datTrangThai($yeuCau->getKey(), YeuCauHoanTien::THAT_BAI, 'Stripe từ chối hoàn: '.$e->getMessage());
             CanhBaoDoiSoat::ghi('hoan_that_bai', (string) $yeuCau->ma_yeu_cau_hoan, 'Stripe từ chối yêu cầu hoàn.',
                 ['ma_thanh_toan' => $tt->ma_thanh_toan, 'ma_don_hang' => $tt->ma_don_hang], ['ma_loi' => $e->maLoiStripe]);
