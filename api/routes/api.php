@@ -108,6 +108,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         ->middleware('web')->name('me.social.link');
     Route::delete('/me/social/{provider}', [SocialLinkManagementController::class, 'unlink'])
         ->whereIn('provider', ['google', 'facebook'])->name('me.social.unlink');
+    Route::delete('/me/social-accounts/{provider}', [SocialLinkManagementController::class, 'unlink'])
+        ->whereIn('provider', ['google', 'facebook'])->name('me.social.accounts.unlink');
     Route::patch('/me/password', [PasswordManagementController::class, 'change'])->name('me.password');
     Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
     Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');
@@ -159,6 +161,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
             });
 
         Route::middleware(EnsureOrderAccess::class.':admin')->group(function (): void {
+            Route::get('/users/{id}/orders', [AdminUserController::class, 'orders'])->name('users.orders');
             Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
             Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');

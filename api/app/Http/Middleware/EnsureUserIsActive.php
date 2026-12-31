@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Exceptions\AccountLockedException;
 use App\Services\EndSession;
 use Closure;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ class EnsureUserIsActive
     {
         if (! $request->user()->trang_thai_hoat_dong) {
             ($this->endSession)($request);
-            abort(403);
+            throw new AccountLockedException;
         }
 
         return $next($request);

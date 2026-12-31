@@ -9,14 +9,17 @@ use App\Models\MailEvent;
 use App\Models\User;
 use App\Services\VerificationTokenService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Tests\TestCase;
 
@@ -26,6 +29,8 @@ class AccountMailEventTest extends TestCase
 
     private string $queue;
 
+    private array $logs = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,6 +39,9 @@ class AccountMailEventTest extends TestCase
         $this->freezeSecond();
         $this->queue = 'account-mail-'.Str::uuid();
         config(['queue.default' => 'database', 'queue.connections.database.queue' => $this->queue]);
+        Event::listen(MessageLogged::class, function (MessageLogged $entry): void {
+            $this->logs[] = [$entry->message, $entry->context];
+        });
     }
 
     private function pendingJob(string $key, int $attempt = 1): string
@@ -230,21 +238,116 @@ class AccountMailEventTest extends TestCase
         $this->assertQueueEmpty();
     }
 
+    public static function smtpUrls(): array
+    {
+        return [
+            'empty' => ['', 'smtp.example.test', 2525, false],
+            'spaces' => ['   ', 'smtp.example.test', 2525, false],
+            'smtp' => ['smtp://relay.example.test:587', 'relay.example.test', 587, false],
+            'smtps' => ['smtps://relay.example.test:465', 'relay.example.test', 465, true],
+        ];
+    }
+
+    #[DataProvider('smtpUrls')]
+    public function test_laravel_resolves_smtp_before_sending_account_mail(string $url, string $host, int $port, bool $tls): void
+    {
+        $previous = $_SERVER['MAIL_URL'] ?? null;
+        try {
+            $_SERVER['MAIL_URL'] = $url;
+            $smtp = (require config_path('mail.php'))['mailers']['smtp'];
+        } finally {
+            if ($previous === null) {
+                unset($_SERVER['MAIL_URL']);
+            } else {
+                $_SERVER['MAIL_URL'] = $previous;
+            }
+        }
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp' => array_replace($smtp, [
+            'host' => 'smtp.example.test', 'port' => 2525, 'username' => 'test', 'password' => Str::random(24),
+        ])]);
+        $transport = Mail::mailer()->getSymfonyTransport();
+        $this->assertInstanceOf(EsmtpTransport::class, $transport);
+        $this->assertSame($host, $transport->getStream()->getHost());
+        $this->assertSame($port, $transport->getStream()->getPort());
+        $this->assertSame($tls, $transport->getStream()->isTLS());
+
+        $user = $this->issueViaApi('resend');
+        $this->workOnce();
+        Mail::assertSentCount(1);
+        $this->assertTrue(Mail::sent(VerifyEmail::class)->sole()->hasTo($user->email));
+        $this->assertQueueEmpty();
+    }
+
+    public static function invalidSmtpConfigurations(): array
+    {
+        return [
+            'missing mailer' => [['mail.default' => 'missing']],
+            'missing host' => [['mail.mailers.smtp.host' => '']],
+            'missing username' => [['mail.mailers.smtp.username' => null]],
+            'missing password' => [['mail.mailers.smtp.password' => null]],
+            'anonymous sandbox' => [['mail.mailers.smtp.username' => null, 'mail.mailers.smtp.password' => null]],
+            'invalid port' => [['mail.mailers.smtp.port' => 0]],
+            'invalid sender' => [['mail.from.address' => 'invalid']],
+            'invalid scheme' => [['mail.mailers.smtp.scheme' => 'invalid']],
+            'missing URL host' => [['mail.mailers.smtp.url' => 'smtp:']],
+            'transport override' => [['mail.mailers.smtp.url' => 'smtp://relay.example.test?driver=log']],
+            'recipient override' => [['mail.mailers.smtp.url' => 'smtp://relay.example.test?to[address]=other@example.test']],
+        ];
+    }
+
+    #[DataProvider('invalidSmtpConfigurations')]
+    public function test_configuration_errors_stop_before_delivery_and_do_not_leak_secrets(array $overrides): void
+    {
+        $secret = Str::random(32);
+        $user = $this->issueViaApi('forgot-password');
+        $event = MailEvent::where('ma_nguoi_nhan', $user->getKey())->sole();
+        config($overrides + [
+            'mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'sandbox.smtp.mailtrap.io',
+            'mail.mailers.smtp.port' => 2525, 'mail.mailers.smtp.username' => 'test',
+            'mail.mailers.smtp.password' => $secret, 'mail.mailers.smtp.url' => null,
+        ]);
+        $this->workOnce();
+        Mail::assertNothingSent();
+        $this->assertQueueEmpty();
+        $this->assertSame(MailEvent::THAT_BAI_VINH_VIEN, $event->refresh()->trang_thai);
+        $this->assertSame(1, $event->so_lan_thu);
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $event->getKey())->sole();
+        $this->assertSame('Cấu hình gửi thư tài khoản không phù hợp.', $history->thong_bao_loi);
+        $stored = json_encode([$event, $history, $this->logs], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        foreach ([$secret, 'smtp://', '?token='] as $sensitive) {
+            $this->assertFalse(str_contains($stored, $sensitive));
+        }
+    }
+
     public function test_temporary_failure_retries_the_same_link_without_extending_expiry(): void
     {
         $user = User::factory()->unverified()->create();
         app(VerificationTokenService::class)->sendEmailVerification($user->email);
         $record = $user->verificationTokens()->sole();
         $transport = $this->createMock(TransportInterface::class);
-        $transport->expects($this->once())->method('send')->willThrowException(new TransportException('SMTP 451', 451));
+        $secret = Str::random(32);
+        $error = new TransportException("SMTP 451 smtp://test:$secret@relay.example.test", 451);
+        $transport->expects($this->once())->method('send')->willThrowException($error);
         Mail::mailer()->setSymfonyTransport($transport);
         $this->workOnce();
-        $this->pendingJob('xac_thuc_email:'.$record->getKey(), 2);
+        $key = 'xac_thuc_email:'.$record->getKey();
+        $retry = $this->pendingJob($key, 2);
 
         Mail::fake();
         $this->travel(60)->seconds();
         $this->workOnce();
+        SendMailEvent::dispatch($key, 2);
+        $this->workOnce();
         $this->assertQueueEmpty();
+        Mail::assertSentCount(1);
+        $event = MailEvent::findOrFail($key);
+        $this->assertSame(MailEvent::THANH_CONG, $event->trang_thai);
+        $this->assertSame(2, $event->so_lan_thu);
+        $history = DB::table('lich_su_gui_mail')->where('ma_su_kien', $key)->orderBy('lan_thu')->get();
+        $this->assertSame([1 => 'that_bai', 2 => 'thanh_cong'], $history->pluck('trang_thai_gui', 'lan_thu')->all());
+        $stored = $retry.json_encode([$event, $history, $this->logs], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $this->assertFalse(str_contains($stored, $secret));
+        $this->assertFalse(str_contains($stored, 'smtp://'));
         $mail = Mail::sent(VerifyEmail::class)->sole();
         $this->assertSame($record->ma_token_bam, hash('sha256', $mail->token));
         $this->assertTrue($record->thoi_gian_het_han->equalTo($record->fresh()->thoi_gian_het_han));

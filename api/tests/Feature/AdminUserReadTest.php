@@ -23,14 +23,14 @@ class AdminUserReadTest extends TestCase
         $this->assertSame('shop_xe_dap_test', DB::scalar('SELECT DATABASE()'));
     }
 
-    private function login(string $role = 'admin', bool $active = true): void
+    private function login(string $role = 'admin', bool $active = true, array $abilities = []): void
     {
-        Sanctum::actingAs(User::factory()->create(['vai_tro' => $role, 'trang_thai_hoat_dong' => $active]));
+        Sanctum::actingAs(User::factory()->create(['vai_tro' => $role, 'trang_thai_hoat_dong' => $active]), $abilities);
     }
 
     public static function permissions(): iterable
     {
-        foreach (['index', 'show'] as $action) {
+        foreach (['index', 'show', 'orders'] as $action) {
             yield "$action guest" => [$action, null, true, 401];
             yield "$action customer" => [$action, 'user', true, 403];
             yield "$action locked admin" => [$action, 'admin', false, 403];
@@ -42,13 +42,23 @@ class AdminUserReadTest extends TestCase
     public function test_access(string $action, ?string $role, bool $active, int $status): void
     {
         if ($role !== null) {
-            $this->login($role, $active);
+            $this->login($role, $active, $action === 'orders' ? ['orders:admin'] : []);
         }
-        $url = $action === 'show' ? self::URL.'/'.User::factory()->create()->getKey() : self::URL;
+        $url = self::URL;
+        if ($action !== 'index') {
+            $url .= '/'.User::factory()->create()->getKey();
+        }
+        if ($action === 'orders') {
+            $url .= '/orders';
+        }
         $response = $this->getJson($url)->assertStatus($status);
         if ($status !== 200) {
             $response->assertJsonStructure(['message', 'code', 'errors', 'request_id'])
-                ->assertJsonPath('code', $status === 401 ? 'CHUA_DANG_NHAP' : 'KHONG_CO_QUYEN')
+                ->assertJsonPath('code', match (true) {
+                    $status === 401 => 'CHUA_DANG_NHAP',
+                    ! $active => 'TAI_KHOAN_BI_KHOA',
+                    default => 'KHONG_CO_QUYEN',
+                })
                 ->assertJsonMissingPath('data');
         }
     }
@@ -170,13 +180,73 @@ class AdminUserReadTest extends TestCase
             ->assertJsonPath('data.so_don_hang', 1)->assertJsonPath('data.so_dia_chi', 1);
     }
 
+    public function test_order_history_follows_the_profile_link_and_paginates_only_the_selected_users_orders(): void
+    {
+        $this->login(abilities: ['orders:admin']);
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        $orders = collect(range(1, 6))->map(fn () => $this->order($user))->reverse()->values();
+        $oldest = $this->order($user);
+        $oldest->update(['ngay_dat' => now()->subDay()]);
+        $orders->push($oldest);
+        $this->order($other);
+        $orders->first()->thanhToan()->create([
+            'so_tien' => 150000, 'trang_thai_thanh_toan' => 'dang_xu_ly', 'khoa_yeu_cau' => (string) Str::uuid(),
+        ]);
+
+        $url = self::URL.'/'.$user->getKey();
+        $detail = $this->getJson($url)->assertOk()->assertJsonPath('data.so_don_hang', 7)
+            ->assertJsonCount(5, 'data.don_hang_gan_day')->assertJsonPath('data.don_hang_url', $url.'/orders');
+        $history = $detail->json('data.don_hang_url');
+        $rows = [];
+        foreach ([1 => 3, 2 => 3, 3 => 1] as $page => $count) {
+            $response = $this->getJson($history."?page=$page&per_page=3&ma_nguoi_dung=".$other->getKey())
+                ->assertOk()->assertJsonCount($count, 'data')
+                ->assertJsonPath('meta', ['page' => $page, 'per_page' => 3, 'total' => 7, 'last_page' => 3])
+                ->assertDontSee('mat_khau')->assertDontSee('token')->assertDontSee('khoa_yeu_cau')
+                ->assertDontSee('dia_chi_giao_hang')->assertDontSee('so_dien_thoai_nhan');
+            $rows = [...$rows, ...$response->json('data')];
+        }
+
+        $this->assertSame($orders->map(fn (DonHang $order) => (string) $order->getKey())->all(), array_column($rows, 'ma_don_hang'));
+        $this->assertSame($detail->json('data.don_hang_gan_day'), array_slice($rows, 0, 5));
+        $this->assertSame((string) $user->getKey(), $rows[0]['ma_nguoi_dung']);
+        $this->assertSame($orders->first()->ma_hien_thi_don_hang, $rows[0]['ma_hien_thi_don_hang']);
+        $this->assertSame('cho_thanh_toan', $rows[0]['trang_thai_don_hang']);
+        $this->assertSame('dang_xu_ly', $rows[0]['trang_thai_thanh_toan']);
+        $this->assertSame(150000, $rows[0]['tong_tien']);
+        $this->assertSame($orders->first()->ngay_dat->toISOString(), $rows[0]['ngay_dat']);
+    }
+
+    public function test_order_history_requires_admin_order_ability_before_user_lookup(): void
+    {
+        $this->login(abilities: ['orders']);
+        $this->getJson(self::URL.'/999999999999999999/orders')->assertForbidden()
+            ->assertJsonPath('code', 'KHONG_CO_QUYEN')->assertJsonMissingPath('data');
+    }
+
+    public function test_empty_order_history_and_pagination_limits(): void
+    {
+        $this->login(abilities: ['orders:admin']);
+        $url = self::URL.'/'.User::factory()->create()->getKey().'/orders';
+        $this->getJson($url)->assertOk()->assertExactJson([
+            'data' => [], 'meta' => ['page' => 1, 'per_page' => 12, 'total' => 0, 'last_page' => 1],
+        ]);
+        $this->getJson($url.'?per_page=50')->assertOk()->assertJsonPath('meta.per_page', 50);
+        $this->getJson($url.'?page=0&per_page=51')->assertUnprocessable()
+            ->assertJsonPath('code', 'DU_LIEU_KHONG_HOP_LE')->assertJsonValidationErrors(['page', 'per_page']);
+    }
+
     public function test_missing_or_invalid_id_returns_the_standard_json_error(): void
     {
-        $this->login();
+        $this->login(abilities: ['orders:admin']);
         foreach (['999999999999999999', 'no-user', '0', '1e2'] as $id) {
-            $this->getJson(self::URL.'/'.$id)->assertNotFound()
-                ->assertJsonPath('code', 'KHONG_TIM_THAY')
-                ->assertJsonStructure(['message', 'errors', 'request_id'])->assertJsonMissingPath('data');
+            foreach (['', '/orders'] as $suffix) {
+                $this->getJson(self::URL.'/'.$id.$suffix)->assertNotFound()
+                    ->assertJsonPath('code', 'KHONG_TIM_THAY')
+                    ->assertJsonStructure(['message', 'errors', 'request_id'])->assertJsonMissingPath('data');
+            }
         }
     }
 }

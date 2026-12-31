@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\AccountLockedException;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,7 @@ class SocialLinkManagementController extends Controller
 
         return DB::transaction(function () use ($request, $provider): JsonResponse {
             $user = User::lockForUpdate()->findOrFail($request->user()->getKey());
-            abort_unless($user->trang_thai_hoat_dong, 403);
+            throw_unless($user->trang_thai_hoat_dong, AccountLockedException::class);
             if ($user->mat_khau !== null) {
                 $data = $request->validate(['mat_khau_hien_tai' => ['required', 'string']]);
                 if (! Hash::check($data['mat_khau_hien_tai'], $user->mat_khau)) {
@@ -48,7 +49,7 @@ class SocialLinkManagementController extends Controller
     {
         return DB::transaction(function () use ($request, $provider): UserResource|JsonResponse {
             $user = User::lockForUpdate()->findOrFail($request->user()->getKey());
-            abort_unless($user->trang_thai_hoat_dong, 403);
+            throw_unless($user->trang_thai_hoat_dong, AccountLockedException::class);
             $accounts = $user->socialAccounts()->lockForUpdate()->get();
             $account = $accounts->firstWhere('nha_cung_cap', $provider);
             abort_unless($account, 404);
@@ -63,9 +64,11 @@ class SocialLinkManagementController extends Controller
 
     private function conflict(string $code, string $message): JsonResponse
     {
+        $requestId = (string) Str::uuid();
+
         return response()->json([
             'message' => $message, 'code' => $code,
-            'errors' => (object) [], 'request_id' => (string) Str::uuid(),
-        ], 409);
+            'errors' => (object) [], 'request_id' => $requestId,
+        ], 409, ['X-Request-Id' => $requestId]);
     }
 }

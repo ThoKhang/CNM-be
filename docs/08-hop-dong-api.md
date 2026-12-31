@@ -28,7 +28,7 @@ Cài đặt theo [hướng dẫn Docker](10-cai-dat-mysql.md). FE chạy ở `ht
 | MH | Nền, đăng nhập | `GET /health`, `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`. Login nhận `dinh_danh, mat_khau`. Trả hồ sơ công khai trong phiên và vai trò |
 | MH | Tài khoản | `POST /auth/verify`, `/auth/resend`, `/auth/forgot-password`, `/auth/reset-password`, `PATCH /me/password`. Mã xác thực dùng một lần theo mục đích và thời hạn |
 | MH | Mạng xã hội | Ngoài tiền tố, dùng route có session `GET /oauth/{provider}/redirect`, `GET /oauth/{provider}/callback`. `POST /me/social/{provider}/link` mở ý định liên kết, `DELETE /me/social/{provider}` gỡ. Chỉ Google, Facebook |
-| MH | Quản trị tài khoản | `CRUD /admin/users` với DELETE vô hiệu hóa logic theo B02. Khóa/mở bằng `PATCH /admin/users/{id}/status`. Lịch sử đầy đủ qua `GET /admin/orders?ma_nguoi_dung={id}` của CH |
+| MH | Quản trị tài khoản | `CRUD /admin/users` với DELETE vô hiệu hóa logic theo B02. Khóa/mở bằng `PATCH /admin/users/{id}/status`. Lịch sử đơn phân trang qua `GET /admin/users/{id}/orders` |
 | NC | Hồ sơ và địa chỉ | `PATCH /me`, `POST /me/avatar`, `CRUD /me/addresses`, `PATCH /me/addresses/{id}/default`. Trả ID mới cho checkout. Dùng cho cả hồ sơ admin |
 | NH | Trang chủ và phân loại | `GET /home`, `/categories`, `/brands`. `CRUD /admin/categories`, `CRUD /admin/brands`, `POST /admin/brands/{id}/logo`. Cây trả ID cha, tên, slug và cờ hiển thị |
 | NH | Tìm kiếm | `GET /products` với `q, danh_muc, thuong_hieu, gia_tu, gia_den, mau, khung, banh, con_hang, sort`. Cho phép `gia_tang, gia_giam, moi_nhat`. Giá từ biến thể thỏa lọc |
@@ -177,10 +177,14 @@ Chạy [collection Postman](auth/AuthSession.postman_collection.json) theo thứ
 1. `GET /sanctum/csrf-cookie` trả `204` và đặt cookie. URL này nằm ngoài `/api/v1`.
 2. `POST /api/v1/auth/login` nhận hai chuỗi bắt buộc, ví dụ `{"dinh_danh":"  KHACH01@SHOP.TEST  ","mat_khau":"XeDapDev!2026"}`. Chỉ định danh được bỏ khoảng trắng hai đầu và chuyển sang chữ thường. Có `@` thì tra email, còn lại tra tên đăng nhập. Thành công trả `200`, đổi ID phiên và CSRF, trả `data` giống hồ sơ đăng ký với vai trò hiện tại.
 3. `GET /api/v1/me` trả `200` với cùng hồ sơ, thêm `data.nha_cung_cap_da_lien_ket` (ví dụ `["google"]`) và giữ `data.socialAccounts`. Khi chưa liên kết, cả hai mảng đều rỗng. Mỗi phần tử của `socialAccounts` chỉ gồm mã liên kết nội bộ, nhà cung cấp và ngày liên kết, ví dụ `{"ma_tai_khoan_mxh":"3","nha_cung_cap":"google","ngay_lien_ket":"2026-12-26T08:00:00+00:00"}`.
-4. `GET /api/v1/admin/payments` trả `401` cho khách, `403` cho user thường và `200` cho admin hoạt động. Mọi API riêng tư kiểm tra trạng thái sau Sanctum. Khi tài khoản bị khóa, lần gọi kế tiếp hủy phiên hoặc thu hồi token đang dùng và trả `403`.
+4. `GET /api/v1/admin/payments` trả `401 CHUA_DANG_NHAP` cho khách, `403 KHONG_CO_QUYEN` cho khách hàng đang hoạt động và `200` cho admin hoạt động. Khi thiếu quyền, khách hàng giữ phiên và gọi `GET /api/v1/me` vẫn nhận `200`.
 5. `POST /api/v1/auth/logout` nhận `{}`, hủy phiên và đổi CSRF. Kết quả `200` là `{"message":"Đăng xuất thành công."}`. Gọi lại `GET /api/v1/me` trả `401`.
 
-Đăng nhập thiếu trường trả `422`. Sai CSRF trả `419`, cần lấy lại cookie. Tài khoản bị khóa nhập đúng mật khẩu nhận `403`. Sai mật khẩu, sai định danh và tài khoản chưa có mật khẩu cùng nhận `401` như sau.
+Khi admin khóa tài khoản, hệ thống xóa token Sanctum và phiên trong bảng `sessions` ngay. Dùng lại token hoặc phiên đã xóa nhận `401 CHUA_DANG_NHAP` trên `/me` và `/orders`, kể cả sau khi mở khóa. Nếu Sanctum vẫn nhận diện được chủ phiên hoặc token, `EnsureUserIsActive` phát hiện tài khoản khóa sẽ hủy phiên hoặc thu hồi token đó và trả `403 TAI_KHOAN_BI_KHOA`. Lần gọi `/me` tiếp theo nhận `401`.
+
+Các lỗi phiên `401`, `403` và lỗi gỡ phương thức đăng nhập cuối `409` trả `message`, `code`, `errors` và `request_id`. FE đọc `request_id` từ JSON. Giá trị UUID này trùng với header `X-Request-Id` của phản hồi.
+
+Đăng nhập thiếu trường trả `422`. Sai CSRF trả `419`, cần lấy lại cookie. Tài khoản bị khóa nhập đúng mật khẩu nhận `403 TAI_KHOAN_BI_KHOA`. Sai mật khẩu, sai định danh và tài khoản chưa có mật khẩu cùng nhận `401` như sau.
 
 ```json
 {
@@ -249,10 +253,10 @@ Callback thành công đổi ID phiên và CSRF, chuyển hướng `FRONTEND_URL
 | `tai_khoan_bi_khoa` | User bị khóa sau khi mở ý định |
 | `xac_thuc_mxh_that_bai` | Hủy cấp quyền, state sai hoặc lỗi trao đổi với provider |
 
-`DELETE /api/v1/me/social/google` gỡ liên kết, không cần body. Có thể gửi `{}` trong Postman. BE khóa dòng user trong transaction và kiểm tra các phương thức đăng nhập còn lại.
+`DELETE /api/v1/me/social/{provider}` và `DELETE /api/v1/me/social-accounts/{provider}` dùng chung xử lý gỡ liên kết, không cần body. BE khóa dòng user trong transaction và kiểm tra các phương thức đăng nhập còn lại.
 
 - Chưa liên kết provider trả `404 KHONG_TIM_THAY`.
-- Không có mật khẩu và chỉ còn một provider trả `409 KHONG_THE_GO_PHUONG_THUC_CUOI`.
+- Không có mật khẩu và chỉ còn một provider trả `409 KHONG_THE_GO_PHUONG_THUC_CUOI`. Phiên và liên kết được giữ nguyên, `GET /api/v1/me` vẫn trả `200`.
 - Còn mật khẩu hoặc provider thứ hai thì xóa liên kết, trả `200` với `UserResource` trong `data`, gồm `nha_cung_cap_da_lien_ket` và `socialAccounts` đã cập nhật. Không trả ID bên provider hay mật khẩu.
 
 Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, đăng nhập trước khi mở ý định. Toàn bộ luồng OAuth cần cùng cookie phiên, tránh mở URL sang trình duyệt chưa đăng nhập. Thay `google` bằng `facebook` để thử Facebook.
@@ -268,9 +272,38 @@ Các API quản trị người dùng yêu cầu admin đang hoạt động. Khá
 - `page` mặc định 1, từ 1 đến 2147483647. `per_page` mặc định 12, từ 1 đến 50. Giá trị không hợp lệ trả `422 DU_LIEU_KHONG_HOP_LE` với lỗi theo trường.
 - Kết quả sắp theo `ngay_tao` giảm dần rồi `ma_nguoi_dung` giảm dần. `data` là mảng hồ sơ như `GET /me`, gồm ID chuỗi, `co_mat_khau`, `nha_cung_cap_da_lien_ket` và thêm `so_don_hang` cho từng tài khoản. Ví dụ khi không tìm thấy kết quả, API trả `{"data":[],"meta":{"page":1,"per_page":12,"total":0,"last_page":1}}`.
 
-`GET /api/v1/admin/users/{id}` trả một hồ sơ trong `data`, thêm `so_dia_chi` và `don_hang_gan_day`. Mảng này gồm tối đa 5 đơn của tài khoản trong đường dẫn, mới nhất trước, cùng cấu trúc tóm tắt với `GET /admin/orders`. Khi chưa có đơn, mảng rỗng và `so_don_hang` bằng 0. ID sai hoặc không tồn tại trả `404 KHONG_TIM_THAY` với `message`, `code`, `errors` và `request_id`.
+`GET /api/v1/admin/users/{id}` trả hồ sơ trong `data` với `so_dia_chi`, tổng số đơn `so_don_hang` và tối đa 5 đơn mới nhất trong `don_hang_gan_day`. Khi chưa có đơn, mảng rỗng và `so_don_hang` bằng 0. Trường mới `don_hang_url` là đường dẫn tương đối, ví dụ `/api/v1/admin/users/42/orders`. FE có thể hiện nút “Xem tất cả” khi `so_don_hang` lớn hơn số phần tử trong `don_hang_gan_day`.
 
-Để xem lịch sử đầy đủ, dùng `GET /api/v1/admin/orders?ma_nguoi_dung={id}`. Khi dùng token Sanctum cho API đơn hàng, token cần quyền `orders:admin`.
+#### Lịch sử đơn của tài khoản · A03-08
+
+`GET /api/v1/admin/users/{id}/orders` chỉ lấy đơn của `ma_nguoi_dung` trong đường dẫn, kể cả khi tài khoản đó đã bị vô hiệu hóa. Tham số truy vấn `ma_nguoi_dung` không thay đổi chủ đơn. Quản trị viên đang hoạt động có thể dùng phiên SPA hoặc token Sanctum có quyền `orders:admin`. Màn quản trị đơn vẫn có thể dùng `GET /api/v1/admin/orders?ma_nguoi_dung={id}` để lọc thêm theo ngày hoặc trạng thái.
+
+- `page` từ 1 đến 2147483647, mặc định 1. `per_page` từ 1 đến 50, mặc định 12. Giá trị ngoài khoảng trả `422 DU_LIEU_KHONG_HOP_LE` với lỗi theo trường.
+- Sắp theo `ngay_dat` giảm dần, rồi `ma_don_hang` giảm dần nếu trùng thời điểm. Mỗi phần tử có cùng cấu trúc với `don_hang_gan_day`. Tài khoản chưa có đơn trả `200` với `data: []`, `meta.total` bằng 0 và `meta.last_page` bằng 1.
+- Cả chi tiết và lịch sử đều trả `404 KHONG_TIM_THAY` khi ID sai hoặc không tồn tại. Ví dụ `{"message":"Không tìm thấy tài nguyên.","code":"KHONG_TIM_THAY","errors":{},"request_id":"164100d4-386e-4b66-9900-6ad849189a89"}`.
+
+Ví dụ `GET /api/v1/admin/users/42/orders?page=3&per_page=3` trả `200` với đơn cuối trong lịch sử 7 đơn.
+
+```json
+{
+  "data": [
+    {
+      "ma_don_hang": "101",
+      "ma_hien_thi_don_hang": "DH-101",
+      "ma_nguoi_dung": "42",
+      "trang_thai_don_hang": "cho_thanh_toan",
+      "trang_thai_thanh_toan": "chua_thanh_toan",
+      "tam_tinh": 150000,
+      "phi_van_chuyen": 30000,
+      "tong_tien": 180000,
+      "don_vi_tien_te": "VND",
+      "ngay_dat": "2026-12-31T02:00:00.000000Z",
+      "han_thanh_toan": "2026-12-31T03:00:00.000000Z"
+    }
+  ],
+  "meta": {"page": 3, "per_page": 3, "total": 7, "last_page": 3}
+}
+```
 
 #### Tạo và cập nhật tài khoản
 
@@ -574,7 +607,8 @@ Khi tra đơn hủy, chọn SKU, đặt `q` bằng mã đơn hiển thị, ví d
 | HTTP | Mã lỗi | Cách xử lý |
 | --- | --- | --- |
 | 401 | `CHUA_DANG_NHAP` | Đăng nhập lại. |
-| 403 | `KHONG_CO_QUYEN` | Kiểm tra quyền admin và trạng thái tài khoản. |
+| 403 | `KHONG_CO_QUYEN` | Kiểm tra quyền admin, giữ phiên. |
+| 403 | `TAI_KHOAN_BI_KHOA` | Xóa dữ liệu phiên phía FE và thông báo tài khoản bị khóa. |
 | 404 | `KHONG_TIM_THAY` | Tải lại danh sách nếu SKU không còn tồn tại. |
 | 409 | `TON_KHO_KHONG_HOP_LE` | Đọc lại tồn trước khi điều chỉnh. Giao dịch bị từ chối. |
 | 419 | `CSRF_KHONG_HOP_LE` | Làm mới phiên và token CSRF của SPA. |

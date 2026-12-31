@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\AdminUserService;
 use App\Services\EndSession;
 use App\Services\Orders\OrderQueries;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,26 +51,51 @@ class UserController extends Controller
 
         return response()->json([
             'data' => UserResource::collection($page->getCollection()),
-            'meta' => [
-                'page' => $page->currentPage(),
-                'per_page' => $page->perPage(),
-                'total' => $page->total(),
-                'last_page' => $page->lastPage(),
-            ],
+            'meta' => $this->meta($page),
         ]);
     }
 
     public function show(Request $request, string $id, OrderQueries $orders): JsonResponse
     {
-        abort_unless(preg_match('/\A[1-9][0-9]{0,19}\z/', $id), 404);
-        $user = $this->profiles()->withCount('diaChis as so_dia_chi')->findOrFail($id);
+        $user = $this->findUser($id, $this->profiles()->withCount('diaChis as so_dia_chi'));
         $recent = $orders->listing($user, [])->limit(5)->get()
             ->map(fn (DonHang $order) => $orders->summary($order));
 
         return response()->json(['data' => (new UserResource($user))->resolve($request) + [
             'so_dia_chi' => $user->so_dia_chi,
             'don_hang_gan_day' => $recent,
+            'don_hang_url' => route('admin.users.orders', ['id' => $id], absolute: false),
         ]]);
+    }
+
+    public function orders(UserIndexRequest $request, string $id, OrderQueries $orders): JsonResponse
+    {
+        $user = $this->findUser($id, User::select('ma_nguoi_dung'));
+        $filters = $request->validated();
+        $page = $orders->listing($user, [])
+            ->paginate($filters['per_page'] ?? 12, page: $filters['page'] ?? 1);
+
+        return response()->json([
+            'data' => $page->getCollection()->map(fn (DonHang $order) => $orders->summary($order)),
+            'meta' => $this->meta($page),
+        ]);
+    }
+
+    private function findUser(string $id, Builder $query): User
+    {
+        abort_unless(preg_match('/\A[1-9][0-9]{0,19}\z/', $id), 404);
+
+        return $query->findOrFail($id);
+    }
+
+    private function meta(LengthAwarePaginator $page): array
+    {
+        return [
+            'page' => $page->currentPage(),
+            'per_page' => $page->perPage(),
+            'total' => $page->total(),
+            'last_page' => $page->lastPage(),
+        ];
     }
 
     public function store(UserWriteRequest $request): JsonResponse

@@ -210,14 +210,15 @@ class SocialAuthTest extends TestCase
         $this->assertDatabaseMissing('nguoi_dung', ['email' => 'forged@example.test']);
     }
 
-    public function test_cancellation_clears_state_and_rejects_replay(): void
+    #[DataProvider('providers')]
+    public function test_cancellation_clears_state_and_rejects_replay(string $provider): void
     {
-        $state = $this->begin('google');
+        $state = $this->begin($provider);
         Socialite::shouldReceive('driver')->never();
-        $this->get("/oauth/google/callback?error=access_denied&state=$state")
+        $this->get("/oauth/$provider/callback?error=access_denied&state=$state")
             ->assertRedirect(self::FRONTEND.'?oauth_error=xac_thuc_mxh_that_bai')
-            ->assertSessionMissing('state');
-        $this->get("/oauth/google/callback?code=test&state=$state")
+            ->assertSessionMissing('state')->assertSessionMissing('oauth_provider');
+        $this->get("/oauth/$provider/callback?code=test&state=$state")
             ->assertRedirect(self::FRONTEND.'?oauth_error=xac_thuc_mxh_that_bai');
         $this->assertGuest('web');
     }

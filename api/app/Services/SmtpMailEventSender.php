@@ -12,10 +12,12 @@ use App\Models\MailEvent;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Mail\Mailable;
+use Illuminate\Support\ConfigurationUrlParser;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use SensitiveParameter;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mime\Exception\RfcComplianceException;
 use Throwable;
 
@@ -72,9 +74,9 @@ final class SmtpMailEventSender implements MailEventSender
         } elseif ($order && $order->ma_nguoi_dung !== $user->getKey()) {
             $result = MailSendResult::loiVinhVien();
             $error = 'Đơn hàng không thuộc người nhận.';
-        } elseif ($accountMail && ! $this->canSendAccountMail()) {
+        } elseif (! $this->canSend($accountMail)) {
             $result = MailSendResult::loiVinhVien();
-            $error = 'Cấu hình gửi thư tài khoản không phù hợp.';
+            $error = $accountMail ? 'Cấu hình gửi thư tài khoản không phù hợp.' : 'Cấu hình gửi thư không phù hợp.';
         } elseif ($accountMail && ! ($mail = $this->accountNotification($event, $user))) {
             $result = MailSendResult::loiVinhVien();
             $error = 'Mã xác thực không còn hợp lệ.';
@@ -97,17 +99,55 @@ final class SmtpMailEventSender implements MailEventSender
         return $result;
     }
 
-    private function canSendAccountMail(): bool
+    private function canSend(bool $accountMail): bool
     {
-        // MAIL_URL có thể đổi transport. Không cho phép log hoặc failover ghi thư chứa mã.
-        $mailer = config('mail.mailers.'.config('mail.default'));
-        if (! empty($mailer['url'])) {
-            return in_array(parse_url($mailer['url'], PHP_URL_SCHEME), ['smtp', 'smtps'], true);
+        $name = config('mail.default');
+        $mailer = is_string($name) ? config('mail.mailers.'.$name) : null;
+        $transport = $mailer['transport'] ?? null;
+        if (! is_string($transport) || blank($transport)) {
+            return false;
+        }
+        if ($transport !== 'smtp') {
+            return ! $accountMail || ($transport === 'array' && app()->runningUnitTests() && ! isset($mailer['url']));
         }
 
-        $transport = $mailer['transport'] ?? null;
+        // Kiểm tra transport Laravel thực sự tạo sau khi áp dụng MAIL_URL, trước khi dựng mã.
+        try {
+            if (isset($mailer['url'])) {
+                $url = parse_url($mailer['url']);
+                if (($url['scheme'] ?? null) !== 'smtp' || empty($url['host'])) {
+                    return false;
+                }
+                $mailer = (new ConfigurationUrlParser)->parseConfiguration($mailer);
+                if (($mailer['driver'] ?? null) !== 'smtp') {
+                    return false;
+                }
+            }
+            $port = filter_var($mailer['port'] ?? null, FILTER_VALIDATE_INT);
+            if ($port < 1 || $port > 65535 || ($accountMail && (isset($mailer['to']) || config('mail.to')))) {
+                return false;
+            }
+            $smtp = Mail::mailer()->getSymfonyTransport();
+        } catch (Throwable) {
+            // Chưa kết nối SMTP. Ngoại lệ cấu hình có thể chứa URL hoặc thông tin đăng nhập.
+            return false;
+        }
+        if (! $smtp instanceof EsmtpTransport) {
+            return false;
+        }
 
-        return $transport === 'smtp' || ($transport === 'array' && app()->runningUnitTests());
+        $host = $smtp->getStream()->getHost();
+        if (blank($host) || preg_match('~[\s/@]~', $host)
+            || ! filter_var($mailer['from']['address'] ?? config('mail.from.address'), FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        // Máy nhận SMTP cục bộ có thể cho gửi ẩn danh. Mailtrap cần đủ cặp thông tin đăng nhập.
+        if (blank($smtp->getUsername()) && blank($smtp->getPassword())) {
+            return ! str_ends_with(strtolower($host), '.mailtrap.io');
+        }
+
+        return filled($smtp->getUsername()) && filled($smtp->getPassword());
     }
 
     private function accountNotification(MailEvent $event, User $user): ?Mailable

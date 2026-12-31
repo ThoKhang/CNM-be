@@ -73,8 +73,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 // Các lỗi xác thực, CSRF và giới hạn tốc độ có thể xảy ra trước EnsureChatCustomer.
                 $response->headers->set('Cache-Control', 'private, no-store');
             }
-            // Giữ nguyên mã truy vết của lỗi phân quyền, kể cả trên route sản phẩm.
-            if ($request->is('api/*') && $response->getStatusCode() === 403 && $response instanceof JsonResponse) {
+            // Giữ nguyên mã truy vết của lỗi xác thực và phân quyền, kể cả trên route sản phẩm.
+            if ($request->is('api/*') && in_array($response->getStatusCode(), [401, 403], true) && $response instanceof JsonResponse) {
                 $requestId = $response->getData()->request_id ?? null;
                 if (is_string($requestId)) {
                     $response->headers->set('X-Request-Id', $requestId);
@@ -110,9 +110,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 401 => $request->routeIs('auth.login')
                     ? ['SAI_THONG_TIN_DANG_NHAP', 'Định danh hoặc mật khẩu không đúng.']
                     : ['CHUA_DANG_NHAP', 'Bạn cần đăng nhập.'],
-                403 => $request->routeIs('auth.login')
-                    ? ['TAI_KHOAN_BI_KHOA', 'Tài khoản đã bị khóa.']
-                    : ['KHONG_CO_QUYEN', 'Bạn không có quyền thực hiện thao tác này.'],
+                403 => ['KHONG_CO_QUYEN', 'Bạn không có quyền thực hiện thao tác này.'],
                 422 => ['DU_LIEU_KHONG_HOP_LE', 'Dữ liệu gửi lên không hợp lệ.'],
                 419 => ['CSRF_KHONG_HOP_LE', 'Phiên xác thực đã hết hạn.'],
                 429 => ['QUA_NHIEU_YEU_CAU', 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau.'],

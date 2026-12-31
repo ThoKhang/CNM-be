@@ -9,9 +9,50 @@ tags:
   - name: Hệ thống
   - name: Giỏ hàng
   - name: Quản trị sản phẩm
+  - name: Quản trị người dùng
 security:
   - sanctumToken: []
 paths:
+  /admin/users/{id}/orders:
+    get:
+      tags: [Quản trị người dùng]
+      summary: Lịch sử đơn hàng của một người dùng
+      description: |
+        Dùng đường dẫn don_hang_url trong chi tiết người dùng. Quản trị viên phải đang
+        hoạt động và có quyền orders:admin khi dùng token Sanctum. Chỉ lấy đơn của
+        người dùng trong đường dẫn, sắp theo ngay_dat rồi ma_don_hang giảm dần.
+      operationId: listAdminUserOrders
+      security: [{adminToken: []}]
+      parameters:
+        - {in: path, name: id, required: true, description: Mã người dùng, schema: {$ref: '#/components/schemas/Id'}}
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 2147483647, default: 1}}
+        - {in: query, name: per_page, schema: {type: integer, minimum: 1, maximum: 50, default: 12}}
+      responses:
+        '200':
+          description: Một trang tóm tắt đơn hàng cùng cấu trúc với don_hang_gan_day.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserOrderPage'}
+        '401':
+          description: CHUA_DANG_NHAP
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiError'}
+        '403':
+          description: KHONG_CO_QUYEN khi thiếu quyền hoặc TAI_KHOAN_BI_KHOA khi tài khoản bị khóa.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiError'}
+        '404':
+          description: KHONG_TIM_THAY khi mã người dùng sai hoặc không tồn tại.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiError'}
+        '422':
+          description: DU_LIEU_KHONG_HOP_LE khi page hoặc per_page không hợp lệ.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiError'}
   /admin/products:
     get:
       tags: [Quản trị sản phẩm]
@@ -362,7 +403,7 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/CartError'}
     Forbidden:
-      description: Tài khoản hoặc token thiếu quyền giỏ hàng. Mã lỗi KHONG_CO_QUYEN.
+      description: KHONG_CO_QUYEN khi thiếu quyền giỏ hàng hoặc TAI_KHOAN_BI_KHOA khi tài khoản bị khóa.
       content:
         application/json:
           schema: {$ref: '#/components/schemas/CartError'}
@@ -392,6 +433,34 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/CartError'}
   schemas:
+    UserOrderPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/UserOrderSummary'}}
+        meta:
+          type: object
+          required: [page, per_page, total, last_page]
+          properties:
+            page: {type: integer, minimum: 1}
+            per_page: {type: integer, minimum: 1, maximum: 50}
+            total: {type: integer, minimum: 0}
+            last_page: {type: integer, minimum: 1}
+    UserOrderSummary:
+      type: object
+      required: [ma_don_hang, ma_hien_thi_don_hang, ma_nguoi_dung, trang_thai_don_hang, trang_thai_thanh_toan, tam_tinh, phi_van_chuyen, tong_tien, don_vi_tien_te, ngay_dat, han_thanh_toan]
+      properties:
+        ma_don_hang: {$ref: '#/components/schemas/Id'}
+        ma_hien_thi_don_hang: {type: string}
+        ma_nguoi_dung: {$ref: '#/components/schemas/Id'}
+        trang_thai_don_hang: {type: string}
+        trang_thai_thanh_toan: {type: string}
+        tam_tinh: {type: integer, format: int64}
+        phi_van_chuyen: {type: integer, format: int64}
+        tong_tien: {type: integer, format: int64}
+        don_vi_tien_te: {type: string, enum: [VND]}
+        ngay_dat: {type: string, format: date-time}
+        han_thanh_toan: {type: string, format: date-time}
     ProductFields:
       type: object
       minProperties: 1
@@ -457,7 +526,8 @@ components:
             per_page: {type: integer}
             total: {type: integer}
             last_page: {type: integer}
-    ProductError:
+    ProductError: {$ref: '#/components/schemas/ApiError'}
+    ApiError:
       type: object
       required: [message, code, errors, request_id]
       properties:
