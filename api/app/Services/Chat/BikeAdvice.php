@@ -36,72 +36,106 @@ final class BikeAdvice
         };
     }
 
-    public static function context(array $filters, string $text): string
+    public static function context(array $filters, ?string $text = null): string
     {
-        // Chỉ diễn giải tín hiệu khách vừa nêu. Lượt sau vẫn dùng bối cảnh để chọn câu hỏi.
-        $context = array_filter($filters['boi_canh_di_xe'] ?? [],
-            static fn ($key) => preg_match('~\b(?:'.RidingContext::CUES[$key].')\b~', $text));
-        $lines = [];
-        if (isset($filters['quang_duong_km']) && preg_match('/\d\s*km\b/', $text)) {
-            $km = str_replace('.', ',', (string) $filters['quang_duong_km']);
-            $lines[] = "Với quãng đường khoảng $km km, bạn nên chú ý tư thế ngồi khi thử xe.";
+        // Chỉ nhắc lại bối cảnh cũ khi khách yêu cầu giải thích thêm.
+        $context = $filters['boi_canh_di_xe'] ?? [];
+        if ($text !== null) {
+            $context = array_filter($context, static fn ($key) => preg_match('~\b(?:'.RidingContext::CUES[$key].')\b~', $text));
         }
-        if (in_array('moi_tap', $context, true)) {
-            $lines[] = 'Khi mới tập, bạn nên thử xem mình có dễ lên xuống xe và với tới tay phanh không.';
-        }
-        if (in_array('tiet_kiem', $context, true) && ! isset($filters['gia_den'])) {
-            $lines[] = 'Mình sẽ ưu tiên các mẫu có giá thấp hơn.';
-        }
-        if (in_array('doc', $context, true)) {
-            $lines[] = 'Với đường dốc, bạn nên kiểm tra cấp số nhẹ nhất khi thử xe.';
-        }
-        if (in_array('go_ghe', $context, true)) {
-            $lines[] = 'Với đường gồ ghề, mình cần đối chiếu thêm thông số lốp của từng mẫu.';
-        }
-        if (in_array('mang_xe', $context, true)) {
-            $lines[] = 'Bạn nên thử nhấc xe vì mình chưa có khối lượng hoàn chỉnh đã xác minh để so sánh.';
-        }
+        $distance = isset($filters['quang_duong_km']) && ($text === null || preg_match('/\d\s*km\b/', $text))
+            ? str_replace('.', ',', (string) $filters['quang_duong_km']).' km' : '';
+        $tip = match (true) {
+            in_array('mang_xe', $context, true) => 'Bạn nên thử nhấc xe xem có dễ mang không. Mình chưa có khối lượng cả xe để so sánh.',
+            in_array('doc', $context, true) => 'Bạn thử lên dốc ở cấp số nhẹ nhất để xem có vừa sức không nhé.',
+            in_array('moi_tap', $context, true) => 'Khi mới tập, bạn nên thử lên xuống xe và xem tay mình có với tới tay phanh thoải mái không.',
+            in_array('go_ghe', $context, true) => 'Đường gồ ghề thì nên kiểm tra thêm loại lốp của từng mẫu trước khi chọn.',
+            $distance !== '' => 'Bạn nên thử ngồi và đạp một đoạn để xem lưng và cổ tay có thoải mái không.',
+            in_array('tiet_kiem', $context, true) && ! isset($filters['gia_den']) => 'Mình sẽ ưu tiên các mẫu có giá thấp hơn.',
+            default => '',
+        };
 
-        return implode(' ', $lines);
+        return $distance && $tip ? "Với quãng đường $distance, ".mb_lcfirst($tip) : $tip;
     }
 
-    public static function reason(array $card, array $filters, ?int $position = null): string
+    public static function listing(array $cards, array $filters, array $previous): string
     {
-        $score = $card['xep_hang'];
-        $name = $card['ten_san_pham'];
-        $price = number_format($card['gia_ban'], 0, ',', '.').' ₫';
-        $intro = $position ? "Trong danh sách vừa xem, mình nghiêng về xe số $position, $name" : "Mình gợi ý bạn xem $name trước";
-        $facts = [];
-        if ($score['can_cu_muc_dich'] === 'san_pham') {
-            $facts[] = 'cửa hàng ghi nhận xe dùng để'.ShoppingFilters::purposeLabel($filters['muc_dich']);
-        }
-        if (isset($filters['chieu_cao_cm'])) {
-            $facts[] = 'khung '.$card['kich_thuoc_khung'].' nằm trong bảng cỡ tham khảo cho '.$filters['chieu_cao_cm'].' cm';
-        }
-        if (isset($filters['gia_den'])) {
-            $facts[] = 'giá nằm trong ngân sách';
-        }
-        if (isset($filters['mau_sac']) || isset($filters['uu_tien_mau_sac']) && $filters['uu_tien_mau_sac'] === $card['mau_sac']) {
-            $facts[] = 'đúng màu '.mb_strtolower($card['mau_sac']).' bạn chọn';
-        }
-        if (isset($filters['co_3d']) || isset($filters['uu_tien_3d']) && $card['co_3d']) {
-            $facts[] = 'có thể xem 3D';
-        }
-        if (in_array('Hãng ưu tiên', $score['ly_do'], true)) {
-            $facts[] = 'đúng hãng bạn ưu tiên';
-        }
-        if (isset($filters['chat_lieu']) || isset($filters['uu_tien_chat_lieu']) && in_array('Chất liệu '.$filters['uu_tien_chat_lieu'], $score['ly_do'], true)) {
-            $facts[] = 'đúng chất liệu '.mb_strtolower($filters['chat_lieu'] ?? $filters['uu_tien_chat_lieu']);
-        }
-        $line = $intro." ($price)".($facts ? ' vì '.implode(', ', $facts) : '').'.';
-        if ($score['can_cu_muc_dich'] === 'danh_muc') {
-            $line .= ' Mình đang gợi ý theo dòng xe vì mẫu này chưa ghi rõ mục đích sử dụng.';
-        }
-        if ($score['uu_tien_chua_dat']) {
-            $line .= ' Mẫu này chưa đáp ứng ưu tiên về '.mb_strtolower(implode(', ', $score['uu_tien_chua_dat'])).'.';
+        $best = $cards[0];
+        $budget = ShoppingSummary::budget($filters);
+        $purpose = ShoppingFilters::purposeLabel($filters['muc_dich'] ?? []);
+        $change = $previous && ShoppingFilters::group($previous) === 'xe-dap';
+        $newPrice = $change && $budget !== '' && ShoppingSummary::budget($previous) !== ''
+            && $budget !== ShoppingSummary::budget($previous);
+        $newColor = $change && isset($filters['mau_sac']) && ($previous['mau_sac'] ?? null) !== $filters['mau_sac'];
+        $newPreference = $change && isset($filters['uu_tien_mau_sac']) && ($previous['uu_tien_mau_sac'] ?? null) !== $filters['uu_tien_mau_sac']
+            && $best['mau_sac'] === $filters['uu_tien_mau_sac'];
+        $start = match (true) {
+            $newPrice => "Với mức mới $budget, ",
+            $newColor, $newPreference => 'Nếu chọn màu '.mb_strtolower($best['mau_sac']).', ',
+            $purpose !== '' => 'Để'.$purpose.($budget ? " với ngân sách $budget" : '').', ',
+            $budget !== '' => "Với ngân sách $budget, ",
+            default => '',
+        };
+        $heading = $start.($start ? 'bạn thử xem ' : 'Bạn thử xem ').$best['ten_san_pham'].' ('.ShoppingSummary::price($best['gia_ban']).').';
+        if (RidingContext::economical($filters)) {
+            $heading .= ' Mình ưu tiên giá thấp nhất.';
+        } elseif (isset($filters['gia_mong_muon']) && $filters['gia_mong_muon'] < $filters['gia_den']) {
+            $heading .= ' Mình ưu tiên xe gần mức '.ShoppingSummary::price($filters['gia_mong_muon']).'.';
         }
 
-        return $line;
+        $reason = self::reason($best, $filters, skipColor: ($newColor || $newPreference) && ! $newPrice);
+
+        return trim($heading.' '.$reason);
+    }
+
+    public static function reason(array $card, array $filters, bool $detailed = false, bool $skipColor = false): string
+    {
+        $score = $card['xep_hang'];
+        $facts = [];
+        if ($detailed && $score['can_cu_muc_dich'] === 'san_pham') {
+            $facts[] = 'Cửa hàng ghi rõ mẫu này dùng để'.ShoppingFilters::purposeLabel($filters['muc_dich']).'.';
+        }
+        if (isset($filters['chieu_cao_cm'])) {
+            $facts[] = 'Theo bảng cỡ, người cao '.$filters['chieu_cao_cm'].' cm có thể thử khung '.$card['kich_thuoc_khung'].'.';
+        } elseif (isset($filters['kich_thuoc_khung'])) {
+            $facts[] = 'Xe có đúng cỡ khung '.$card['kich_thuoc_khung'].' bạn chọn.';
+        }
+        $matches = [];
+        if (! $skipColor && (isset($filters['mau_sac']) || isset($filters['uu_tien_mau_sac']) && $filters['uu_tien_mau_sac'] === $card['mau_sac'])) {
+            $matches[] = 'có màu '.mb_strtolower($card['mau_sac']);
+        }
+        if (isset($filters['co_3d']) || isset($filters['uu_tien_3d']) && $card['co_3d']) {
+            $matches[] = 'có thể xem 3D';
+        }
+        if (isset($filters['thuong_hieu']) || in_array('Hãng ưu tiên', $score['ly_do'], true)) {
+            $matches[] = 'đúng hãng bạn thích';
+        }
+        if (isset($filters['chat_lieu']) || isset($filters['uu_tien_chat_lieu']) && in_array('Chất liệu '.$filters['uu_tien_chat_lieu'], $score['ly_do'], true)) {
+            $matches[] = 'đúng chất liệu '.mb_strtolower($filters['chat_lieu'] ?? $filters['uu_tien_chat_lieu']);
+        }
+        if ($matches) {
+            $facts[] = 'Bản này '.implode(', ', $matches).'.';
+        }
+
+        return trim(implode(' ', $facts).' '.self::limits($card));
+    }
+
+    public static function limits(array $card, bool $short = false): string
+    {
+        $score = $card['xep_hang'];
+        $notes = [];
+        if ($score['can_cu_muc_dich'] === 'danh_muc') {
+            $notes[] = $short ? 'Gợi ý theo dòng xe.' : 'Mình tư vấn theo dòng xe vì mẫu này chưa ghi rõ mục đích sử dụng.';
+        }
+        if ($score['uu_tien_chua_dat']) {
+            $missing = array_map(static fn ($label) => match ($label) {
+                'Có mô hình 3D' => 'mô hình 3D', 'Hãng ưu tiên' => 'hãng bạn thích',
+                default => mb_strtolower($label),
+            }, $score['uu_tien_chua_dat']);
+            $notes[] = 'Bản này chưa khớp với ưu tiên về '.implode(', ', $missing).'.';
+        }
+
+        return implode(' ', $notes);
     }
 
     public static function alternative(array $filters): string

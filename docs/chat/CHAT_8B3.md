@@ -1,6 +1,6 @@
 # 8B.3A đến 8B.3E · Trợ lý chọn xe VELO7
 
-Mở biểu tượng chat trên trang chủ hoặc trang Tư vấn. Nhấn **Xóa bộ nhớ** nếu muốn thử một kịch bản mới. Các tình huống bên dưới xử lý cục bộ bằng Laravel, bộ lọc của phiên và dữ liệu MySQL. Có thể để trống **Tra kho tri thức cho câu này**.
+Mở biểu tượng chat trên trang chủ hoặc trang Tư vấn. Nhấn **Xóa bộ nhớ** nếu muốn thử một kịch bản mới. Các tình huống bên dưới xử lý cục bộ bằng Laravel, bộ lọc của phiên và dữ liệu MySQL. Có thể để trống **Cho phép gửi câu hỏi công khai này tới Gemini nếu cần**.
 
 ## Thử trọn một cuộc trò chuyện
 

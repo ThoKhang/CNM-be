@@ -39,7 +39,7 @@ final class SmallTalk
         return $parts;
     }
 
-    public static function reply(string $input, bool $signedIn, bool $hasContext): ?string
+    public static function reply(string $input, bool $signedIn, bool $hasContext, array $filters = []): ?string
     {
         $parts = self::intents($input);
         if (! $parts) {
@@ -67,6 +67,8 @@ final class SmallTalk
             $lines[] = 'Hẹn gặp lại bạn ở VELO7. Chúc bạn có những chuyến đi thật vui!';
         } elseif (! isset($parts['thanks'])) {
             $lines[] = match (true) {
+                $hasContext && ! isset($parts['visitor']) && ShoppingFilters::group($filters) === 'phu-kien' => 'Bạn muốn xem tiếp phụ kiện hay quay lại chọn xe?',
+                $hasContext && ! isset($parts['visitor']) && isset($filters['muc_dich']) => 'Bạn muốn tìm tiếp xe'.ShoppingFilters::purposeLabel($filters['muc_dich']).' hay đổi nhu cầu?',
                 isset($parts['bot']) && ! isset($parts['visitor']) => 'Bạn đã để ý mẫu xe nào chưa?',
                 $hasContext => 'Bạn muốn tiếp tục với lựa chọn vừa rồi hay tìm một mẫu khác?',
                 isset($parts['visitor']) && ! isset($parts['hello']) => 'Bạn muốn mình giúp gì khi chọn xe?',

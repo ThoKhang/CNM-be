@@ -136,9 +136,9 @@ final class SemanticEvidence
         return count($top) >= 1 && count($top) <= $limit;
     }
 
-    private static function namesModel(string $text): bool
+    public static function namesModel(string $text): bool
     {
-        return (bool) preg_match('/\b(?:giant|trek|specialized|cannondale|camelbak|giro|lezyne|[a-z]{2,}\d+|(?:gen|doi) \d+)\b/', $text)
+        return HybridRanking::modelCount($text) > 0 || (bool) preg_match('/\b(?:giant|trek|specialized|cannondale|camelbak|giro|lezyne|[a-z]{2,}\d+|(?:gen|doi) \d+)\b/', $text)
             && ! preg_match('/\b(?:hang|thuong hieu)\b.*\b(?:trek|giant)\b|\b(?:trek|giant)\b.*\b(?:thuong hieu|hai hang)\b/', $text);
     }
 
@@ -187,6 +187,14 @@ final class SemanticEvidence
     /** Ràng buộc hành động cần tìm, so với tiêu đề thay vì một từ tình cờ nằm trong nội dung. */
     private static function focus(string $text): ?string
     {
+        // Khi so sánh hai dòng, tiêu đề bài phải nói tới cả hai. Một từ như
+        // “địa” trong “địa hình” chưa đủ để lấy bài hướng dẫn phanh đĩa.
+        $lines = ['road|duong truong', 'mtb|xe (?:dap )?dia hinh', 'gravel', 'hybrid'];
+        $required = array_filter($lines, static fn ($line) => preg_match('/\b(?:'.$line.')\b/', $text));
+        if (count($required) >= 2 && preg_match('/\b(?:so sanh|khac|phan biet|voi|va|hay|giua)\b/', $text)) {
+            return '/^'.implode('', array_map(static fn ($line) => '(?=.*\b(?:'.$line.')\b)', $required)).'/';
+        }
+
         return match (true) {
             str_contains(" $text ", ' gio ') && preg_match('/\bgiu (?:hang|cho|rieng|xe)\b/', $text) === 1 => '/\bgiu (?:hang|cho|rieng|xe)\b/',
             str_contains(" $text ", ' mac dinh ') && str_contains(" $text ", ' xoa ') => '/\bxoa\b/',

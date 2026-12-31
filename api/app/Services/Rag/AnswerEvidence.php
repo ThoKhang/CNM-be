@@ -49,9 +49,7 @@ final readonly class AnswerEvidence
         }
         $meta = $citation['metadata'];
         $document = $meta['tai_lieu'];
-        $edition = array_filter([$document['thi_truong'] ?? null, $document['nam_mau'] ?? null]);
-        $name = $meta['ten_san_pham'] ?? $citation['tieu_de'];
-        $title = $name.($edition ? ' ('.implode(', ', $edition).')' : '');
+        $title = self::modelTitle($citation);
         if ($fields === ['khoang_chieu_cao']) {
             $height = RiderSize::extractHeight($question);
             $plain = ModelEvidence::normalize($question);
@@ -81,6 +79,56 @@ final readonly class AnswerEvidence
         }
 
         return new self([$title.' — '.implode(' ', $values).' Hãy đối chiếu phiên bản sản phẩm thực tế.'], true, false);
+    }
+
+    private static function modelTitle(array $citation): string
+    {
+        $meta = $citation['metadata'];
+        $document = $meta['tai_lieu'];
+        $edition = array_filter([$document['thi_truong'] ?? null, $document['nam_mau'] ?? null]);
+        $name = $meta['ten_san_pham'] ?? $citation['tieu_de'];
+
+        return $name.($edition ? ' ('.implode(', ', $edition).')' : '');
+    }
+
+    /** Giải thích giới hạn của bảng. Không coi khung ngoài khoảng là một kết quả phù hợp. */
+    public static function explainFit(RiderSize $size, array $citation): ?self
+    {
+        $meta = $citation['metadata'];
+        $rows = $citation['du_lieu_co']['khoang'] ?? [];
+        if (! $rows || $citation['loai'] !== 'bang_co' || ModelEvidence::modelRemainder($size->remaining, $meta) === null) {
+            return null;
+        }
+        $matching = array_filter($rows, fn ($row) => $size->height >= $row['tu'] && $size->height <= $row['den']);
+        $comparison = $size->describe(['nguon' => $citation, 'khoang_phu_hop' => $matching]);
+        $status = $comparison['ket_qua_khung_hoi'] ?? null;
+        if ($status === 'phu_hop' || ($status === null && $matching)) {
+            return null;
+        }
+        $height = str_replace('.', ',', (string) $size->height).' cm';
+        $text = 'Theo bảng cỡ '.self::modelTitle($citation).', ';
+        if ($status === 'ngoai_khoang') {
+            $requested = array_find($rows, fn ($row) => ModelEvidence::normalize($row['khung']) === ModelEvidence::normalize($size->frame));
+            $text .= "khung {$requested['khung']} dành cho người cao {$requested['tu']}–{$requested['den']} cm. Chiều cao $height nằm ngoài khoảng này.";
+        } elseif ($status === 'khong_co_du_lieu') {
+            $text .= "mình chưa có dữ liệu cho khung {$size->frame} nên chưa thể xác nhận cỡ này.";
+        } else {
+            $text .= "chưa có cỡ nào được xác nhận cho người cao $height.";
+        }
+        if (! $matching) {
+            if ($status !== null) {
+                $text .= " Bảng hiện có cũng chưa ghi nhận cỡ nào khác cho $height.";
+            }
+            $text .= " Để tìm mẫu khác, bạn gửi lại chiều cao $height kèm mục đích sử dụng và ngân sách nhé.";
+        } else {
+            $options = array_map(fn ($r) => "{$r['khung']} ({$r['tu']}–{$r['den']} cm)", $matching);
+            $text .= ($status === 'ngoai_khoang' ? ' Bạn có thể thử khung ' : " Với $height, bạn có thể thử khung ").implode(' hoặc ', $options).'.';
+            if (count($options) > 1) {
+                $text .= ' Bạn nằm trong khoảng giao nhau, nên thử từng cỡ để so sánh tư thế lái.';
+            }
+        }
+
+        return new self([$text], true, false);
     }
 
     /** Dựng lại bằng chuỗi gốc sau khi kiểm chứng từng câu và thứ tự. */

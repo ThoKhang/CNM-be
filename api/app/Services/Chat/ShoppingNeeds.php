@@ -35,7 +35,7 @@ final readonly class ShoppingNeeds
         if (preg_match('/\b(?:(?:cho|tang) (?:con|be)|tre em|xe dien|xe dap dien|xe may|xe hoi|o to)\b/', $text)) {
             throw new InvalidArgumentException('Bạn cần xe cho ai và loại xe nào? Mình chưa xác minh được cấu hình phù hợp cho nhu cầu này.');
         }
-        $sku = $this->sku($text);
+        $sku = self::sku($text);
         $text = VietnameseInput::aliases($text);
         // Thị trường trong tài liệu tham khảo chưa xác nhận xuất xứ của từng SKU bán ra.
         // Tách SKU trước để mã như ABC-US-M không bị coi là điều kiện thị trường.
@@ -46,6 +46,9 @@ final readonly class ShoppingNeeds
             throw new InvalidArgumentException('Mình chưa có dữ liệu thị trường của từng SKU. Bạn muốn xem các mẫu trong cửa hàng hay nhờ nhân viên xác nhận phiên bản?');
         }
         if ($sku !== null) {
+            if (preg_match('/\b(?:cong dung|dung (?:de|cho)|muc dich|danh cho|hop voi|di hoc|di lam)\b/', $text)) {
+                throw new InvalidArgumentException('Bạn hỏi riêng công dụng của một mã SKU hoặc giá và tình trạng bán để mình kiểm tra đúng thông tin nhé.');
+            }
             if (preg_match('/\b(?:duoi|tren|trieu|toi da|size|khung|banh|mau|cao|so sanh|gia tu|black|red|xanh|trang|thong so|chat lieu|phu hop|thich|loai tru|tru|uu tien|re hon)\b|\d/', $text)) {
                 throw new InvalidArgumentException('Bạn muốn tra giá và tình trạng của một mã SKU hay lọc xe theo điều kiện?');
             }
@@ -233,7 +236,37 @@ final readonly class ShoppingNeeds
         return (bool) preg_match(self::SKU, $text) || (bool) preg_match(self::PREFIX, $text);
     }
 
-    private function sku(string &$text): ?string
+    /** Chỉ nhận câu hỏi công dụng trọn vẹn sau khi tách đúng một mã. */
+    public static function skuPurpose(string $input): ?array
+    {
+        $text = CatalogVocabulary::fold($input);
+        if (! preg_match(self::SKU, $text)) {
+            return null;
+        }
+        try {
+            $sku = self::sku($text);
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+        if ($sku === null || str_starts_with($sku, 'XD-')) {
+            return null;
+        }
+        $rest = trim(preg_replace('/\s+/', ' ', $text), ' ,.!?');
+        $rest = preg_replace('/^(?:cho (?:minh|toi) (?:hoi|biet) )?(?:xe |model |ma )?/', '', $rest);
+        $rest = preg_replace('/ (?:cua(?: xe| model| ma)?|xe|model|ma)$/', '', $rest);
+        if (preg_match('/^(?:co )?('.implode('|', self::PURPOSES).') (?:duoc|on|tot) (?:khong|ko|k)$/D', $rest, $match)) {
+            $rest = 'phu hop '.$match[1].' khong';
+        }
+        $intent = KnowledgeIntent::parse($rest);
+        if (preg_match('/^(?:dung (?:de )?lam gi|cong dung(?: la gi)?|muc dich su dung(?: la gi)?|phu hop voi doi tuong nao)$/D', $rest)) {
+            $intent = 'mo_ta';
+        }
+
+        return $intent === 'mo_ta' || ($intent && KnowledgeIntent::purpose($intent))
+            ? [$sku, $intent] : null;
+    }
+
+    private static function sku(string &$text): ?string
     {
         if (preg_match(self::PREFIX, $text, $prefix)) {
             $text = '';

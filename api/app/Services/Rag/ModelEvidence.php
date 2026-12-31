@@ -24,10 +24,9 @@ final class ModelEvidence
         return preg_replace('/\b(?:ban thuong )?dung tich (?=\d+oz\b)/', '', $plain);
     }
 
-    /** Chỉ trả về mã trường/chứng cứ. Không suy ra trị số từ mô tả gần nghĩa. */
-    public static function support(string $query, array $source): ?array
+    /** Kiểm mẫu, đời và thị trường trước khi đối chiếu thông số hoặc bảng cỡ. */
+    public static function modelRemainder(string $query, array $meta): ?string
     {
-        $meta = $source['metadata'];
         if (($meta['xac_minh'] ?? null) !== 'da_doi_chieu' || ! isset($meta['slug'], $meta['thuong_hieu'], $meta['tai_lieu'])) {
             return null;
         }
@@ -36,7 +35,16 @@ final class ModelEvidence
         $brand = self::normalize($meta['thuong_hieu']);
         $model = str_starts_with($name, $brand.' ') ? substr($name, strlen($brand) + 1) : $name;
         $rest = self::withoutModel($text, $model, $brand);
-        if ($rest === null || ! self::editionMatches($rest, $meta['tai_lieu'])) {
+
+        return $rest !== null && self::editionMatches($rest, $meta['tai_lieu']) ? $rest : null;
+    }
+
+    /** Chỉ trả về mã trường/chứng cứ. Không suy ra trị số từ mô tả gần nghĩa. */
+    public static function support(string $query, array $source): ?array
+    {
+        $meta = $source['metadata'];
+        $rest = self::modelRemainder($query, $meta);
+        if ($rest === null) {
             return null;
         }
         // “Có khung và phuộc gì” hỏi cấu hình, “cỡ khung” hỏi kích thước.
@@ -46,7 +54,19 @@ final class ModelEvidence
             return $source['type'] === 'bang_co' ? self::chart($query, $rest, $source) : null;
         }
 
-        return $source['type'] === 'san_pham' ? self::specs($rest, $source) : null;
+        if ($source['type'] !== 'san_pham') {
+            return null;
+        }
+        // Dùng nguyên câu để phân biệt bánh 27,5 với 29 và bơm tay với bơm sàn.
+        // Không bỏ qua điều kiện sai rồi lấy thông số của phiên bản khác.
+        if (preg_match('/\b(?:bom (?:tay|san)|banh(?: xe)? \d)/', $rest)) {
+            $details = ProductQuestion::parse($query, 'san_pham')?->details($meta, $source['body']);
+            $verified = ($meta['tai_lieu']['thong_so_hang'] ?? []) + ($meta['thong_so'] ?? []);
+
+            return $details && ! array_diff_assoc($details, $verified) ? array_keys($details) : null;
+        }
+
+        return self::specs($rest, $source);
     }
 
     private static function withoutModel(string $text, string $model, string $brand): ?string

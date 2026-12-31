@@ -100,7 +100,7 @@ Gửi `POST /api/v1/chat/sessions/7/messages` với nội dung sau.
 {"ma_yeu_cau":"612952df-3fc8-45bf-840f-41b39e1393a8","noi_dung":"Xe đi học dưới 7 triệu màu đen","phien_ban_bo_loc":0,"phien_ban_ngu_canh":0}
 ```
 
-Kết quả `data` gồm thông tin tin nhắn với `nguoi_gui=bot` và các trường `che_do`, `phien_ban_bo_loc`, `phien_ban_ngu_canh`, `kiem_tra_luc`, `san_pham`, `nguon`, `da_cap_nhat`. Khi đọc lại thẻ, dùng `cap_nhat_luc` cho thời điểm cập nhật. Cùng UUID có hai tin khác vai trò. Phân biệt bằng `ma_tin_nhan`. Lượt tiếp theo lấy phiên bản từ phản hồi hoặc tải lại phiên. Hiển thị cả câu và thẻ, đánh dấu mẫu `minh_hoa`. Xem [các trường hợp và ca thử](SHOPPING_ADVICE.md).
+Kết quả `data` gồm thông tin tin nhắn với `nguoi_gui=bot` và các trường `che_do`, `kenh_tra_loi`, `phien_ban_bo_loc`, `phien_ban_ngu_canh`, `kiem_tra_luc`, `san_pham`, `nguon`, `da_cap_nhat`. Khi đọc lại thẻ, dùng `cap_nhat_luc` cho thời điểm cập nhật. Cùng UUID có hai tin khác vai trò. Phân biệt bằng `ma_tin_nhan`. Lượt tiếp theo lấy phiên bản từ phản hồi hoặc tải lại phiên. Hiển thị cả câu và thẻ, đánh dấu mẫu `minh_hoa`. Xem [các trường hợp và ca thử](SHOPPING_ADVICE.md).
 
 Từ 3.1A và 3.1B, thẻ tư vấn mới có `xep_hang` gồm điểm thô, điểm tối đa, điểm từng tiêu chí, lý do, sở thích chưa đạt. Hiển thị `ly_do` và `uu_tien_chua_dat`. Thiếu trường này khi tra SKU hoặc đọc lại lịch sử là bình thường. Điểm chỉ so sánh được trong cùng lượt. Nếu bot hỏi mốc giá, giữ đúng thứ tự thẻ gốc. Gửi “xe thứ hai” dưới dạng tin mới, giữ phiên bản trả về. Không gửi giá hay danh sách thẻ từ client. [Chi tiết chấm điểm và điều kiện loại](SHOPPING_ADVICE.md).
 
@@ -148,13 +148,17 @@ Gửi “quay lại tìm xe” hoặc “quay lại phụ kiện” để lấy 
 - Bài hướng dẫn dòng xe có thể không kèm thẻ. Đọc lại chi tiết phiên để biết danh sách nào còn có thể tham chiếu. Với nguồn chỉ xác nhận tên mẫu, khách cần chọn đúng biến thể trước khi hỏi giá hoặc tồn.
 - Với `hoi_lai`, gửi câu làm rõ bằng UUID mới. Với `thieu_nguon`, không dùng lại câu trả lời cũ hoặc trích riêng vế còn nguồn của phép so sánh. Nhận 409 thì tải lại phiên trước khi tiếp tục.
 
-### Hỏi kho tri thức trong một lượt
+### Tự chọn nguồn trả lời và quyền dùng Gemini
+
+[Từ 8B.5](CHAT_8B5.md), gửi tin tư vấn như thường lệ là đủ để tra danh mục và kho tri thức đã duyệt. `kenh_tra_loi` phản ánh bằng chứng còn hợp lệ khi đọc tin. `mysql` có thẻ, `rag` có tài liệu, `mysql_rag` có cả hai, `gemini` có câu trả lời đã kiểm chứng và tài liệu, `noi_bo` dành cho phản hồi không kèm thẻ hoặc trích dẫn. Trường này không đếm số lần gọi API.
+
+Chỉ thêm cờ bên dưới nếu khách đồng ý cho câu hướng dẫn công khai này có thể được gửi đến Gemini.
 
 ```json
 {"ma_yeu_cau":"bd0f6433-7202-401b-8ff3-0e5ad276dd77","noi_dung":"Chọn xe gravel cho đường hỗn hợp","phien_ban_bo_loc":0,"phien_ban_ngu_canh":0,"xac_nhan_cong_khai":true}
 ```
 
-Gửi cờ theo từng lượt sau khi người dùng đồng ý. Thiếu phiên bản hoặc gửi cờ dạng chuỗi, số hay `false` trả 422. Bỏ hẳn cờ nếu không đồng ý. Khi tắt gọi ngoài từ chat, câu tri thức dùng dữ liệu cục bộ. Giá, tồn và đơn cá nhân dùng luồng nghiệp vụ. Câu tri thức giữ nguyên bộ lọc và chỉ đưa câu hỏi hiện hành qua bước kiểm tra công khai.
+Gửi cờ theo từng lượt sau khi người dùng đồng ý. Thiếu phiên bản hoặc gửi cờ dạng chuỗi, số hay `false` trả 422. Bỏ hẳn cờ nếu không đồng ý. Gửi lại cùng UUID phải giữ nguyên câu hỏi và lựa chọn của lượt gửi đầu. Đổi quyền khi gửi lại có thể trả `409 TRUNG_MA_KHAC_CHE_DO`. Khi tắt gọi ngoài từ chat, câu tri thức dùng dữ liệu cục bộ. Giá, tồn và đơn cá nhân dùng luồng nghiệp vụ. Câu tri thức giữ nguyên bộ lọc và chỉ đưa câu hỏi hiện hành qua bước kiểm tra công khai.
 
 Bot trả `tu_van` kèm nhãn `[S1]` và một phần tử trong `nguon` có `nhan`, `ma_nguon`, `phien_ban`, `ma_doan`, `ma_san_pham`, `tieu_de`, `duong_dan`. Hiện nguồn kể cả khi `san_pham` rỗng. Khi gặp `hoi_lai`, `thieu_nguon` hay `chuyen_admin`, dùng câu hướng dẫn của máy chủ. Đừng hiển thị rằng đã có nhân viên nhận phiên. Khi tải lại lịch sử, thay bản cũ bằng dữ liệu mới vì nguồn có thể đã bị thu hồi.
 

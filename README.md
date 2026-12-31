@@ -103,7 +103,7 @@ docker compose exec -T api php artisan rag:semantic --json
 docker compose exec -T api php artisan rag:semantic-evaluate
 ```
 
-Thử trực tiếp một câu công khai bằng `rag:semantic` với `--live` theo hướng dẫn 4D. Chỉ quản trị viên có quyền duyệt tri thức được thử qua API. Chat khách giữ mặc định tư vấn SQL khi không gửi cờ công khai. [4E · Tìm kiếm kết hợp](docs/chat/HYBRID_SEARCH_4E.md) dùng chung hạn mức với 4D. Xem [kết quả 34 câu ban đầu](docs/chat/benchmark-4e.json) và [kiểm định 4E](docs/chat/KIEM_DINH_4E.md). [4E.1 · Hạn mức, mất kết nối và đo tải](docs/chat/ON_DINH_4E1.md) có bộ 24 câu mới. Thêm `--audit` để chọn 12 câu A hoặc `--holdout` để chọn 24 câu T.
+Thử trực tiếp một câu công khai bằng `rag:semantic` với `--live` theo hướng dẫn 4D. Chỉ quản trị viên có quyền duyệt tri thức được thử qua API. Chat khách tự chọn dữ liệu cửa hàng và tài liệu đã duyệt. Chỉ câu công khai được khách đồng ý từng lượt mới có thể gọi Gemini. [4E · Tìm kiếm kết hợp](docs/chat/HYBRID_SEARCH_4E.md) dùng chung hạn mức với 4D. Xem [kết quả 34 câu ban đầu](docs/chat/benchmark-4e.json) và [kiểm định 4E](docs/chat/KIEM_DINH_4E.md). [4E.1 · Hạn mức, mất kết nối và đo tải](docs/chat/ON_DINH_4E1.md) có bộ 24 câu mới. Thêm `--audit` để chọn 12 câu A hoặc `--holdout` để chọn 24 câu T.
 
 ```powershell
 docker compose exec -T api php artisan rag:hybrid --json
@@ -153,7 +153,11 @@ docker compose exec -T api php artisan rag:answer "Cao 171 cm, Giant Fathom 2 ch
 docker compose exec -T api php artisan rag:evaluate-answers
 ```
 
-Khi muốn gọi thật, cấu hình `GEMINI_API_KEY`, bật `RAG_ENABLED` và `RAG_GENERATE_ENABLED`, áp dụng lại Compose rồi chạy `docker compose exec -T api php artisan rag:answer "Chọn xe gravel cho đường hỗn hợp" --live --json`. Kiểm tra `trace.generation` và `reply.nguon`. Để riêng `RAG_CHAT_ENABLED=false` khi chỉ thử CLI hoặc API quản trị. Frontend chưa có thao tác gửi xác nhận từng câu.
+Khi muốn gọi thật, cấu hình `GEMINI_API_KEY`, bật `RAG_ENABLED` và `RAG_GENERATE_ENABLED`, áp dụng lại Compose rồi chạy `docker compose exec -T api php artisan rag:answer "Chọn xe gravel cho đường hỗn hợp" --live --json`. Kiểm tra `trace.generation` và `reply.nguon`. Để riêng `RAG_CHAT_ENABLED=false` khi chỉ thử CLI hoặc API quản trị. Khách có thể cấp phép cho từng câu tại trang chủ hoặc trang Tư vấn.
+
+[8D · Kiểm định chatbot](docs/chat/CHAT_8D.md) gồm kết quả truy hồi, kiểm tra SKU, hội thoại nhiều lượt, đo tốc độ với năm phiên Chrome và hướng dẫn chấm B04. Chạy trên MySQL thử riêng. Chưa nghiệm thu bằng bộ câu hỏi độc lập.
+
+[8C · Thử Gemini ngay trên web](docs/chat/CHAT_8C.md) hướng dẫn bật riêng `RAG_CHAT_ENABLED` trên máy phát triển, đối chiếu bộ đếm, nhãn nguồn và lịch sử. `rag:answer --json` khi bỏ trống câu hỏi hiển thị cả `chat_enabled` và `gemini_key_configured` mà không gọi Gemini.
 
 ### Đánh giá chatbot · 3.2C
 
@@ -174,6 +178,12 @@ Lệnh đầu kiểm đề. Ba lệnh `--preview` đo cả nháp. Ba lệnh cu�
 ### Tư vấn xe từ MySQL · Giai đoạn 3 đến 3.1E
 
 Xem [8B.1 và 8B.2 · Thử câu viết tắt và nhiều điều kiện trong khung chat](docs/chat/CHAT_8B.md). Có thể thử ngay trên trang chủ, không cần bật tra cứu Gemini.
+
+[8B.6 · Thiếu dữ liệu và sai khác về cỡ xe](docs/chat/CHAT_8B6.md) hướng dẫn đối chiếu bảng cỡ, thử mã hãng và kiểm tra các câu hỏi về kỹ thuật. Xem cách xử lý riêng cho R075 trước khi duyệt nguồn Trek Domane.
+
+[8B.5 · Tự chọn nguồn trả lời](docs/chat/CHAT_8B5.md) mô tả cách thử dữ liệu cửa hàng, tài liệu đã duyệt và quyền dùng Gemini cho từng tin nhắn.
+
+[8B.4 · Tư vấn theo nhu cầu](docs/chat/CHAT_8B4.md) hướng dẫn thử các nút đổi độ dài câu trả lời, tóm tắt tiêu chí và kiểm tra lại xe vừa chọn.
 
 [8B.3A đến 8B.3E · Thử hội thoại chọn xe](docs/chat/CHAT_8B3.md) hướng dẫn cách kiểm tra tư vấn theo đường đi, giải thích gợi ý, thay đổi ngân sách và chọn một xe trong danh sách vừa xem.
 

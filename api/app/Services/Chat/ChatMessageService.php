@@ -36,9 +36,20 @@ final readonly class ChatMessageService
         $requestId = strtolower($requestId);
         $text = str_replace(["\r\n", "\r"], "\n", $text);
 
-        if (! $public || $version === null || GroundedAnswer::needsCatalog($text) || ShoppingLanguage::isRefinement($text)
-            || ProductReference::mentions($text) || ConversationTopics::isLocal($text)) {
-            return $this->saveTurn($id, $requestId, $text, $version, $user, $contextVersion);
+        $route = $version === null ? ChatRoute::Conversation : ChatRoute::select($text, $public);
+        if ($route === ChatRoute::Conversation) {
+            return $this->saveTurn($id, $requestId, $text, $version, $user, $contextVersion, $public);
+        }
+
+        $reply = match ($route) {
+            ChatRoute::OutsideScope => GroundedAnswer::stop('hoi_lai', 'Mình chỉ hỗ trợ về xe đạp và dịch vụ của VELO7. Bạn muốn tìm xe, tìm hiểu cách sử dụng hay tra đơn hàng?'),
+            ChatRoute::Clarify => GroundedAnswer::stop('hoi_lai', 'Bạn muốn xem giá và tình trạng còn hàng trước hay xem thông số kỹ thuật trước? Bạn gửi riêng từng câu kèm tên xe giúp mình nhé.'),
+            ChatRoute::StoreTerms => GroundedAnswer::stop('thieu_nguon', 'Mình chưa có thông tin đã xác minh cho điều kiện mua hàng này. Bạn kiểm tra ưu đãi, cách thanh toán và tổng tiền tại bước đặt hàng trước khi xác nhận nhé.'),
+            ChatRoute::Safety => GroundedAnswer::stop('thieu_nguon', 'Mình chưa có đủ căn cứ để xác nhận cách này an toàn. Bạn hãy đối chiếu hướng dẫn của hãng hoặc nhờ kỹ thuật viên kiểm tra trực tiếp trước khi sử dụng nhé.'),
+            default => null,
+        };
+        if ($reply !== null) {
+            return $this->saveTurn($id, $requestId, $text, $version, $user, $contextVersion, $public, $reply + ['giu_ngu_canh' => true, 'rag' => false]);
         }
 
         $chat = $this->sessions->find($id);
@@ -48,24 +59,29 @@ final readonly class ChatMessageService
         }
         try {
             // Chốt trạng thái trước khi gọi mạng, nhả khóa SQL rồi kiểm lại ở lần ghi.
-            $before = DB::transaction(function () use ($id, $requestId, $text, $version, $contextVersion) {
+            $before = DB::transaction(function () use ($id, $requestId, $text, $version, $contextVersion, $public) {
                 $chat = $this->sessions->find($id, lock: true);
 
-                return $this->check($chat, $requestId, $text, $version, true, $contextVersion)
+                return $this->check($chat, $requestId, $text, $version, $public, $contextVersion)
                     ?? ['last' => (string) $chat->messages()->max('ma_tin_nhan'), 'version' => $chat->phien_ban_ngu_canh];
             }, 3);
             if ($before instanceof TinNhanChat) {
                 return $before;
             }
-            $result = app(GroundedAnswer::class)->answer($text, live: (bool) config('rag.chat_enabled'));
+            $live = $route === ChatRoute::PublicGuide && config('rag.chat_enabled');
+            $result = app(GroundedAnswer::class)->answer($text, live: $live, explainFit: true);
+            $reply = $result['reply'];
+            if ($reply['nguon'] && $result['trace']['generation'] === 'gemini') {
+                $reply['sinh_boi_gemini'] = true;
+            }
 
-            return $this->saveTurn($id, $requestId, $text, $version, $user, $before['version'], $result['reply'], $before['last']);
+            return $this->saveTurn($id, $requestId, $text, $version, $user, $before['version'], $public, $reply, $before['last']);
         } finally {
             $lock->release();
         }
     }
 
-    private function check(PhienChat $chat, string $requestId, string $text, ?int $version, bool $rag, ?int $contextVersion): ?TinNhanChat
+    private function check(PhienChat $chat, string $requestId, string $text, ?int $version, bool $public, ?int $contextVersion): ?TinNhanChat
     {
         $existing = $chat->messages()->where('ma_yeu_cau', $requestId)
             ->where('nguoi_gui', 'nguoi_dung')->first();
@@ -76,7 +92,12 @@ final readonly class ChatMessageService
             }
 
             $bot = $chat->messages()->where('ma_yeu_cau', $requestId)->where('nguoi_gui', 'bot')->first();
-            if (($version === null) !== ($bot === null) || ($bot && ($bot->thong_tin_tu_van['rag'] ?? false) !== $rag)) {
+            // Quyền của lượt gửi thuộc UUID, không phụ thuộc nguồn tìm được hay cấu hình lúc gửi lại.
+            $meta = $bot?->thong_tin_tu_van;
+            $changed = isset($meta['xac_nhan_cong_khai'])
+                ? $meta['xac_nhan_cong_khai'] !== $public
+                : (($meta['rag'] ?? false) && ! $public);
+            if (($version === null) !== ($bot === null) || $changed) {
                 throw new ChatConflict('TRUNG_MA_KHAC_CHE_DO', 'Mã yêu cầu đã được dùng ở chế độ gửi khác.');
             }
             if ($bot) {
@@ -99,14 +120,14 @@ final readonly class ChatMessageService
     }
 
     private function saveTurn(string $id, string $requestId, string $text, ?int $version, ?User $user, ?int $contextVersion,
-        ?array $prepared = null, ?string $before = null): TinNhanChat
+        bool $public, ?array $prepared = null, ?string $before = null): TinNhanChat
     {
-        return DB::transaction(function () use ($id, $requestId, $text, $version, $user, $contextVersion, $prepared, $before) {
+        return DB::transaction(function () use ($id, $requestId, $text, $version, $user, $contextVersion, $public, $prepared, $before) {
             $chat = $this->sessions->find($id, lock: true);
-            if ($existing = $this->check($chat, $requestId, $text, $version, $prepared !== null, $contextVersion)) {
+            if ($existing = $this->check($chat, $requestId, $text, $version, $public, $contextVersion)) {
                 return $existing;
             }
-            if ($prepared !== null && $before !== (string) $chat->messages()->max('ma_tin_nhan')) {
+            if ($before !== null && $before !== (string) $chat->messages()->max('ma_tin_nhan')) {
                 throw new ChatConflict('PHIEN_DA_THAY_DOI', 'Đã có tin nhắn khác. Hãy tải lại phiên.');
             }
 
@@ -127,6 +148,7 @@ final readonly class ChatMessageService
                 } else {
                     $answer = $this->topics->answer($chat, $text, $user);
                 }
+                $answer['xac_nhan_cong_khai'] = $public;
                 $message = $this->reply($chat, $requestId, $answer);
             } else {
                 $this->memory->interrupt($chat);
@@ -151,7 +173,7 @@ final readonly class ChatMessageService
             'phien_ban_bo_loc' => $chat->phien_ban_bo_loc,
             'phien_ban_ngu_canh' => $chat->phien_ban_ngu_canh,
         ];
-        $internal = Arr::only($answer, ['cho_moc_gia', 'rag', 'tham_chieu_nguon', 'doi_chieu_khung', 'doi_chieu_danh_sach']);
+        $internal = Arr::only($answer, ['xac_nhan_cong_khai', 'sinh_boi_gemini', 'cho_moc_gia', 'rag', 'tham_chieu_nguon', 'doi_chieu_khung', 'doi_chieu_danh_sach']);
         if (! empty($answer['mau_tham_khao'])) {
             // MySQL có thể sắp lại khóa của object JSON. Giữ thứ tự thẻ bằng mảng riêng.
             $internal['ma_tham_khao'] = array_column($answer['mau_tham_khao'], 'ma_bien_the');

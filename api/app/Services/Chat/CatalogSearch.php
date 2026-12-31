@@ -81,7 +81,7 @@ final readonly class CatalogSearch
         });
     }
 
-    public function search(array $filters, bool $preview = false, array $excludeProducts = [], ?array $onlyVariants = null): array
+    public function search(array $filters, bool $preview = false, array $excludeProducts = [], ?array $onlyVariants = null, array $previous = []): array
     {
         if ($preview && ! app()->runningInConsole()) {
             throw new InvalidArgumentException('Chỉ xem trước bằng Artisan.');
@@ -215,24 +215,19 @@ final readonly class CatalogSearch
         if ($compare) {
             $bySlug = array_column($cards, null, 'duong_dan_tinh');
             $cards = array_map(fn ($slug) => $bySlug[$slug], $filters['mau_xe']);
-            $difference = abs($cards[0]['gia_ban'] - $cards[1]['gia_ban']);
-            $message = $difference ? 'Hai cấu hình chênh nhau '.number_format($difference, 0, ',', '.').' ₫.' : 'Hai cấu hình có cùng giá.';
+            $difference = $cards[0]['gia_ban'] - $cards[1]['gia_ban'];
+            $message = $difference
+                ? $cards[$difference < 0 ? 0 : 1]['ten_san_pham'].' rẻ hơn '.$cards[$difference < 0 ? 1 : 0]['ten_san_pham'].' '.ShoppingSummary::price(abs($difference)).'.'
+                : 'Hai cấu hình có cùng giá.';
+        } elseif (ShoppingFilters::group($filters) === 'xe-dap') {
+            $message = BikeAdvice::listing($cards, $filters, $previous);
         } else {
-            $usage = ShoppingFilters::purposeLabel($filters['muc_dich'] ?? []);
-            $purpose = $usage !== '' ? ' xe'.$usage : '';
-            $budget = isset($filters['gia_den']) ? ($filters['gom_gia_den'] ? ' tối đa ' : ' dưới ').number_format($filters['gia_den'], 0, ',', '.').' ₫' : '';
-            $message = 'Mình tìm được '.count($cards)." mẫu$purpose$budget còn hàng.";
-            if (RidingContext::economical($filters)) {
-                $message .= ' Ưu tiên giá thấp nhất.';
-            } elseif (isset($filters['gia_mong_muon']) && $filters['gia_mong_muon'] < $filters['gia_den']) {
-                $message .= ' Mình ưu tiên xe gần mức '.number_format($filters['gia_mong_muon'], 0, ',', '.').' ₫.';
-            }
+            $budget = ShoppingSummary::budget($filters);
+            $message = 'Mình tìm được '.count($cards).' mẫu phụ kiện'.($budget ? " $budget" : '').' còn hàng.';
         }
         $bike = ! $compare && ShoppingFilters::group($filters) === 'xe-dap';
-        if ($bike) {
-            $message .= ' '.BikeAdvice::reason($cards[0], $filters);
-        } elseif (array_any($cards, fn ($card) => $card['xep_hang']['uu_tien_chua_dat'] !== [])) {
-            $message .= ' Một số lựa chọn chưa đạt hết sở thích. Bạn xem chi tiết từng xe nhé.';
+        if (! $bike && array_any($cards, fn ($card) => $card['xep_hang']['uu_tien_chua_dat'] !== [])) {
+            $message .= ' Một số lựa chọn chưa đáp ứng hết sở thích của bạn.';
         }
         $purposes = $filters['muc_dich'] ?? [];
         $askedRoute = false;
@@ -252,10 +247,13 @@ final readonly class CatalogSearch
                 : 'Cỡ khung chỉ để tham khảo. Bạn nên thử xe trước khi chọn.';
         }
         if (array_any($cards, fn ($card) => $card['minh_hoa'])) {
-            $message .= ' Mẫu có nhãn “Minh họa” chỉ dùng để tham khảo.';
+            $message .= count($cards) === 1 ? ' Đây là xe minh họa.' : ' Lưu ý các mẫu có nhãn “Minh họa” chỉ để tham khảo.';
         }
         if ($bike && ! $askedRoute) {
-            $message = trim($message.' '.BikeAdvice::question($filters));
+            $question = BikeAdvice::question($filters);
+            if ($question && (! $previous || $question !== BikeAdvice::question($previous))) {
+                $message .= "\n\n".$question;
+            }
         }
 
         return self::response($compare ? 'so_sanh' : 'tu_van', $message, $cards, $sources);

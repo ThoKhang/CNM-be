@@ -6,7 +6,7 @@ Ngày 31/12/2026 · Backend `featurebe/thokhang-toiuuchatbot` · [Phiếu Thọ 
 
 ## Thử trên web
 
-Mở biểu tượng chat ở trang chủ hoặc trang Tư vấn. Có thể để trống ô **Tra kho tri thức cho câu này**. Bật ô này cũng không gửi lời chào, câu hỏi danh tính hay mã xe sang Gemini.
+Mở biểu tượng chat ở trang chủ hoặc trang Tư vấn. Có thể để trống ô **Cho phép gửi câu hỏi công khai này tới Gemini nếu cần**. Bật ô này cũng không gửi lời chào, câu hỏi danh tính hay mã xe sang Gemini.
 
 | Tin nhắn gửi lần lượt | Điều cần quan sát |
 | --- | --- |

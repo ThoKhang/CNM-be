@@ -87,7 +87,8 @@ final readonly class ChatReplyReader
                 }
                 $cards[] = $card;
             }
-            if (isset($meta['vi_tri_tham_chieu'])) {
+            $skuWithSource = $meta['che_do'] === 'sku' && $bot->nguon_trich_dan;
+            if (isset($meta['vi_tri_tham_chieu']) || $skuWithSource) {
                 // Một cặp không còn đủ hai thẻ không thể dùng để so sánh hay gán lại thứ tự.
                 if (count($cards) !== count($meta['ma_bien_the'])) {
                     $cards = $refs = [];
@@ -126,7 +127,7 @@ final readonly class ChatReplyReader
                 'san_pham' => $cards, 'nguon' => $refs, 'da_cap_nhat' => true, 'cap_nhat_luc' => now('UTC')->toISOString(),
             ];
             // Giữ câu trả lời có nguồn khi vừa xác nhận lại đủ phiên bản. Giá và tồn luôn ở thẻ mới.
-            $verified = isset($meta['vi_tri_tham_chieu']) && $refs && count($refs) === count($cards);
+            $verified = (isset($meta['vi_tri_tham_chieu']) || $skuWithSource) && $refs && count($refs) === count($cards);
             if ($meta['ma_bien_the'] && ! $verified && ! $unchanged) {
                 $bot->noi_dung = count($cards) === count($meta['ma_bien_the'])
                     ? 'Bạn có thể xem giá và tình trạng hiện tại của từng lựa chọn bên dưới.'

@@ -23,7 +23,7 @@ final readonly class CatalogAdvisor
         if (mb_strlen($input) > 1000 || ! mb_check_encoding($input, 'UTF-8')) {
             throw new InvalidArgumentException('Câu hỏi tối đa 1.000 ký tự UTF-8.');
         }
-        $greeting = SmallTalk::reply($input, $user !== null, (bool) ($previous || $lastCards));
+        $greeting = SmallTalk::reply($input, $user !== null, (bool) ($previous || $lastCards), $previous);
         if ($greeting !== null) {
             return CatalogSearch::response('xa_giao', $greeting) + ['bo_loc' => $previous];
         }
@@ -88,7 +88,7 @@ final readonly class CatalogAdvisor
             return CatalogSearch::response('hoi_lai', 'Đã bỏ bộ lọc. Bạn muốn tìm xe hoặc phụ kiện nào?') + ['bo_loc' => []];
         }
 
-        $answer = $this->results($filters, $text, $preview, $excludeProducts);
+        $answer = $this->results($filters, $text, $preview, $excludeProducts, $previous);
         if ($reset) {
             $answer['dat_lai'] = true;
         }
@@ -101,7 +101,7 @@ final readonly class CatalogAdvisor
     }
 
     /** Áp dụng cùng quy tắc khi lọc mới, xem lại danh sách hoặc quay lại nhóm cũ. */
-    public function results(array $filters, string $text = '', bool $preview = false, array $excludeProducts = []): array
+    public function results(array $filters, string $text = '', bool $preview = false, array $excludeProducts = [], array $previous = []): array
     {
         if (BikeAdvice::needsDetails($filters)) {
             $style = isset($filters['phong_cach']) ? 'Bạn thích xe dáng thể thao. ' : '';
@@ -109,13 +109,13 @@ final readonly class CatalogAdvisor
 
             return CatalogSearch::response('hoi_lai', $message) + ['bo_loc' => $filters];
         }
-        $answer = $this->search->search($filters, $preview, $excludeProducts) + ['bo_loc' => $filters];
+        $answer = $this->search->search($filters, $preview, $excludeProducts, previous: $previous) + ['bo_loc' => $filters];
         if ($answer['che_do'] === 'thieu_nguon' && isset($filters['chieu_cao_cm'])
             && count($filters['mau_xe'] ?? []) < 2) {
             $answer = $this->sizes->explain($filters, $text, $preview, $excludeProducts) + $answer;
         }
         if (RidingContext::mentions($text) && ($note = BikeAdvice::context($filters, $text)) !== '') {
-            $answer['noi_dung'] = $note.' '.$answer['noi_dung'];
+            $answer['noi_dung'] = $note."\n\n".$answer['noi_dung'];
         }
         if (isset($filters['phong_cach']) && ShoppingClauses::sporty($text)) {
             $answer['noi_dung'] = 'Mình nhớ bạn thích dáng thể thao. '.$answer['noi_dung'];

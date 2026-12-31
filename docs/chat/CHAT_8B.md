@@ -4,7 +4,7 @@ Ngày 31/12/2026 · [Phiếu Thọ Khang](../bao-cao/tran-van-tho-khang.md) · [
 
 ## Thử trên web
 
-Mở chat ở trang chủ hoặc trang Tư vấn. Chọn **Xóa bộ nhớ** trước khi thử một kịch bản mới. Có thể để trống ô **Tra kho tri thức cho câu này**. Những lượt tư vấn bên dưới chạy trong Laravel và MySQL, kể cả khi bật ô tra cứu.
+Mở chat ở trang chủ hoặc trang Tư vấn. Chọn **Xóa bộ nhớ** trước khi thử một kịch bản mới. Có thể để trống ô **Cho phép gửi câu hỏi công khai này tới Gemini nếu cần**. Những lượt tư vấn bên dưới chạy trong Laravel và MySQL, kể cả khi bật ô Gemini.
 
 | Gửi lần lượt trong một phiên | Cần thấy |
 | --- | --- |

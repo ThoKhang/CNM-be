@@ -206,7 +206,7 @@ final readonly class ConversationMemoryService
     public function remember(PhienChat $chat, TinNhanChat $bot, array $answer, ?array $saved): void
     {
         $mode = $answer['che_do'];
-        if ($mode === 'xa_giao') {
+        if ($mode === 'xa_giao' || ($answer['giu_ngu_canh'] ?? false)) {
             // Tăng phiên bản để phát hiện gửi đồng thời, nhưng không thay mốc tư vấn và hạn nhớ.
             if (isset($chat->ngu_canh['ma_tin'])) {
                 $chat->ngu_canh = $chat->ngu_canh + ['phien_ban_neo' => $chat->phien_ban_ngu_canh - 1];

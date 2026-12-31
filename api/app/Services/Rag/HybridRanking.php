@@ -44,12 +44,18 @@ final readonly class HybridRanking
         return preg_replace('/\b(giỏ|gio)( hàng| hang)? (?:thông |thong )?(?:báo|bao) (giá|gia)(?= (?:mới |moi )?(?:thay đổi|thay doi|khác|khac)\b)/iu', '$1$2 hiển thị $3', $question);
     }
 
+    /** Đếm cả tên viết tắt không kèm hãng để tránh lấy bài chung cho một mẫu cụ thể. */
+    public static function modelCount(string $normalized): int
+    {
+        return preg_match_all('/\b(?:revolt|talon|defy|fastroad|fathom|contend|escape|roam|stance|tcr|marlin|checkpoint|fx|domane|allez|tarmac|diverge|sirrus|rockhopper|quick|topstone|trail(?= \d)|podium|hecto|lite drive|pocket drive|pressure drive|floor drive|fixture|register|syntax)\b/', $normalized);
+    }
+
     /** Một lần chọn nguồn không đủ để so thông số của hai mẫu. */
     public static function multipleModels(string $question): bool
     {
         $text = ModelEvidence::normalize($question);
         $brands = preg_match_all('/\b(?:giant|trek|specialized|cannondale|giro|camelbak|lezyne)\b/', $text);
-        $models = preg_match_all('/\b(?:revolt|talon|defy|fastroad|fathom|contend|escape|roam|stance|tcr|marlin|checkpoint|fx|domane|allez|tarmac|diverge|sirrus|rockhopper|quick|topstone|trail(?= \d)|podium|hecto|lite drive|pocket drive|pressure drive|fixture|register|syntax)\b/', $text);
+        $models = self::modelCount($text);
 
         // “Đi trail” là mục đích sử dụng. “Khung 49 và 52” là hai nhãn của cùng bảng cỡ.
         $editions = preg_replace('/\b(?:khung|size|co) [3-7]\d (?:(?:va|hay|hoac|voi|vs) [3-7]\d\b ?)+/', ' ', $text);

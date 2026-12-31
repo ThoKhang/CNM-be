@@ -40,6 +40,10 @@ final class AnswerQuestion extends Command
             } else {
                 $result = [
                     'enabled' => config('rag.enabled') && config('rag.generation_enabled'),
+                    'chat_enabled' => (bool) config('rag.chat_enabled'),
+                    'gemini_key_configured' => filled(config('rag.gemini_key')),
+                    'embedding_provider' => config('rag.embed_provider'),
+                    'embedding_model' => config('rag.gemini_model'),
                     'model' => config('rag.answer_model'),
                     'generation' => $budget->status(), 'embedding' => $embeddings->status(),
                 ];

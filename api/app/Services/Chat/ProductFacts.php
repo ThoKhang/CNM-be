@@ -61,8 +61,8 @@ final readonly class ProductFacts
     {
         $stock = $card['con_hang'] ? 'còn hàng' : 'hết hàng';
         $price = self::money($card['gia_ban']);
-        $frame = $card['kich_thuoc_khung'];
-        $wheel = $card['kich_thuoc_banh'];
+        $frame = $card['kich_thuoc_khung'] === 'khong_ap_dung' ? null : $card['kich_thuoc_khung'];
+        $wheel = $card['kich_thuoc_banh'] === 'khong_ap_dung' ? null : $card['kich_thuoc_banh'];
         $color = $card['mau_sac'];
 
         return match (true) {
@@ -92,7 +92,7 @@ final readonly class ProductFacts
             $known[$color] = true;
             if ($variant->so_luong_ton > 0) {
                 $available[$color] ??= [];
-                if ($variant->kich_thuoc_khung) {
+                if ($variant->kich_thuoc_khung && $variant->kich_thuoc_khung !== 'khong_ap_dung') {
                     $available[$color][$variant->kich_thuoc_khung] = true;
                 }
             }

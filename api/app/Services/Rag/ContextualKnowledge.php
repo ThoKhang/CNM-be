@@ -121,6 +121,22 @@ final readonly class ContextualKnowledge
         return $products->count() === count(array_unique($productIds)) && $groups->count() === 1 ? $groups->first() : null;
     }
 
+    /** Chỉ đổi câu định nghĩa ngắn sang tên dòng, không bỏ qua điều kiện đi kèm. */
+    public static function definition(string $text): ?string
+    {
+        if (! preg_match('/^(?:(?:cho (?:toi|minh|em) hoi|giai thich) )?(?:dong )?(?:xe (?:dap )?)?(.+?) la (?:xe |dong xe )?gi(?: vay| the)?$/D', $text, $parts)) {
+            return null;
+        }
+
+        return match ($parts[1]) {
+            'road', 'road bike', 'duong truong' => 'duong-truong',
+            'mtb', 'mountain bike', 'dia hinh' => 'dia-hinh',
+            'do thi', 'duong pho', 'pho' => 'do-thi',
+            'gravel' => 'gravel',
+            default => null,
+        };
+    }
+
     /** Dùng đúng bài của dòng xe. Một kết quả cùng chủ đề nhưng khác dòng vẫn bị loại. */
     public function guide(string $category): array
     {

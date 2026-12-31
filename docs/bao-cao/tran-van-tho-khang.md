@@ -8,7 +8,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[8A.1 · 31/12/2026](#hien-tai)** · Đã công bố 10 FAQ, kiểm tra 147/147 vector trên máy phát triển và thử truy hồi với Gemini. Còn ba tài liệu cần đối chiếu và đánh giá B04. Tạm hoãn chuyển cho nhân viên. |
+| Trạng thái | **[8D · 31/12/2026](#hien-tai)** · Đã kiểm định nội bộ. Còn B04 độc lập, đo đủ tải và xác minh R075. Tạm hoãn chuyển cho nhân viên. |
 | Người duyệt đề xuất | Nguyễn Huỳnh (NH) |
 | Tên dùng trên nhánh | `thokhang` |
 | Nhánh BE mẫu | `featurebe/thokhang-gemini` |
@@ -18,6 +18,54 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## 8D · Kết quả kiểm định nội bộ
+
+- [x] Đo 191/192 ca truy hồi. Hit@4 đạt 133/134 câu có nguồn đích, 58 câu không cần nguồn đúng hành vi. 40/40 tình huống tư vấn đạt, gồm 10 tình huống nhiều lượt.
+- [x] Phân biệt công dụng với giá và tồn của cùng SKU. Đối chiếu lại nguồn khi mở lịch sử. Chặn thay đổi ngân sách do câu ngoài chủ đề và sửa nhầm lẫn giữa hướng dẫn đặt hàng và tên đăng nhập.
+- [x] Chạy riêng kiểm tra ghi đồng thời và bổ sung công cụ [tổng hợp điểm ẩn danh](../../tools/cham-chat.mjs).
+- [x] Kiểm tra tốc độ và nội dung với năm người dùng thử đồng thời. Sau tối ưu FE, 50/50 tin đúng nhưng năm lượt mở phiên vẫn vượt một giây. Đợt dài bị gián đoạn sau 300 lượt đúng, ba HTTP 429 và hai lượt hết thời gian chờ. Đã bổ sung kiểm tra đồng hồ máy chủ vào công cụ đo.
+- [x] Sau khi điều chỉnh công cụ, riêng vòng 7 đạt 50/50. Tính cả 5 lượt lỗi cũ, 350/355 đúng. Tra SKU có p95 2.533 ms, vượt mục tiêu 1.000 ms. Trong phiên đã mở, 90 lượt SKU có p95 603 ms.
+- [ ] Điều tra thời gian mở phiên, sau đó đo lại đủ bảy vòng liên tục trước khi chốt B04. Phối hợp Đức Huy, Châu giữ đề độc lập. R075 cần chứng từ. Báo nhóm phụ trách đặt hàng về lỗi đồng hồ trong AccountSessionIsolationTest xuất hiện ở lần chạy chung.
+
+[Biên bản và hướng dẫn 8D](../chat/CHAT_8D.md) · [Kiểm thử hồi quy](../../api/tests/Feature/ChatAcceptanceTest.php)
+
+## 8C · Kiểm tra Gemini thật qua web
+
+- [x] Bật riêng ở máy phát triển. Cho phép kiểm tra công tắc chat, cấu hình khóa và mô hình bằng `rag:answer --json` mà không gửi câu hỏi. Giữ cấu hình mẫu của nhóm ở trạng thái tắt.
+- [x] Xác minh 2 lượt qua Gemini với `hd-gravel` và `hd-road-gravel`. Dùng 2 lượt embedding và 2 lượt sinh. Kiểm tra tra cứu theo ngân sách, chiều cao và đơn hàng không tăng bộ đếm dù có cấp quyền.
+- [x] Gửi lại cùng mã nhận đúng tin cũ. Đổi quyền trên mã cũ bị từ chối với HTTP 409. Tải lại lịch sử vẫn đọc được nguồn mà không gọi thêm.
+- [ ] Kiểm định riêng với B04 và đo thời gian trên mẫu lớn hơn. Giữ R075 chờ chứng từ như mục 8B.6.
+
+[Hướng dẫn và số liệu 8C](../chat/CHAT_8C.md) · [Kiểm tra cấu hình và lỗi dịch vụ](../../api/tests/Feature/GroundedAnswerTest.php)
+
+## 8B.6 · Đối chiếu dữ liệu thiếu hoặc mâu thuẫn
+
+- [x] Xử lý 12/13 câu đã ghi nhận. Tách cỡ ngoài khoảng, cỡ chưa có dữ liệu và bảng chưa duyệt. Thử hai khoảng giao nhau, số lẻ, hai người lái, sai đời và nguồn bị thu hồi.
+- [x] Đối chiếu 264 trường hợp trên 22 bảng cỡ tại hai đầu mút của từng khoảng và lệch 0,5 cm. Đủ các cỡ giao nhau và không gợi ý cỡ ngoài bảng.
+- [x] Đối chiếu mã hãng trong hồ sơ đúng mẫu, giữ kiểm tra chuỗi số riêng tư. Chỉ dùng hướng dẫn kỹ thuật đã duyệt cho câu hỏi chung.
+- [x] Kiểm tra 192 câu trên MySQL thử. 133/134 câu khớp nguồn, 58/58 câu không có nguồn đích không hiện tài liệu hoặc thẻ xe. Chạy với cả hai lựa chọn đồng ý khi máy chủ tắt Gemini.
+- [ ] Đức Huy và Khang kiểm tra tem, phiếu nhập, phuộc và bảng cỡ của SKU `TDA2-A-50`. Giữ R075 ở trạng thái thiếu nguồn tới khi có bằng chứng. Không dùng bộ phát triển này để công bố kết quả B04.
+
+[Hướng dẫn 8B.6](../chat/CHAT_8B6.md) · [Ca kiểm thử bổ sung](../../api/tests/Feature/ChatEvidenceTest.php)
+
+## 8B.5 · Tự chọn nguồn theo câu hỏi
+
+- [x] Tách câu hỏi danh mục, tra cứu đơn của tài khoản, FAQ, hồ sơ sản phẩm và hướng dẫn công khai. Khách có thể xem tài liệu đã duyệt khi để trống ô Gemini.
+- [x] Giữ quyền riêng từng lượt và kiểm lại nguồn khi đọc lịch sử. Thử gửi lại cùng mã, phản hồi đến muộn, nguồn bị thu hồi và Gemini trả 429 bằng mô phỏng.
+- [x] Đối chiếu 192 câu qua dịch vụ chat trong MySQL thử. Trích đúng nguồn ở 121/134 câu có đáp án và không hiện thẻ hoặc tài liệu ở 58/58 câu không có nguồn đích. Không gửi dữ liệu đến Gemini thật trong lần thử này.
+- [x] Rà 13 câu còn hỏi lại hoặc thiếu nguồn. Xem kết quả tại [8B.6](../chat/CHAT_8B6.md).
+
+[Hướng dẫn 8B.5 và mã từng câu](../chat/CHAT_8B5.md) · [Kiểm thử chọn nguồn](../../api/tests/Feature/ChatRoutingTest.php) · [Kiểm tra độ bao phủ](../../api/tests/Feature/ChatSourceCoverageTest.php)
+
+## 8B.4 · Cá nhân hóa và diễn đạt câu trả lời
+
+- [x] Dựa vào mục đích, ngân sách, màu, chiều cao và đường đi của phiên để chọn thông tin cần nói. Tóm tắt đúng nhóm đang xem, giữ vị trí xe và hạn bộ nhớ.
+- [x] Thử hai nút **Nói ngắn gọn** và **Giải thích kỹ hơn**. Kiểm tra lại đúng biến thể, giá, tồn và bảng cỡ. Giữ cảnh báo về xe minh họa, sở thích chưa đạt và nguồn thiếu.
+- [x] Đã thử trên Chrome ở kích thước máy tính và điện thoại, cùng các ca đổi giá, hết hàng, thu hồi bảng cỡ và đổi người đi xe trong MySQL kiểm thử.
+- [ ] Tiếp tục đối chiếu nguồn bảng cỡ Trek Domane AL 2 Gen 4 của R075. Bộ 31d công khai hiện đạt 99/100 câu truy hồi và 40/40 kịch bản tư vấn.
+
+[Kịch bản thử 8B.4](../chat/CHAT_8B4.md) · [Kiểm thử hội thoại](../../api/tests/Feature/ConversationToneTest.php)
 
 ## 8B.3A đến 8B.3E · Tư vấn chọn xe nhiều lượt
 
