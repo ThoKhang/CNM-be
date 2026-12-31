@@ -159,6 +159,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
             });
 
         Route::middleware(EnsureOrderAccess::class.':admin')->group(function (): void {
+            Route::get('/users/{id}/orders', [AdminUserController::class, 'orders'])->name('users.orders');
             Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/{ma}', [OrderController::class, 'show'])->name('orders.show');
             Route::post('/orders/{ma}/transition', [OrderController::class, 'transition'])->name('orders.transition');
