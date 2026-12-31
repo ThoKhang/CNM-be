@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\MailLogController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ProductVariantController;
@@ -142,6 +143,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
                     ->middleware('throttle:30,1,knowledge-review-')->name('decide');
             });
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/mail-logs', [MailLogController::class, 'index'])->name('mail-logs.index');
+        Route::get('/mail-logs/{id}', [MailLogController::class, 'show'])->whereNumber('id')->name('mail-logs.show');
         Route::get('/reviews', [ReviewController::class, 'adminIndex'])->name('reviews.index');
         Route::get('/reviews/{id}', [ReviewController::class, 'adminShow'])->whereNumber('id')->name('reviews.show');
         Route::post('/brands/{id}/logo', [AdminTaxonomyController::class, 'uploadLogo'])

@@ -12,7 +12,7 @@ use Throwable;
 final class BenchmarkChat extends Command
 {
     protected $signature = 'chat:benchmark
-        {--suite= : Chọn 31d (mặc định), 31e hoặc 32c}
+        {--suite= : Chọn 31d (mặc định), 31d-v1 (danh mục trước #49), 31e hoặc 32c}
         {--preview : Đo cả bản nháp mới nhất đủ điều kiện đọc}
         {--stdin : Đọc một bộ JSON riêng từ đầu vào chuẩn, ẩn nguồn và thẻ thực tế}
         {--check : Chỉ kiểm tra cấu trúc, dấu bộ đề và câu trùng}

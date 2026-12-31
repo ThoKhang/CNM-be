@@ -6,6 +6,7 @@ use App\Models\DonHang;
 use App\Models\ThanhToan;
 use App\Services\ThanhToan\DoiSoatService;
 use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\Sanctum;
 
 /** BE-DQ-T2 · BE-DQ-3 · A11-06, A11-09, H02-04. */
 class DoiSoatTest extends ThanhToanTestCase
@@ -141,5 +142,47 @@ class DoiSoatTest extends ThanhToanTestCase
         $this->assertSame('da_lay_lai_phien', $kq['ket_qua']);
         $this->assertNotNull($tt->refresh()->ma_phien_stripe);
         $this->assertSame(1, $this->stripe->soLanTaoPhienThat);
+    }
+
+    public function test_chua_ro_roi_stripe_tu_choi_han_thi_het_chan_huy_don(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        // Yêu cầu chưa từng tới Stripe, lệnh quét gọi lại vẫn mất mạng.
+        $this->stripe->loiLanToi = 'ket_noi';
+        $this->moPhien($chu, $don)->assertStatus(202);
+        $tt = ThanhToan::query()->where('ma_don_hang', $don->ma_don_hang)->sole();
+        $this->stripe->loiLanToi = 'ket_noi';
+        app(DoiSoatService::class)->doiSoat($tt);
+        $this->assertSame('chua_ro', $tt->refresh()->trang_thai_doi_soat);
+
+        // Có mạng lại: Stripe không giữ kết quả nào cho khóa này và từ chối tham số, nên chắc chắn chưa có phiên.
+        $this->stripe->loiLanToi = 'tu_choi';
+        app(DoiSoatService::class)->doiSoat($tt);
+
+        $this->assertSame('that_bai', $tt->refresh()->trang_thai_thanh_toan);
+        $this->assertSame('khop', $tt->trang_thai_doi_soat);
+        Sanctum::actingAs($chu, ['orders']);
+        $this->postJson('/api/v1/orders/'.$don->ma_hien_thi_don_hang.'/cancel', ['ly_do_huy' => 'Đổi ý'])
+            ->assertOk()->assertJsonPath('data.trang_thai_don_hang', DonHang::DA_HUY);
+        $this->assertSame(0, $this->stripe->soLanTaoPhienThat);
+    }
+
+    public function test_bi_tu_choi_khi_khoa_chong_lap_da_qua_han_thi_van_chua_ro(): void
+    {
+        $chu = $this->taoNguoiDung();
+        $don = $this->taoDon($chu);
+        $this->stripe->matPhanHoiLanToi = true;
+        $this->moPhien($chu, $don)->assertStatus(202);
+        $tt = ThanhToan::query()->where('ma_don_hang', $don->ma_don_hang)->sole();
+        $this->stripe->loiLanToi = 'ket_noi';
+        app(DoiSoatService::class)->doiSoat($tt);
+
+        // Stripe xóa khóa chống lặp sau 24 giờ nên lời từ chối không còn chứng minh lần đầu chưa tạo phiên.
+        $this->travel(25)->hours();
+        $this->stripe->loiLanToi = 'tu_choi';
+        app(DoiSoatService::class)->doiSoat($tt);
+
+        $this->assertSame('chua_ro', $tt->refresh()->trang_thai_doi_soat);
     }
 }

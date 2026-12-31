@@ -16,7 +16,9 @@ class ReviewController extends Controller
 {
     public function productReviews(Request $request, string $slug): JsonResponse
     {
-        $product = Product::where('duong_dan_tinh', $slug)->firstOrFail();
+        $product = Product::where('duong_dan_tinh', $slug)
+            ->where('trang_thai_ban', true)
+            ->firstOrFail();
 
         $filters = $request->validate([
             'so_sao' => ['nullable', 'integer', 'between:1,5'],
@@ -56,7 +58,7 @@ class ReviewController extends Controller
         $avgRating = $totalReviews > 0 ? round((float) $summaryRow->so_sao_trung_binh, 1) : 0.0;
 
         return response()->json([
-            'data' => collect($paginator->items())->map(fn (object $row) => $this->formatRow($row))->values(),
+            'data' => collect($paginator->items())->map(fn (object $row) => $this->formatPublicRow($row))->values(),
             'meta' => [
                 'page' => $paginator->currentPage(),
                 'per_page' => $paginator->perPage(),
@@ -127,7 +129,7 @@ class ReviewController extends Controller
             ->first();
 
         return response()->json([
-            'data' => $this->formatRow($row),
+            'data' => $this->formatOwnerRow($row),
         ], 201);
     }
 
@@ -147,7 +149,7 @@ class ReviewController extends Controller
             ->withQueryString();
 
         return response()->json([
-            'data' => collect($paginator->items())->map(fn (object $row) => $this->formatRow($row))->values(),
+            'data' => collect($paginator->items())->map(fn (object $row) => $this->formatOwnerRow($row))->values(),
             'meta' => [
                 'page' => $paginator->currentPage(),
                 'per_page' => $paginator->perPage(),
@@ -199,7 +201,7 @@ class ReviewController extends Controller
             ->withQueryString();
 
         return response()->json([
-            'data' => collect($paginator->items())->map(fn (object $row) => $this->formatRow($row))->values(),
+            'data' => collect($paginator->items())->map(fn (object $row) => $this->formatAdminRow($row))->values(),
             'meta' => [
                 'page' => $paginator->currentPage(),
                 'per_page' => $paginator->perPage(),
@@ -221,7 +223,7 @@ class ReviewController extends Controller
         }
 
         return response()->json([
-            'data' => $this->formatRow($row),
+            'data' => $this->formatAdminRow($row),
         ]);
     }
 
@@ -255,7 +257,37 @@ class ReviewController extends Controller
         ];
     }
 
-    private function formatRow(object $row): array
+    private function formatPublicRow(object $row): array
+    {
+        return [
+            'ma_danh_gia' => (string) $row->ma_danh_gia,
+            'ten_nguoi_danh_gia' => $this->maskDisplayName((string) $row->ten_nguoi_danh_gia),
+            'thong_tin_bien_the' => $row->thong_tin_bien_the_luc_mua,
+            'so_sao' => (int) $row->so_sao,
+            'noi_dung_danh_gia' => $row->noi_dung_danh_gia,
+            'ngay_tao' => $row->ngay_tao,
+        ];
+    }
+
+    private function formatOwnerRow(object $row): array
+    {
+        return [
+            'ma_danh_gia' => (string) $row->ma_danh_gia,
+            'ma_chi_tiet_don_hang' => (string) $row->ma_chi_tiet_don_hang,
+            'ma_don_hang' => (string) $row->ma_don_hang,
+            'ma_hien_thi_don_hang' => $row->ma_hien_thi_don_hang,
+            'ma_san_pham' => (string) $row->ma_san_pham,
+            'ten_san_pham' => $row->ten_san_pham,
+            'duong_dan_tinh' => $row->duong_dan_tinh,
+            'ma_sku' => $row->ma_sku_luc_mua,
+            'thong_tin_bien_the' => $row->thong_tin_bien_the_luc_mua,
+            'so_sao' => (int) $row->so_sao,
+            'noi_dung_danh_gia' => $row->noi_dung_danh_gia,
+            'ngay_tao' => $row->ngay_tao,
+        ];
+    }
+
+    private function formatAdminRow(object $row): array
     {
         return [
             'ma_danh_gia' => (string) $row->ma_danh_gia,
@@ -273,5 +305,19 @@ class ReviewController extends Controller
             'noi_dung_danh_gia' => $row->noi_dung_danh_gia,
             'ngay_tao' => $row->ngay_tao,
         ];
+    }
+
+    private function maskDisplayName(string $name): string
+    {
+        $parts = preg_split('/\s+/u', trim($name)) ?: [];
+        $masked = array_map(function (string $part): string {
+            if ($part === '') {
+                return '';
+            }
+
+            return mb_substr($part, 0, 1).'***';
+        }, $parts);
+
+        return implode(' ', array_filter($masked, fn (string $p) => $p !== '')) ?: 'Khách hàng';
     }
 }

@@ -100,6 +100,8 @@ class AdminProductImageUploadTest extends TestCase
         $this->post(self::URL, $body)->assertUnauthorized();
         $this->login('user');
         $this->post(self::URL, $body)->assertForbidden();
+        Sanctum::actingAs(User::factory()->create(['vai_tro' => 'admin', 'trang_thai_hoat_dong' => false])->refresh());
+        $this->post(self::URL, $body)->assertForbidden();
         $this->login();
         $this->post('/api/v1/admin/products/999999/images', $body)->assertNotFound();
         $this->assertEmpty(Storage::disk('public')->allFiles());
@@ -109,6 +111,8 @@ class AdminProductImageUploadTest extends TestCase
     {
         $this->login();
         $sku = Product::where('duong_dan_tinh', 'city-s1')->firstOrFail()->variants()->firstOrFail();
+        $images = DB::table('hinh_anh_san_pham')->orderBy('ma_hinh_anh');
+        $before = $images->get();
         foreach ([
             ['ma_bien_the', $sku->getKey()], ['ma_bien_the', 99999999], ['ma_san_pham', 11],
             ['duong_dan_anh', '/images/x.png'], ['thu_tu_hien_thi', -1], ['thu_tu_hien_thi', '1.5'],
@@ -116,6 +120,7 @@ class AdminProductImageUploadTest extends TestCase
         ] as [$field, $value]) {
             $this->post(self::URL, ['hinh_anh' => [$this->photo(), $this->photo()], $field => $value])
                 ->assertUnprocessable()->assertJsonValidationErrors($field);
+            $this->assertEquals($before, $images->get());
             $this->assertEmpty(Storage::disk('public')->allFiles());
         }
     }

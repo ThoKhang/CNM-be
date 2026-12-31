@@ -8,6 +8,20 @@ use InvalidArgumentException;
 final class ShoppingPreferences
 {
     public const COLORS = [
+        // Đọc tên ghép trước màu đơn. fold() giữ riêng “đen” và “đỏ” thành black và red.
+        'black phoi xanh duong' => 'Đen phối xanh dương', 'den phoi xanh duong' => 'Đen phối xanh dương',
+        'black phoi red' => 'Đen phối đỏ', 'den phoi do' => 'Đen phối đỏ',
+        'black phoi do' => 'Đen phối đỏ', 'den phoi red' => 'Đen phối đỏ',
+        'black phoi bac' => 'Đen phối bạc', 'den phoi bac' => 'Đen phối bạc',
+        'black phoi kem' => 'Đen phối kem', 'den phoi kem' => 'Đen phối kem',
+        'black anh dong' => 'Đen ánh đồng', 'den anh dong' => 'Đen ánh đồng',
+        'black carbon' => 'Đen carbon', 'den carbon' => 'Đen carbon',
+        'red dat' => 'Đỏ đất', 'do dat' => 'Đỏ đất', 'hong phoi kem' => 'Hồng phối kem',
+        'trang kem' => 'Trắng kem', 'trang nga' => 'Trắng ngà', 'vang cat' => 'Vàng cát',
+        'xam than' => 'Xám than', 'xam dam' => 'Xám đậm', 'xam bac' => 'Xám bạc', 'xam xanh' => 'Xám xanh',
+        'xanh reu nhat' => 'Xanh rêu nhạt', 'xanh co vit' => 'Xanh cổ vịt', 'xanh ngoc' => 'Xanh ngọc',
+        'xanh da troi' => 'Xanh da trời', 'xanh bac ha' => 'Xanh bạc hà', 'xanh bac' => 'Xanh bạc',
+        'tim man dam' => 'Tím mận đậm', 'be' => 'Be',
         'xanh duong' => 'Xanh dương', 'xanh la' => 'Xanh lá', 'xanh lam' => 'Xanh lam',
         'xanh dam' => 'Xanh đậm', 'xanh nhat' => 'Xanh nhạt', 'xanh reu' => 'Xanh rêu',
         'black' => 'Đen', 'den' => 'Đen', 'trang' => 'Trắng', 'white' => 'Trắng',
@@ -24,11 +38,11 @@ final class ShoppingPreferences
     public static function extract(string $text, array &$filters, array &$previous): void
     {
         $text = preg_replace('/\b(?:den xe|den truoc|den sau|den truong|toc do|do thi|muc do|ly do|den muc|do dai|do cao|do ben)\b/', ' ', $text);
-        if (preg_match('/\bxanh\b(?! (?:duong|la|lam|dam|nhat|reu)\b)/', $text)) {
+        self::readChoice($text, 'mau_sac', 'mau', self::COLORS, $filters, $previous);
+        if (preg_match('/\bxanh\b/', $text)) {
             throw new InvalidArgumentException('Bạn muốn màu xanh nào, ví dụ xanh dương, xanh lá hay xanh rêu?');
         }
 
-        self::readChoice($text, 'mau_sac', 'mau', self::COLORS, $filters, $previous);
         self::readChoice($text, 'chat_lieu', 'khung|chat lieu|khung bang', self::MATERIALS, $filters, $previous);
 
         if (preg_match('/\bmau khac\b/', $text)) {
