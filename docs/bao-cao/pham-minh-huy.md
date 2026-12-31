@@ -7,16 +7,57 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Tự kiểm BE · 31/12/2026](#minh-chung-3112)** · Đã kiểm phân trang đơn và mã lỗi phiên. Thư và OAuth đã thử bằng mô phỏng. Chờ Mailtrap, OAuth thật và rà soát H04 toàn hệ thống. |
+| Trạng thái | **[Rà soát 01/01/2027](#hien-tai)** · Kiểm OAuth và Mailtrap trên môi trường thử, đối chiếu mã lỗi phiên với FE. |
 | Người duyệt đề xuất | Trương Ngọc Châu (NC) |
 | Tên dùng trên nhánh | `minhhuy` |
 | Nhánh BE mẫu | `featurebe/minhhuy-khoiphucmail` |
 | Commit và tiêu đề PR mẫu | `featurebe/minhhuy-khoiphucmail: Khôi phục lượt gửi bị mất khi hàng đợi gián đoạn` |
 | Giờ dự kiến | 27 giờ BE ở mức cơ sở, tổng hai repo 45–59 giờ |
-| Phối hợp trong buổi tới | Minh Huy phụ trách xác thực, thử Mailtrap và cơ chế gửi lại. Châu phụ trách thư thật. Cùng Công Huy kiểm lịch sử đơn. |
+| Phối hợp trong buổi tới | Châu kiểm nội dung và việc nhận thư thật. Minh Huy kiểm OAuth, Mailtrap và cơ chế gửi lại. Công Huy đối chiếu lịch sử đơn. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Việc cần làm sau khi ghép develop · 01/01/2027
+
+[FE e0b9385](https://github.com/ThoKhang/CNM/commit/e0b93853d9c9f4d801f4c1e334b291a5affc5b61) · [BE 7abc19e](https://github.com/ThoKhang/CNM-be/commit/7abc19e7396639df264a9ea04dc8730cc0477de1) · [Sáu mã việc BE](#pham-vi) · [Nhật ký và minh chứng](#bao-cao)
+
+**Ước tính chung hai repo · 24/33 mục có luồng chính, 9 mục một phần · 86,4%.** K01-04 đến K01-09, K02-04, K02-05 và H01-10 còn một phần. A03-08 đã có phân trang. Mỗi mục hoàn thành một phần được tính 0,5 điểm. Mức này phản ánh tiến độ kỹ thuật. Nhóm vẫn cần nghiệm thu trên bản demo.
+
+### Đã hoàn thành và kiểm tra
+
+BE #61 đã có phân trang A03-08, xử lý lỗi phiên, bảo vệ phương thức đăng nhập cuối và kiểm token cũ. Khách vào API quản trị nhận 403. `GET /api/v1/admin/users/{id}/orders?per_page=1&page=1` trả 200, tổng 2 đơn và 2 trang trên bộ dữ liệu ban đầu. Worker hoạt động. Đã có kiểm thử mô phỏng SMTP và OAuth.
+
+Bản BE đã ghép đạt 1.237/1.237 kiểm thử Unit và Feature, cùng 4/4 kiểm thử tích hợp trên MySQL tạm.
+
+### Lỗi hiện tại và việc chưa hoàn thành
+
+**Thiếu xác minh dịch vụ ngoài.** API kiểm tra dùng mailer `log` và chưa cấu hình client Google, Facebook. Chưa chứng minh liên kết thật mở đúng máy, thư vào Mailtrap hay gửi lại qua SMTP. Lỗi chờ chuyển trang của FE chưa phải bằng chứng API khóa nhầm tài khoản.
+
+### Thứ tự xử lý đề xuất
+
+1. **BE-MH-1, 4 và 5 · 01–02/01.** Kiểm `/api/v1/me` với khách, người đã đăng nhập, bị khóa rồi mở lại. So sánh 401 hết phiên, 403 `KHONG_CO_QUYEN`, 403 `TAI_KHOAN_BI_KHOA` và 409 `KHONG_THE_GO_PHUONG_THUC_CUOI`. Ghi mã tra cứu, bảo đảm token cũ không dùng lại sau mở khóa. Kiểm lịch sử chỉ trả đơn của ID yêu cầu, phân trang ổn định và từ chối người thiếu quyền.
+2. **BE-MH-2 và 3.** Đối chiếu callback trong [mẫu cấu hình](../../.env.example) với dịch vụ thử. Kiểm đăng nhập, hủy cấp quyền, liên kết bị trùng và gỡ phương thức cuối. Đăng ký tài khoản thử, xác minh email, gửi lại, đặt lại mật khẩu đúng một lần và kiểm liên kết cũ.
+3. **BE-MH-6 · 03–04/01.** Trên máy thử đặt SMTP của cùng hộp Mailtrap cho API và worker, cập nhật cấu hình cả hai tiến trình. Theo [MailEventDispatcher](../../api/app/Services/MailEventDispatcher.php), thử lỗi tạm bằng bộ gửi mô phỏng, kiểm thời gian chờ, số lần thử và quét lại không tạo hai job. Xác nhận thư tài khoản trong hộp thử. Châu phụ trách gửi thư thật.
+
+### Cách kiểm lại và điều kiện bàn giao
+
+Từ `CNM-be`, chạy nhóm kiểm thử trên MySQL tạm của Compose. Dòng cuối chỉ dừng môi trường thử riêng của phiếu này.
+
+```powershell
+docker compose -p kt0101mh -f compose.cart-test.yaml run --rm --build api php artisan test --filter "AuthSessionTest|SocialAuthTest|SocialLinkManagementTest|AdminUserReadTest|AdminUserWriteTest|MailEventDispatcherTest|AccountMailEventTest"
+docker compose -p kt0101mh -f compose.cart-test.yaml down
+```
+
+Lưu bảng mã HTTP, kết quả phiên trước và sau mở khóa, số job và ID thư đã che thông tin. Ghi riêng các ca OAuth, SMTP mô phỏng và ca thực hiện qua dịch vụ thử.
+
+Trước 05/01, bổ sung vào [nhật ký](#bao-cao) mã việc, SHA hai repo, kết quả thực tế, bằng chứng đã che dữ liệu và việc còn vướng. Khi duyệt ngày 06/01, chạy lại ca trọng tâm trên bản dự kiến chốt 07/01. Đề xuất dành 08–10/01 cho diễn tập và kiểm tra lại lỗi phát sinh.
+
+---
+
+> **Lịch sử đến 31/12/2026.** Các phần bên dưới ghi nhận từng phiên bản cũ. Dùng [việc sau merge ngày 01/01](#hien-tai) để chọn việc tiếp theo hoặc mở [bảng phân công đã cập nhật](#pham-vi).
+
+<a id="kiem-tra-3112"></a>
 
 ## Chốt hợp đồng phiên, kiểm Mailtrap và OAuth · 31/12/2026
 
@@ -393,13 +434,13 @@ NH chốt origin FE, TK giao MySQL và hai tệp SQL khởi tạo, NC nhận s�
 
 ## Việc phải giao tại BE
 
-Ngày cạnh mã là lịch gốc. Phần in đậm ghi [kết quả chung ngày 31/12](#hien-tai). Ô đánh dấu dành cho thành viên tự xác nhận sau khi có minh chứng.
+Ngày cạnh mã là lịch gốc. Phần in đậm ghi [tiến độ ngày 01/01/2027](#hien-tai). Ô đánh dấu dành cho thành viên tự xác nhận sau khi có minh chứng.
 
 - [ ] **BE-MH-1 · 20–21/12** — **Đã dựng MySQL thử và xác thực Sanctum.** Dựng lại API từ bản sao mới, kiểm health, Sanctum, session, cache, queue và DB test theo [hướng dẫn](../10-cai-dat-mysql.md). Kiểm model nguoi_dung, ánh xạ tai_khoan_mang_xa_hoi và ma_xac_thuc. Viết migration bổ sung ten_dang_nhap. Ánh xạ tên khóa tiếng Việt, seed đủ vai trò. Điều phối thứ tự FK.
 - [ ] **BE-MH-2 · 22–24/12** — **Đăng nhập mật khẩu đạt. Đã thử callback, hủy và xung đột bằng mô phỏng cho cả Google và Facebook. Còn kiểm với nhà cung cấp thật.** Đăng ký, đăng nhập bằng tên hoặc email chuẩn hóa, băm mật khẩu, tái tạo và hủy phiên. Kiểm hoạt động và quyền admin ở BE. Thử Socialite với từng provider, callback có session và state.
 - [ ] **BE-MH-3 · 25–26/12** — **Đã có cơ chế xác minh và đặt lại mật khẩu, cần kiểm hộp Mailtrap.** Làm xác thực, gửi lại, quên, reset token có hạn dùng một lần và đổi mật khẩu. Gắn provider chỉ khi chứng minh quyền, chặn liên kết trùng và gỡ phương thức cuối. Không lưu token gốc.
-- [x] **BE-MH-4 · 27–28/12** — **Đã kiểm chi tiết 5 đơn gần nhất và [lịch sử phân trang A03-08](#minh-chung-3112).** CRUD theo B02, chống tự nâng quyền và khóa quản trị viên cuối, thu hồi phiên và token. Dùng dữ liệu đơn của Công Huy, giữ lịch sử đơn và thanh toán khi vô hiệu hóa. Xem bằng chứng ở bước 2.
-- [ ] **BE-MH-5 · 02/01** — **Đã [đối chiếu lỗi phiên trên BE](#phien-3112). Còn kiểm với FE và rà toàn hệ thống.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
+- [x] **BE-MH-4 · 27–28/12** — **A03-08 đã phân trang, kiểm được tổng và trang cuối với FE.** CRUD theo B02, chống tự nâng quyền và khóa quản trị viên cuối, thu hồi phiên và token. Dùng dữ liệu đơn của Công Huy, giữ lịch sử đơn và thanh toán khi vô hiệu hóa. Xem bằng chứng ở bước 2.
+- [ ] **BE-MH-5 · 02/01** — **Đã chuẩn hóa 401 và 403. Phối hợp sửa ca mô phỏng trên FE.** Rà middleware, policy các phần với từng chủ, rate limit, mã truy vết, ngoại lệ, token quá hạn. Chạy test với bốn kiểu phiên và ghi phần H04.
 - [ ] **BE-MH-6 · 24–26/12 và 02/01** — **Worker đã chạy. Chưa xác nhận thư trong Mailtrap và gửi lại qua dịch vụ.** Cấp phiên mới khi đổi danh tính, chặn phiên cũ của tài khoản bị khóa, kiểm lại quyền trước khi liên kết OAuth. Hàng đợi khóa theo sự kiện, chỉ thử lại lỗi tạm thời, tối đa 3 lượt tính cả lần đầu. Mỗi phút, `mail:recover-stuck` gọi `recoverStuckEvents()` trên bảng `su_kien_gui_mail` để phục hồi tác vụ chờ bị mất. Thư chưa rõ kết quả hoặc ở `dang_gui` đủ 180 giây chuyển sang `can_kiem_tra` để đối soát. Đã ghi [hợp đồng job cho NC](../08-hop-dong-api.md#loi-gui-mail) theo mốc bàn giao 26/12. Còn đối chiếu đủ tám loại thư trong Mailtrap ngày 02/01.
 
 ## Trách nhiệm đối chiếu với Word
@@ -433,7 +474,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Phạm Minh Huy qua
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Kết quả hiện tại** · [Tự kiểm cuối năm](#minh-chung-3112) · [Kiểm tra chung ngày 31/12 sau PR #38](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và người duyệt xác nhận riêng.
+**Kết quả hiện tại** · [Tự kiểm cuối năm](#minh-chung-3112) · [Kiểm tra chung ngày 01/01/2027](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và người duyệt xác nhận riêng.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -441,8 +482,9 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
+| 01/01/2027 (UTC+7) | Kiểm tra chung · BE-MH · A03-08, H01-10 | [Rà soát sau merge](#hien-tai) | `7abc19e` | `e0b9385` | API phân trang đúng, khách vào quản trị bị chặn 403. Worker đang chạy. | Chờ cấu hình OAuth và kiểm Mailtrap. |
 | 31/12/2026 · 10h30 (UTC+7) | BE-MH-2 đến BE-MH-6 · K01, K02, A03-08, H01-10, H04 | Phân trang đơn, đối chiếu phiên, rà cấu hình SMTP, kiểm job thư và callback OAuth | `13322fb`, `db904ce` và thay đổi cục bộ | `010ad56` chỉ để tham chiếu, chưa chạy ghép | [Minh chứng cuối năm](#minh-chung-3112) · Pint 418 tệp, PHPUnit 1.164/1.164 ca, 23.975 lần xác nhận | Chờ Mailtrap 8 loại thư và H04 ngày 02/01, client OAuth thật và kiểm FE |
-| 31/12/2026 (UTC+7) | Kiểm tra chung · BE-MH | [Sau khi ghép PR #38](#hien-tai) | `a6e655f` | `91af4a5` | Sanctum hoạt động, có worker. Chưa cấu hình hai nhà cung cấp OAuth trên máy kiểm tra. | Đối chiếu 403, lịch sử đơn, thư và gửi lại qua Mailtrap. |
+| 31/12/2026 (UTC+7) | Kiểm tra chung · BE-MH | [Sau khi ghép PR #38](#kiem-tra-3112) | `a6e655f` | `91af4a5` | Sanctum hoạt động, có worker. Chưa cấu hình hai nhà cung cấp OAuth trên máy kiểm tra. | Đối chiếu 403, lịch sử đơn, thư và gửi lại qua Mailtrap. |
 | 30/12/2026 (UTC+7) | Kiểm tra chung · BE-MH · K01, K02, A03, H01-10, B02, B03 | [Đối chiếu sau merge](#kiem-tra-3012) | `4dd5d5a` | `77d0f7e` | Phiên khách và admin trả 200. Quan sát hàng đợi database, mailer log và chưa thấy worker thường trực. | Kiểm Mailtrap, thử lại có giới hạn, quyền và OAuth. |
 | 25/12/2026 · **Kiểm tra chung** | BE-MH-1, 2, 5, 6 · K01, H04 | Nền tài khoản `06aa79b`, `5d9a536`, `3001c41` | `7dcdc53` | `7954182` | 24/24 bài về model, tên đăng nhập và CSRF đạt. T3 còn lỗi | Kiểm quyền chung và mở API phiên |
 | 27/12/2026 · **Kiểm tra chung** | BE-MH-2, 3, 5, 6 · K01, H04 | Đối chiếu cookie phiên, khóa admin, phản hồi 403 và đổi mật khẩu | #12 · `14af319` | #14 · `41d2179` | 284/286 trên develop. Bản thử riêng đạt 286/286 sau hai thay đổi | Sửa phiên cùng Đức Huy, bổ sung PATCH đổi mật khẩu |
@@ -462,8 +504,9 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 | Mã test và ngày | Điều kiện và thao tác hoặc lệnh | Mong đợi | Thực tế | Đạt, lỗi hoặc chưa chạy | Link bằng chứng |
 | --- | --- | --- | --- | --- | --- |
+| A03-08 · 01/01/2027 | Gọi danh sách đơn của tài khoản có 2 đơn với `per_page=1` | Một đơn mỗi trang, 2 trang | 200, tổng 2, trang cuối 2 | Đạt | [Kiểm tra chung](#hien-tai) |
 | BE-MH-T1 đến T4 · 31/12/2026 | `mh-3112-check` · MySQL 8.4 tạm, worker database, SMTP và OAuth mô phỏng | Tách lỗi phiên, không khôi phục token cũ, không gửi trùng, dừng sau 3 lượt | Phiên thiếu quyền còn hiệu lực, token cũ nhận 401. SMTP 451 thử lại sau 60 giây, mất phản hồi sau DATA chuyển đối soát | **Đạt tự động** · 107/107 ca thư và OAuth. Toàn bộ 1.164/1.164 ca | [Phiên](#phien-3112) · [Thư và OAuth](#thu-3112) |
-| Phiên Laravel · 31/12/2026 | Đăng nhập từng vai trò rồi đọc `/me` | Phản hồi đúng tài khoản | Hai vai trò đăng nhập và đọc phiên thành công | Đạt với mật khẩu | [Kết quả chung](#hien-tai) |
+| Phiên Laravel · 31/12/2026 | Đăng nhập từng vai trò rồi đọc `/me` | Phản hồi đúng tài khoản | Hai vai trò đăng nhập và đọc phiên thành công | Đạt với mật khẩu | [Kết quả chung](#kiem-tra-3112) |
 | BE-MH-T1 · 27/12/2026 | Kiểm tra đăng ký và chuẩn hóa định danh | Chặn tên trùng, không lộ mật khẩu | RegisterTest đạt 24/24 trên MySQL thử | Đạt trong bộ test chung | [RegisterTest](../../api/tests/Feature/RegisterTest.php) |
 | BE-MH-T2 · phần email · 26/12/2026 | Khách đăng ký, xác thực và gửi lại trên `shop_xe_dap_test`, mô phỏng mail bằng `Mail::fake()`. Chạy `docker compose exec -T api php vendor/bin/phpunit --filter EmailVerificationTest` | Mã dùng một lần, đúng mục đích, hạn 60 phút, gửi lại cách nhau ít nhất 60 giây | Đạt 7/7 ca, 97 kiểm tra. Mã cũ, đã dùng, hết hạn hoặc sai mục đích trả 422. Gửi quá nhanh trả 429 kèm `Retry-After` | Đạt phần BE-MH-3 cho K01-06, K01-07. Chưa đánh giá ghép tài khoản OAuth trong nhóm test này | [EmailVerificationTest](../../api/tests/Feature/EmailVerificationTest.php) · [Hợp đồng API](../08-hop-dong-api.md) |
 | BE-MH-T3 · 25/12/2026 | Thử API quản trị và khóa tài khoản | Theo T3 ở trên | 401 và 403 đúng ở quản trị thanh toán, token cũ vẫn đọc được địa chỉ | Còn lỗi | Xem kết quả chung |

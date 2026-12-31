@@ -7,16 +7,57 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Sau merge · 31/12/2026](#hien-tai)** · PR #51 đã ghép ngày giao, worker và ca webhook đến muộn. Cần phối hợp Châu trả trạng thái đánh giá trên chi tiết đơn. |
+| Trạng thái | **[Rà soát 01/01/2027](#hien-tai)** · Đã trả trạng thái đánh giá theo dòng. Kiểm lại ca đổi tài khoản và đối chiếu trả tồn với Quốc, Đức Huy. |
 | Người duyệt đề xuất | Lê Duy Quốc (DQ) |
 | Tên dùng trên nhánh | `conghuy` |
 | Nhánh BE mẫu | `featurebe/conghuy-phiendonhang` |
 | Commit và tiêu đề PR mẫu | `featurebe/conghuy-phiendonhang: Kết thúc phiên bị khóa trên API đơn hàng` |
 | Giờ dự kiến | 29 giờ BE ở mức cơ sở, tổng hai repo 47–61 giờ |
-| Phối hợp trong buổi tới | Chốt trạng thái đánh giá từng dòng với Châu. Quốc kiểm phiên thanh toán. Đức Huy kiểm tồn và sổ kho. |
+| Phối hợp trong buổi tới | Châu kiểm đánh giá, Quốc kiểm thu và hoàn, Đức Huy đối chiếu sổ kho. Cùng Khang kiểm lại ca chuyển tài khoản. |
 | Mốc cuối | Tự kiểm và cập nhật phiếu trước 05/01/2027, duyệt 06/01, chốt bản nộp 07/01 |
 
 <a id="hien-tai"></a>
+
+## Việc cần làm sau khi ghép develop · 01/01/2027
+
+[FE e0b9385](https://github.com/ThoKhang/CNM/commit/e0b93853d9c9f4d801f4c1e334b291a5affc5b61) · [BE 7abc19e](https://github.com/ThoKhang/CNM-be/commit/7abc19e7396639df264a9ea04dc8730cc0477de1) · [Sáu mã việc BE](#pham-vi) · [Nhật ký và minh chứng](#bao-cao)
+
+**Ước tính chung hai repo · 47/47 mục có luồng chính · 100%.** K10-04 và A10-02 đã qua kiểm tra lại. Còn thử liên thông với thanh toán và kho. Mỗi mục hoàn thành một phần được tính 0,5 điểm. Mức này phản ánh tiến độ kỹ thuật. Nhóm vẫn cần nghiệm thu trên bản demo.
+
+### Đã hoàn thành và kiểm tra
+
+Đã có giỏ hàng, báo giá, tạo đơn, giữ và trả tồn, lịch sử và trạng thái giao. BE 88e56e0 bổ sung `da_danh_gia` trong [OrderQueries](../../api/app/Services/Orders/OrderQueries.php). Dòng đã giao đổi từ false thành true sau 201, lần gửi trùng trả 422. Với SKU GES3-A-M, tồn 6 xuống 5 khi tạo đơn rồi về 6 sau hủy. Mở phiên thanh toán 503 khi thiếu cấu hình không cản trở hủy đơn thử.
+
+Bản BE đã ghép đạt 1.237/1.237 kiểm thử Unit và Feature, cùng 4/4 kiểm thử tích hợp trên MySQL tạm.
+
+### Lỗi hiện tại và việc chưa hoàn thành
+
+**Rủi ro chưa tái hiện ở lần chạy mới.** [Biên bản 8D](../chat/CHAT_8D.md#L118) từng ghi một lần tạo đơn trả 500 do ràng buộc `ngay_cap_nhat >= ngay_tao`. [AccountSessionIsolationTest](../../api/tests/Feature/AccountSessionIsolationTest.php) gọi `freezeSecond()` trước khi tạo SKU. Chênh lệch thời điểm PHP và MySQL là giả thuyết cần xác minh. Bộ chung 01/01 đã đạt.
+
+### Thứ tự xử lý đề xuất
+
+1. **BE-CH-1, 2 và 6 · 01–02/01.** Lặp ca đổi khách trên cùng trình duyệt, nhất là thời điểm chuyển giây. So giờ Laravel, giờ MySQL, ngày tạo và ngày cập nhật biến thể. Nếu xác nhận lệch giờ, tạo SKU trước khi đóng băng hoặc cấp cùng mốc cho dữ liệu thử, giải phóng đồng hồ sau ca. Giữ nguyên ràng buộc SQL. Kiểm khách B không thấy đơn hoặc khóa đặt của A.
+2. **BE-CH-4.** Thử hai dòng cùng đơn, đánh giá một dòng rồi đọc lại API khách và admin. Kiểm phép nối theo mã chi tiết đơn nếu cờ cả hai dòng cùng đổi. Lặp gửi ở hai tab, chỉ một bản ghi được tạo.
+3. **BE-CH-3, 5 và 6 · 03–04/01.** Cùng Quốc thử hủy, hết hạn, sự kiện thu đến muộn và phát lại. Cùng Đức Huy đối chiếu [OrderLifecycle](../../api/app/Services/Orders/OrderLifecycle.php) với [OrderInventory](../../api/app/Services/Orders/OrderInventory.php). Kiểm một đơn chỉ giữ và trả đúng một lần, không tự mở lại đơn đã hủy. Đối soát khoản thu muộn theo luồng thanh toán.
+
+### Cách kiểm lại và điều kiện bàn giao
+
+Từ `CNM-be`, chạy nhóm kiểm thử trên MySQL tạm của Compose. Dòng cuối chỉ dừng môi trường thử riêng của phiếu này.
+
+```powershell
+docker compose -p kt0101ch -f compose.cart-test.yaml run --rm --build api php artisan test --filter "AccountSessionIsolationTest|CheckoutOrderTest|CheckoutConcurrencyTest|AdminInventoryOrderTest|ReviewTest"
+docker compose -p kt0101ch -f compose.cart-test.yaml down
+```
+
+Ghi số lần chạy và số lần tái hiện 500, kết quả đọc đơn khi đổi tài khoản, tồn trước và sau, số biến động và sự kiện đến muộn. Nếu chưa tái hiện, giữ nguyên nhãn theo dõi.
+
+Trước 05/01, bổ sung vào [nhật ký](#bao-cao) mã việc, SHA hai repo, kết quả thực tế, bằng chứng đã che dữ liệu và việc còn vướng. Khi duyệt ngày 06/01, chạy lại ca trọng tâm trên bản dự kiến chốt 07/01. Đề xuất dành 08–10/01 cho diễn tập và kiểm tra lại lỗi phát sinh.
+
+---
+
+> **Lịch sử đến 31/12/2026.** Các phần bên dưới ghi nhận từng phiên bản cũ. Dùng [việc sau merge ngày 01/01](#hien-tai) để chọn việc tiếp theo hoặc mở [bảng phân công đã cập nhật](#pham-vi).
+
+<a id="kiem-tra-3112"></a>
 
 ## Bổ sung trạng thái đánh giá cho từng dòng đơn · 31/12/2026
 
@@ -358,14 +399,14 @@ MH giao chủ phiên, DH giao hàm ghi sổ, NC giao địa chỉ. DQ và CH ch�
 
 ## Việc phải giao tại BE
 
-Ngày cạnh mã là lịch gốc. Phần in đậm ghi [kết quả chung ngày 31/12](#hien-tai). Ô đánh dấu dành cho thành viên tự xác nhận sau khi có minh chứng.
+Ngày cạnh mã là lịch gốc. Phần in đậm ghi [tiến độ ngày 01/01/2027](#hien-tai). Ô đánh dấu dành cho thành viên tự xác nhận sau khi có minh chứng.
 
 - [ ] **BE-CH-1 · 21–24/12** — **Đã có giỏ và kiểm quyền chủ.** Ánh xạ gio_hang, chi_tiet_gio_hang, don_hang, chi_tiet_don_hang và lich_su_trang_thai_don_hang. Giỏ duy nhất, gộp cùng SKU, kiểm chủ và số lượng dương. Công bố mã giả cho DQ.
 - [ ] **BE-CH-2 · 25–26/12** — **Đã kiểm báo giá, tạo đơn và tra cứu chống trùng.** Tạo quote có hạn cho mua ngay và giỏ. Nhận khóa chống lặp theo chủ và so nội dung. Khóa SKU theo thứ tự, tính lại VND, ghi snapshot, giữ kho và gọi hàm ghi sổ của DH, bỏ dòng được mua và commit. Không gọi Stripe trong transaction.
 - [ ] **BE-CH-3 · 27–28/12** — **Đã có xác nhận thu và lịch sử. Đối chiếu cùng Quốc khi chạy Sandbox trên bản chung.** Giao phương thức chốt đã thu và chuyển bước cho DQ. Gắn quyền xem theo user và admin, truy xuất lịch sử, phát sự kiện sau commit. Kiểm nút mua và dữ liệu không đổi khi đổi tên xe.
-- [ ] **BE-CH-4 · 29–30/12** — **Đã sửa ngày giao và kiểm chuyển bước, còn dữ liệu đánh giá từng dòng.** Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
+- [ ] **BE-CH-4 · 29–30/12** — **Đã trả da_danh_gia theo dòng và ghi ngày giao.** Chặn nhảy bước và hủy không lý do. Lọc danh sách, mua lại theo giá hiện tại. Lịch quá hạn đối soát DQ trước khi hủy. Trả tồn đúng một lần, gọi hàm ghi sổ của DH. Nếu đã thu thì tạo đề nghị hoàn.
 - [ ] **BE-CH-5 · 30/12** — **Đã kiểm webhook muộn trên đơn hủy và quá hạn.** Kiểm tra đồng thời hết hạn với webhook và đơn nhiều dòng. Trả lỗi 409 có mã thống nhất, không âm kho hoặc mở lại đơn hủy.
-- [ ] **BE-CH-6 · 24–30/12** — **Đã ghép sổ kho và xác nhận trả tồn khi hủy.** Viết giuHang và traHang, khóa các SKU theo ID tăng dần, kiểm lại giá và lượng, ghi sổ qua DH cùng transaction. Khóa đơn trước khi chuyển trạng thái. Khi đối soát ngoài DB, đọc lại trạng thái dưới khóa trước khi hủy. Cung cấp API tra đơn theo khóa ý định. Không giữ khóa khi gọi Stripe.
+- [ ] **BE-CH-6 · 24–30/12** — **Đã kiểm trả tồn 6 → 5 → 6. Cần lặp ca đổi tài khoản khi chuyển giây.** Viết giuHang và traHang, khóa các SKU theo ID tăng dần, kiểm lại giá và lượng, ghi sổ qua DH cùng transaction. Khóa đơn trước khi chuyển trạng thái. Khi đối soát ngoài DB, đọc lại trạng thái dưới khóa trước khi hủy. Cung cấp API tra đơn theo khóa ý định. Không giữ khóa khi gọi Stripe.
 
 ## Trách nhiệm đối chiếu với Word
 
@@ -398,7 +439,7 @@ Các mã dưới đây là trách nhiệm tổng thể của Trần Công Huy qu
 
 ## Báo cáo cá nhân bắt buộc sau mỗi lần hoàn thành
 
-**Kết quả hiện tại** · [Kiểm tra chung ngày 31/12 sau PR #38](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và người duyệt xác nhận riêng.
+**Kết quả hiện tại** · [Kiểm tra chung ngày 01/01/2027](#hien-tai). Các dòng kiểm tra chung do người rà soát ghi. Thành viên bổ sung kết quả tự kiểm và người duyệt xác nhận riêng.
 
 Dòng **Kiểm tra chung** ghi nhận kết quả sau tích hợp. Các dòng cũ giữ nguyên bối cảnh khi thành viên tự kiểm. Phần xác nhận ở cuối phiếu dành cho người thực hiện và người duyệt.
 
@@ -406,7 +447,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 
 | Ngày và giờ | Mã việc và yêu cầu | Đã làm gì, tệp thay đổi | PR hoặc SHA BE | Phiên bản FE đã ghép | Kết quả, bằng chứng | Còn vướng và hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| 31/12/2026 (UTC+7) | Kiểm tra chung · BE-CH | [Sau khi ghép PR #38](#hien-tai) | `a6e655f` | `91af4a5` | Đã kiểm hủy khi thiếu khóa, trả tồn, một lần ghi log thư và webhook đến muộn. | Bổ sung trạng thái đánh giá theo từng dòng trong chi tiết đơn. |
+| 01/01/2027 (UTC+7) | Kiểm tra chung · BE-CH · K10-04, A10-02, H03 | [Rà soát sau merge](#hien-tai) | `7abc19e` | `e0b9385` | Cờ đánh giá đổi đúng theo dòng, đơn hủy sau 503 trả tồn 6 → 5 → 6. | Lặp ca đồng hồ, thử sự kiện muộn trên Sandbox. |
+| 31/12/2026 (UTC+7) | Kiểm tra chung · BE-CH | [Sau khi ghép PR #38](#kiem-tra-3112) | `a6e655f` | `91af4a5` | Đã kiểm hủy khi thiếu khóa, trả tồn, một lần ghi log thư và webhook đến muộn. | Bổ sung trạng thái đánh giá theo từng dòng trong chi tiết đơn. |
 | 30/12/2026 (UTC+7) | Kiểm tra chung · BE-CH · K08, K10, A10, H03 | [Đối chiếu sau merge](#kiem-tra-3012) | `4dd5d5a` | `77d0f7e` | Giỏ 201, báo giá 200, đặt 201, hủy 200, mua lại 200. Tồn GES3-A-M từ 6 xuống 5 rồi về 6. | Kiểm tranh chấp và quá hạn. Thống nhất quyền đánh giá theo dòng. |
 | 25/12/2026 · **Kiểm tra chung** | BE-CH-1 · K07 | Giỏ `d0b21d9` đến `207356d`. Kiểm tra trên MySQL 8.4 | `7dcdc53` | `7954182` | 31/35 bài giỏ đạt. 4 lỗi 1062 | Sửa dữ liệu giỏ và cấu hình Compose thử |
 | 27/12/2026 · **Kiểm tra chung sau 6 PR** | BE-CH-1 đến BE-CH-6 · K07, K08, K10, A10, H03 | [Kiểm tra đơn, quyền và đường ghi sổ](#sau-6-pr) | `d6ff801` | `c274890` | Hai ca phiên đã qua, có kiểm thử giữ tồn và hoàn tác. | Ghép sự kiện, sổ kho và ca thanh toán đồng thời. |
@@ -422,7 +464,8 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 
 | Mã test và ngày | Điều kiện và thao tác hoặc lệnh | Mong đợi | Thực tế | Đạt, lỗi hoặc chưa chạy | Link bằng chứng |
 | --- | --- | --- | --- | --- | --- |
-| K08 và H03 · 31/12/2026 | Đặt một GES3-A-M, thử Stripe thiếu khóa rồi hủy | Hủy được khi chưa tạo phiên và hoàn lại tồn | Tạo 201, mở Stripe 503, hủy 200, tồn cuối 6 | Đạt | [Kết quả chung](#hien-tai) |
+| H03-01, H03-03 · 01/01/2027 | Đặt một GES3-A-M, thử mở Stripe thiếu khóa rồi hủy | Được hủy, trả đúng một chiếc | Tạo 201, phiên 503, hủy 200, tồn trở về 6 | Đạt ca hủy | [Kiểm tra chung](#hien-tai) |
+| K08 và H03 · 31/12/2026 | Đặt một GES3-A-M, thử Stripe thiếu khóa rồi hủy | Hủy được khi chưa tạo phiên và hoàn lại tồn | Tạo 201, mở Stripe 503, hủy 200, tồn cuối 6 | Đạt | [Kết quả chung](#kiem-tra-3112) |
 | BE-CH-T1 | — | — | — | Chưa chạy | — |
 | BE-CH-T2 | — | — | — | Chưa chạy | — |
 | BE-CH-T3 | — | — | — | Chưa chạy | — |
