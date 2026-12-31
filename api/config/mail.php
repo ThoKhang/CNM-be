@@ -1,5 +1,14 @@
 <?php
 
+// Laravel lấy tên transport từ URL khi giá trị khác null, kể cả chuỗi rỗng.
+$mailUrl = trim((string) env('MAIL_URL'));
+$mailScheme = env('MAIL_SCHEME');
+// SMTP và SMTPS dùng chung transport smtp. Symfony chọn TLS trực tiếp theo scheme.
+if (str_starts_with($mailUrl, 'smtps://')) {
+    $mailUrl = 'smtp://'.substr($mailUrl, strlen('smtps://'));
+    $mailScheme = 'smtps';
+}
+
 return [
 
     /*
@@ -39,8 +48,8 @@ return [
 
         'smtp' => [
             'transport' => 'smtp',
-            'scheme' => env('MAIL_SCHEME'),
-            'url' => env('MAIL_URL'),
+            'scheme' => $mailScheme,
+            'url' => $mailUrl === '' ? null : $mailUrl,
             'host' => env('MAIL_HOST', '127.0.0.1'),
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),

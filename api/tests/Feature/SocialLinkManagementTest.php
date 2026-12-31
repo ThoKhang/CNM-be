@@ -173,14 +173,37 @@ class SocialLinkManagementTest extends TestCase
         $this->assertSame(1, $user->socialAccounts()->count());
     }
 
-    public function test_identity_owned_by_another_user_cannot_be_linked_or_switch_session(): void
+    #[DataProvider('providers')]
+    public function test_cancelling_link_consumes_intent_and_keeps_the_original_session(string $provider): void
     {
-        $owner = $this->account();
-        $this->attach($owner, 'google');
         $user = $this->account();
         $this->login($user);
-        $this->useSession($this->intent()->assertOk());
-        $this->providerCallback()->assertRedirect(self::FRONTEND.'?oauth_error=tai_khoan_mxh_da_lien_ket_khac');
+        $this->useSession($this->intent($provider)->assertOk());
+        $start = $this->get("/oauth/$provider/redirect")->assertRedirect();
+        $state = session('state');
+        $this->assertNotEmpty($state);
+        $this->useSession($start);
+        Socialite::shouldReceive('driver')->never();
+        $cancelled = $this->get("/oauth/$provider/callback?error=access_denied&state=$state")
+            ->assertRedirect(self::FRONTEND.'?oauth_error=xac_thuc_mxh_that_bai')
+            ->assertSessionMissing(self::INTENT)->assertSessionMissing('state')
+            ->assertSessionMissing('oauth_provider')->assertSessionMissing('oauth_linking');
+        $this->useSession($cancelled);
+        $this->get("/oauth/$provider/callback?code=test&state=$state")
+            ->assertRedirect(self::FRONTEND.'?oauth_error=xac_thuc_mxh_that_bai');
+        $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.ma_nguoi_dung', (string) $user->getKey())
+            ->assertJsonPath('data.nha_cung_cap_da_lien_ket', []);
+    }
+
+    #[DataProvider('providers')]
+    public function test_identity_owned_by_another_user_cannot_be_linked_or_switch_session(string $provider): void
+    {
+        $owner = $this->account();
+        $this->attach($owner, $provider);
+        $user = $this->account();
+        $this->login($user);
+        $this->useSession($this->intent($provider)->assertOk());
+        $this->providerCallback($provider)->assertRedirect(self::FRONTEND.'?oauth_error=tai_khoan_mxh_da_lien_ket_khac');
         $this->assertAuthenticatedAs($user, 'web');
         $this->assertSame(0, $user->socialAccounts()->count());
         $this->assertSame(1, $owner->socialAccounts()->count());
