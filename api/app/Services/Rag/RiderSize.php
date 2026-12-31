@@ -93,7 +93,7 @@ final readonly class RiderSize
         $rest = preg_replace('/(?<![\pL\d.,])(?:nặng\s*)?\d{2,3}(?:[.,]\d)?\s*kg\b/iu', ' ', $rest, 1);
         // Giữ nhãn M/L liền nhau để không hiểu “M, L” là một cỡ duy nhất.
         $text = LocalIndex::normalize(preg_replace('~\bm\s*/\s*l\b~iu', 'ML', $rest));
-        if (! preg_match('/\b(?:cao|khung|co xe|co nao|chon co|di co|mua co|size|kich thuoc|co [sml])\b/', $text)
+        if (! preg_match('/\b(?:cao|khung|bang co|co xe|co nao|chon co|di co|mua co|size|kich thuoc|co [sml])\b/', $text)
             || preg_match('/\b(?:can nang|banh|vong dau|yen|chieu dai|chieu rong|chan trong)\b/', $text)) {
             return null;
         }

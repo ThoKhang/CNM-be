@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Tests\Support\ShoppingTestCase;
 
-/** Mô phỏng nhiều ngày trên bộ dữ liệu 3.2C. Chạy riêng bằng Compose MySQL thử. */
+/** Mô phỏng nhiều ngày trên bộ dữ liệu 8A. Chạy riêng bằng Compose MySQL thử. */
 final class EmbeddingCatalogBatchTest extends ShoppingTestCase
 {
     public function test_all_scopes_eventually_finish_without_duplicate_requests_or_unapproved_documents(): void
@@ -55,12 +55,12 @@ final class EmbeddingCatalogBatchTest extends ShoppingTestCase
                 }
             }
             $this->assertSame(2, $blocked);
-            $this->assertSame(14, $batches);
-            $this->assertCount(137, $seen);
+            $this->assertSame(15, $batches);
+            $this->assertCount(147, $seen);
             $this->assertSame('up_to_date', $batch->run('all', '10', true)['status']);
-            Http::assertSentCount(137);
-            $this->assertSame(137, app(EmbeddingStore::class)->status()['san_sang']);
-            $this->assertSame(18, NguonTriThuc::whereNull('ngay_duyet')->count());
+            Http::assertSentCount(147);
+            $this->assertSame(147, app(EmbeddingStore::class)->status()['san_sang']);
+            $this->assertSame(8, NguonTriThuc::whereNull('ngay_duyet')->count());
         } finally {
             Sleep::fake(false);
         }

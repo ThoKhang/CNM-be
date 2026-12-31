@@ -14,7 +14,7 @@ final class EvaluateEmbeddingCorpus extends Command
 {
     protected $signature = 'rag:embedding-evaluate
         {--live : Gọi Gemini cho câu hỏi thử đã khóa, tối đa 150 câu}
-        {--suite=4c4 : Bộ 4c4 (E001–E150) hoặc 4c5 (V001–V150)}
+        {--suite=4c4 : Bộ 4c4 (E001–E150) / 4c5 (V001–V150) / 8a (F001–F010)}
         {--from= : Mã câu đầu tiên, mặc định từ đầu bộ}
         {--limit=150 : Số câu tối đa}
         {--json : Ghi kết quả có cấu trúc}';
@@ -26,7 +26,9 @@ final class EvaluateEmbeddingCorpus extends Command
         $live = (bool) $this->option('live');
         try {
             $suite = $this->option('suite');
-            $from = $this->option('from') ?? ($suite === '4c5' ? 'V001' : 'E001');
+            $from = $this->option('from') ?? match ($suite) {
+                '4c5' => 'V001', '8a' => 'F001', default => 'E001',
+            };
             $limit = $this->option('limit');
             if (! is_string($from) || ! is_string($limit) || ! is_string($suite)) {
                 throw new InvalidArgumentException('Cần giá trị hợp lệ cho --from và --limit.');

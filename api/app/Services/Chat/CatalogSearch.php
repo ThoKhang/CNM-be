@@ -81,21 +81,26 @@ final readonly class CatalogSearch
         });
     }
 
-    public function search(array $filters, bool $preview = false, array $excludeProducts = []): array
+    public function search(array $filters, bool $preview = false, array $excludeProducts = [], ?array $onlyVariants = null, array $previous = []): array
     {
         if ($preview && ! app()->runningInConsole()) {
             throw new InvalidArgumentException('Chỉ xem trước bằng Artisan.');
         }
 
         $height = $filters['chieu_cao_cm'] ?? null;
-        $compare = count($filters['mau_xe'] ?? []) === 2;
+        $compare = $onlyVariants === null && count($filters['mau_xe'] ?? []) === 2;
         $query = $this->candidates($filters);
+        if ($onlyVariants !== null) {
+            // Chỉ xếp lại các SKU đã xuất hiện trong danh sách đang xem.
+            $query->whereKey($onlyVariants);
+        }
         if ($excludeProducts) {
             $query->whereNotIn('ma_san_pham', $excludeProducts);
         }
         $picked = $charts = [];
         $missing = false;
-        $limit = $compare ? 2 : 3;
+        $cheapestAccessory = ! $compare && ShoppingFilters::group($filters) === 'phu-kien' && isset($filters['gia_re_nhat']);
+        $limit = $compare ? 2 : ($cheapestAccessory ? 1 : 3);
         // Một truy vấn loại các mẫu chưa có bảng cỡ công khai. Vẫn xác minh lại từng bảng khi dùng.
         if ($height !== null) {
             $available = NguonTriThuc::readable($preview)->where('loai', 'bang_co')
@@ -186,49 +191,69 @@ final readonly class CatalogSearch
                 return self::response('thieu_nguon', 'Mình chưa xác nhận được cỡ khung theo chiều cao của bạn. Một số xe còn thiếu bảng cỡ cho đúng phiên bản. Bạn có thể thử xe trực tiếp hoặc cho mình tên mẫu khác để kiểm tra.');
             }
             if (isset($filters['ma_sku'])) {
-                return self::response('khong_khop', 'Không tìm thấy mã SKU trong danh mục công khai. Bạn kiểm tra lại mã nhé.');
+                return $this->byPrefix($filters['ma_sku'], $excludeProducts);
             }
 
             $message = 'Mình chưa tìm thấy xe hoặc phụ kiện còn hàng đáp ứng tất cả yêu cầu.';
+            if (ShoppingFilters::group($filters) === 'phu-kien') {
+                $message = 'Mình chưa tìm thấy '.ShoppingSummary::subject($filters).' còn hàng phù hợp với các tiêu chí này.';
+                if (isset($filters['mau_sac'])) {
+                    return self::response('khong_khop', $message.' Bạn đang lọc màu '.mb_strtolower($filters['mau_sac']).'. Bạn có thể nhắn “bỏ màu” để xem các màu khác.');
+                }
+            }
             if (isset($filters['gia_den']) && ShoppingFilters::group($filters) === 'xe-dap') {
                 $budget = ($filters['gom_gia_den'] ? 'tối đa ' : 'dưới ').number_format($filters['gia_den'], 0, ',', '.').' ₫';
                 $message = "Mình chưa tìm thấy xe còn hàng đáp ứng đủ yêu cầu với ngân sách $budget.";
             }
 
-            return self::response('khong_khop', $message.' Bạn muốn thay đổi tiêu chí nào?');
+            $next = ! $excludeProducts && ShoppingFilters::group($filters) === 'xe-dap'
+                ? BikeAdvice::alternative($filters) : 'Bạn muốn thay đổi tiêu chí nào?';
+
+            return self::response('khong_khop', $message.' '.$next);
         }
         if (isset($filters['ma_sku'])) {
             $item = $cards[0];
             $price = number_format($item['gia_ban'], 0, ',', '.');
             $stock = $item['con_hang'] ? 'còn hàng' : 'đã hết hàng';
 
-            return self::response('sku', "{$item['ma_sku']} có giá $price ₫, $stock tại thời điểm kiểm tra.", $cards);
+            return self::response('sku', "{$item['ten_san_pham']} (mã {$item['ma_sku']}) hiện $stock, giá $price ₫.", $cards);
         }
 
         if ($compare) {
             $bySlug = array_column($cards, null, 'duong_dan_tinh');
             $cards = array_map(fn ($slug) => $bySlug[$slug], $filters['mau_xe']);
-            $difference = abs($cards[0]['gia_ban'] - $cards[1]['gia_ban']);
-            $message = $difference ? 'Hai cấu hình chênh nhau '.number_format($difference, 0, ',', '.').' ₫.' : 'Hai cấu hình có cùng giá.';
+            $difference = $cards[0]['gia_ban'] - $cards[1]['gia_ban'];
+            $message = $difference
+                ? $cards[$difference < 0 ? 0 : 1]['ten_san_pham'].' rẻ hơn '.$cards[$difference < 0 ? 1 : 0]['ten_san_pham'].' '.ShoppingSummary::price(abs($difference)).'.'
+                : 'Hai cấu hình có cùng giá.';
+        } elseif (ShoppingFilters::group($filters) === 'xe-dap') {
+            $message = BikeAdvice::listing($cards, $filters, $previous);
         } else {
-            $purpose = match ($filters['muc_dich'] ?? []) {
-                ['di_hoc'] => ' xe đi học', ['di_lam'] => ' xe đi làm', ['di_tour'] => ' xe đi tour',
-                ['the_thao'] => ' xe tập thể thao', default => '',
-            };
-            $message = 'Mình tìm được '.count($cards)." mẫu$purpose còn hàng.";
-            if (isset($filters['gia_re_nhat'])) {
-                $message .= ' Ưu tiên giá thấp nhất.';
+            $budget = ShoppingSummary::budget($filters);
+            $subject = ShoppingSummary::subject($filters);
+            $scope = $budget ? " $budget" : '';
+            if ($cheapestAccessory) {
+                $name = $cards[0]['ten_san_pham'];
+                $price = ShoppingSummary::price($cards[0]['gia_ban']);
+                $message = "$name là mẫu $subject$scope rẻ nhất còn hàng theo tiêu chí của bạn. Giá hiện tại là $price.";
+            } else {
+                $message = 'Mình tìm được '.count($cards)." mẫu $subject$scope còn hàng.";
             }
         }
-        if (array_any($cards, fn ($card) => $card['xep_hang']['uu_tien_chua_dat'] !== [])) {
-            $message .= ' Một số lựa chọn chưa đạt hết sở thích. Bạn xem chi tiết từng xe nhé.';
+        $bike = ! $compare && ShoppingFilters::group($filters) === 'xe-dap';
+        if (! $bike && array_any($cards, fn ($card) => $card['xep_hang']['uu_tien_chua_dat'] !== [])) {
+            $message .= ' Một số lựa chọn chưa đáp ứng hết sở thích của bạn.';
         }
         $purposes = $filters['muc_dich'] ?? [];
+        $askedRoute = false;
         if (in_array('di_tour', $purposes, true) && array_intersect($purposes, ['di_hoc', 'di_lam'])) {
             if (array_any($cards, fn ($card) => $card['xep_hang']['can_cu_muc_dich'] === 'danh_muc')) {
                 $message .= ' Mẫu chỉ gợi ý theo danh mục vẫn cần xác nhận có đáp ứng cả hai nhu cầu.';
             }
-            $message .= ' Với nhu cầu đi lại và đi phượt, bạn cho biết thêm mặt đường và quãng đường để kiểm tra kỹ hơn nhé.';
+            if (! isset($filters['quang_duong_km']) && ! array_intersect($filters['boi_canh_di_xe'] ?? [], ['nhua', 'go_ghe'])) {
+                $askedRoute = true;
+                $message .= ' Với nhu cầu đi lại và đi phượt, bạn cho biết thêm mặt đường và quãng đường để kiểm tra kỹ hơn nhé.';
+            }
         }
         if ($height !== null) {
             $message .= ' ';
@@ -237,13 +262,44 @@ final readonly class CatalogSearch
                 : 'Cỡ khung chỉ để tham khảo. Bạn nên thử xe trước khi chọn.';
         }
         if (array_any($cards, fn ($card) => $card['minh_hoa'])) {
-            $message .= ' Mẫu có nhãn “Minh họa” chỉ dùng để tham khảo.';
+            $message .= count($cards) === 1 ? ' Đây là xe minh họa.' : ' Lưu ý các mẫu có nhãn “Minh họa” chỉ để tham khảo.';
         }
-        if (! $compare && ! $height && ! isset($filters['kich_thuoc_khung']) && count($purposes) === 1) {
-            $message .= ' Bạn cao bao nhiêu để mình kiểm tra cỡ khung?';
+        if ($bike && ! $askedRoute) {
+            $question = BikeAdvice::question($filters);
+            if ($question && (! $previous || $question !== BikeAdvice::question($previous))) {
+                $message .= "\n\n".$question;
+            }
         }
 
         return self::response($compare ? 'so_sanh' : 'tu_van', $message, $cards, $sources);
+    }
+
+    /** Tra mã rút gọn sau khi đã thử mã chính xác. Không gộp hai cỡ của cùng một mẫu. */
+    private function byPrefix(string $prefix, array $excludeProducts): array
+    {
+        $miss = self::response('khong_khop', 'Mình chưa tìm thấy mã này. Bạn kiểm tra lại hoặc gửi vài ký tự đầu của mã SKU nhé.');
+        if (strlen(rtrim($prefix, '-')) < 3) {
+            return $miss;
+        }
+
+        $pattern = strtr($prefix, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+        $variants = self::withModelStatus($this->catalog->candidateVariants([]))
+            ->whereNotIn('ma_san_pham', $excludeProducts)
+            ->whereRaw("ma_sku LIKE ? ESCAPE '!'", [$pattern])
+            ->with('product:ma_san_pham,ten_san_pham,duong_dan_tinh')
+            ->orderByRaw('so_luong_ton > 0 DESC')->orderBy('ma_sku')
+            ->limit(4)->sharedLock()->get();
+        if ($variants->isEmpty()) {
+            return $miss;
+        }
+
+        $showroom = (new KnowledgeFile(resource_path('showroom.json'), list: false))->read();
+        $cards = $variants->take(3)->map(fn ($variant) => $this->card($variant, $showroom))->all();
+        $count = count($cards);
+        $lead = $variants->count() > $count ? 'Mình gửi bạn 3 trong số các mã' : "Mình tìm thấy $count mã";
+        $question = $count === 1 ? 'Đây có phải mẫu bạn đang tìm không?' : 'Bạn muốn xem mã nào? Bạn có thể chọn theo số thứ tự bên dưới.';
+
+        return self::response('sku', "$lead bắt đầu bằng “{$prefix}”. $question", $cards);
     }
 
     private static function hasFrame(array $ranges, ?string $frame): bool

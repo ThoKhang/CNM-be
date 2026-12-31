@@ -35,6 +35,11 @@ final class ShoppingPreferences
 
     public const PREFER = 'uu tien|thich|nghieng ve';
 
+    public static function cheapest(string $text): bool
+    {
+        return (bool) preg_match('/\b(?:re nhat|tiet kiem nhat|uu tien (?:gia )?re|cang re cang tot|gia thap nhat)\b/', $text);
+    }
+
     public static function extract(string $text, array &$filters, array &$previous): void
     {
         $text = preg_replace('/\b(?:den xe|den truoc|den sau|den truong|toc do|do thi|muc do|ly do|den muc|do dai|do cao|do ben)\b/', ' ', $text);
@@ -62,7 +67,7 @@ final class ShoppingPreferences
         if (preg_match('/\b(?:khong (?:lay|chon|thich|muon|mau|can|phai|di|dung|hang|xe|mua|co 3d)|ngoai tru|tru mau|khac mau|dung lay|loai tru|tranh mau|ghet)\b/', $text)) {
             throw new InvalidArgumentException('Mình chưa rõ điều kiện loại trừ. Bạn muốn giữ màu, hãng hoặc mẫu cụ thể nào?');
         }
-        if (preg_match('/\b(?:re nhat|tiet kiem nhat|uu tien (?:gia )?re|cang re cang tot|gia thap nhat)\b/', $text)) {
+        if (self::cheapest($text)) {
             $filters['gia_re_nhat'] = true;
         }
     }

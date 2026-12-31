@@ -7,6 +7,10 @@ use InvalidArgumentException;
 
 final readonly class ShoppingNeeds
 {
+    private const BUDGET = ['gia_tu', 'gom_gia_tu', 'gia_den', 'gom_gia_den', 'gia_mong_muon'];
+
+    private const COLORS = ['mau_sac', 'uu_tien_mau_sac', 'loai_tru_mau_sac'];
+
     public const CATEGORIES = [
         'mu-bao-hiem' => 'mu bao hiem|non bao hiem|mu xe dap',
         'binh-nuoc' => 'binh nuoc|binh dung nuoc',
@@ -31,11 +35,12 @@ final readonly class ShoppingNeeds
 
     public function parse(string $input, array $previous = [], bool $refining = false): array
     {
-        $text = CatalogVocabulary::fold($input);
+        $text = CatalogVocabulary::fold(VietnameseInput::disambiguate($input));
         if (preg_match('/\b(?:(?:cho|tang) (?:con|be)|tre em|xe dien|xe dap dien|xe may|xe hoi|o to)\b/', $text)) {
             throw new InvalidArgumentException('Bạn cần xe cho ai và loại xe nào? Mình chưa xác minh được cấu hình phù hợp cho nhu cầu này.');
         }
-        $sku = $this->sku($text);
+        $sku = self::sku($text);
+        $text = VietnameseInput::aliases($text);
         // Thị trường trong tài liệu tham khảo chưa xác nhận xuất xứ của từng SKU bán ra.
         // Tách SKU trước để mã như ABC-US-M không bị coi là điều kiện thị trường.
         if (preg_match('/\b(?:thi truong|xuat xu|nhap khau|ma hang san xuat|ban quoc te|ban noi dia|phien ban (?:nuoc|cho))\b/', $text)
@@ -45,6 +50,9 @@ final readonly class ShoppingNeeds
             throw new InvalidArgumentException('Mình chưa có dữ liệu thị trường của từng SKU. Bạn muốn xem các mẫu trong cửa hàng hay nhờ nhân viên xác nhận phiên bản?');
         }
         if ($sku !== null) {
+            if (preg_match('/\b(?:cong dung|dung (?:de|cho)|muc dich|danh cho|hop voi|di hoc|di lam)\b/', $text)) {
+                throw new InvalidArgumentException('Bạn hỏi riêng công dụng của một mã SKU hoặc giá và tình trạng bán để mình kiểm tra đúng thông tin nhé.');
+            }
             if (preg_match('/\b(?:duoi|tren|trieu|toi da|size|khung|banh|mau|cao|so sanh|gia tu|black|red|xanh|trang|thong so|chat lieu|phu hop|thich|loai tru|tru|uu tien|re hon)\b|\d/', $text)) {
                 throw new InvalidArgumentException('Bạn muốn tra giá và tình trạng của một mã SKU hay lọc xe theo điều kiện?');
             }
@@ -53,8 +61,12 @@ final readonly class ShoppingNeeds
         }
         $text = ShoppingLanguage::normalize($text);
         $text = ShoppingLanguage::restart($text);
+        $carry = $this->carryOver($text);
         $reset = $this->removeCriteria($text, $previous);
-        $filters = $this->names->extract($text);
+        $context = [];
+        $reset = RidingContext::extract($text, $previous, $context) || $reset;
+        $filters = $this->names->extract($text) + $context;
+        ShoppingClauses::extract($text, $filters);
         if (preg_match('/\b3d\b/', $text)) {
             $soft = preg_match('/\b(?:uu tien|thich) (?:xe )?(?:co )?(?:mo hinh )?3d\b/', $text);
             unset($previous['co_3d'], $previous['uu_tien_3d']);
@@ -62,7 +74,7 @@ final readonly class ShoppingNeeds
             $text = preg_replace('/\b3d\b/', ' ', $text);
         }
         $text = trim(preg_replace('/\s+/', ' ', $text));
-        $this->productType($text, $filters, $previous);
+        $this->productType($text, $filters, $previous, $carry);
         if (isset($filters['uu_tien_thuong_hieu']) || isset($filters['thuong_hieu']) || isset($filters['loai_tru_thuong_hieu'])) {
             $exclude = array_unique([...($previous['loai_tru_thuong_hieu'] ?? []), ...($filters['loai_tru_thuong_hieu'] ?? [])]);
             $exclude = array_values(array_diff($exclude, $filters['thuong_hieu'] ?? [], $filters['uu_tien_thuong_hieu'] ?? []));
@@ -107,7 +119,7 @@ final readonly class ShoppingNeeds
         }
         if (! $filters && ! $reset && ! $refining
             && ! ($previous && ShoppingFilters::group($previous) === 'xe-dap' && ShoppingLanguage::asksAboutStyle($text))) {
-            throw new InvalidArgumentException('Bạn cho mình biết mục đích đi xe, ngân sách hoặc tên mẫu muốn xem nhé.');
+            throw new InvalidArgumentException(BikeAdvice::question($previous) ?: 'Bạn muốn thay đổi điều kiện nào hoặc hỏi thêm về xe nào?');
         }
         $result = $filters + $previous;
         if ($result === ['nhom' => 'xe-dap'] && preg_match('/\b(?:doi|chuyen) (?:sang|qua)\b/', $text)) {
@@ -117,7 +129,7 @@ final readonly class ShoppingNeeds
             if ($reset) {
                 return [];
             }
-            throw new InvalidArgumentException('Bạn muốn tìm xe để đi đâu hoặc ngân sách bao nhiêu?');
+            throw new InvalidArgumentException(BikeAdvice::question($result));
         }
         if (($result['nhom'] ?? '') === 'phu-kien' && array_intersect_key($result, array_flip(['chieu_cao_cm', 'kich_thuoc_khung', 'kich_thuoc_banh']))) {
             throw new InvalidArgumentException('Bạn cho biết tên phụ kiện cần xem. Bảng cỡ xe chỉ dùng cho xe đạp.');
@@ -137,10 +149,11 @@ final readonly class ShoppingNeeds
         $remove = [
             'gia toi thieu|muc san|gia san' => ['gia_tu', 'gom_gia_tu'],
             'gia toi da|muc tran|gia tran' => ['gia_den', 'gom_gia_den', 'gia_mong_muon'],
-            'gia|ngan sach' => ['gia_tu', 'gia_den', 'gom_gia_tu', 'gom_gia_den', 'gia_mong_muon', 'gia_re_nhat'],
-            'mau sac|mau' => ['mau_sac', 'uu_tien_mau_sac', 'loai_tru_mau_sac'], 'khung|co khung|size' => ['kich_thuoc_khung'],
+            'gia|ngan sach' => [...self::BUDGET, 'gia_re_nhat'],
+            'mau sac|mau' => self::COLORS, 'khung|co khung|size' => ['kich_thuoc_khung'],
             'chieu cao' => ['chieu_cao_cm'], 'co banh|banh' => ['kich_thuoc_banh'],
             'hang|thuong hieu' => ['thuong_hieu', 'uu_tien_thuong_hieu', 'loai_tru_thuong_hieu'], '3d' => ['co_3d', 'uu_tien_3d'],
+            'kieu dang|phong cach' => ['phong_cach'],
             'muc dich' => ['muc_dich'], 'chat lieu' => ['chat_lieu', 'uu_tien_chat_lieu', 'loai_tru_chat_lieu'],
         ];
         $text = preg_replace('/\b(?:khong gioi han (?:gia|ngan sach)|moi muc gia)\b/', 'bo gia', $text);
@@ -157,38 +170,62 @@ final readonly class ShoppingNeeds
         return $changed;
     }
 
-    private function productType(string $text, array &$filters, array &$previous): void
+    /** Tách “giữ màu và ngân sách” trước khi đọc màu, giá mới và câu phủ định. */
+    private function carryOver(string &$text): array
+    {
+        $option = '(?:mau(?: sac)?|(?:muc )?(?:gia|ngan sach))';
+        $keep = [];
+        $text = preg_replace_callback("~\b(?:(khong(?: muon| can)?|dung) )?giu (?:nguyen )?($option(?: va $option)?)\b~",
+            static function ($match) use (&$keep) {
+                $remove = [];
+                foreach (explode(' va ', $match[2]) as $option) {
+                    $key = str_starts_with($option, 'mau') ? 'mau' : 'gia';
+                    if ($match[1] !== '') {
+                        $remove[] = 'bo '.$key;
+                    } else {
+                        $keep += array_fill_keys($key === 'mau' ? self::COLORS : self::BUDGET, true);
+                    }
+                }
+
+                return ' '.implode(' ', $remove).' ';
+            }, $text);
+
+        return $keep;
+    }
+
+    private function productType(string $text, array &$filters, array &$previous, array $carry): void
     {
         $groups = self::matches($text, self::CATEGORIES);
         $purposes = self::matches($text, self::PURPOSES);
         $category = $groups[0] ?? null;
         $accessory = preg_match('/\bphu kien\b/', $text) || in_array($category, CatalogVocabulary::ACCESSORIES, true);
         $type = $filters['nhom'] ?? null;
+        if ($accessory && ShoppingClauses::separateProducts($text)) {
+            throw new InvalidArgumentException('Bạn muốn xem xe hay phụ kiện trước? Cho mình biết ngân sách riêng của món đó để mình lọc đúng giá nhé.');
+        }
         if (count($groups) > 1 || ($type === 'xe-dap' && $accessory)
+            || (array_intersect_key($filters, array_flip(['phong_cach', 'boi_canh_di_xe', 'quang_duong_km'])) && ($accessory || $type === 'phu-kien'))
             || ($accessory && $category && ! in_array($category, CatalogVocabulary::ACCESSORIES, true))
             || ($type === 'phu-kien' && $category && ! $accessory)) {
             throw new InvalidArgumentException('Bạn muốn xem loại sản phẩm nào trước? Mình cần một loại cho mỗi lượt lọc.');
         }
         if ($accessory || $type === 'phu-kien') {
             $type = 'phu-kien';
-        } elseif ($category || $purposes || preg_match('/\b(?:xe dap|mua xe|tim xe|can xe|(?:doi|chuyen) (?:sang|qua) (?:xem )?xe)\b/', $text)) {
+        } elseif ($category || $purposes || isset($filters['phong_cach']) || isset($filters['boi_canh_di_xe']) || isset($filters['quang_duong_km']) || preg_match('/\b(?:xe dap|mua xe|tim xe|can xe|(?:doi|chuyen) (?:sang|qua) (?:xem )?xe)\b/', $text)) {
             $type = 'xe-dap';
         }
         if ($type) {
             $filters['nhom'] = $type;
         }
-        // Màu là tiêu chí chung. Khi chủ động chuyển nhóm thì dùng ngân sách riêng,
-        // còn câu lọc ngắn như “bơm tay” vẫn kế thừa ngân sách ở 6B.
-        if ($type && $type !== ($previous['nhom'] ?? 'xe-dap')) {
-            unset($previous['thuong_hieu'], $previous['mau_xe'], $previous['danh_muc'],
-                $previous['chat_lieu'], $previous['vi_tri'], $previous['loai_bom'], $previous['co_3d'],
-                $previous['uu_tien_3d'], $previous['uu_tien_chat_lieu'], $previous['loai_tru_chat_lieu'],
-                $previous['uu_tien_thuong_hieu'], $previous['loai_tru_thuong_hieu']);
-            if (preg_match('/\b(?:chuyen sang|doi sang|chuyen qua|chuyen chu de|bay gio (?:tim|xem|mua))\b/', $text)
-                && ! preg_match('/\bgiu (?:nguyen )?(?:gia|ngan sach)\b/', $text)) {
-                unset($previous['gia_tu'], $previous['gom_gia_tu'], $previous['gia_den'], $previous['gom_gia_den'],
-                    $previous['gia_mong_muon'], $previous['gia_re_nhat']);
+        // Giá thuộc từng nhóm. Màu khách đã chọn là sở thích chung (S034),
+        // trừ khi bắt đầu tìm rẻ nhất trên toàn trang hoặc đã yêu cầu bỏ màu.
+        $siteWide = $type === 'phu-kien' && ShoppingPreferences::cheapest($text)
+            && preg_match('/\b(?:web|website|toan (?:shop|cua hang))\b/', $text);
+        if ($type && ($type !== ShoppingFilters::group($previous) || $siteWide)) {
+            if (! $siteWide) {
+                $carry += array_fill_keys(self::COLORS, true);
             }
+            $previous = array_intersect_key($previous, $carry);
         } elseif (isset($filters['mau_xe']) && $filters['mau_xe'] !== ($previous['mau_xe'] ?? [])
             && preg_match('/\b(?:doi|chuyen)(?: model| xe)? (?:sang|qua)\b/', $text)
             && ! preg_match('/\bgiu (?:nguyen )?(?:khung|size|co khung)\b/', $text)) {
@@ -196,9 +233,9 @@ final readonly class ShoppingNeeds
             unset($previous['kich_thuoc_khung']);
         }
         if ($type === 'phu-kien') {
-            unset($previous['chieu_cao_cm'], $previous['kich_thuoc_khung'], $previous['kich_thuoc_banh'], $previous['muc_dich']);
+            unset($previous['boi_canh_di_xe'], $previous['quang_duong_km'], $previous['phong_cach'], $previous['chieu_cao_cm'], $previous['kich_thuoc_khung'], $previous['kich_thuoc_banh'], $previous['muc_dich']);
         } elseif ($purposes) {
-            $adding = preg_match('/\b(?:them|cung|ngoai ra|ket hop|kiem|con di|ca di|va di|cuoi tuan(?: con)? di)\b/', $text)
+            $adding = preg_match('/\b(?:them|cung|ngoai ra|ket hop|kiem|con di|ca di|va di|cuoi tuan(?: con)? (?:di|dap|the thao|tap))\b/', $text)
                 && ! preg_match('/\b(?:chi|thay vi|doi sang|chuyen sang|thay bang)\b/', $text);
             $filters['muc_dich'] = $adding
                 ? array_values(array_unique([...($previous['muc_dich'] ?? []), ...$purposes]))
@@ -212,13 +249,59 @@ final readonly class ShoppingNeeds
         }
     }
 
-    private function sku(string &$text): ?string
+    private const SKU = '/\b(?:sku\b\s*[:#]?\s*([a-z0-9][a-z0-9_.-]{1,79})|([a-z0-9]+(?:-[a-z0-9]+){1,6}-?))(?=$|[\s?!,;:]|\.(?:\s|$))/';
+
+    // Mã ngắn chỉ đứng riêng để tránh đọc tên mẫu xe, chiều cao hoặc giá thành mã hàng.
+    private const PREFIX = '/^(?!(?:velo|mtb|road)\d)([a-z]{2,8}\d{1,6}-?)[?.!]*$/D';
+
+    public static function mentionsSku(string $input): bool
     {
-        $pattern = '/\b(?:sku\b\s*[:#]?\s*([a-z0-9][a-z0-9_.-]{1,79})|([a-z0-9]+(?:-[a-z0-9]+){1,6}))\b/';
-        preg_match_all($pattern, $text, $matches, PREG_SET_ORDER);
+        $text = CatalogVocabulary::fold($input);
+
+        return (bool) preg_match(self::SKU, $text) || (bool) preg_match(self::PREFIX, $text);
+    }
+
+    /** Chỉ nhận câu hỏi công dụng trọn vẹn sau khi tách đúng một mã. */
+    public static function skuPurpose(string $input): ?array
+    {
+        $text = CatalogVocabulary::fold($input);
+        if (! preg_match(self::SKU, $text)) {
+            return null;
+        }
+        try {
+            $sku = self::sku($text);
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+        if ($sku === null || str_starts_with($sku, 'XD-')) {
+            return null;
+        }
+        $rest = trim(preg_replace('/\s+/', ' ', $text), ' ,.!?');
+        $rest = preg_replace('/^(?:cho (?:minh|toi) (?:hoi|biet) )?(?:xe |model |ma )?/', '', $rest);
+        $rest = preg_replace('/ (?:cua(?: xe| model| ma)?|xe|model|ma)$/', '', $rest);
+        if (preg_match('/^(?:co )?('.implode('|', self::PURPOSES).') (?:duoc|on|tot) (?:khong|ko|k)$/D', $rest, $match)) {
+            $rest = 'phu hop '.$match[1].' khong';
+        }
+        $intent = KnowledgeIntent::parse($rest);
+        if (preg_match('/^(?:dung (?:de )?lam gi|cong dung(?: la gi)?|muc dich su dung(?: la gi)?|phu hop voi doi tuong nao)$/D', $rest)) {
+            $intent = 'mo_ta';
+        }
+
+        return $intent === 'mo_ta' || ($intent && KnowledgeIntent::purpose($intent))
+            ? [$sku, $intent] : null;
+    }
+
+    private static function sku(string &$text): ?string
+    {
+        if (preg_match(self::PREFIX, $text, $prefix)) {
+            $text = '';
+
+            return strtoupper($prefix[1]);
+        }
+        preg_match_all(self::SKU, $text, $matches, PREG_SET_ORDER);
         $codes = [];
         foreach ($matches as $match) {
-            $candidate = $match[1] ?: $match[2];
+            $candidate = rtrim($match[1] ?: $match[2], '.');
             if (! $match[1] && (! preg_match('/[a-z]/', $candidate) || preg_match('/^\d|^(?:giant|trek|specialized|cannondale|giro|lezyne|camelbak)-/', $candidate))) {
                 continue;
             }

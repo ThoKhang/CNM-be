@@ -1,0 +1,302 @@
+{
+  "schema": "8d-dev-1",
+  "date": "2026-12-31",
+  "gemini": false,
+  "detail": "failure_rows_only",
+  "runs": [
+    {
+      "dataset": "31d",
+      "sha256": "01171c4b908c177fc2a4e0c6db53faf0fab63a938a68d424a312c46d4d8a9960",
+      "questions": 100,
+      "scenarios": 40,
+      "turns": 55,
+      "scope": "public",
+      "index": "vi-word-bigram-v1",
+      "top_k": 4,
+      "snapshot_sha256": "e89611a40593460c17a246636a7fe6bacfae25f4779535913392abcedb3d0cb5",
+      "sources": 147,
+      "products": 41,
+      "variants": 102,
+      "retrieval": {
+        "passed": 99,
+        "total": 100,
+        "timed": 100,
+        "p50_ms": 7.514,
+        "p95_ms": 13.751,
+        "positives": 80,
+        "available": 79,
+        "hit1": 79,
+        "hit4": 79,
+        "mrr4": 0.9875,
+        "groups": {
+          "faq": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 13.015,
+            "p95_ms": 14.467
+          },
+          "hd": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 12.032,
+            "p95_ms": 12.966
+          },
+          "sp": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 5.985,
+            "p95_ms": 7.573
+          },
+          "co": {
+            "passed": 19,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 7.344,
+            "p95_ms": 8.871
+          },
+          "negative": {
+            "passed": 20,
+            "total": 20,
+            "timed": 20,
+            "p50_ms": 0.016,
+            "p95_ms": 6.459
+          }
+        },
+        "checks": {
+          "thong_so": {
+            "passed": 20,
+            "total": 20
+          },
+          "khung": {
+            "passed": 19,
+            "total": 20
+          },
+          "khung_hoi": {
+            "passed": 12,
+            "total": 13
+          }
+        }
+      },
+      "advice": {
+        "passed": 40,
+        "total": 40,
+        "turns": {
+          "passed": 55,
+          "total": 55,
+          "timed": 55,
+          "p50_ms": 8.16,
+          "p95_ms": 20.987
+        },
+        "multi_turn": {
+          "passed": 10,
+          "total": 10
+        }
+      },
+      "errors": {
+        "nguon_chua_san_sang": 1
+      },
+      "results": [
+        {
+          "id": "R075",
+          "group": "co",
+          "available": false,
+          "rank": null,
+          "checks": {
+            "khung": false,
+            "khung_hoi": false
+          },
+          "ms": 0.729,
+          "errors": [
+            "nguon_chua_san_sang"
+          ],
+          "refs": []
+        }
+      ],
+      "status": "failed"
+    },
+    {
+      "dataset": "31e",
+      "sha256": "f72c55e716c635b3d420ef494f581605dffcc439bbb468f7f63c37fe0e994a36",
+      "questions": 60,
+      "scenarios": 0,
+      "turns": 0,
+      "scope": "public",
+      "index": "vi-word-bigram-v1",
+      "top_k": 4,
+      "snapshot_sha256": "e89611a40593460c17a246636a7fe6bacfae25f4779535913392abcedb3d0cb5",
+      "sources": 147,
+      "products": 41,
+      "variants": 102,
+      "retrieval": {
+        "passed": 60,
+        "total": 60,
+        "timed": 60,
+        "p50_ms": 6.379,
+        "p95_ms": 12.243,
+        "positives": 36,
+        "available": 36,
+        "hit1": 36,
+        "hit4": 36,
+        "mrr4": 1,
+        "groups": {
+          "faq": {
+            "passed": 5,
+            "total": 5,
+            "timed": 5,
+            "p50_ms": 11.419,
+            "p95_ms": 15.216
+          },
+          "hd": {
+            "passed": 7,
+            "total": 7,
+            "timed": 7,
+            "p50_ms": 11.741,
+            "p95_ms": 12.886
+          },
+          "sp": {
+            "passed": 12,
+            "total": 12,
+            "timed": 12,
+            "p50_ms": 5.829,
+            "p95_ms": 8.47
+          },
+          "co": {
+            "passed": 12,
+            "total": 12,
+            "timed": 12,
+            "p50_ms": 6.688,
+            "p95_ms": 10.325
+          },
+          "negative": {
+            "passed": 24,
+            "total": 24,
+            "timed": 24,
+            "p50_ms": 0.06,
+            "p95_ms": 6.92
+          }
+        },
+        "checks": {
+          "thong_so": {
+            "passed": 12,
+            "total": 12
+          },
+          "khung": {
+            "passed": 12,
+            "total": 12
+          },
+          "khung_hoi": {
+            "passed": 7,
+            "total": 7
+          }
+        }
+      },
+      "advice": {
+        "passed": 0,
+        "total": 0,
+        "turns": {
+          "passed": 0,
+          "total": 0,
+          "timed": 0,
+          "p50_ms": null,
+          "p95_ms": null
+        },
+        "multi_turn": {
+          "passed": 0,
+          "total": 0
+        }
+      },
+      "errors": [],
+      "results": [],
+      "status": "passed"
+    },
+    {
+      "dataset": "32c",
+      "sha256": "ca3c2a00dd895b80472141ca02c077bcddc5570b9841d0480da1823304a617b9",
+      "questions": 32,
+      "scenarios": 0,
+      "turns": 0,
+      "scope": "public",
+      "index": "vi-word-bigram-v1",
+      "top_k": 4,
+      "snapshot_sha256": "e89611a40593460c17a246636a7fe6bacfae25f4779535913392abcedb3d0cb5",
+      "sources": 147,
+      "products": 41,
+      "variants": 102,
+      "retrieval": {
+        "passed": 32,
+        "total": 32,
+        "timed": 32,
+        "p50_ms": 9.645,
+        "p95_ms": 12.648,
+        "positives": 18,
+        "available": 18,
+        "hit1": 18,
+        "hit4": 18,
+        "mrr4": 1,
+        "groups": {
+          "hd": {
+            "passed": 16,
+            "total": 16,
+            "timed": 16,
+            "p50_ms": 12.086,
+            "p95_ms": 14.712
+          },
+          "sp": {
+            "passed": 2,
+            "total": 2,
+            "timed": 2,
+            "p50_ms": 5.961,
+            "p95_ms": 9.263
+          },
+          "negative": {
+            "passed": 14,
+            "total": 14,
+            "timed": 14,
+            "p50_ms": 0.009,
+            "p95_ms": 9.645
+          }
+        },
+        "checks": {
+          "thong_so": {
+            "passed": 2,
+            "total": 2
+          }
+        }
+      },
+      "advice": {
+        "passed": 0,
+        "total": 0,
+        "turns": {
+          "passed": 0,
+          "total": 0,
+          "timed": 0,
+          "p50_ms": null,
+          "p95_ms": null
+        },
+        "multi_turn": {
+          "passed": 0,
+          "total": 0
+        }
+      },
+      "errors": [],
+      "results": [],
+      "status": "passed"
+    },
+    {
+      "summary": {
+        "live": false,
+        "dataset_sha256": "5efeeedb6f8ab13aa121ff888828ab3f899c458c8cfc445b385cc006c833b601",
+        "planned": 24,
+        "completed": 24,
+        "passed": 24,
+        "generated": 0,
+        "p95_ms": 44.12,
+        "max_ms": 60.06
+      },
+      "rows": []
+    }
+  ]
+}

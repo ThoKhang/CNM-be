@@ -10,6 +10,18 @@ final class ShoppingFilters
         return $filters['nhom'] ?? 'xe-dap';
     }
 
+    public static function purposeLabel(array $purposes): string
+    {
+        $labels = [
+            'di_hoc' => 'đi học', 'di_lam' => 'đi làm', 'di_tour' => 'đi tour',
+            'the_thao' => 'tập thể thao', 'duong_mon' => 'đi đường mòn', 'toc_do' => 'đạp tốc độ',
+        ];
+        $parts = array_map(static fn ($key) => $labels[$key], $purposes);
+        $last = array_pop($parts);
+
+        return $last ? ' '.($parts ? implode(', ', $parts).' và ' : '').$last : '';
+    }
+
     public static function valid(mixed $filters): bool
     {
         if (! is_array($filters)) {
@@ -21,6 +33,10 @@ final class ShoppingFilters
                 'nhom' => in_array($value, ['xe-dap', 'phu-kien'], true),
                 'danh_muc' => is_string($value) && isset(ShoppingNeeds::CATEGORIES[$value]),
                 'muc_dich' => self::choices($value, array_keys(ShoppingNeeds::PURPOSES)),
+                'boi_canh_di_xe' => self::group($filters) === 'xe-dap' && self::choices($value, array_keys(RidingContext::CUES)),
+                'quang_duong_km' => self::group($filters) === 'xe-dap' && (is_int($value) || is_float($value))
+                    && $value > 0 && $value < 1000 && round($value, 2) == $value,
+                'phong_cach' => $value === 'the_thao' && self::group($filters) === 'xe-dap',
                 'chieu_cao_cm' => (is_int($value) || is_float($value)) && $value >= 100 && $value < 300,
                 'kich_thuoc_khung' => is_string($value) && preg_match('~^(?:XXS|XS|S|M|M/L|L|XL|XXL|[3-7]\d)$~D', $value),
                 'kich_thuoc_banh' => in_array($value, ['26', '27.5', '29', '700C'], true),
@@ -45,7 +61,9 @@ final class ShoppingFilters
 
         if (isset($filters['gia_tu']) !== isset($filters['gom_gia_tu'])
             || isset($filters['gia_den']) !== isset($filters['gom_gia_den'])
-            || (isset($filters['gia_mong_muon']) && $filters['gia_mong_muon'] !== ($filters['gia_den'] ?? null))
+            || (isset($filters['gia_mong_muon']) && (! isset($filters['gia_den'])
+                || $filters['gia_mong_muon'] > $filters['gia_den'] - (int) ! $filters['gom_gia_den']
+                || (isset($filters['gia_tu']) && $filters['gia_mong_muon'] < $filters['gia_tu'] + (int) ! $filters['gom_gia_tu'])))
             || isset($filters['co_3d'], $filters['uu_tien_3d'])) {
             return false;
         }

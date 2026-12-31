@@ -21,6 +21,8 @@ final class ShoppingBudget
             || preg_match('/\b(?:them|bot) \d+[.,]?\d*\s*(?:trieu|tr|cu|k|nghin|ngan|dong)\b/', $text)) {
             throw new InvalidArgumentException('Bạn ghi tổng ngân sách mới thay vì mức tăng hoặc giảm nhé.');
         }
+        // “Tăng lên 10 triệu” sửa trần. “Tăng thêm 10 triệu” vẫn cần hỏi lại.
+        $text = preg_replace('/\b(?:tang|nang|giam|ha)(?: (?:gia|tran|ngan sach))? (?:len|xuong|con) (?=\d)/', 'toi da ', $text);
         $lower = preg_match('/\b(?:gia san|muc san|toi thieu|san (?:len|xuong))\b/', $text);
         $upper = preg_match('/\b(?:gia tran|muc tran|toi da|tran (?:len|xuong))\b/', $text);
         $text = preg_replace('/\b(?:gia san|muc san|toi thieu|san) (?:len |xuong |la |thanh |con )?(?=\d)/', 'toi thieu ', $text);
@@ -85,6 +87,24 @@ final class ShoppingBudget
             $end = $start + strlen($first[0][0]);
             $between = trim(substr($text, $end, $second[0][1] - $end));
             $next = $second['prefix'][0] ?? '';
+            // “Tầm 7 triệu, nhưng tối đa 8 triệu” có một mức ưu tiên và một trần.
+            // Không biến 7 triệu thành mức sàn hoặc tự suy đơn vị từ số còn lại.
+            if ($prefix === 'tam' && in_array($next, ['toi da', 'khong qua', 'duoi', '<', '<='], true)
+                && in_array(trim($between, ', '), ['', 'nhung', 'va'], true)) {
+                if (preg_match('/^\s*tro (?:len|xuong)\b/', substr($text, $second[0][1] + strlen($second[0][0])))) {
+                    throw new InvalidArgumentException(self::UNCLEAR);
+                }
+                $target = self::amount($first);
+                $ceiling = self::amount($second);
+                $inclusive = ! in_array($next, ['duoi', '<'], true);
+                if ($target > $ceiling || ($target === $ceiling && ! $inclusive)) {
+                    throw new InvalidArgumentException('Giá bạn mong muốn vượt mức cho phép. Bạn muốn chi tối đa bao nhiêu?');
+                }
+                $end = $second[0][1] + strlen($second[0][0]);
+                $text = substr_replace($text, ' ', $start, $end - $start);
+
+                return ['gia_mong_muon' => $target, 'gia_den' => $ceiling, 'gom_gia_den' => $inclusive];
+            }
             if (! in_array($prefix, ['', 'tu', 'tam', 'khoang', 'toi thieu', 'tren', '>', '>='], true)
                 || ! (($between === '' && in_array($next, ['den', 'duoi', 'toi da', '<', '<='], true))
                     || ($next === '' && in_array($between, ['-', '–', 'toi'], true))

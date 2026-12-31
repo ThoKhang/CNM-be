@@ -304,6 +304,25 @@ final class GroundedAnswerTest extends ShoppingTestCase
         $this->assertStringNotContainsString('gravel', $result['reply']['noi_dung']);
     }
 
+    public function test_status_distinguishes_web_permission_from_generation_without_sending_or_exposing_credentials(): void
+    {
+        foreach ([[true, true, 'never-echo-key'], [true, false, 'never-echo-key'], [false, true, null]] as [$generate, $chat, $key]) {
+            config(['rag.generation_enabled' => $generate, 'rag.chat_enabled' => $chat, 'rag.gemini_key' => $key]);
+            $this->assertSame(0, Artisan::call('rag:answer', ['--json' => true]));
+            $output = Artisan::output();
+            $this->assertStringNotContainsString('never-echo-key', $output);
+            $status = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame($generate, $status['enabled']);
+            $this->assertSame($chat, $status['chat_enabled']);
+            $this->assertSame($key !== null, $status['gemini_key_configured']);
+            $this->assertSame('gemini', $status['embedding_provider']);
+            $this->assertSame(config('rag.gemini_model'), $status['embedding_model']);
+            $this->assertSame(0, $status['embedding']['used_day']);
+            $this->assertSame(0, $status['generation']['used_day']);
+        }
+        Http::assertNothingSent();
+    }
+
     public function test_dry_run_misconfiguration_and_paused_generation_stay_under_budget(): void
     {
         $this->publish();
@@ -513,6 +532,31 @@ final class GroundedAnswerTest extends ShoppingTestCase
         $this->assertSame(1, $this->queries);
         $this->assertSame(1, $this->calls);
         Http::assertNotSent(fn (Request $request) => preg_match('/GES3|170 cm|10000000|phien_ban|ma_phien_chat|bo_loc|muc_dich|tiep_noi/', $request->body()) === 1);
+    }
+
+    public function test_auto_routing_labels_verified_answers_and_does_not_reuse_permission_on_the_next_turn(): void
+    {
+        $source = $this->publish();
+        $this->publish('sp-giant-escape-3', false);
+        [$id, $url, $payload] = $this->chat();
+        $local = ['ma_yeu_cau' => (string) Str::uuid(), 'noi_dung' => self::Q, 'phien_ban_bo_loc' => 0];
+        $this->postJson($url, $local)->assertOk()->assertJsonPath('data.kenh_tra_loi', 'rag');
+        $this->postJson($url, ['ma_yeu_cau' => (string) Str::uuid(), 'noi_dung' => 'Giant Escape 3 dùng lốp gì?'] + $payload)
+            ->assertOk()->assertJsonPath('data.kenh_tra_loi', 'rag')->assertJsonPath('data.nguon.0.ma_nguon', 'sp-giant-escape-3');
+        $this->assertSame([0, 0], [$this->queries, $this->calls]);
+        $this->postJson($url, $payload)->assertOk()->assertJsonPath('data.kenh_tra_loi', 'gemini')
+            ->assertJsonMissingPath('data.xac_nhan_cong_khai')->assertJsonMissingPath('data.trace');
+        $this->postJson($url, $payload)->assertOk()->assertJsonPath('data.kenh_tra_loi', 'gemini');
+        $this->postJson($url, ['ma_yeu_cau' => (string) Str::uuid()] + $local)->assertOk()->assertJsonPath('data.kenh_tra_loi', 'rag');
+        $this->assertSame([1, 1], [$this->queries, $this->calls]);
+        $this->onGenerate = fn () => Http::response('', 429);
+        $this->postJson($url, ['ma_yeu_cau' => (string) Str::uuid()] + $payload)
+            ->assertOk()->assertJsonPath('data.kenh_tra_loi', 'rag')->assertJsonPath('data.nguon.0.ma_nguon', 'hd-gravel');
+        $this->assertSame([2, 2], [$this->queries, $this->calls]);
+        $this->getJson($url)->assertOk()->assertJsonCount(10, 'data')->assertJsonPath('data.5.kenh_tra_loi', 'gemini');
+        $this->review($source, false);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.5.kenh_tra_loi', 'noi_bo')
+            ->assertJsonPath('data.5.che_do', 'thieu_nguon')->assertJsonPath('data.5.nguon', []);
     }
 
     public function test_cart_reservation_does_not_use_removal_articles_when_the_network_is_off(): void

@@ -28,9 +28,9 @@ final class EmbeddingCorpusEvaluationTest extends ShoppingTestCase
         $approved = (new KnowledgeChecklist)->recommendedCodes();
         $calls = 0;
         $withdraw = null;
-        Http::fake(function (Request $request) use (&$calls, &$withdraw, $admin) {
+        Http::fake(function (Request $request) use (&$calls, &$withdraw, $admin, $approved) {
             $calls++;
-            if ($calls === 139) {
+            if ($calls === count($approved) + 2) {
                 return Http::response('sensitive-body', 429, ['Retry-After' => '90']);
             }
             if ($withdraw) {
@@ -46,16 +46,25 @@ final class EmbeddingCorpusEvaluationTest extends ShoppingTestCase
             if (in_array($source->ma_nguon, $approved, true)) {
                 app(KnowledgeReview::class)->decide($admin, (string) $source->id, $source->dau_noi_dung, true);
                 $this->assertTrue($store->index($source->chunks()->sole()->id));
+                if ($source->ma_nguon === 'faq-chat-khach') {
+                    $this->assertCount(147, app(EmbeddingCorpus::class)->dataset()['documents']);
+                }
             }
         }
         $options = ['--json' => true];
         $this->assertSame(0, Artisan::call('rag:embedding-evaluate', $options));
         $report = json_decode(Artisan::output(), true);
         $this->assertTrue($report['audit']['valid']);
-        $this->assertSame(137, $report['audit']['ready']);
+        $this->assertSame(147, $report['audit']['ready']);
         $this->assertSame(150, $report['question_count']);
-        $this->assertSame(250 - 137, $report['max_requests']);
+        $this->assertSame(250 - 147, $report['max_requests']);
         $this->assertSame(0, $report['attempts']);
+        $this->assertSame(0, Artisan::call('rag:embedding-evaluate', $options + ['--suite' => '8a']));
+        $faq = json_decode(Artisan::output(), true);
+        $this->assertSame('F001', $faq['first_case']);
+        $this->assertSame('F010', $faq['last_case']);
+        $this->assertSame(10, $faq['max_requests']);
+        $this->assertSame($report['audit'], $faq['audit']);
         [$a, $b] = EmbeddingTriThuc::orderBy('id')->limit(2)->get();
         $original = $a->vec;
         $a->forceFill(['vec' => $b->vec])->save();
@@ -65,7 +74,7 @@ final class EmbeddingCorpusEvaluationTest extends ShoppingTestCase
         $a->forceFill(['vec' => $original, 'dau_noi_dung' => str_repeat('0', 64)])->save();
         $this->assertSame(1, Artisan::call('rag:embedding-evaluate', $options + ['--live' => true]));
         $a->forceFill(['dau_noi_dung' => $digest])->save();
-        Http::assertSentCount(137);
+        Http::assertSentCount(147);
         Sleep::fake();
         try {
             $this->assertSame(1, Artisan::call('rag:embedding-evaluate', $options + ['--live' => true, '--limit' => '3']));
@@ -140,7 +149,7 @@ final class EmbeddingCorpusEvaluationTest extends ShoppingTestCase
         $this->assertSame(20, $report['summary']['missed']);
         $this->assertSame(12, $report['summary']['rejected']);
         $this->assertSame($before + 28, $calls);
-        $this->assertSame(137, EmbeddingTriThuc::count());
+        $this->assertSame(147, EmbeddingTriThuc::count());
     }
 
     private function checkHybridSearch(int &$calls): void
@@ -194,7 +203,7 @@ final class EmbeddingCorpusEvaluationTest extends ShoppingTestCase
         $this->assertGreaterThan(0, $report['retrieval']['keyword']['hit1']);
         $this->assertSame('clarify', $report['results'][28]['action']);
         $this->assertSame($before + 28, $calls);
-        $this->assertSame(137, EmbeddingTriThuc::count());
+        $this->assertSame(147, EmbeddingTriThuc::count());
         foreach (['mock-only-4c4', '"values"', '"vector"', '"question"', '"noi_dung"'] as $hidden) {
             $this->assertStringNotContainsString($hidden, Artisan::output());
         }

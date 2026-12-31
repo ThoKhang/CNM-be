@@ -1,6 +1,6 @@
 # Kho tri thức của trợ lý xe đạp
 
-> **3.2C · 29/12/2026** · [Phạm vi hiện tại và cách chạy](RAG_REVIEW_32C.md). Local đã duyệt 137 nguồn, còn 13 mã chờ xác minh và 5 mã minh họa. Các số liệu bên dưới ghi nhận lần kiểm trước.
+> **8A.1 · 31/12/2026** · [Biên bản công bố 10 FAQ và kiểm tra Gemini Embedding 2](CHAT_8A1.md). Máy phát triển có 147 nguồn công khai, 147 vector, 3 nguồn chờ đối chiếu và 5 mẫu minh họa. Xem [kịch bản hội thoại](CHAT_8A.md) và [hồ sơ 3.2C](RAG_REVIEW_32C.md).
 
 [Đánh giá 3.1E](CHAT_RETRIEVAL_31E.md) cập nhật cách hiểu câu hỏi, đối chiếu thuộc tính và xếp hạng bài. Các bộ trong `resources/evaluation` nằm ngoài dữ liệu lập chỉ mục. Giai đoạn này giữ nguyên quy trình duyệt nguồn 3.1C bên dưới.
 

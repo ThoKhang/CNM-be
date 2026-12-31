@@ -42,12 +42,11 @@ final class ConversationTopicTest extends ConversationTestCase
         Http::assertNothingSent();
     }
 
-    public function test_switching_is_distinct_from_a_short_refinement_and_a_return_with_new_budget(): void
+    public function test_switching_groups_preserves_color_but_requires_explicit_budget_carryover(): void
     {
         $this->askChat('Đi học dưới 10 triệu màu đen');
         $this->askChat('Bơm tay', true);
-        $this->assertSame('Đen', $this->state()['bo_loc']['mau_sac']);
-        $this->assertSame(10000000, $this->state()['bo_loc']['gia_den']);
+        $this->assertEquals(['nhom' => 'phu-kien', 'danh_muc' => 'bom-xe', 'loai_bom' => 'Bơm tay', 'mau_sac' => 'Đen'], $this->state()['bo_loc']);
         $this->askChat('Quay lại chủ đề trước');
         $this->askChat('Chuyển sang phụ kiện', true);
         $this->assertEquals(['nhom' => 'phu-kien', 'mau_sac' => 'Đen'], $this->state()['bo_loc']);

@@ -89,20 +89,20 @@ final class EmbeddingStoreTest extends ShoppingTestCase
             }
         }
         $before = DB::table('doan_tri_thuc')->orderBy('id')->get()->all();
-        $this->assertSame(137, $this->store->status()['chua_tao']);
+        $this->assertSame(147, $this->store->status()['chua_tao']);
         Http::assertNothingSent();
         foreach (DoanTriThuc::with('source')->get() as $chunk) {
             $public = in_array($chunk->source->ma_nguon, $approved, true);
             $this->assertSame($public, $this->store->index($chunk->id), $chunk->source->ma_nguon);
         }
-        Http::assertSentCount(137);
-        $this->assertDatabaseCount('embedding_tri_thuc', 137);
-        $this->assertSame(137, $this->store->status()['san_sang']);
-        $this->assertSame(18, NguonTriThuc::whereNull('ngay_duyet')->count());
+        Http::assertSentCount(147);
+        $this->assertDatabaseCount('embedding_tri_thuc', 147);
+        $this->assertSame(147, $this->store->status()['san_sang']);
+        $this->assertSame(8, NguonTriThuc::whereNull('ngay_duyet')->count());
         $this->assertEquals($before, DB::table('doan_tri_thuc')->orderBy('id')->get()->all());
         $this->artisan('rag:audit --released')->assertSuccessful();
         $this->assertSame('hd-phanh-yeu', app(KnowledgeSearch::class)->search('Tay phanh bị hụt')[0]['ma_nguon']);
-        Http::assertSentCount(137);
+        Http::assertSentCount(147);
     }
 
     public function test_repeated_indexing_is_idempotent_and_keeps_providers_isolated(): void

@@ -231,7 +231,7 @@ final readonly class ProductQuestion
         if ($this->measurement) {
             $text = preg_replace('/\b(?:neu|nam trong|trong bang|se|con(?= (?:co|khung|size|vua|hop|phu hop)\b))\b/', ' ', $text);
             if ($this->measurement->frame !== null) {
-                $text = preg_replace('/\b(?:(?:dang )?(?:tinh|dinh) lay|(?:co )?on khong)\b/', ' ', $text);
+                $text = preg_replace('/\b(?:(?:dang )?(?:tinh|dinh) lay|(?:co )?(?:on|ok|qua nho|qua lon|qua to) khong|lai xe)\b/', ' ', $text);
             }
         } elseif ($this->fields) {
             $text = preg_replace('/\bthong so(?: ky thuat)?\b/', ' ', $text);

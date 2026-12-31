@@ -267,7 +267,7 @@ final class ShoppingAdviceTest extends ShoppingTestCase
         $bottle = $this->ask('CamelBak Podium 24oz bỏ màu', $before);
         $this->assertSame('CP24-A', $bottle['san_pham'][0]['ma_sku']);
         $this->assertSame('phu-kien', $bottle['bo_loc']['nhom']);
-        $this->assertSame(10000000, $bottle['bo_loc']['gia_den']);
+        $this->assertArrayNotHasKey('gia_den', $bottle['bo_loc']);
         $this->assertArrayNotHasKey('co_3d', $bottle['bo_loc']);
         $pump = $this->ask('bơm tay dưới 1 triệu');
         $next = $this->ask('cần xe đi làm 10 triệu', $pump['bo_loc']);

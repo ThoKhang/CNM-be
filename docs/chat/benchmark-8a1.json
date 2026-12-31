@@ -1,0 +1,597 @@
+{
+  "stage": "8A.1",
+  "date_vn": "2026-12-31",
+  "scope": "local",
+  "profile": {
+    "nha_cung_cap": "gemini",
+    "mo_hinh": "gemini-embedding-2",
+    "so_chieu": 1536,
+    "dinh_dang": "qa-v1"
+  },
+  "approved_before": 137,
+  "existing_vector_fingerprint_before": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+  "existing_vector_fingerprint_after": "6f6873431a0427d3ee5968518f901a01588f8384a118c6c8dd0e9dd8fba8e819",
+  "public_scope_matches_review": true,
+  "all_sources_ready": false,
+  "unreleased": [
+    "co-specialized-diverge-e5",
+    "co-trek-domane-al-2-gen-4",
+    "sp-trek-domane-al-2-gen-4",
+    "sp-aero-r1",
+    "sp-ridge-x3",
+    "sp-terra-g2",
+    "sp-city-s1",
+    "sp-di-hoc-01"
+  ],
+  "new_faq": [
+    {
+      "ma_nguon": "faq-hoan-tien",
+      "phien_ban": 1,
+      "dau_noi_dung": "f21769bc3298597bd61f3339a6ad7689dfa8515aebb70538f5305a956652015e",
+      "dau_ra_soat": "99a57920d283e0df9a4d225e6e4ae377fd4f5f954c7b8844a5936eba27620689"
+    },
+    {
+      "ma_nguon": "faq-danh-gia",
+      "phien_ban": 1,
+      "dau_noi_dung": "7a1f4cdac8ad4d60b51b7921abe83ea04ed888633a657f10b94f07ca95bee486",
+      "dau_ra_soat": "5ed529a52b3c61304d81fd001de027581d1d43514ab7773f017478b49c4fcd1f"
+    },
+    {
+      "ma_nguon": "faq-stripe-het-han",
+      "phien_ban": 1,
+      "dau_noi_dung": "be9397190b51df334e43749732ab0160019043c5a2852a50c0f282180e8a84f6",
+      "dau_ra_soat": "807b25da1134a665768bed33888f9eca8cecbe4184c90000cc0ab1d725c1de91"
+    },
+    {
+      "ma_nguon": "faq-tru-tien",
+      "phien_ban": 1,
+      "dau_noi_dung": "5b57f135a1d9662c89127081c1c8110db938d32b595fdc975e012caeef6f0f8a",
+      "dau_ra_soat": "e6a2676dc4fdf4ce07060ad6234c8984945516367be29ea38e7798408da15443"
+    },
+    {
+      "ma_nguon": "faq-phien-dang-xu-ly",
+      "phien_ban": 1,
+      "dau_noi_dung": "cbbac9e5328c62965bda72da3303cffd8e2ddb0e2c5387b647fac1e8e5b5eb8f",
+      "dau_ra_soat": "f998b01f90b205513a5a42c6c9d9b9102500a9ebc55835dde723c2da7a1f8f56"
+    },
+    {
+      "ma_nguon": "faq-thong-tin-the",
+      "phien_ban": 1,
+      "dau_noi_dung": "cbb5b2ca003d5a80a6681b377747bb97abfa53ce950730999217fd6afbad2fad",
+      "dau_ra_soat": "2dbaf6c346b5e8c7a78dca9ce80fcb91006f14937045afecde092f1df5599b8c"
+    },
+    {
+      "ma_nguon": "faq-hoan-loi",
+      "phien_ban": 1,
+      "dau_noi_dung": "227a3df8b1e80e3e07f8201a0de375341e7543e6dfa513d830b4f7ac4b80d98e",
+      "dau_ra_soat": "dcaeb3cd3e334e61ac8b479f50b078fae0f272d5fde8ca6f799b92f478e1063c"
+    },
+    {
+      "ma_nguon": "faq-chat-khach",
+      "phien_ban": 1,
+      "dau_noi_dung": "95994bbd1d5813229064b9a8d208503d92f1f5185738025e4b27c26ece1fcd28",
+      "dau_ra_soat": "4e08c287c4149a934d4f499e64c07e627bbcffbc74ef23a6bd61b5d483be6315"
+    },
+    {
+      "ma_nguon": "faq-chat-dong",
+      "phien_ban": 1,
+      "dau_noi_dung": "28bc9f9c1d0f8bfd772000e77989dbc331db7d8c4353f8238cc0c31ce8e7349f",
+      "dau_ra_soat": "836d0fcd60c5cb73dab24877adc4d588c24b149dbb1030f03da39297443e6683"
+    },
+    {
+      "ma_nguon": "faq-chat-da-luu",
+      "phien_ban": 1,
+      "dau_noi_dung": "edb145ef24f2f74efcf0aecdb89ee8ce66c8a5e1ca7ff843f1ad4e28dead047c",
+      "dau_ra_soat": "f9022c7d31e119abade528fa2ec73fd084ce1102ee02bad4a9cfdf8933b61d11"
+    }
+  ],
+  "embedding": {
+    "created": 10,
+    "batch_requests": 10,
+    "audit": {
+      "expected": 147,
+      "observed": 147,
+      "ready": 147,
+      "dimensions": 1536,
+      "by_type": {
+        "bang_co": 22,
+        "faq": 50,
+        "huong_dan": 40,
+        "san_pham": 35
+      },
+      "corpus_sha256": "99b2cfef984ee21371bc412e6aa0e495c28d54a6693c3f92d69cb8cd4c488792",
+      "issues": [],
+      "valid": true
+    }
+  },
+  "api_requests": 105,
+  "faq_ranking": {
+    "date_utc": "2026-12-30T19:34:39+00:00",
+    "sha256": "ffa4999e71702a5932300159235cd3f19971e4fde288588020f74fff4f8e25cd",
+    "attempts": 10,
+    "summary": {
+      "questions": 10,
+      "positive": 10,
+      "outside_sample": 0,
+      "query_embedding_ms": {
+        "n": 10,
+        "p50": 638.331,
+        "p95": 856.746,
+        "max": 856.746
+      },
+      "semantic_ranking_ms": {
+        "n": 10,
+        "p50": 28.561,
+        "p95": 39.128,
+        "max": 39.128
+      },
+      "gemini": {
+        "hit1": 10,
+        "hit3": 10,
+        "mrr": 1
+      },
+      "local_cosine": {
+        "hit1": 7,
+        "hit3": 7,
+        "mrr": 0.7372
+      },
+      "groups": {
+        "faq": {
+          "total": 10,
+          "gemini_hit1": 10,
+          "local_cosine_hit1": 7
+        }
+      },
+      "by_type": {
+        "faq": {
+          "total": 10,
+          "hit1": 10,
+          "hit3": 10,
+          "local_hit1": 7
+        }
+      },
+      "probe": {
+        "min_cosine": 0.7,
+        "min_gap": 0.02,
+        "correct": 9,
+        "wrong": 0,
+        "outside_accepted": 0,
+        "outside_rejected": 0,
+        "positive_rejected": 1
+      }
+    },
+    "results": [
+      {
+        "id": "F001",
+        "code": "faq-hoan-tien",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-hoan-tien": 0.806914,
+          "faq-hoan-loi": 0.77218,
+          "faq-huy-don": 0.751138
+        },
+        "gap": 0.034734,
+        "local_cosine_rank": 1
+      },
+      {
+        "id": "F002",
+        "code": "faq-danh-gia",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-danh-gia": 0.767176,
+          "faq-mua-lai": 0.627364,
+          "faq-gio-giu": 0.623852
+        },
+        "gap": 0.139812,
+        "local_cosine_rank": 7
+      },
+      {
+        "id": "F003",
+        "code": "faq-stripe-het-han",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-stripe-het-han": 0.796986,
+          "faq-thanh-toan": 0.786693,
+          "faq-thong-tin-the": 0.709019
+        },
+        "gap": 0.010292,
+        "local_cosine_rank": 1
+      },
+      {
+        "id": "F004",
+        "code": "faq-tru-tien",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-tru-tien": 0.849949,
+          "faq-phien-dang-xu-ly": 0.791614,
+          "faq-dat-mat-mang": 0.762641
+        },
+        "gap": 0.058335,
+        "local_cosine_rank": 16
+      },
+      {
+        "id": "F005",
+        "code": "faq-phien-dang-xu-ly",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-phien-dang-xu-ly": 0.875247,
+          "faq-stripe-het-han": 0.798682,
+          "faq-thanh-toan": 0.761565
+        },
+        "gap": 0.076565,
+        "local_cosine_rank": 1
+      },
+      {
+        "id": "F006",
+        "code": "faq-thong-tin-the",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-thong-tin-the": 0.837268,
+          "faq-thanh-toan": 0.676801,
+          "faq-tru-tien": 0.667618
+        },
+        "gap": 0.160467,
+        "local_cosine_rank": 1
+      },
+      {
+        "id": "F007",
+        "code": "faq-hoan-loi",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-hoan-loi": 0.766988,
+          "faq-hoan-tien": 0.741957,
+          "faq-xac-thuc": 0.682208
+        },
+        "gap": 0.025031,
+        "local_cosine_rank": 6
+      },
+      {
+        "id": "F008",
+        "code": "faq-chat-khach",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-chat-khach": 0.809585,
+          "faq-gio-dang-nhap": 0.760158,
+          "faq-thong-tin-the": 0.681219
+        },
+        "gap": 0.049427,
+        "local_cosine_rank": 1
+      },
+      {
+        "id": "F009",
+        "code": "faq-chat-dong",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-chat-dong": 0.778744,
+          "faq-bao-gia-het-han": 0.670641,
+          "faq-chat-khach": 0.669736
+        },
+        "gap": 0.108103,
+        "local_cosine_rank": 1
+      },
+      {
+        "id": "F010",
+        "code": "faq-chat-da-luu",
+        "gemini_rank": 1,
+        "cosine_top3": {
+          "faq-chat-da-luu": 0.819427,
+          "faq-chat-dong": 0.633195,
+          "faq-chat-khach": 0.625969
+        },
+        "gap": 0.186232,
+        "local_cosine_rank": 1
+      }
+    ]
+  },
+  "search": [
+    {
+      "dataset": "4d",
+      "date_utc": "2026-12-30T19:31:26+00:00",
+      "sha256": "4dbda37c619e75537bebcaf3d14d0b210d9d1258a384337a9d4947cf627e673e",
+      "status": "complete",
+      "cases": 32,
+      "requests": 28,
+      "summary": {
+        "correct": 20,
+        "wrong": 0,
+        "missed": 0,
+        "rejected": 12,
+        "false_accept": 0
+      },
+      "latency_ms": {
+        "n": 28,
+        "p50": 870.564,
+        "p95": 1022.314,
+        "max": 1329.331
+      },
+      "selected": [
+        "D001 hd-gravel",
+        "D002 hd-phanh-dinh-dau",
+        "D003 hd-phu-kien",
+        "D004 hd-khung-banh",
+        "D005 hd-tra-dau",
+        "D006 hd-rua-xe",
+        "D007 faq-xem-3d",
+        "D008 faq-gio-chon",
+        "D009 faq-dia-chi",
+        "D010 faq-gio-giu",
+        "D011 faq-don-da-giao",
+        "D012 sp-giant-revolt-2",
+        "D013 sp-giant-revolt-advanced-2",
+        "D014 sp-specialized-allez-sport",
+        "D015 sp-lezyne-hecto-drive-500xl",
+        "D016 sp-trek-fx-2-gen-4",
+        "D017 co-giant-revolt-2",
+        "D018 co-giant-revolt-advanced-2",
+        "D019 co-specialized-tarmac-sl8-comp",
+        "D020 co-trek-marlin-5-gen-3"
+      ],
+      "rejected": [
+        "D021 thieu_bang_chung_mau",
+        "D022 thieu_bang_chung_mau",
+        "D023 thieu_bang_chung_mau",
+        "D024 thieu_bang_chung_mau",
+        "D025 thieu_bang_chung_mau",
+        "D026 thieu_bang_chung_mau",
+        "D027 diem_thap",
+        "D028 diem_thap",
+        "D029 thieu_luc_siet",
+        "D030 thieu_ap_suat",
+        "D031 ngoai_kho",
+        "D032 ngoai_kho"
+      ]
+    },
+    {
+      "dataset": "4e",
+      "date_utc": "2026-12-30T19:32:56+00:00",
+      "sha256": "084e13644b762e6ab5390ee347191fe48a7e344d3ca55142c5307e62e038866b",
+      "criteria_sha256": "bf163afe702773b7e5c9487a907b437b48930074a6c7d1dbd088cac2aaaab4a2",
+      "status": "complete",
+      "cases": 34,
+      "requests": 28,
+      "summary": {
+        "correct": 20,
+        "wrong": 0,
+        "missed": 0,
+        "rejected": 14,
+        "false_accept": 0,
+        "wrong_fields": 0,
+        "wrong_action": 0
+      },
+      "latency_ms": {
+        "n": 28,
+        "p50": 1092.63,
+        "p95": 1337.661,
+        "max": 1443.426
+      },
+      "retrieval": {
+        "keyword": {
+          "n": 20,
+          "hit1": 19,
+          "hit3": 20,
+          "hit8": 20,
+          "mrr8": 0.975
+        },
+        "semantic": {
+          "n": 20,
+          "hit1": 20,
+          "hit3": 20,
+          "hit8": 20,
+          "mrr8": 1
+        },
+        "hybrid": {
+          "n": 20,
+          "hit1": 20,
+          "hit3": 20,
+          "hit8": 20,
+          "mrr8": 1
+        }
+      },
+      "selected": [
+        "H001 hd-etrto",
+        "H002 hd-mu-bao-hiem",
+        "H003 hd-gravel-mtb",
+        "H004 hd-mot-dia",
+        "H005 hd-luu-kho",
+        "H006 faq-gio-tong",
+        "H007 faq-xem-3d",
+        "H008 faq-gia-thay-doi",
+        "H009 faq-phi-van-chuyen",
+        "H010 faq-bao-gia",
+        "H011 sp-giant-revolt-2",
+        "H012 sp-giant-revolt-advanced-2",
+        "H013 sp-trek-fx-2-gen-4",
+        "H014 sp-specialized-allez-sport",
+        "H015 sp-lezyne-lite-drive-1200-plus",
+        "H016 sp-giant-talon-2",
+        "H017 co-giant-talon-2",
+        "H018 co-giant-escape-3",
+        "H019 co-trek-checkpoint-alr-5-gen-3",
+        "H020 co-trek-fx-2-gen-4"
+      ],
+      "rejected": [
+        "H021 thieu_bang_chung_mau",
+        "H022 thieu_bang_chung_mau",
+        "H023 thieu_bang_chung_mau",
+        "H024 thieu_bang_chung_mau",
+        "H025 thieu_bang_chung_mau",
+        "H026 thieu_bang_chung_mau",
+        "H027 diem_thap",
+        "H028 diem_thap",
+        "H029 can_tach_mau",
+        "H030 can_tach_mau",
+        "H031 thieu_luc_siet",
+        "H032 thieu_ap_suat",
+        "H033 ngoai_kho",
+        "H034 ngoai_kho"
+      ]
+    },
+    {
+      "dataset": "4e-holdout",
+      "date_utc": "2026-12-30T19:35:17+00:00",
+      "sha256": "5efeeedb6f8ab13aa121ff888828ab3f899c458c8cfc445b385cc006c833b601",
+      "status": "complete",
+      "cases": 24,
+      "requests": 21,
+      "summary": {
+        "correct": 16,
+        "wrong": 0,
+        "missed": 0,
+        "rejected": 8,
+        "false_accept": 0,
+        "wrong_fields": 0,
+        "wrong_action": 0
+      },
+      "latency_ms": {
+        "n": 21,
+        "p50": 1185.049,
+        "p95": 1290.23,
+        "max": 1360.347
+      },
+      "retrieval": {
+        "keyword": {
+          "n": 16,
+          "hit1": 15,
+          "hit3": 16,
+          "hit8": 16,
+          "mrr8": 0.96875
+        },
+        "semantic": {
+          "n": 16,
+          "hit1": 16,
+          "hit3": 16,
+          "hit8": 16,
+          "mrr8": 1
+        },
+        "hybrid": {
+          "n": 16,
+          "hit1": 16,
+          "hit3": 16,
+          "hit8": 16,
+          "mrr8": 1
+        }
+      },
+      "selected": [
+        "T001 faq-gio-giu",
+        "T002 faq-bao-gia-het-han",
+        "T003 faq-mua-lai",
+        "T004 hd-rua-xe",
+        "T005 hd-tra-dau",
+        "T006 hd-khung-banh",
+        "T007 sp-giant-roam-2-disc",
+        "T008 sp-giant-fathom-2",
+        "T009 sp-specialized-diverge-e5",
+        "T010 sp-cannondale-topstone-4",
+        "T011 sp-camelbak-podium-chill-21oz",
+        "T012 sp-lezyne-pressure-drive",
+        "T013 co-giant-fathom-2",
+        "T014 co-giant-roam-2-disc",
+        "T015 co-giant-revolt-2",
+        "T016 co-cannondale-topstone-4"
+      ],
+      "rejected": [
+        "T017 thieu_bang_chung_mau",
+        "T018 thieu_bang_chung_mau",
+        "T019 thieu_bang_chung_mau",
+        "T020 thieu_bang_chung_mau",
+        "T021 can_tach_mau",
+        "T022 diem_thap",
+        "T023 thieu_ap_suat",
+        "T024 thieu_luc_siet"
+      ]
+    },
+    {
+      "dataset": "4e-audit",
+      "date_utc": "2026-12-30T19:36:44+00:00",
+      "sha256": "5d5a7bc0a88df9afe2c7dc51278416d22aac0e1c5f190ac067fec62ba4843e9f",
+      "status": "complete",
+      "cases": 12,
+      "requests": 8,
+      "summary": {
+        "correct": 6,
+        "wrong": 0,
+        "missed": 0,
+        "rejected": 6,
+        "false_accept": 0,
+        "wrong_fields": 0,
+        "wrong_action": 0
+      },
+      "latency_ms": {
+        "n": 8,
+        "p50": 969.964,
+        "p95": 1287.883,
+        "max": 1287.883
+      },
+      "retrieval": {
+        "keyword": {
+          "n": 6,
+          "hit1": 6,
+          "hit3": 6,
+          "hit8": 6,
+          "mrr8": 1
+        },
+        "semantic": {
+          "n": 6,
+          "hit1": 6,
+          "hit3": 6,
+          "hit8": 6,
+          "mrr8": 1
+        },
+        "hybrid": {
+          "n": 6,
+          "hit1": 6,
+          "hit3": 6,
+          "hit8": 6,
+          "mrr8": 1
+        }
+      },
+      "selected": [
+        "A001 faq-cong-so-luong",
+        "A002 hd-den-xe",
+        "A003 sp-giant-contend-3",
+        "A004 sp-cannondale-quick-3",
+        "A005 sp-lezyne-hecto-drive-500xl",
+        "A006 co-cannondale-quick-3"
+      ],
+      "rejected": [
+        "A007 thieu_bang_chung_mau",
+        "A008 thieu_bang_chung_mau",
+        "A009 can_tach_mau",
+        "A010 thieu_ap_suat",
+        "A011 thieu_luc_siet",
+        "A012 ngoai_kho"
+      ]
+    }
+  ],
+  "local": {
+    "development": {
+      "hit1": 285,
+      "positive": 289,
+      "correct_empty": 111,
+      "negative": 111,
+      "missing": [
+        "DEV-47",
+        "DEV-141",
+        "DEV-171",
+        "DEV-172"
+      ]
+    },
+    "31d": {
+      "retrieval": 99,
+      "total": 100,
+      "missing": [
+        "R075"
+      ],
+      "scenarios_passed": 40,
+      "turns_passed": 55
+    },
+    "31e": {
+      "retrieval": 60,
+      "total": 60
+    },
+    "32c": {
+      "retrieval": 32,
+      "total": 32
+    }
+  }
+}
