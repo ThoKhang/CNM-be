@@ -32,12 +32,8 @@ final class ShoppingSummary
         return implode(' và ', $bounds);
     }
 
-    public static function describe(array $filters): string
+    public static function subject(array $filters): string
     {
-        if (! $filters || ! ShoppingFilters::valid($filters)) {
-            return 'Mình chưa có tiêu chí nào trong cuộc trò chuyện này. Bạn muốn tìm xe hay phụ kiện?';
-        }
-
         $group = ShoppingFilters::group($filters) === 'xe-dap' ? 'xe đạp' : 'phụ kiện';
         $category = match ($filters['danh_muc'] ?? null) {
             'mu-bao-hiem' => 'mũ bảo hiểm', 'binh-nuoc' => 'bình nước',
@@ -46,9 +42,18 @@ final class ShoppingSummary
             'do-thi' => 'xe đô thị', 'gravel' => 'xe gravel',
             default => $group,
         };
-        $subject = isset($filters['vi_tri']) || isset($filters['loai_bom'])
+
+        return isset($filters['vi_tri']) || isset($filters['loai_bom'])
             ? mb_strtolower($filters['vi_tri'] ?? $filters['loai_bom']) : $category;
-        $subject .= ShoppingFilters::purposeLabel($filters['muc_dich'] ?? []);
+    }
+
+    public static function describe(array $filters): string
+    {
+        if (! $filters || ! ShoppingFilters::valid($filters)) {
+            return 'Mình chưa có tiêu chí nào trong cuộc trò chuyện này. Bạn muốn tìm xe hay phụ kiện?';
+        }
+
+        $subject = self::subject($filters).ShoppingFilters::purposeLabel($filters['muc_dich'] ?? []);
         $budget = self::budget($filters);
         $lines = ['Bạn đang tìm '.$subject.($budget ? ', giá '.$budget : '').'.'];
         $details = [];

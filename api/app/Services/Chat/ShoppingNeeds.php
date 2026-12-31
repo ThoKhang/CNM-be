@@ -7,6 +7,10 @@ use InvalidArgumentException;
 
 final readonly class ShoppingNeeds
 {
+    private const BUDGET = ['gia_tu', 'gom_gia_tu', 'gia_den', 'gom_gia_den', 'gia_mong_muon'];
+
+    private const COLORS = ['mau_sac', 'uu_tien_mau_sac', 'loai_tru_mau_sac'];
+
     public const CATEGORIES = [
         'mu-bao-hiem' => 'mu bao hiem|non bao hiem|mu xe dap',
         'binh-nuoc' => 'binh nuoc|binh dung nuoc',
@@ -57,6 +61,7 @@ final readonly class ShoppingNeeds
         }
         $text = ShoppingLanguage::normalize($text);
         $text = ShoppingLanguage::restart($text);
+        $carry = $this->carryOver($text);
         $reset = $this->removeCriteria($text, $previous);
         $context = [];
         $reset = RidingContext::extract($text, $previous, $context) || $reset;
@@ -69,7 +74,7 @@ final readonly class ShoppingNeeds
             $text = preg_replace('/\b3d\b/', ' ', $text);
         }
         $text = trim(preg_replace('/\s+/', ' ', $text));
-        $this->productType($text, $filters, $previous);
+        $this->productType($text, $filters, $previous, $carry);
         if (isset($filters['uu_tien_thuong_hieu']) || isset($filters['thuong_hieu']) || isset($filters['loai_tru_thuong_hieu'])) {
             $exclude = array_unique([...($previous['loai_tru_thuong_hieu'] ?? []), ...($filters['loai_tru_thuong_hieu'] ?? [])]);
             $exclude = array_values(array_diff($exclude, $filters['thuong_hieu'] ?? [], $filters['uu_tien_thuong_hieu'] ?? []));
@@ -144,8 +149,8 @@ final readonly class ShoppingNeeds
         $remove = [
             'gia toi thieu|muc san|gia san' => ['gia_tu', 'gom_gia_tu'],
             'gia toi da|muc tran|gia tran' => ['gia_den', 'gom_gia_den', 'gia_mong_muon'],
-            'gia|ngan sach' => ['gia_tu', 'gia_den', 'gom_gia_tu', 'gom_gia_den', 'gia_mong_muon', 'gia_re_nhat'],
-            'mau sac|mau' => ['mau_sac', 'uu_tien_mau_sac', 'loai_tru_mau_sac'], 'khung|co khung|size' => ['kich_thuoc_khung'],
+            'gia|ngan sach' => [...self::BUDGET, 'gia_re_nhat'],
+            'mau sac|mau' => self::COLORS, 'khung|co khung|size' => ['kich_thuoc_khung'],
             'chieu cao' => ['chieu_cao_cm'], 'co banh|banh' => ['kich_thuoc_banh'],
             'hang|thuong hieu' => ['thuong_hieu', 'uu_tien_thuong_hieu', 'loai_tru_thuong_hieu'], '3d' => ['co_3d', 'uu_tien_3d'],
             'kieu dang|phong cach' => ['phong_cach'],
@@ -165,7 +170,30 @@ final readonly class ShoppingNeeds
         return $changed;
     }
 
-    private function productType(string $text, array &$filters, array &$previous): void
+    /** Tách “giữ màu và ngân sách” trước khi đọc màu, giá mới và câu phủ định. */
+    private function carryOver(string &$text): array
+    {
+        $option = '(?:mau(?: sac)?|(?:muc )?(?:gia|ngan sach))';
+        $keep = [];
+        $text = preg_replace_callback("~\b(?:(khong(?: muon| can)?|dung) )?giu (?:nguyen )?($option(?: va $option)?)\b~",
+            static function ($match) use (&$keep) {
+                $remove = [];
+                foreach (explode(' va ', $match[2]) as $option) {
+                    $key = str_starts_with($option, 'mau') ? 'mau' : 'gia';
+                    if ($match[1] !== '') {
+                        $remove[] = 'bo '.$key;
+                    } else {
+                        $keep += array_fill_keys($key === 'mau' ? self::COLORS : self::BUDGET, true);
+                    }
+                }
+
+                return ' '.implode(' ', $remove).' ';
+            }, $text);
+
+        return $keep;
+    }
+
+    private function productType(string $text, array &$filters, array &$previous, array $carry): void
     {
         $groups = self::matches($text, self::CATEGORIES);
         $purposes = self::matches($text, self::PURPOSES);
@@ -189,18 +217,15 @@ final readonly class ShoppingNeeds
         if ($type) {
             $filters['nhom'] = $type;
         }
-        // Màu là tiêu chí chung. Khi chủ động chuyển nhóm thì dùng ngân sách riêng,
-        // còn câu lọc ngắn như “bơm tay” vẫn kế thừa ngân sách ở 6B.
-        if ($type && $type !== ($previous['nhom'] ?? 'xe-dap')) {
-            unset($previous['thuong_hieu'], $previous['mau_xe'], $previous['danh_muc'],
-                $previous['chat_lieu'], $previous['vi_tri'], $previous['loai_bom'], $previous['co_3d'],
-                $previous['uu_tien_3d'], $previous['uu_tien_chat_lieu'], $previous['loai_tru_chat_lieu'],
-                $previous['uu_tien_thuong_hieu'], $previous['loai_tru_thuong_hieu']);
-            if (preg_match('/\b(?:chuyen sang|doi sang|chuyen qua|chuyen chu de|bay gio (?:tim|xem|mua))\b/', $text)
-                && ! preg_match('/\bgiu (?:nguyen )?(?:gia|ngan sach)\b/', $text)) {
-                unset($previous['gia_tu'], $previous['gom_gia_tu'], $previous['gia_den'], $previous['gom_gia_den'],
-                    $previous['gia_mong_muon'], $previous['gia_re_nhat']);
+        // Giá thuộc từng nhóm. Màu khách đã chọn là sở thích chung (S034),
+        // trừ khi bắt đầu tìm rẻ nhất trên toàn trang hoặc đã yêu cầu bỏ màu.
+        $siteWide = $type === 'phu-kien' && ShoppingPreferences::cheapest($text)
+            && preg_match('/\b(?:web|website|toan (?:shop|cua hang))\b/', $text);
+        if ($type && ($type !== ShoppingFilters::group($previous) || $siteWide)) {
+            if (! $siteWide) {
+                $carry += array_fill_keys(self::COLORS, true);
             }
+            $previous = array_intersect_key($previous, $carry);
         } elseif (isset($filters['mau_xe']) && $filters['mau_xe'] !== ($previous['mau_xe'] ?? [])
             && preg_match('/\b(?:doi|chuyen)(?: model| xe)? (?:sang|qua)\b/', $text)
             && ! preg_match('/\bgiu (?:nguyen )?(?:khung|size|co khung)\b/', $text)) {

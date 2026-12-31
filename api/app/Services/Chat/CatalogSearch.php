@@ -99,7 +99,8 @@ final readonly class CatalogSearch
         }
         $picked = $charts = [];
         $missing = false;
-        $limit = $compare ? 2 : 3;
+        $cheapestAccessory = ! $compare && ShoppingFilters::group($filters) === 'phu-kien' && isset($filters['gia_re_nhat']);
+        $limit = $compare ? 2 : ($cheapestAccessory ? 1 : 3);
         // Một truy vấn loại các mẫu chưa có bảng cỡ công khai. Vẫn xác minh lại từng bảng khi dùng.
         if ($height !== null) {
             $available = NguonTriThuc::readable($preview)->where('loai', 'bang_co')
@@ -194,6 +195,12 @@ final readonly class CatalogSearch
             }
 
             $message = 'Mình chưa tìm thấy xe hoặc phụ kiện còn hàng đáp ứng tất cả yêu cầu.';
+            if (ShoppingFilters::group($filters) === 'phu-kien') {
+                $message = 'Mình chưa tìm thấy '.ShoppingSummary::subject($filters).' còn hàng phù hợp với các tiêu chí này.';
+                if (isset($filters['mau_sac'])) {
+                    return self::response('khong_khop', $message.' Bạn đang lọc màu '.mb_strtolower($filters['mau_sac']).'. Bạn có thể nhắn “bỏ màu” để xem các màu khác.');
+                }
+            }
             if (isset($filters['gia_den']) && ShoppingFilters::group($filters) === 'xe-dap') {
                 $budget = ($filters['gom_gia_den'] ? 'tối đa ' : 'dưới ').number_format($filters['gia_den'], 0, ',', '.').' ₫';
                 $message = "Mình chưa tìm thấy xe còn hàng đáp ứng đủ yêu cầu với ngân sách $budget.";
@@ -223,7 +230,15 @@ final readonly class CatalogSearch
             $message = BikeAdvice::listing($cards, $filters, $previous);
         } else {
             $budget = ShoppingSummary::budget($filters);
-            $message = 'Mình tìm được '.count($cards).' mẫu phụ kiện'.($budget ? " $budget" : '').' còn hàng.';
+            $subject = ShoppingSummary::subject($filters);
+            $scope = $budget ? " $budget" : '';
+            if ($cheapestAccessory) {
+                $name = $cards[0]['ten_san_pham'];
+                $price = ShoppingSummary::price($cards[0]['gia_ban']);
+                $message = "$name là mẫu $subject$scope rẻ nhất còn hàng theo tiêu chí của bạn. Giá hiện tại là $price.";
+            } else {
+                $message = 'Mình tìm được '.count($cards)." mẫu $subject$scope còn hàng.";
+            }
         }
         $bike = ! $compare && ShoppingFilters::group($filters) === 'xe-dap';
         if (! $bike && array_any($cards, fn ($card) => $card['xep_hang']['uu_tien_chua_dat'] !== [])) {

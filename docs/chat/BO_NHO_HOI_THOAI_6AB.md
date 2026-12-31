@@ -130,12 +130,12 @@ Dùng [cookie, XSRF và mã lỗi chung](CHAT_API_DOCUMENTATION.md). Mọi ID s�
 | “Bỏ màu đen”, “bỏ màu”, “quên chiều cao” | Lần lượt loại đen, xóa mọi điều kiện màu, gỡ số đo |
 | “Đổi giá tối thiểu thành 7 triệu” | Giữ giá trần và điều kiện có tính mức trần hay không |
 | “Tăng 2tr”, khoảng giá đảo ngược hoặc hai chiều cao | Hỏi lại, giữ điều kiện hợp lệ trước đó |
-| “Bơm tay” sau khi hỏi xe | Bỏ số đo người lái và đặc tính riêng của xe, giữ ngân sách và màu nếu chưa đổi |
+| “Bơm tay” sau khi hỏi xe | Bỏ ngân sách và số đo của xe. Giữ màu khách đã chọn, trừ khi khách yêu cầu bỏ màu |
 | “Mua cho em trai” | Ngừng dùng số đo cũ. Hỏi lại nếu chưa rõ người lái mới |
 | “Bắt đầu lại”, “xóa bộ lọc” | Bỏ nhu cầu trước đó và ngừng dùng danh sách cũ |
 | “Còn xe nào rẻ hơn?” sau nhiều gợi ý | Hỏi khách chọn mốc, có thể trả lời “xe thứ hai”. Giá được đọc lại từ SKU |
 
-Từ [6D](CHUYEN_CHU_DE_6D.md), “chuyển sang phụ kiện” dùng ngân sách riêng và giữ màu chung. Phần tạm lưu của nhóm kia giữ đúng hạn cũ. Chỉ tên nhóm được trả qua `ngu_canh.nhom_tam_luu`. “Quay lại tìm xe” truy vấn lại danh mục. “Bắt đầu lại” và xóa bộ nhớ bỏ cả hai nhóm.
+Khi [chuyển nhóm](CHUYEN_CHU_DE_6D.md), bot chỉ dùng lại mức giá cũ nếu khách nói rõ “giữ ngân sách”. Màu đã chọn được giữ theo S034. Nhắn “bỏ màu” để gỡ điều kiện màu. Phần tạm lưu của nhóm kia giữ đúng hạn cũ. Chỉ tên nhóm được trả qua `ngu_canh.nhom_tam_luu`. “Quay lại tìm xe” truy vấn lại danh mục. “Bắt đầu lại” và xóa bộ nhớ bỏ cả hai nhóm.
 
 Phạm vi hiện tại dùng từ điển và quy tắc tiếng Việt. Từ [6C](THAM_CHIEU_SAN_PHAM_6C.md), bot có thể trả lời “chiếc thứ hai dùng phanh gì?” khi có nguồn phù hợp và giữ vị trí xe ở chủ đề `tham_chieu`. Chưa có ghi nhớ xuyên phiên, tự tổng hợp câu chuyện cũ hay màn hình React quản lý bộ nhớ.
 

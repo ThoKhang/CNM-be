@@ -109,7 +109,7 @@ final class ConversationMemoryTest extends ShoppingTestCase
         $this->assertSame(['Đen'], $this->state()['bo_loc']['loai_tru_mau_sac']);
         $this->turn('Bơm tay', 3, 3);
         $this->assertEquals(['nhom' => 'phu-kien', 'danh_muc' => 'bom-xe', 'loai_bom' => 'Bơm tay',
-            'gia_den' => 10000000, 'gom_gia_den' => false, 'uu_tien_mau_sac' => 'Đỏ', 'loai_tru_mau_sac' => ['Đen']], $this->state()['bo_loc']);
+            'uu_tien_mau_sac' => 'Đỏ', 'loai_tru_mau_sac' => ['Đen']], $this->state()['bo_loc']);
         $this->turn('Mua xe cho em trai cao 160 cm đi học', 4, 4);
         $this->assertEquals(['nhom' => 'xe-dap', 'chieu_cao_cm' => 160, 'muc_dich' => ['di_hoc']], $this->state()['bo_loc']);
         $this->turn('Mua cho người khác', 5, 5);

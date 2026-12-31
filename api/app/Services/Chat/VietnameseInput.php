@@ -52,6 +52,9 @@ final class VietnameseInput
     // Bỏ dấu quá sớm sẽ biến cả “hông thích” lẫn “hồng” thành hong.
     public static function disambiguate(string $input): string
     {
+        // “Trang web” và “trắng” sẽ trùng nhau sau khi bỏ dấu. Giữ cách gõ
+        // không dấu “mau trang” khi người mua đã chỉ rõ đó là tên màu.
+        $input = preg_replace('/(?<!màu )(?<!mau )\btrang\s+(?:web(?:site)?|chủ|chu|này|nay)\b/iu', 'website', $input);
         // Tách tiểu từ cuối câu khỏi tính từ “nhẹ” trước khi bỏ dấu.
         $input = preg_replace('/\bnhé\b/iu', 'nha', $input);
         $input = preg_replace('/\bđừng(?=\s+(?:lấy|chọn|mua|đi|đổi|xóa|quên)\b)/iu', 'không', $input);
