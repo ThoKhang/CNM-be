@@ -177,10 +177,14 @@ Chạy [collection Postman](auth/AuthSession.postman_collection.json) theo thứ
 1. `GET /sanctum/csrf-cookie` trả `204` và đặt cookie. URL này nằm ngoài `/api/v1`.
 2. `POST /api/v1/auth/login` nhận hai chuỗi bắt buộc, ví dụ `{"dinh_danh":"  KHACH01@SHOP.TEST  ","mat_khau":"XeDapDev!2026"}`. Chỉ định danh được bỏ khoảng trắng hai đầu và chuyển sang chữ thường. Có `@` thì tra email, còn lại tra tên đăng nhập. Thành công trả `200`, đổi ID phiên và CSRF, trả `data` giống hồ sơ đăng ký với vai trò hiện tại.
 3. `GET /api/v1/me` trả `200` với cùng hồ sơ, thêm `data.nha_cung_cap_da_lien_ket` (ví dụ `["google"]`) và giữ `data.socialAccounts`. Khi chưa liên kết, cả hai mảng đều rỗng. Mỗi phần tử của `socialAccounts` chỉ gồm mã liên kết nội bộ, nhà cung cấp và ngày liên kết, ví dụ `{"ma_tai_khoan_mxh":"3","nha_cung_cap":"google","ngay_lien_ket":"2026-12-26T08:00:00+00:00"}`.
-4. `GET /api/v1/admin/payments` trả `401` cho khách, `403` cho user thường và `200` cho admin hoạt động. Mọi API riêng tư kiểm tra trạng thái sau Sanctum. Khi tài khoản bị khóa, lần gọi kế tiếp hủy phiên hoặc thu hồi token đang dùng và trả `403`.
+4. `GET /api/v1/admin/payments` trả `401 CHUA_DANG_NHAP` cho khách, `403 KHONG_CO_QUYEN` cho khách hàng đang hoạt động và `200` cho admin hoạt động. Khi thiếu quyền, khách hàng giữ phiên và gọi `GET /api/v1/me` vẫn nhận `200`.
 5. `POST /api/v1/auth/logout` nhận `{}`, hủy phiên và đổi CSRF. Kết quả `200` là `{"message":"Đăng xuất thành công."}`. Gọi lại `GET /api/v1/me` trả `401`.
 
-Đăng nhập thiếu trường trả `422`. Sai CSRF trả `419`, cần lấy lại cookie. Tài khoản bị khóa nhập đúng mật khẩu nhận `403`. Sai mật khẩu, sai định danh và tài khoản chưa có mật khẩu cùng nhận `401` như sau.
+Khi admin khóa tài khoản, hệ thống xóa token Sanctum và phiên trong bảng `sessions` ngay. Dùng lại token hoặc phiên đã xóa nhận `401 CHUA_DANG_NHAP` trên `/me` và `/orders`, kể cả sau khi mở khóa. Nếu Sanctum vẫn nhận diện được chủ phiên hoặc token, `EnsureUserIsActive` phát hiện tài khoản khóa sẽ hủy phiên hoặc thu hồi token đó và trả `403 TAI_KHOAN_BI_KHOA`. Lần gọi `/me` tiếp theo nhận `401`.
+
+Các lỗi phiên `401`, `403` và lỗi gỡ phương thức đăng nhập cuối `409` trả `message`, `code`, `errors` và `request_id`. FE đọc `request_id` từ JSON. Giá trị UUID này trùng với header `X-Request-Id` của phản hồi.
+
+Đăng nhập thiếu trường trả `422`. Sai CSRF trả `419`, cần lấy lại cookie. Tài khoản bị khóa nhập đúng mật khẩu nhận `403 TAI_KHOAN_BI_KHOA`. Sai mật khẩu, sai định danh và tài khoản chưa có mật khẩu cùng nhận `401` như sau.
 
 ```json
 {
@@ -249,10 +253,10 @@ Callback thành công đổi ID phiên và CSRF, chuyển hướng `FRONTEND_URL
 | `tai_khoan_bi_khoa` | User bị khóa sau khi mở ý định |
 | `xac_thuc_mxh_that_bai` | Hủy cấp quyền, state sai hoặc lỗi trao đổi với provider |
 
-`DELETE /api/v1/me/social/google` gỡ liên kết, không cần body. Có thể gửi `{}` trong Postman. BE khóa dòng user trong transaction và kiểm tra các phương thức đăng nhập còn lại.
+`DELETE /api/v1/me/social/{provider}` và `DELETE /api/v1/me/social-accounts/{provider}` dùng chung xử lý gỡ liên kết, không cần body. BE khóa dòng user trong transaction và kiểm tra các phương thức đăng nhập còn lại.
 
 - Chưa liên kết provider trả `404 KHONG_TIM_THAY`.
-- Không có mật khẩu và chỉ còn một provider trả `409 KHONG_THE_GO_PHUONG_THUC_CUOI`.
+- Không có mật khẩu và chỉ còn một provider trả `409 KHONG_THE_GO_PHUONG_THUC_CUOI`. Phiên và liên kết được giữ nguyên, `GET /api/v1/me` vẫn trả `200`.
 - Còn mật khẩu hoặc provider thứ hai thì xóa liên kết, trả `200` với `UserResource` trong `data`, gồm `nha_cung_cap_da_lien_ket` và `socialAccounts` đã cập nhật. Không trả ID bên provider hay mật khẩu.
 
 Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, đăng nhập trước khi mở ý định. Toàn bộ luồng OAuth cần cùng cookie phiên, tránh mở URL sang trình duyệt chưa đăng nhập. Thay `google` bằng `facebook` để thử Facebook.
@@ -603,7 +607,8 @@ Khi tra đơn hủy, chọn SKU, đặt `q` bằng mã đơn hiển thị, ví d
 | HTTP | Mã lỗi | Cách xử lý |
 | --- | --- | --- |
 | 401 | `CHUA_DANG_NHAP` | Đăng nhập lại. |
-| 403 | `KHONG_CO_QUYEN` | Kiểm tra quyền admin và trạng thái tài khoản. |
+| 403 | `KHONG_CO_QUYEN` | Kiểm tra quyền admin, giữ phiên. |
+| 403 | `TAI_KHOAN_BI_KHOA` | Xóa dữ liệu phiên phía FE và thông báo tài khoản bị khóa. |
 | 404 | `KHONG_TIM_THAY` | Tải lại danh sách nếu SKU không còn tồn tại. |
 | 409 | `TON_KHO_KHONG_HOP_LE` | Đọc lại tồn trước khi điều chỉnh. Giao dịch bị từ chối. |
 | 419 | `CSRF_KHONG_HOP_LE` | Làm mới phiên và token CSRF của SPA. |

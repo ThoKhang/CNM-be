@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\AccountLockedException;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
@@ -27,7 +28,7 @@ class AuthSessionController extends Controller
         }
 
         abort_unless(Hash::check($password, $user->getAuthPassword()), 401);
-        abort_unless($user->trang_thai_hoat_dong, 403);
+        throw_unless($user->trang_thai_hoat_dong, AccountLockedException::class);
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();

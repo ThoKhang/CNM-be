@@ -21,6 +21,8 @@ class AuthSessionTest extends TestCase
 
     private const ME = '/api/v1/me';
 
+    private const ORDERS = '/api/v1/orders';
+
     private const PASSWORD = '  MatKhau!123 ';
 
     protected function setUp(): void
@@ -57,13 +59,14 @@ class AuthSessionTest extends TestCase
         return $id;
     }
 
-    private function assertAccessDenied(TestResponse $response): void
+    private function assertApiError(TestResponse $response, int $status, string $code): void
     {
-        $response->assertForbidden()
+        $response->assertStatus($status)
             ->assertExactJsonStructure(['message', 'code', 'errors', 'request_id'])
-            ->assertJsonPath('code', 'KHONG_CO_QUYEN');
+            ->assertJsonPath('code', $code);
         $this->assertNotEmpty($response->json('message'));
         $this->assertIsObject($response->getData()->errors);
+        $this->assertSame([], $response->json('errors'));
         $this->assertTrue(Str::isUuid($response->json('request_id')));
         $response->assertHeader('X-Request-Id', $response->json('request_id'));
     }
@@ -134,16 +137,17 @@ class AuthSessionTest extends TestCase
     {
         $user = $this->account(['trang_thai_hoat_dong' => false]);
         $this->login($user->email, 'wrong')->assertUnauthorized();
-        $response = $this->login($user->email)->assertForbidden()
-            ->assertJsonPath('code', 'TAI_KHOAN_BI_KHOA')->assertJsonStructure(['request_id']);
+        $response = $this->login($user->email);
+        $this->assertApiError($response, 403, 'TAI_KHOAN_BI_KHOA');
         $this->assertGuest('web');
         $this->useSession($response);
-        $this->getJson(self::ME)->assertUnauthorized();
+        $this->assertApiError($this->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
     }
 
     public static function adminRoutes(): array
     {
         return [
+            'admin.users' => ['/api/v1/admin/users'],
             'admin.payments' => ['/api/v1/admin/payments'],
             'admin.products' => ['/api/v1/admin/products'],
             'admin.orders' => ['/api/v1/admin/orders'],
@@ -156,7 +160,7 @@ class AuthSessionTest extends TestCase
             'profile' => [self::ME, 'user'],
             'addresses' => ['/api/v1/me/addresses', 'user'],
             'cart' => ['/api/v1/cart', 'user'],
-            'orders' => ['/api/v1/orders', 'user'],
+            'orders' => [self::ORDERS, 'user'],
             'payments' => ['/api/v1/orders/XD-TEST/payments', 'user'],
         ];
         foreach (self::adminRoutes() as $name => [$path]) {
@@ -171,15 +175,15 @@ class AuthSessionTest extends TestCase
         $oldId = $this->useSession($this->login($user->ten_dang_nhap)->assertOk());
         User::whereKey($user->getKey())->update(['trang_thai_hoat_dong' => false]);
         $denied = $this->getJson($path);
-        $this->assertAccessDenied($denied);
+        $this->assertApiError($denied, 403, 'TAI_KHOAN_BI_KHOA');
         $this->assertGuest('web');
         $this->assertNotSame($oldId, $this->useSession($denied));
-        $this->getJson(self::ME)->assertUnauthorized();
+        $this->assertApiError($this->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
 
         User::whereKey($user->getKey())->update(['trang_thai_hoat_dong' => true]);
         Auth::forgetGuards();
-        $this->withCookie(config('session.cookie'), $oldId)->getJson(self::ME)
-            ->assertUnauthorized()->assertJsonPath('code', 'CHUA_DANG_NHAP');
+        $this->withCookie(config('session.cookie'), $oldId);
+        $this->assertApiError($this->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
     }
 
     public function test_logout_invalidates_the_cookie_and_rotates_csrf_token(): void
@@ -198,13 +202,12 @@ class AuthSessionTest extends TestCase
     #[DataProvider('adminRoutes')]
     public function test_guest_is_unauthorized_and_forbidden_customer_keeps_the_session(string $path): void
     {
-        $this->getJson($path)->assertUnauthorized()->assertJsonPath('code', 'CHUA_DANG_NHAP')
-            ->assertJsonStructure(['request_id']);
+        $this->assertApiError($this->getJson($path), 401, 'CHUA_DANG_NHAP');
         $this->postJson(self::LOGOUT)->assertUnauthorized();
         $user = $this->account();
         $id = $this->useSession($this->login($user->email)->assertOk());
         $denied = $this->getJson($path);
-        $this->assertAccessDenied($denied);
+        $this->assertApiError($denied, 403, 'KHONG_CO_QUYEN');
         $this->assertSame($id, $this->useSession($denied));
         $this->getJson(self::ME)->assertOk()->assertJsonPath('data.ma_nguoi_dung', (string) $user->getKey());
     }
@@ -222,10 +225,82 @@ class AuthSessionTest extends TestCase
         $user = $this->account();
         $token = $user->createToken('mobile');
         User::whereKey($user->getKey())->update(['trang_thai_hoat_dong' => false]);
-        $this->withoutHeader('Origin')->withToken($token->plainTextToken)
-            ->getJson('/api/v1/me/addresses')->assertForbidden();
+        $this->withoutHeader('Origin')->withToken($token->plainTextToken);
+        $this->assertApiError($this->getJson('/api/v1/me/addresses'), 403, 'TAI_KHOAN_BI_KHOA');
         $this->assertDatabaseMissing('personal_access_tokens', ['id' => $token->accessToken->id]);
         Auth::forgetGuards();
-        $this->getJson(self::ME)->assertUnauthorized();
+        $this->assertApiError($this->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
+    }
+
+    public function test_guest_cannot_read_orders_or_profile(): void
+    {
+        $this->assertApiError($this->getJson(self::ORDERS), 401, 'CHUA_DANG_NHAP');
+        $this->assertApiError($this->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
+    }
+
+    public function test_admin_lock_ends_a_session_still_recognized_by_sanctum(): void
+    {
+        // Driver array lưu phiên ngoài bảng sessions nên Sanctum vẫn nhận diện được chủ phiên.
+        $user = $this->account();
+        $cookie = $this->useSession($this->login($user->email)->assertOk());
+        $admin = User::factory()->create(['vai_tro' => 'admin']);
+        session()->flush();
+        $this->withoutHeader('Origin')->withToken($admin->createToken('admin')->plainTextToken)
+            ->patchJson('/api/v1/admin/users/'.$user->getKey().'/status', ['trang_thai_hoat_dong' => false])
+            ->assertOk()->assertJsonPath('data.trang_thai_hoat_dong', false);
+
+        Auth::forgetGuards();
+        $this->withoutHeader('Authorization')->withHeader('Origin', config('cors.allowed_origins.0'));
+        $denied = $this->getJson(self::ORDERS);
+        $this->assertApiError($denied, 403, 'TAI_KHOAN_BI_KHOA');
+        $this->assertNotSame($cookie, $this->useSession($denied));
+        $this->assertApiError($this->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
+    }
+
+    public function test_admin_unlock_does_not_restore_a_revoked_personal_access_token(): void
+    {
+        $user = $this->account();
+        $token = $user->createToken('mobile', ['orders']);
+        $tablet = $user->createToken('tablet', ['orders']);
+        $admin = User::factory()->create(['vai_tro' => 'admin']);
+        $adminToken = $admin->createToken('admin')->plainTextToken;
+        $url = '/api/v1/admin/users/'.$user->getKey().'/status';
+        $this->withoutHeader('Origin')->withToken($token->plainTextToken);
+        $this->getJson(self::ME)->assertOk()->assertJsonPath('data.ma_nguoi_dung', (string) $user->getKey());
+        Auth::forgetGuards();
+        $this->getJson(self::ORDERS)->assertOk();
+
+        Auth::forgetGuards();
+        $this->withToken($adminToken)->patchJson($url, ['trang_thai_hoat_dong' => false])
+            ->assertOk()->assertJsonPath('data.trang_thai_hoat_dong', false);
+        $this->assertDatabaseMissing('personal_access_tokens', ['id' => $token->accessToken->id]);
+        $this->assertDatabaseMissing('personal_access_tokens', ['id' => $tablet->accessToken->id]);
+
+        // Chỉ dùng token máy tính bảng khi đang khóa. Token điện thoại được thử lại sau khi mở.
+        Auth::forgetGuards();
+        $this->assertApiError($this->withToken($tablet->plainTextToken)->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
+        Auth::forgetGuards();
+        $this->withToken($adminToken)->patchJson($url, ['trang_thai_hoat_dong' => true])
+            ->assertOk()->assertJsonPath('data.trang_thai_hoat_dong', true);
+
+        $this->withToken($token->plainTextToken);
+        foreach ([self::ORDERS, self::ME] as $path) {
+            Auth::forgetGuards();
+            $this->assertApiError($this->getJson($path), 401, 'CHUA_DANG_NHAP');
+        }
+    }
+
+    public function test_unlinking_the_last_login_method_preserves_the_link_and_session(): void
+    {
+        $user = $this->account(['mat_khau' => null]);
+        $user->socialAccounts()->create(['nha_cung_cap' => 'google', 'ma_nguoi_dung_nha_cung_cap' => 'private-id']);
+        $this->withSession([Auth::guard('web')->getName() => $user->getKey()]);
+        foreach (['social', 'social-accounts'] as $segment) {
+            $response = $this->deleteJson("/api/v1/me/$segment/google");
+            $this->assertApiError($response, 409, 'KHONG_THE_GO_PHUONG_THUC_CUOI');
+            $this->useSession($response);
+            $this->getJson(self::ME)->assertOk()->assertJsonPath('data.ma_nguoi_dung', (string) $user->getKey())
+                ->assertJsonPath('data.co_mat_khau', false)->assertJsonPath('data.nha_cung_cap_da_lien_ket', ['google']);
+        }
     }
 }

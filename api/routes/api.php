@@ -108,6 +108,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         ->middleware('web')->name('me.social.link');
     Route::delete('/me/social/{provider}', [SocialLinkManagementController::class, 'unlink'])
         ->whereIn('provider', ['google', 'facebook'])->name('me.social.unlink');
+    Route::delete('/me/social-accounts/{provider}', [SocialLinkManagementController::class, 'unlink'])
+        ->whereIn('provider', ['google', 'facebook'])->name('me.social.accounts.unlink');
     Route::patch('/me/password', [PasswordManagementController::class, 'change'])->name('me.password');
     Route::get('/me', [AuthSessionController::class, 'me'])->name('me');
     Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');

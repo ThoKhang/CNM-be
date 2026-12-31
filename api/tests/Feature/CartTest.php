@@ -313,7 +313,7 @@ class CartTest extends CartDatabaseTestCase
     {
         $inactive = User::factory()->create(['trang_thai_hoat_dong' => false]);
         $staff = User::factory()->create(['vai_tro' => 'admin']);
-        $this->actingAsCustomer($inactive)->getJson(self::CART)->assertForbidden()->assertJsonPath('code', 'KHONG_CO_QUYEN');
+        $this->actingAsCustomer($inactive)->getJson(self::CART)->assertForbidden()->assertJsonPath('code', 'TAI_KHOAN_BI_KHOA');
         $this->app['auth']->forgetGuards();
         $this->actingAsCustomer($staff)->getJson(self::CART)->assertForbidden();
     }

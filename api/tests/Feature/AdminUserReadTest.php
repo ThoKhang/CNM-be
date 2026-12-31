@@ -54,7 +54,11 @@ class AdminUserReadTest extends TestCase
         $response = $this->getJson($url)->assertStatus($status);
         if ($status !== 200) {
             $response->assertJsonStructure(['message', 'code', 'errors', 'request_id'])
-                ->assertJsonPath('code', $status === 401 ? 'CHUA_DANG_NHAP' : 'KHONG_CO_QUYEN')
+                ->assertJsonPath('code', match (true) {
+                    $status === 401 => 'CHUA_DANG_NHAP',
+                    ! $active => 'TAI_KHOAN_BI_KHOA',
+                    default => 'KHONG_CO_QUYEN',
+                })
                 ->assertJsonMissingPath('data');
         }
     }

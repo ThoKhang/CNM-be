@@ -39,7 +39,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/ApiError'}
         '403':
-          description: KHONG_CO_QUYEN
+          description: KHONG_CO_QUYEN khi thiếu quyền hoặc TAI_KHOAN_BI_KHOA khi tài khoản bị khóa.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ApiError'}
@@ -403,7 +403,7 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/CartError'}
     Forbidden:
-      description: Tài khoản hoặc token thiếu quyền giỏ hàng. Mã lỗi KHONG_CO_QUYEN.
+      description: KHONG_CO_QUYEN khi thiếu quyền giỏ hàng hoặc TAI_KHOAN_BI_KHOA khi tài khoản bị khóa.
       content:
         application/json:
           schema: {$ref: '#/components/schemas/CartError'}
