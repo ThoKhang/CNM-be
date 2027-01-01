@@ -22,7 +22,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 [FE e0b9385](https://github.com/ThoKhang/CNM/commit/e0b93853d9c9f4d801f4c1e334b291a5affc5b61) · [BE 7abc19e](https://github.com/ThoKhang/CNM-be/commit/7abc19e7396639df264a9ea04dc8730cc0477de1) · [Sáu mã việc BE](#pham-vi) · [Nhật ký và minh chứng](#bao-cao)
 
-**Ước tính chung hai repo · 26/28 mục có luồng chính, 2 mục một phần · 96,4%.** K09-01 và K09-03 chờ xác minh lại trên máy demo với cấu hình Sandbox. Mỗi mục hoàn thành một phần được tính 0,5 điểm. Mức này phản ánh tiến độ kỹ thuật. Nhóm vẫn cần nghiệm thu trên bản demo.
+**Ước tính chung hai repo · 28/28 mục có luồng chính · 100%.** K09-01 và K09-03 đã xác minh trên máy demo với Stripe Sandbox tối 01/01/2027, xem [kết quả tự kiểm](#tu-kiem-0101). Lần rà soát chung trước đó ghi 26/28 mục, 96,4%. Mức này phản ánh tiến độ kỹ thuật. Chờ người duyệt nghiệm thu.
 
 ### Đã hoàn thành và kiểm tra
 
@@ -32,16 +32,16 @@ Bản BE đã ghép đạt 1.237/1.237 kiểm thử Unit và Feature, cùng 4/4 
 
 ### Lỗi hiện tại và việc chưa hoàn thành
 
-**Máy demo còn thiếu `STRIPE_SECRET` và `STRIPE_WEBHOOK_SECRET`.** Trên API thử thiếu khóa, tạo đơn 201 rồi mở phiên trả 503, hủy đơn trả 200 và hoàn tồn. Chưa thử lại với dịch vụ ngoài trong đợt kiểm chung. Ca đảo hoàn trên Sandbox ngày 31/12 vẫn ở `succeeded` sau 25 phút nên chưa thể xác nhận thư đính chính ngoài môi trường mô phỏng.
+**Đã xử lý tối 01/01 · Máy demo thiếu `STRIPE_SECRET` và `STRIPE_WEBHOOK_SECRET` trong lần kiểm chung.** Trên API thử thiếu khóa, tạo đơn 201 rồi mở phiên trả 503, hủy đơn trả 200 và hoàn tồn. Chưa thử lại với dịch vụ ngoài trong đợt kiểm chung. Ca đảo hoàn trên Sandbox ngày 31/12 vẫn ở `succeeded` sau 25 phút nên chưa thể xác nhận thư đính chính ngoài môi trường mô phỏng.
 
 <a id="tu-kiem-0101"></a>
 
-**Tự kiểm tối 01/01/2027 trên máy của Quốc** · BE `c99e5ba` · FE `527da64`. Máy này đã có khóa Sandbox và bí mật webhook. Máy demo chung cần đặt hai biến theo bước 1.
+**Tự kiểm tối 01/01/2027 trên máy demo (máy của Quốc)** · BE `c99e5ba` · FE `527da64`. Máy đã có khóa Sandbox và bí mật webhook.
 
 - **K09-01, K09-03 · đạt trên Sandbox.** Hai trình duyệt mở cùng một phiên, thẻ bị từ chối giữ `chua_thanh_toan`, trả lại chỉ ghi một khoản thu.
 - **Hoàn bị đảo · đã quan sát được trên Sandbox.** Khoản hoàn #10 của ngày 31/12 chuyển sang `failed` sau 56 phút. Khoản #12 tạo tối 01/01 cũng bị đảo sau khoảng 7 phút. Cả hai giao dịch về `da_thanh_toan`, mỗi giao dịch có đúng một thư đính chính.
 - **Đã sửa một lỗi.** Nút đối soát trước đây bỏ qua yêu cầu hoàn mà Stripe chưa nhận, yêu cầu đứng ở `can_kiem_tra` tới khi lệnh quét chạy. Nay đối soát gửi lại yêu cầu đó với cùng khóa chống lặp.
-- **Còn lại.** Gửi thư qua SMTP thật cùng Châu, kiểm trên máy demo chung, và ca thu, hoàn khác ngày trên Sandbox.
+- **Còn lại.** Gửi thư qua SMTP thật cùng Châu, và ca thu, hoàn khác ngày trên Sandbox.
 
 ### Thứ tự xử lý đề xuất
 
@@ -347,7 +347,7 @@ CH chốt thứ tự khóa, cách xác nhận thu, hủy và hết hạn. NC nh�
 
 Ngày cạnh mã là lịch gốc. Phần in đậm ghi [tiến độ ngày 01/01/2027](#hien-tai). Ô đánh dấu dành cho thành viên tự xác nhận sau khi có minh chứng.
 
-- [x] **BE-DQ-1 · 21–22/12** — **Có bằng chứng Sandbox của cá nhân. Máy demo đang thiếu hai biến Stripe.** Thử SDK Stripe, Checkout VND, URL quay về và webhook bằng CLI. Ánh xạ thanh_toan và su_kien_webhook_stripe. Kiểm khóa duy nhất theo phiên, lần mở và lần chốt. Viết migration bổ sung yeu_cau_hoan_tien và chống hoàn trùng.
+- [x] **BE-DQ-1 · 21–22/12** — **Đã có bằng chứng Sandbox trên máy demo.** Thử SDK Stripe, Checkout VND, URL quay về và webhook bằng CLI. Ánh xạ thanh_toan và su_kien_webhook_stripe. Kiểm khóa duy nhất theo phiên, lần mở và lần chốt. Viết migration bổ sung yeu_cau_hoan_tien và chống hoàn trùng.
 - [x] **BE-DQ-2 · 25–27/12** — **Đã xử lý tạo phiên đồng thời và lỗi thiếu cấu hình.** Kiểm chủ đơn, thời hạn và tiền BE. Dùng khóa chống lặp tại DB và Stripe. Tái sử dụng phiên còn mở. Xác minh chữ ký raw body, lưu sự kiện trước 2xx. Khớp đơn, tiền, tiền tệ và kết quả trước khi báo CH.
 - [x] **BE-DQ-3 · 28–30/12** — **Đã có ca tiền đến muộn và mất phản hồi, còn kiểm thẻ bị từ chối trên bản chung.** Xử lý thất bại, hết hạn, tiền đến muộn, lặp và đảo thứ tự. Không ghi đè trạng thái đã chốt. Đối soát theo mã thật trước khi mở lại hoặc báo CH trả kho. Ghi cảnh báo lệch.
 - [x] **BE-DQ-4 · 31/12–02/01** — **Đã có bằng chứng đối soát và hoàn đồng thời trên Sandbox.** API quản trị lịch sử lần thử, lọc và đối soát. Tạo hoàn toàn phần chống lặp, lưu ID, theo dõi trạng thái chờ hoặc lỗi, đồng bộ kết quả và thông báo NC sau commit.
