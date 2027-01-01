@@ -64,8 +64,8 @@ class DashboardMailReplayTest extends ThanhToanTestCase
 
         $firstOrder = DB::table('don_hang')->whereIn('ma_don_hang', [$paid->ma_don_hang, $refunded->ma_don_hang])
             ->min('ngay_dat');
-        $placedOn = Carbon::parse($firstOrder, 'UTC')->startOfDay();
-        $paidOn = now('UTC')->startOfDay();
+        $placedOn = Carbon::parse($firstOrder, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->startOfDay();
+        $paidOn = now('Asia/Ho_Chi_Minh')->startOfDay();
         $before = $this->snapshot($placedOn, $paidOn);
         $this->assertSame([
             'orders' => 2, 'receipts' => 2, 'refunds' => 1,
@@ -208,7 +208,8 @@ class DashboardMailReplayTest extends ThanhToanTestCase
 
     private function snapshot(Carbon $start, Carbon $lastDay): array
     {
-        $end = $lastDay->copy()->addDay();
+        $end = $lastDay->copy()->addDay()->utc();
+        $start = $start->copy()->utc();
         $receipts = DB::table('thanh_toan')->where('la_giao_dich_chot', true)
             ->whereIn('trang_thai_thanh_toan', [ThanhToan::DA_THANH_TOAN, ThanhToan::HOAN_TIEN])
             ->where('thoi_gian_thanh_toan', '>=', $start)->where('thoi_gian_thanh_toan', '<', $end);

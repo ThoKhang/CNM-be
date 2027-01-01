@@ -28,8 +28,8 @@ class QuanTriThanhToanController extends Controller
             'trang_thai_thanh_toan' => ['nullable', Rule::in(ThanhToan::TRANG_THAI)],
             'trang_thai_doi_soat' => ['nullable', Rule::in(ThanhToan::DOI_SOAT)],
             'bat_thuong' => ['nullable', 'boolean'],
-            'tu_ngay' => ['nullable', 'date'],
-            'den_ngay' => ['nullable', 'date', 'after_or_equal:tu_ngay'],
+            'tu_ngay' => ['nullable', 'date_format:Y-m-d'],
+            'den_ngay' => ['nullable', 'date_format:Y-m-d', ...($request->filled('tu_ngay') ? ['after_or_equal:tu_ngay'] : [])],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
@@ -59,11 +59,12 @@ class QuanTriThanhToanController extends Controller
                 ->whereIn('trang_thai_doi_soat', ['lech', 'chua_ro'])
                 ->orWhereHas('canhBao', fn (Builder $c) => $c->where('da_xu_ly', false)));
         }
+        // Ngày lọc là ngày Việt Nam, ngay_tao lưu UTC.
         if (! empty($dl['tu_ngay'])) {
-            $truyVan->where('ngay_tao', '>=', Carbon::parse($dl['tu_ngay'])->startOfDay());
+            $truyVan->where('ngay_tao', '>=', Carbon::parse($dl['tu_ngay'], BaoCaoThanhToan::MUI_GIO)->utc());
         }
         if (! empty($dl['den_ngay'])) {
-            $truyVan->where('ngay_tao', '<=', Carbon::parse($dl['den_ngay'])->endOfDay());
+            $truyVan->where('ngay_tao', '<', Carbon::parse($dl['den_ngay'], BaoCaoThanhToan::MUI_GIO)->addDay()->utc());
         }
 
         $trang = $truyVan->orderByDesc('ngay_tao')->orderByDesc('ma_thanh_toan')
@@ -127,12 +128,12 @@ class QuanTriThanhToanController extends Controller
         return response()->json(['data' => TrinhBay::yeuCauHoan($yc, true)], $cuoi ? $http : 202);
     }
 
-    /** GET /admin/payments/summary?tu_ngay=&den_ngay= · thu trừ hoàn theo kỳ cho NH. */
+    /** GET /admin/payments/summary?tu_ngay=&den_ngay= · thu trừ hoàn theo kỳ, ngày Việt Nam như dashboard. */
     public function summary(Request $request, BaoCaoThanhToan $baoCao): JsonResponse
     {
         $dl = $request->validate([
-            'tu_ngay' => ['required', 'date'],
-            'den_ngay' => ['required', 'date', 'after_or_equal:tu_ngay'],
+            'tu_ngay' => ['required', 'date_format:Y-m-d'],
+            'den_ngay' => ['required', 'date_format:Y-m-d', 'after_or_equal:tu_ngay'],
         ]);
         $tu = Carbon::parse($dl['tu_ngay']);
         $den = Carbon::parse($dl['den_ngay']);

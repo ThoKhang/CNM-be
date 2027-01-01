@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class AdminDashboard
 {
-    public const TIME_ZONE = 'Asia/Ho_Chi_Minh';
+    public const TIME_ZONE = BaoCaoThanhToan::MUI_GIO;
 
     public function __construct(private readonly BaoCaoThanhToan $payments) {}
 
@@ -20,7 +20,7 @@ class AdminDashboard
         $until = $end->copy()->addDay()->utc();
 
         return DB::transaction(function () use ($start, $end, $from, $until): array {
-            $revenue = $this->payments->theoKy($start, $end, gioVietNam: true);
+            $revenue = $this->payments->theoKy($start, $end);
             $orders = DonHang::query()->where('ngay_dat', '>=', $from)->where('ngay_dat', '<', $until);
             $counts = (clone $orders)->selectRaw('trang_thai_don_hang, COUNT(*) AS so_don')
                 ->groupBy('trang_thai_don_hang')->pluck('so_don', 'trang_thai_don_hang');

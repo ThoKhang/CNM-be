@@ -64,7 +64,7 @@ class BoDoiChieuThuHoanTest extends CartDatabaseTestCase
     private function anhDoiChieu(DonHang $don): array
     {
         $maDon = $don->getKey();
-        $homNay = now()->toDateString();
+        $homNay = now('Asia/Ho_Chi_Minh')->toDateString();
 
         return [
             'don' => $don->refresh()->trang_thai_don_hang,

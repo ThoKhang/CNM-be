@@ -99,11 +99,11 @@ Cấu hình endpoint Stripe gồm đúng các loại trên.
 
 | Đường dẫn | Mô tả |
 | --- | --- |
-| `GET /admin/payments` | Lọc `q` (mã phiên, payment intent, charge, mã hoàn, mã đơn hiển thị), `trang_thai_thanh_toan`, `trang_thai_doi_soat`, `bat_thuong=1`, `tu_ngay`, `den_ngay`, `page`, `per_page ≤ 50` |
+| `GET /admin/payments` | Lọc `q` (mã phiên, payment intent, charge, mã hoàn, mã đơn hiển thị), `trang_thai_thanh_toan`, `trang_thai_doi_soat`, `bat_thuong=1`, `tu_ngay`, `den_ngay`, `page`, `per_page ≤ 50`. Ngày dạng `YYYY-MM-DD` theo giờ Việt Nam, lọc theo `ngay_tao` |
 | `GET /admin/payments/{id}` | Kèm `hoan_tien`, `su_kien`, `canh_bao`, `cac_lan_thu_cua_don` |
 | `POST /admin/payments/{id}/reconcile` | Đọc Stripe theo mã thật, trả `{truoc, stripe, sau, ket_qua}`. `502 STRIPE_TU_CHOI` khi Stripe từ chối tra cứu (sai khóa, không có phiên) |
 | `POST /admin/payments/{id}/refund` | Body `khoa_yeu_cau`, `ly_do`. Hoàn toàn phần. `202` khi Stripe chưa có kết quả cuối, `409 DA_CO_YEU_CAU_HOAN` hoặc `SAI_TRANG_THAI` |
-| `GET /admin/payments/summary?tu_ngay=&den_ngay=` | Thu trừ hoàn theo ngày cho NH |
+| `GET /admin/payments/summary?tu_ngay=&den_ngay=` | Thu trừ hoàn theo ngày Việt Nam, khớp `GET /admin/dashboard`. Trả `mui_gio` là `Asia/Ho_Chi_Minh` |
 | `GET /admin/webhooks`, `GET /admin/webhooks/{id}` | Lọc `trang_thai_xu_ly`, `loai_su_kien`, `q`, `ma_thanh_toan`. Chi tiết chỉ trả tóm tắt đối tượng, không có email hay địa chỉ |
 | `POST /admin/webhooks/{id}/retry` | Xử lý lại sự kiện đã xác minh chưa xong. Ghi người yêu cầu, số lần. `409 DA_XU_LY` nếu đã xong |
 
@@ -160,6 +160,5 @@ docker compose exec api php artisan test tests/Feature/ThanhToan
 - Đã chạy Checkout VND, webhook và hoàn tiền trên Stripe Sandbox ngày 27/12, 29/12, 30/12 và 31/12. Bằng chứng ở [phiếu Lê Duy Quốc](bao-cao/le-duy-quoc.md#bao-cao).
 - Ca tiền đến sau khi hủy trên Sandbox phải đặt tay lần thu về `het_han` trước khi hủy, vì luồng hủy bình thường đã đóng phiên trên Stripe.
 - `thuc_thu` trong `GET /admin/payments/summary` trừ cả khoản hoàn của tiền không chốt, trong khi `tong_thu` không gồm khoản đó (nằm ở `thu_chua_chot`). Kỳ có tiền đến muộn đã hoàn sẽ thấp hơn thực tế đúng bằng khoản hoàn. Chờ thống nhất với Huỳnh trước khi đổi công thức.
-- `GET /admin/payments/summary` chia ngày theo UTC, còn dashboard chia theo giờ Việt Nam. Cùng tham số ngày, giao dịch từ 00:00 đến 07:00 giờ Việt Nam nằm ở hai ngày khác nhau. Khi đối chiếu với dashboard cần tính theo cùng múi giờ.
 - Nếu thư hoàn thành công phải gửi lại do lỗi SMTP tạm thời, thư này có thể tới sau thư báo hoàn chưa thành công. Hai thư có cùng mã yêu cầu hoàn để đối chiếu.
 - `compose.yaml` đã có dịch vụ `scheduler` chạy `thanh-toan:quet` mỗi phút. Khi không dùng Compose cần `schedule:work` hoặc cron.
