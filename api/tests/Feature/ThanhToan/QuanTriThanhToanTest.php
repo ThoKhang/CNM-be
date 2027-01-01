@@ -130,12 +130,13 @@ class QuanTriThanhToanTest extends ThanhToanTestCase
         $this->guiWebhook($this->suKien('refund.updated', $this->stripe->hoan[$res->json('data.ma_hoan_stripe')]))->assertOk();
         $this->assertSame('thanh_cong', YeuCauHoanTien::query()->where('khoa_yeu_cau', 'bao-cao-hoan-01')->value('trang_thai_hoan'));
 
-        $truoc = YeuCauHoanTien::query()->where('trang_thai_hoan', 'thanh_cong')->whereDate('ngay_hoan_tat', today())
+        $homNay = today('Asia/Ho_Chi_Minh');
+        $truoc = YeuCauHoanTien::query()->where('trang_thai_hoan', 'thanh_cong')->where('ngay_hoan_tat', '>=', $homNay->copy()->utc())
             ->where('khoa_yeu_cau', '<>', 'bao-cao-hoan-01')->sum('so_tien');
-        $thuTruoc = ThanhToan::query()->where('la_giao_dich_chot', true)->whereDate('thoi_gian_thanh_toan', today())
+        $thuTruoc = ThanhToan::query()->where('la_giao_dich_chot', true)->where('thoi_gian_thanh_toan', '>=', $homNay->copy()->utc())
             ->whereNotIn('ma_thanh_toan', [$a->ma_thanh_toan, $b->ma_thanh_toan])->sum('so_tien');
 
-        $ngay = today()->toDateString();
+        $ngay = $homNay->toDateString();
         $kq = $this->actingAs($this->admin, 'sanctum')->getJson("/api/v1/admin/payments/summary?tu_ngay={$ngay}&den_ngay={$ngay}")
             ->assertOk()->json('data');
 
@@ -143,5 +144,49 @@ class QuanTriThanhToanTest extends ThanhToanTestCase
         $this->assertSame((int) $truoc + $b->so_tien, $kq['tong']['tong_hoan']);
         $this->assertSame($kq['tong']['tong_thu'] - $kq['tong']['tong_hoan'], $kq['tong']['thuc_thu']);
         $this->assertCount(1, $kq['theo_ngay']);
+    }
+
+    /** Ngày 15/03/2031 giờ Việt Nam là từ 17:00 ngày 14 đến trước 17:00 ngày 15 theo UTC. Năm xa để tách khỏi dữ liệu khác. */
+    public function test_loc_ngay_va_bao_cao_theo_gio_viet_nam_khop_dashboard(): void
+    {
+        $moc = ['2031-03-14 16:59:59' => '2031-03-14', '2031-03-14 17:00:00' => '2031-03-15',
+            '2031-03-14 23:59:59' => '2031-03-15', '2031-03-15 16:59:59' => '2031-03-15', '2031-03-15 17:00:00' => '2031-03-16'];
+        $theoNgay = [];
+        foreach ($moc as $utc => $ngay) {
+            $tt = $this->daThu();
+            ThanhToan::query()->whereKey($tt->getKey())->update(['ngay_tao' => $utc, 'ngay_cap_nhat' => $utc, 'thoi_gian_thanh_toan' => $utc]);
+            $theoNgay[$ngay][] = (string) $tt->ma_thanh_toan;
+        }
+        // Thu 06:59:59 ngày 15, hoàn 00:00:00 ngày 16 giờ Việt Nam.
+        YeuCauHoanTien::query()->create(['ma_thanh_toan' => $theoNgay['2031-03-15'][1], 'khoa_yeu_cau' => 'hoan-khac-ngay-vn',
+            'so_tien' => $tt->so_tien, 'don_vi_tien_te' => 'VND', 'trang_thai_hoan' => 'cho_gui', 'ly_do' => 'Thử mốc ngày'])
+            ->forceFill(['trang_thai_hoan' => 'thanh_cong', 'ma_hoan_stripe' => 're_test_moc_ngay', 'ngay_hoan_tat' => '2031-03-15 17:00:00'])->save();
+
+        $api = $this->actingAs($this->admin, 'sanctum');
+        $tien = (int) $tt->so_tien;
+        foreach (['2031-03-14' => [$tien, 0], '2031-03-15' => [3 * $tien, 0], '2031-03-16' => [$tien, $tien]] as $ngay => [$thu, $hoan]) {
+            $ky = "?tu_ngay={$ngay}&den_ngay={$ngay}";
+            $ds = $api->getJson('/api/v1/admin/payments'.$ky)->assertOk()->json('data');
+            $this->assertEqualsCanonicalizing($theoNgay[$ngay], array_column($ds, 'ma_thanh_toan'), $ngay);
+
+            $kq = $api->getJson('/api/v1/admin/payments/summary'.$ky)->assertOk()
+                ->assertJsonPath('data.mui_gio', 'Asia/Ho_Chi_Minh')->assertJsonPath('data.theo_ngay.0.ngay', $ngay)->json('data.tong');
+            $this->assertSame([$thu, $hoan, $thu - $hoan], [$kq['tong_thu'], $kq['tong_hoan'], $kq['thuc_thu']], $ngay);
+
+            $bang = $api->getJson('/api/v1/admin/dashboard'.$ky)->assertOk()->json('data.tong');
+            $this->assertSame([$thu, $hoan, $thu - $hoan], [$bang['tong_thu'], $bang['tong_hoan'], $bang['thuc_thu']], $ngay);
+        }
+        $this->assertCount(3, $api->getJson('/api/v1/admin/payments/summary?tu_ngay=2031-03-14&den_ngay=2031-03-16')->json('data.theo_ngay'));
+    }
+
+    public function test_loc_ngay_chap_nhan_mot_dau_va_tu_choi_ngay_sai(): void
+    {
+        $api = $this->actingAs($this->admin, 'sanctum');
+        $api->getJson('/api/v1/admin/payments?den_ngay=2031-03-15')->assertOk();
+        $api->getJson('/api/v1/admin/payments?tu_ngay=2031-03-15')->assertOk();
+        foreach (['tu_ngay=2031-03-16&den_ngay=2031-03-15', 'tu_ngay=2031-02-30&den_ngay=2031-03-15', 'tu_ngay=15-03-2031&den_ngay=2031-03-15'] as $ky) {
+            $api->getJson('/api/v1/admin/payments?'.$ky)->assertUnprocessable();
+            $api->getJson('/api/v1/admin/payments/summary?'.$ky)->assertUnprocessable();
+        }
     }
 }

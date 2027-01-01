@@ -105,6 +105,46 @@ class HoanTienTest extends ThanhToanTestCase
         $this->assertSame(1, $this->stripe->soLanTaoHoanThat);
     }
 
+    /** Quản trị bấm "Đối soát với Stripe" phải chốt được yêu cầu chưa rõ, kể cả khi yêu cầu chưa từng tới Stripe. */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_doi_soat_giao_dich_xu_ly_yeu_cau_hoan_chua_ro(bool $daToiStripe): void
+    {
+        $tt = $this->daThu();
+        $this->stripe->matPhanHoiLanToi = $daToiStripe;
+        $this->stripe->loiLanToi = $daToiStripe ? null : 'ket_noi';
+        $this->hoan($tt, 'hoan-chua-ro-01')->assertStatus(202)->assertJsonPath('data.trang_thai_hoan', 'can_kiem_tra');
+
+        foreach ([1, 2] as $lan) {
+            $this->actingAs($this->admin, 'sanctum')->postJson("/api/v1/admin/payments/{$tt->ma_thanh_toan}/reconcile")
+                ->assertOk()->assertJsonPath('data.stripe.so_khoan_hoan', 1);
+        }
+
+        $yc = YeuCauHoanTien::query()->where('ma_thanh_toan', $tt->ma_thanh_toan)->sole();
+        $this->assertSame('dang_xu_ly', $yc->trang_thai_hoan);
+        $this->assertSame(array_key_first($this->stripe->hoan), $yc->ma_hoan_stripe);
+        $this->assertCount(1, $this->stripe->hoan);
+    }
+
+    public function test_doi_soat_khi_stripe_van_mat_ket_noi_giu_yeu_cau_hoan_chua_ro(): void
+    {
+        $tt = $this->daThu();
+        $this->stripe->loiLanToi = 'ket_noi';
+        $this->hoan($tt, 'hoan-chua-ro-02')->assertStatus(202);
+
+        $this->stripe->matPhanHoiLanToi = true;
+        $this->actingAs($this->admin, 'sanctum')->postJson("/api/v1/admin/payments/{$tt->ma_thanh_toan}/reconcile")->assertOk();
+
+        $this->assertSame('can_kiem_tra', YeuCauHoanTien::query()->where('ma_thanh_toan', $tt->ma_thanh_toan)->sole()->trang_thai_hoan);
+        $this->assertSame('da_thanh_toan', $tt->refresh()->trang_thai_thanh_toan);
+        $this->hoan($tt, 'hoan-chua-ro-03')->assertConflict()->assertJsonPath('code', 'DA_CO_YEU_CAU_HOAN');
+
+        // Stripe trả lời lại: nhận đúng khoản đã tạo, không có khoản thứ hai.
+        $this->postJson("/api/v1/admin/payments/{$tt->ma_thanh_toan}/reconcile")->assertOk();
+        $this->assertSame('dang_xu_ly', YeuCauHoanTien::query()->where('ma_thanh_toan', $tt->ma_thanh_toan)->sole()->trang_thai_hoan);
+        $this->assertSame(1, $this->stripe->soLanTaoHoanThat);
+    }
+
     /** Lần gửi đầu đã tạo khoản hoàn nhưng tiến trình dừng, lần gửi lại bị Stripe từ chối vì khóa. */
     #[TestWith([LoiYeuCauStripe::XAC_THUC])]
     #[TestWith([LoiYeuCauStripe::TRUNG_KHOA])]

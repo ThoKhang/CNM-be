@@ -227,6 +227,20 @@ class HoanTienService
         return $this->guiStripe($yeuCau->refresh());
     }
 
+    /**
+     * Sau khi đồng bộ các khoản hoàn trên Stripe mà yêu cầu vẫn `can_kiem_tra` thì Stripe chưa nhận yêu cầu đó.
+     * Gửi lại với cùng khóa chống lặp. Trả 1 khi yêu cầu đã có khoản hoàn trên Stripe.
+     */
+    public function doiSoatChuaRo(int $maThanhToan): int
+    {
+        $yeuCau = YeuCauHoanTien::query()
+            ->where('ma_thanh_toan', $maThanhToan)
+            ->where('trang_thai_hoan', YeuCauHoanTien::CAN_KIEM_TRA)
+            ->first();
+
+        return $yeuCau && $this->doiSoatYeuCau($yeuCau)->ma_hoan_stripe !== null ? 1 : 0;
+    }
+
     /** Đồng bộ mọi khoản hoàn của một payment intent (charge.refunded, đối soát giao dịch). */
     public function dongBoTheoPaymentIntent(string $maPaymentIntent, ?int $maSuKien = null): int
     {

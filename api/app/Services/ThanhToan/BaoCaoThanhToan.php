@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Thu trừ hoàn theo kỳ. DQ dùng ngày UTC, Dashboard A02 dùng ngày Việt Nam.
+ * Thu trừ hoàn theo kỳ. DB lưu UTC, payments/summary và Dashboard A02 đều gọi với ngày Việt Nam.
  * - Thu: lần thu đã chốt (la_giao_dich_chot = 1), tính theo thoi_gian_thanh_toan.
  *   Khoản thu muộn hoặc trùng (không chốt) đếm riêng để không lẫn vào doanh thu.
  * - Hoàn: yêu cầu thành công, tính theo ngay_hoan_tat, kể cả hoàn cho khoản không chốt.

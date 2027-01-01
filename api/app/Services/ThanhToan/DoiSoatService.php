@@ -54,6 +54,7 @@ class DoiSoatService
         if ($tt->ma_payment_intent_stripe && in_array($tt->trang_thai_thanh_toan, [ThanhToan::DA_THANH_TOAN, ThanhToan::HOAN_TIEN], true)) {
             try {
                 $soHoan = $this->hoanTien->dongBoTheoPaymentIntent($tt->ma_payment_intent_stripe);
+                $soHoan += $this->hoanTien->doiSoatChuaRo((int) $tt->ma_thanh_toan);
             } catch (LoiKetNoiStripe) {
                 // Giữ kết quả phần thu, phần hoàn sẽ đối soát lần sau.
             }
