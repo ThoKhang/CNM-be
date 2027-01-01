@@ -64,7 +64,7 @@ Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.web
 // Cả khách và người đăng nhập đều cần phiên web, kể cả khi gọi qua Postman.
 Route::prefix('chat/sessions')->name('chat.')
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
-    ->middleware(['web', EnsureChatCustomer::class])
+    ->middleware(['web', EnsureUserIsActive::class.':optional', EnsureChatCustomer::class])
     ->where(['id' => '[1-9][0-9]{0,19}'])
     ->group(function (): void {
         Route::post('/', [ChatSessionController::class, 'store'])

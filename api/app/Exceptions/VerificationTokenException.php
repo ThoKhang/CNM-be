@@ -16,11 +16,13 @@ class VerificationTokenException extends RuntimeException implements ShouldntRep
 
     public function render(): JsonResponse
     {
+        $requestId = (string) Str::uuid();
+
         return response()->json([
             'message' => $this->getMessage(),
             'code' => $this->errorCode,
             'errors' => (object) [],
-            'request_id' => (string) Str::uuid(),
-        ], 422);
+            'request_id' => $requestId,
+        ], 422, ['X-Request-Id' => $requestId]);
     }
 }

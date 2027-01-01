@@ -15,7 +15,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -34,8 +34,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
-        // Hủy phiên bị khóa trước khi kiểm quyền và tra cứu sản phẩm theo ID.
-        $middleware->prependToPriorityList(SubstituteBindings::class, ChiQuanTri::class);
+        // Sau xác thực, chặn tài khoản khóa trước cả giới hạn tần suất và tra cứu theo ID.
+        $middleware->prependToPriorityList(ThrottleRequests::class, ChiQuanTri::class);
         $middleware->prependToPriorityList(ChiQuanTri::class, EnsureUserIsActive::class);
         $middleware->alias(['quan_tri' => ChiQuanTri::class]);
         // Chỉ webhook Stripe bỏ CSRF: route này xác thực bằng chữ ký trên raw body, không dùng cookie.

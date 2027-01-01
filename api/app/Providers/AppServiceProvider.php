@@ -16,6 +16,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Sanctum dùng isPast(), nên cần từ chối cả thời điểm đúng bằng expires_at.
+        Sanctum::authenticateAccessTokensUsing(static fn (PersonalAccessToken $token, bool $valid): bool => $valid
+            && ($token->expires_at === null || $token->expires_at->isFuture()));
+
         Gate::policy(DiaChiNguoiDung::class, DiaChiNguoiDungPolicy::class);
         Gate::define('review-knowledge', fn (User $user) => $user->vai_tro === 'admin'
             && $user->trang_thai_hoat_dong && $user->tokenCan('knowledge:review'));

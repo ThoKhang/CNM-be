@@ -9,9 +9,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserIsActive
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $mode = null): Response
     {
-        AccountLockedException::ensureActive($request->user());
+        $user = $request->user();
+        if ($user) {
+            AccountLockedException::ensureActive($user);
+        } elseif ($mode !== 'optional') {
+            abort(401);
+        }
 
         return $next($request);
     }
