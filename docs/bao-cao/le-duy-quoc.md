@@ -7,7 +7,7 @@ Backend · Laravel và MySQL · CNM-be · Nhóm 7ae · Giao việc dự kiến n
 
 | Trường theo dõi | Ghi nhận |
 | --- | --- |
-| Trạng thái | **[Rà soát 01/01/2027](#hien-tai)** · Cấu hình Sandbox trên máy demo, kiểm giao dịch bị từ chối và đối soát hoàn bị đảo. |
+| Trạng thái | **[Tự kiểm Sandbox 01/01/2027](#tu-kiem-0101)** · Đã chạy lại thu, từ chối, hoàn và hoàn bị đảo. Chờ kiểm chung với Công Huy, Đức Huy, Huỳnh, Châu và người duyệt. |
 | Người duyệt đề xuất | Trần Văn Thọ Khang (TK) |
 | Tên dùng trên nhánh | `duyquoc` |
 | Nhánh BE mẫu | `featurebe/duyquoc-thongbaotien` |
@@ -33,6 +33,15 @@ Bản BE đã ghép đạt 1.237/1.237 kiểm thử Unit và Feature, cùng 4/4 
 ### Lỗi hiện tại và việc chưa hoàn thành
 
 **Máy demo còn thiếu `STRIPE_SECRET` và `STRIPE_WEBHOOK_SECRET`.** Trên API thử thiếu khóa, tạo đơn 201 rồi mở phiên trả 503, hủy đơn trả 200 và hoàn tồn. Chưa thử lại với dịch vụ ngoài trong đợt kiểm chung. Ca đảo hoàn trên Sandbox ngày 31/12 vẫn ở `succeeded` sau 25 phút nên chưa thể xác nhận thư đính chính ngoài môi trường mô phỏng.
+
+<a id="tu-kiem-0101"></a>
+
+**Tự kiểm tối 01/01/2027 trên máy của Quốc** · BE `c99e5ba` · FE `527da64`. Máy này đã có khóa Sandbox và bí mật webhook. Máy demo chung cần đặt hai biến theo bước 1.
+
+- **K09-01, K09-03 · đạt trên Sandbox.** Hai trình duyệt mở cùng một phiên, thẻ bị từ chối giữ `chua_thanh_toan`, trả lại chỉ ghi một khoản thu.
+- **Hoàn bị đảo · đã quan sát được trên Sandbox.** Khoản hoàn #10 của ngày 31/12 chuyển sang `failed` sau 56 phút. Giao dịch về `da_thanh_toan`, có đúng một thư đính chính.
+- **Đã sửa một lỗi.** Nút đối soát trước đây bỏ qua yêu cầu hoàn mà Stripe chưa nhận, yêu cầu đứng ở `can_kiem_tra` tới khi lệnh quét chạy. Nay đối soát gửi lại yêu cầu đó với cùng khóa chống lặp.
+- **Còn lại.** Gửi thư qua SMTP thật cùng Châu, kiểm trên máy demo chung, và ca thu, hoàn khác ngày trên Sandbox.
 
 ### Thứ tự xử lý đề xuất
 
@@ -401,6 +410,8 @@ Cập nhật ngay trong PR của repo này. Ghi mã việc ở trên và mã dò
 | 30/12/2026 · **Stripe Sandbox** | BE-DQ-1 đến BE-DQ-4 · A11-06 → A11-08, H02-08 | Thu, thẻ bị từ chối, bỏ trang, đối soát, hoàn đồng thời, hoàn thất bại, mất phản hồi và phát lại webhook. Mỗi đơn 269.000 VND | `featurebe/duyquoc-kiemthugiaodich` | — | Khớp Stripe, `summary` và dashboard ngày 30/12. Chi tiết trong nhật ký kiểm thử | Chưa thấy khách quay về trước webhook trên Sandbox (webhook tới trước). Kỳ thu và hoàn khác ngày mới kiểm bằng mô phỏng |
 | 31/12/2026 (UTC+7) | BE-DQ-4, BE-DQ-6 · A11-07, A11-08, H02-08, H01-08 | Gửi lại yêu cầu hoàn mà Stripe trả 401, 403 hoặc `idempotency_error` thì giữ `can_kiem_tra`, trước đây ghi nhầm `that_bai` dù tiền có thể đã hoàn. Khoản hoàn đã báo thành công rồi bị đảo sang thất bại thì khách nhận một thư `hoan_tien_that_bai`. Không phát muộn thư hoàn thành công khi khoản hoàn đã thất bại. `HoanTienService`, `DangKyThuThanhToan`, `EventNotification` | `featurebe/duyquoc-hoantien` (`95c22d1`, `3a9c84a`) trên `88e56e0` | `featurefe/duyquoc-hoantien` (`d9cd18f`) | Toàn repo 1.137/1.137 trên MySQL tạm. Pint sạch ở thư mục đã sửa. [Quy tắc hoàn và thư](../12-thanh-toan-stripe.md) | Châu duyệt nội dung thư và thử gửi thật. Huỳnh thống nhất múi giờ của `payments/summary` với dashboard |
 | 31/12/2026 · **Stripe Sandbox** | BE-DQ-1 đến BE-DQ-4 · K09-01, K09-03, K09-05, H02-01…H02-08 | Máy phát triển đã có khóa thử và bí mật webhook. Ba đơn từ giỏ, mỗi đơn 269.000 VND: thu và hoàn, thẻ thử 5126, mất phản hồi rồi hủy | `featurebe/duyquoc-hoantien` (`3a9c84a`) | — | Hai thu và hai hoàn trên Stripe khớp DB. Chi tiết trong nhật ký kiểm thử | Stripe chưa đảo khoản hoàn thẻ 5126 sau 25 phút nên thư đính chính mới kiểm bằng mô phỏng |
+| 01/01/2027 (UTC+7) | BE-DQ-4 · A11-06, A11-07, H02-08 | `POST /admin/payments/{id}/reconcile` xử lý luôn yêu cầu hoàn `can_kiem_tra`: tìm khoản hoàn trên Stripe, nếu chưa có thì gửi lại cùng khóa. Trước đây trả “khớp” trong khi yêu cầu hoàn vẫn treo. `DoiSoatService`, `HoanTienService` | `featurebe/duyquoc-nghiemthusandbox` (`c99e5ba`) trên `6fdb932` | `featurefe/duyquoc-nghiemthusandbox` (`527da64`) | Ba ca mới trong `HoanTienTest`, một ca hỏng trước khi sửa. Toàn repo 1.240/1.240 trên MySQL tạm, tích hợp 4/4 chạy trước khi sửa. Pint sạch ở thư mục đã sửa | `AdminInventoryConcurrencyTest` có thể hỏng khi chạy lại nhiều lượt trên cùng DB tạm, kể cả ở `6fdb932`. Chạy `down` trước mỗi lượt. Đức Huy xem |
+| 01/01/2027 · **Stripe Sandbox** | BE-DQ-1 đến BE-DQ-6 · K09-01, K09-03, K09-05, H02-01…H02-08 | Bốn đơn đã thu và hoàn, hai đơn thử thiếu khóa rồi hủy, mỗi đơn 269.000 VND. Phát lại webhook, đối chiếu Stripe, báo cáo và dashboard | `featurebe/duyquoc-nghiemthusandbox` (`c99e5ba`) | `featurefe/duyquoc-nghiemthusandbox` (`527da64`) | Bốn thu và bốn hoàn trên Stripe khớp DB. Chi tiết trong nhật ký kiểm thử | Công Huy, Đức Huy, Huỳnh, Châu đối chiếu đơn, kho, doanh thu và thư |
 
 ### Nhật ký kiểm thử trên BE
 
@@ -443,6 +454,13 @@ Ghi rõ API, vai trò, DB và trạng thái ban đầu. Chạy lại với dữ 
 | Vòng giao dịch · **Stripe Sandbox** · 31/12/2026 | Đơn A từ giỏ 269.000 đ. Hai yêu cầu mở phiên đồng thời, thẻ thử 0002 rồi 4242, hai yêu cầu hoàn đồng thời. Gửi lại 8 sự kiện của ba đơn, mỗi sự kiện hai lần đúng chữ ký và một lần sai, chạy lệnh quét | Một phiên, một thu, một hoàn, phát lại không đổi số liệu | Mở phiên 202 và 200, một lần thu. Từ chối giữ `chua_thanh_toan`. `da_chot`, `khop`. Hoàn 201 và `409 DA_CO_YEU_CAU_HOAN`. Ký sai 400. DB, tồn, thư và báo cáo ngày giữ nguyên | **Đạt** (Sandbox) | Truy vấn DB và API Stripe |
 | Mất phản hồi · **Stripe Sandbox** · 31/12/2026 | Đơn C. Xóa mã phiên trong DB để mô phỏng mất phản hồi, gọi lại cùng khóa rồi hủy đơn | Nhận lại phiên cũ, hủy đóng phiên và trả kho một lần | 200, cùng lần thu và cùng phiên. Hủy 200, phiên `expired`, 2 dòng sổ kho | **Đạt** (Sandbox, bước mất mạng là mô phỏng) | Như trên |
 | Hoàn bị đảo · **Stripe Sandbox** · 31/12/2026 | Đơn B, thẻ thử 5126. Hoàn rồi chờ Stripe chuyển `succeeded` sang `failed` | Về đã thu, có thư đính chính | Sau 25 phút Stripe vẫn báo `succeeded`. Ngày 30/12 đã thấy trạng thái đảo, khi đó chưa có thư đính chính | **Chưa quan sát được** | Như trên |
+| Hoàn bị đảo · **Stripe Sandbox** · kiểm lại 01/01/2027 | Cùng đơn B. Đọc DB và API Stripe sau khi nhận `refund.failed` lúc 20:48 ngày 31/12 | Về đã thu, một cảnh báo, một thư đính chính | Yêu cầu #10 `that_bai` (`expired_or_canceled_card`), lần thu `da_thanh_toan`, cảnh báo `hoan_that_bai` đang mở, một thư `hoan_tien_that_bai`. Ngày 31/12 không còn tính khoản hoàn này | **Đạt** (Sandbox) | Truy vấn DB và API Stripe |
+| Vòng giao dịch · **Stripe Sandbox** · 01/01/2027 | Đơn `XD-20270101-DKWR…`. Hai trình duyệt mở phiên cùng lúc, thẻ thử 0002 rồi 4242, đối soát, hai quản trị gửi hoàn cùng lúc | Một phiên, một thu, một hoàn | Mở phiên 201 và 200, cùng mã phiên. Từ chối giữ `chua_thanh_toan`. Một lần thu, `khop`. Hoàn 201 và 409, Stripe có một khoản hoàn | **Đạt** (Sandbox) | Như trên |
+| Hoàn chưa tới Stripe · **Stripe Sandbox** · 01/01/2027 | Hai đơn đã thu. Giả lập mất kết nối trước khi gửi hoàn, bấm đối soát trước và sau khi sửa | Đối soát chốt được yêu cầu, không hoàn hai lần | Khóa khác nhận `409 DA_CO_YEU_CAU_HOAN`. Trước khi sửa đối soát trả 200 nhưng vẫn `can_kiem_tra`, lệnh quét xử lý sau 70 giây. Sau khi sửa chuyển `thanh_cong` ngay. Mỗi đơn một khoản hoàn trên Stripe | **Đạt** sau khi sửa (Sandbox, bước mất mạng là mô phỏng) | [HoanTienTest](../../api/tests/Feature/ThanhToan/HoanTienTest.php) |
+| Phát lại webhook · **Stripe Sandbox** · 01/01/2027 | 20 sự kiện của năm giao dịch, mỗi sự kiện gửi lại hai lần đúng chữ ký và một lần sai, chạy lệnh quét | Số liệu không đổi | 40 lần 200, 20 lần 400. Lần thu, hoàn, đơn, sổ kho, thư và báo cáo giữ nguyên, `so_lan_xu_ly = 1` | **Đạt** (Sandbox) | Như trên |
+| Thiếu khóa · 01/01/2027 | API riêng không có khóa Stripe, hai đơn mới, mở phiên rồi hủy | 503, không có lần thu, trả kho một lần | `503 STRIPE_CHUA_SAN_SANG`, 0 lần thu, hủy 200, mỗi đơn 2 dòng sổ kho | **Đạt** (Laravel thật) | Như trên |
+| Doanh thu · 01/01/2027 | Kỳ 31/12, 01/01 và cả hai ngày theo giờ Việt Nam, so báo cáo thanh toán với dashboard | Hai nguồn bằng nhau | Thu, hoàn, thực thu lần lượt 1.345.000, 807.000, 538.000 · 1.076.000, 1.076.000, 0 · 2.421.000, 1.883.000, 538.000 | **Đạt**, chờ Huỳnh đối chiếu | `BaoCaoThanhToan`, `AdminDashboard` |
+| Thư thu, hoàn và đính chính · 01/01/2027 | Bảy thư của ba giao dịch Sandbox, gửi qua SMTP tới Mailpit trên máy, chạy mỗi job hai lần | Mỗi thư tới một lần, đúng nội dung | Bảy thư đến, `so_lan_thu = 1`. Thư đính chính nêu đúng mã yêu cầu và 269.000 VND | **Đạt** trên hộp thư cục bộ. Chưa gửi qua Mailtrap | Hộp thư Mailpit |
 
 ### Chốt bàn giao
 
