@@ -335,9 +335,13 @@ class AccountMailEventTest extends TestCase
 
         Mail::fake();
         $this->travel(60)->seconds();
+        // Scheduler quét đúng lúc job thử lại đến hạn, trước khi worker nhận lượt.
+        $this->artisan('mail:recover-stuck')->assertSuccessful();
+        $this->assertSame($retry, $this->pendingJob($key, 2));
         $this->workOnce();
         SendMailEvent::dispatch($key, 2);
         $this->workOnce();
+        $this->artisan('mail:recover-stuck')->assertSuccessful();
         $this->assertQueueEmpty();
         Mail::assertSentCount(1);
         $event = MailEvent::findOrFail($key);

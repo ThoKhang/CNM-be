@@ -165,10 +165,16 @@ class SocialAuthTest extends TestCase
         $this->assertGuest('web');
     }
 
-    public function test_missing_client_credentials_return_a_configuration_error(): void
+    public static function missingSettings(): array
     {
-        config(['services.google.client_secret' => '']);
-        $this->get('/oauth/google/redirect')
+        return [['google', 'client_id'], ['google', 'client_secret'], ['google', 'redirect'], ['facebook', 'redirect']];
+    }
+
+    #[DataProvider('missingSettings')]
+    public function test_incomplete_oauth_settings_return_a_configuration_error(string $provider, string $key): void
+    {
+        config(["services.$provider.$key" => '']);
+        $this->get("/oauth/$provider/redirect")
             ->assertRedirect(self::FRONTEND.'?oauth_error=chua_cau_hinh_oauth')
             ->assertSessionMissing('state');
     }
@@ -187,9 +193,11 @@ class SocialAuthTest extends TestCase
 
     public function test_locked_facebook_user_cannot_log_in(): void
     {
-        $this->facebookUser(false);
+        $user = $this->facebookUser(false);
+        $user->createToken('tablet');
         $this->mockCallback('facebook', 'other@example.test')
             ->assertRedirect(self::FRONTEND.'?oauth_error=tai_khoan_bi_khoa');
+        $this->assertSame(0, $user->tokens()->count());
         $this->assertGuest('web');
         $this->assertDatabaseMissing('nguoi_dung', ['email' => 'other@example.test']);
     }

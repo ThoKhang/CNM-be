@@ -2,19 +2,20 @@
 
 namespace App\Exceptions;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
+use App\Models\User;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class AccountLockedException extends AccessDeniedHttpException
 {
-    public function render(): JsonResponse
+    public function __construct(public readonly User $user)
     {
-        return response()->json([
-            'message' => 'Tài khoản đã bị khóa.',
-            'code' => 'TAI_KHOAN_BI_KHOA',
-            'errors' => (object) [],
-            'request_id' => (string) Str::uuid(),
-        ], 403);
+        parent::__construct('Tài khoản đã bị khóa.');
+    }
+
+    public static function ensureActive(User $user): void
+    {
+        if (! $user->trang_thai_hoat_dong) {
+            throw new self($user);
+        }
     }
 }

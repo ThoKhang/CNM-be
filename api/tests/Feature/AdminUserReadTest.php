@@ -53,7 +53,9 @@ class AdminUserReadTest extends TestCase
         }
         $response = $this->getJson($url)->assertStatus($status);
         if ($status !== 200) {
-            $response->assertJsonStructure(['message', 'code', 'errors', 'request_id'])
+            $this->assertTrue(Str::isUuid($response->json('request_id')));
+            $response->assertHeader('X-Request-Id', $response->json('request_id'))
+                ->assertExactJsonStructure(['message', 'code', 'errors', 'request_id'])
                 ->assertJsonPath('code', match (true) {
                     $status === 401 => 'CHUA_DANG_NHAP',
                     ! $active => 'TAI_KHOAN_BI_KHOA',
@@ -211,7 +213,7 @@ class AdminUserReadTest extends TestCase
 
         $this->assertSame($orders->map(fn (DonHang $order) => (string) $order->getKey())->all(), array_column($rows, 'ma_don_hang'));
         $this->assertSame($detail->json('data.don_hang_gan_day'), array_slice($rows, 0, 5));
-        $this->assertSame((string) $user->getKey(), $rows[0]['ma_nguoi_dung']);
+        $this->assertSame([(string) $user->getKey()], array_unique(array_column($rows, 'ma_nguoi_dung')));
         $this->assertSame($orders->first()->ma_hien_thi_don_hang, $rows[0]['ma_hien_thi_don_hang']);
         $this->assertSame('cho_thanh_toan', $rows[0]['trang_thai_don_hang']);
         $this->assertSame('dang_xu_ly', $rows[0]['trang_thai_thanh_toan']);

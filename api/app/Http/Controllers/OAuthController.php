@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\AccountLockedException;
 use App\Models\SocialAccount;
 use App\Models\User;
 use GuzzleHttp\Exception\GuzzleException;
@@ -18,7 +19,8 @@ class OAuthController extends Controller
 {
     public function redirect(Request $request, string $provider): RedirectResponse
     {
-        if (blank(config("services.$provider.client_id")) || blank(config("services.$provider.client_secret"))) {
+        if (blank(config("services.$provider.client_id")) || blank(config("services.$provider.client_secret"))
+            || blank(config("services.$provider.redirect"))) {
             return $this->failure('chua_cau_hinh_oauth');
         }
 
@@ -92,9 +94,7 @@ class OAuthController extends Controller
             }
         }
 
-        if (! $user->trang_thai_hoat_dong) {
-            return $this->failure('tai_khoan_bi_khoa');
-        }
+        AccountLockedException::ensureActive($user);
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
@@ -107,9 +107,10 @@ class OAuthController extends Controller
         try {
             $error = DB::transaction(function () use ($key, $userId): ?string {
                 $user = User::lockForUpdate()->find($userId);
-                if (! $user || ! $user->trang_thai_hoat_dong) {
+                if (! $user) {
                     return 'tai_khoan_bi_khoa';
                 }
+                AccountLockedException::ensureActive($user);
                 $account = SocialAccount::where($key)->lockForUpdate()->first();
                 if ($account && (string) $account->ma_nguoi_dung !== $userId) {
                     return 'tai_khoan_mxh_da_lien_ket_khac';

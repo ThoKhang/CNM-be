@@ -1,10 +1,12 @@
 <?php
 
+use App\Exceptions\AccountLockedException;
 use App\Http\Middleware\ChiQuanTri;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Responses\AdminProductError;
 use App\Services\Cart\CartException;
 use App\Services\Chat\ChatConflict;
+use App\Services\EndSession;
 use App\Services\Orders\OrderException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -87,6 +89,20 @@ $app = Application::configure(basePath: dirname(__DIR__))
         });
         $exceptions->dontReport(CartException::class);
         $exceptions->dontReport(OrderException::class);
+        // Thu hồi sau khi giao dịch nghiệp vụ đã rollback, trước bộ định dạng lỗi giỏ và đơn.
+        $exceptions->render(function (AccountLockedException $exception, Request $request) {
+            app(EndSession::class)->revokeLocked($request, $exception->user);
+            if ($request->routeIs('oauth.callback')) {
+                return redirect()->away(config('app.frontend_url').'?oauth_error=tai_khoan_bi_khoa');
+            }
+
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'code' => 'TAI_KHOAN_BI_KHOA',
+                'errors' => (object) [],
+                'request_id' => (string) Str::uuid(),
+            ], 403);
+        });
         $exceptions->render(CartException::renderForRequest(...));
         $exceptions->render(OrderException::renderApi(...));
         $exceptions->context(CartException::logContext(...));
