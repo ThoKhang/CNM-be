@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Thu trừ hoàn theo kỳ. DB lưu UTC, kỳ và từng ngày tính theo giờ Việt Nam cho cả payments/summary và Dashboard A02.
+ * Thu trừ hoàn theo kỳ. DB lưu UTC, payments/summary và Dashboard A02 đều gọi với ngày Việt Nam.
  * - Thu: lần thu đã chốt (la_giao_dich_chot = 1), tính theo thoi_gian_thanh_toan.
  *   Khoản thu muộn hoặc trùng (không chốt) đếm riêng để không lẫn vào doanh thu.
  * - Hoàn: yêu cầu thành công, tính theo ngay_hoan_tat, kể cả hoàn cho khoản không chốt.
@@ -16,17 +16,14 @@ use Illuminate\Support\Facades\DB;
  */
 class BaoCaoThanhToan
 {
-    public const MUI_GIO = 'Asia/Ho_Chi_Minh';
-
-    /** Chỉ lấy ngày lịch của hai tham số, không phụ thuộc múi giờ người gọi gắn vào. */
-    public function theoKy(Carbon $tuNgay, Carbon $denNgay): array
+    public function theoKy(Carbon $tuNgay, Carbon $denNgay, bool $gioVietNam = false): array
     {
-        $tu = Carbon::parse($tuNgay->toDateString(), self::MUI_GIO);
-        $den = Carbon::parse($denNgay->toDateString(), self::MUI_GIO);
+        $tu = $tuNgay->copy()->startOfDay();
+        $den = $denNgay->copy()->startOfDay();
         $tuUtc = $tu->copy()->utc();
         $denUtc = $den->copy()->addDay()->utc();
-        $ngayThu = 'DATE(DATE_ADD(thoi_gian_thanh_toan, INTERVAL 7 HOUR))';
-        $ngayHoan = 'DATE(DATE_ADD(ngay_hoan_tat, INTERVAL 7 HOUR))';
+        $ngayThu = $gioVietNam ? 'DATE(DATE_ADD(thoi_gian_thanh_toan, INTERVAL 7 HOUR))' : 'DATE(thoi_gian_thanh_toan)';
+        $ngayHoan = $gioVietNam ? 'DATE(DATE_ADD(ngay_hoan_tat, INTERVAL 7 HOUR))' : 'DATE(ngay_hoan_tat)';
 
         $thu = DB::table('thanh_toan')
             ->selectRaw("$ngayThu AS ngay, SUM(CASE WHEN la_giao_dich_chot = 1 THEN so_tien ELSE 0 END) AS tong_thu")
@@ -65,6 +62,6 @@ class BaoCaoThanhToan
             $chuoi[] = $dong;
         }
 
-        return ['tu_ngay' => $tu->toDateString(), 'den_ngay' => $den->toDateString(), 'mui_gio' => self::MUI_GIO, 'don_vi_tien_te' => 'VND', 'tong' => $tong, 'theo_ngay' => $chuoi];
+        return ['tu_ngay' => $tu->toDateString(), 'den_ngay' => $den->toDateString(), 'don_vi_tien_te' => 'VND', 'tong' => $tong, 'theo_ngay' => $chuoi];
     }
 }

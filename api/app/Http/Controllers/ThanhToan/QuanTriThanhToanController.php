@@ -20,6 +20,9 @@ use Illuminate\Validation\Rule;
 /** Quản trị thanh toán (A11). */
 class QuanTriThanhToanController extends Controller
 {
+    /** Ngày lọc và ngày báo cáo tính theo giờ Việt Nam, DB lưu UTC. */
+    private const MUI_GIO = 'Asia/Ho_Chi_Minh';
+
     /** GET /admin/payments · q, trang_thai_thanh_toan, trang_thai_doi_soat, bat_thuong, tu_ngay, den_ngay, page, per_page */
     public function index(Request $request): JsonResponse
     {
@@ -61,10 +64,10 @@ class QuanTriThanhToanController extends Controller
         }
         // Ngày lọc là ngày Việt Nam, ngay_tao lưu UTC.
         if (! empty($dl['tu_ngay'])) {
-            $truyVan->where('ngay_tao', '>=', Carbon::parse($dl['tu_ngay'], BaoCaoThanhToan::MUI_GIO)->utc());
+            $truyVan->where('ngay_tao', '>=', Carbon::parse($dl['tu_ngay'], self::MUI_GIO)->utc());
         }
         if (! empty($dl['den_ngay'])) {
-            $truyVan->where('ngay_tao', '<', Carbon::parse($dl['den_ngay'], BaoCaoThanhToan::MUI_GIO)->addDay()->utc());
+            $truyVan->where('ngay_tao', '<', Carbon::parse($dl['den_ngay'], self::MUI_GIO)->addDay()->utc());
         }
 
         $trang = $truyVan->orderByDesc('ngay_tao')->orderByDesc('ma_thanh_toan')
@@ -135,12 +138,12 @@ class QuanTriThanhToanController extends Controller
             'tu_ngay' => ['required', 'date_format:Y-m-d'],
             'den_ngay' => ['required', 'date_format:Y-m-d', 'after_or_equal:tu_ngay'],
         ]);
-        $tu = Carbon::parse($dl['tu_ngay']);
-        $den = Carbon::parse($dl['den_ngay']);
+        $tu = Carbon::parse($dl['tu_ngay'], self::MUI_GIO);
+        $den = Carbon::parse($dl['den_ngay'], self::MUI_GIO);
         if ($tu->diffInDays($den) > 366) {
             return response()->json(['message' => 'Kỳ tối đa 366 ngày.', 'code' => 'KY_QUA_DAI'], 422);
         }
 
-        return response()->json(['data' => $baoCao->theoKy($tu, $den)]);
+        return response()->json(['data' => ['mui_gio' => self::MUI_GIO, ...$baoCao->theoKy($tu, $den, gioVietNam: true)]]);
     }
 }
