@@ -263,7 +263,7 @@ Trong Postman, dùng Cookie Jar và lấy CSRF qua `GET /sanctum/csrf-cookie`, �
 
 ### Quản trị tài khoản · BE-MH-4 · A03-01 đến A03-08 · B02
 
-Các API quản trị người dùng yêu cầu admin đang hoạt động. Khách chưa đăng nhập nhận `401`. Khách hàng và admin bị khóa nhận `403`. Hệ thống thu hồi phiên của tài khoản bị khóa.
+Các API quản trị người dùng yêu cầu admin đang hoạt động. Khách chưa đăng nhập nhận `401 CHUA_DANG_NHAP`. Người dùng đang hoạt động nhưng thiếu quyền nhận `403 KHONG_CO_QUYEN` và vẫn giữ phiên. Nếu tài khoản gọi API bị khóa, hệ thống thu hồi phiên và trả `403 TAI_KHOAN_BI_KHOA`.
 
 `GET /api/v1/admin/users?q=Minh&vai_tro=user&trang_thai_hoat_dong=1&page=1&per_page=12` kết hợp các bộ lọc bằng AND.
 
@@ -272,15 +272,18 @@ Các API quản trị người dùng yêu cầu admin đang hoạt động. Khá
 - `page` mặc định 1, từ 1 đến 2147483647. `per_page` mặc định 12, từ 1 đến 50. Giá trị không hợp lệ trả `422 DU_LIEU_KHONG_HOP_LE` với lỗi theo trường.
 - Kết quả sắp theo `ngay_tao` giảm dần rồi `ma_nguoi_dung` giảm dần. `data` là mảng hồ sơ như `GET /me`, gồm ID chuỗi, `co_mat_khau`, `nha_cung_cap_da_lien_ket` và thêm `so_don_hang` cho từng tài khoản. Ví dụ khi không tìm thấy kết quả, API trả `{"data":[],"meta":{"page":1,"per_page":12,"total":0,"last_page":1}}`.
 
-`GET /api/v1/admin/users/{id}` trả hồ sơ trong `data` với `so_dia_chi`, tổng số đơn `so_don_hang` và tối đa 5 đơn mới nhất trong `don_hang_gan_day`. Khi chưa có đơn, mảng rỗng và `so_don_hang` bằng 0. Trường mới `don_hang_url` là đường dẫn tương đối, ví dụ `/api/v1/admin/users/42/orders`. FE có thể hiện nút “Xem tất cả” khi `so_don_hang` lớn hơn số phần tử trong `don_hang_gan_day`.
+`GET /api/v1/admin/users/{id}` trả hồ sơ trong `data` với `so_dia_chi`, tổng số đơn `so_don_hang` và tối đa 5 đơn mới nhất trong `don_hang_gan_day`. Khi chưa có đơn, mảng rỗng và `so_don_hang` bằng 0. Hồ sơ luôn có `don_hang_url`, ví dụ `/api/v1/admin/users/42/orders`. FE dùng trực tiếp đường dẫn này từ gốc máy chủ, tránh thêm `/api/v1` lần nữa. Có thể hiện nút “Xem tất cả” khi `so_don_hang` lớn hơn số phần tử trong `don_hang_gan_day`.
 
 #### Lịch sử đơn của tài khoản · A03-08
 
-`GET /api/v1/admin/users/{id}/orders` chỉ lấy đơn của `ma_nguoi_dung` trong đường dẫn, kể cả khi tài khoản đó đã bị vô hiệu hóa. Tham số truy vấn `ma_nguoi_dung` không thay đổi chủ đơn. Quản trị viên đang hoạt động có thể dùng phiên SPA hoặc token Sanctum có quyền `orders:admin`. Màn quản trị đơn vẫn có thể dùng `GET /api/v1/admin/orders?ma_nguoi_dung={id}` để lọc thêm theo ngày hoặc trạng thái.
+`GET /api/v1/admin/users/{id}/orders` chỉ lấy đơn của tài khoản `{id}` trong đường dẫn, kể cả khi tài khoản đó đã bị vô hiệu hóa. API bỏ qua `ma_nguoi_dung` trên query. Màn quản trị đơn vẫn có thể dùng `GET /api/v1/admin/orders?ma_nguoi_dung={id}` để lọc thêm theo ngày hoặc trạng thái.
+
+Admin đang hoạt động có thể dùng phiên SPA hoặc Bearer token Sanctum cho cả hai API. Khi dùng Bearer, chỉ API lịch sử yêu cầu thêm quyền `orders:admin`. Nếu thiếu quyền này, API trả `403 KHONG_CO_QUYEN` trước khi tra cứu tài khoản, ngay cả khi ID không tồn tại.
 
 - `page` từ 1 đến 2147483647, mặc định 1. `per_page` từ 1 đến 50, mặc định 12. Giá trị ngoài khoảng trả `422 DU_LIEU_KHONG_HOP_LE` với lỗi theo trường.
-- Sắp theo `ngay_dat` giảm dần, rồi `ma_don_hang` giảm dần nếu trùng thời điểm. Mỗi phần tử có cùng cấu trúc với `don_hang_gan_day`. Tài khoản chưa có đơn trả `200` với `data: []`, `meta.total` bằng 0 và `meta.last_page` bằng 1.
-- Cả chi tiết và lịch sử đều trả `404 KHONG_TIM_THAY` khi ID sai hoặc không tồn tại. Ví dụ `{"message":"Không tìm thấy tài nguyên.","code":"KHONG_TIM_THAY","errors":{},"request_id":"164100d4-386e-4b66-9900-6ad849189a89"}`.
+- Cả hai API sắp đơn theo `ngay_dat` giảm dần, rồi `ma_don_hang` giảm dần nếu trùng thời điểm. Các phần tử trong `don_hang_gan_day` và `data` của lịch sử dùng chung [UserOrderSummary](../api/resources/openapi.yaml). API không trả `khoa_yeu_cau_dat_hang`, `dia_chi_giao_hang`, tên hay số điện thoại người nhận.
+- `meta.page` và `meta.per_page` là trang và kích thước trang đã yêu cầu hoặc giá trị mặc định. `meta.total` đếm toàn bộ đơn của tài khoản. `meta.last_page` là số trang, tối thiểu 1. Khi chưa có đơn hoặc khi `page` vượt trang cuối, lịch sử trả `200` với `data: []` và giữ nguyên `meta.page`.
+- `{id}` gồm 1–20 chữ số và không bắt đầu bằng 0. Cả chi tiết và lịch sử đều trả `404 KHONG_TIM_THAY` khi ID sai định dạng hoặc không tồn tại. Ví dụ `{"message":"Không tìm thấy tài nguyên.","code":"KHONG_TIM_THAY","errors":{},"request_id":"164100d4-386e-4b66-9900-6ad849189a89"}`.
 
 Ví dụ `GET /api/v1/admin/users/42/orders?page=3&per_page=3` trả `200` với đơn cuối trong lịch sử 7 đơn.
 

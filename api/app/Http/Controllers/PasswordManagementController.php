@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\AccountLockedException;
 use App\Models\User;
 use App\Services\VerificationTokenService;
 use Illuminate\Http\JsonResponse;
@@ -45,7 +46,7 @@ class PasswordManagementController extends Controller
     {
         $user = DB::transaction(function () use ($request): User {
             $user = User::lockForUpdate()->findOrFail($request->user()->getKey());
-            abort_unless($user->trang_thai_hoat_dong, 403);
+            AccountLockedException::ensureActive($user);
             $data = $request->validate([
                 'mat_khau_hien_tai' => [$user->mat_khau !== null ? 'required' : 'nullable', 'string'],
                 'mat_khau_moi' => $this->passwordRules($request, 'mat_khau_moi'),

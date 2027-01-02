@@ -214,6 +214,18 @@ class AdminUserWriteTest extends TestCase
         }
     }
 
+    public function test_unlock_removes_credentials_left_by_a_lock_outside_the_admin_api(): void
+    {
+        $this->admin();
+        $user = User::factory()->create(['trang_thai_hoat_dong' => false]);
+        $this->addSession($user);
+        $user->createToken('mobile');
+        $this->patchJson(self::URL.'/'.$user->getKey().'/status', ['trang_thai_hoat_dong' => true])
+            ->assertOk()->assertJsonPath('data.trang_thai_hoat_dong', true);
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertDatabaseMissing('sessions', ['user_id' => $user->getKey()]);
+    }
+
     public function test_lock_revokes_live_cookie_and_bearer_tokens_even_after_unlock(): void
     {
         config(['session.driver' => 'database']);

@@ -13,41 +13,59 @@ tags:
 security:
   - sanctumToken: []
 paths:
+  /admin/users/{id}:
+    get:
+      tags: [Quản trị người dùng]
+      summary: Hồ sơ tài khoản và tối đa 5 đơn gần nhất
+      description: |
+        Quản trị viên đang hoạt động có thể đọc hồ sơ bằng phiên SPA hoặc Bearer.
+        Chỉ khi theo don_hang_url để đọc lịch sử, Bearer mới cần quyền orders:admin.
+      operationId: getAdminUser
+      security: [{adminSession: []}, {adminToken: []}]
+      parameters:
+        - {$ref: '#/components/parameters/AdminUserId'}
+      responses:
+        '200':
+          description: Hồ sơ kèm tổng số đơn và đường dẫn lịch sử, kể cả khi chưa có đơn.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUserDetail'}
+          links:
+            orderHistory:
+              operationId: listAdminUserOrders
+              parameters:
+                id: '$response.body#/data/ma_nguoi_dung'
+        '401': {$ref: '#/components/responses/AdminUserUnauthorized'}
+        '403': {$ref: '#/components/responses/AdminUserForbidden'}
+        '404': {$ref: '#/components/responses/AdminUserNotFound'}
   /admin/users/{id}/orders:
     get:
       tags: [Quản trị người dùng]
       summary: Lịch sử đơn hàng của một người dùng
       description: |
-        Dùng đường dẫn don_hang_url trong chi tiết người dùng. Quản trị viên phải đang
-        hoạt động và có quyền orders:admin khi dùng token Sanctum. Chỉ lấy đơn của
-        người dùng trong đường dẫn, sắp theo ngay_dat rồi ma_don_hang giảm dần.
+        Dùng don_hang_url trong hồ sơ. Quản trị viên đang hoạt động dùng phiên SPA
+        hoặc Bearer có quyền orders:admin. API kiểm tra quyền trước khi tìm tài khoản.
+        Chỉ lấy đơn của {id} trong đường dẫn, kể cả khi tài khoản đó đã bị vô hiệu hóa.
+        API bỏ qua ma_nguoi_dung trên query. Sắp xếp giảm dần theo ngay_dat, sau đó
+        theo ma_don_hang khi trùng thời điểm.
       operationId: listAdminUserOrders
-      security: [{adminToken: []}]
+      security: [{adminSession: []}, {adminToken: []}]
       parameters:
-        - {in: path, name: id, required: true, description: Mã người dùng, schema: {$ref: '#/components/schemas/Id'}}
+        - {$ref: '#/components/parameters/AdminUserId'}
         - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 2147483647, default: 1}}
         - {in: query, name: per_page, schema: {type: integer, minimum: 1, maximum: 50, default: 12}}
       responses:
         '200':
-          description: Một trang tóm tắt đơn hàng cùng cấu trúc với don_hang_gan_day.
+          description: |
+            Mỗi đơn có cùng cấu trúc với phần tử trong don_hang_gan_day.
+            Trang vượt quá last_page trả mảng rỗng và giữ nguyên page đã yêu cầu.
+            Khi chưa có đơn, total bằng 0 và last_page bằng 1.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/UserOrderPage'}
-        '401':
-          description: CHUA_DANG_NHAP
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ApiError'}
-        '403':
-          description: KHONG_CO_QUYEN khi thiếu quyền hoặc TAI_KHOAN_BI_KHOA khi tài khoản bị khóa.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ApiError'}
-        '404':
-          description: KHONG_TIM_THAY khi mã người dùng sai hoặc không tồn tại.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ApiError'}
+        '401': {$ref: '#/components/responses/AdminUserUnauthorized'}
+        '403': {$ref: '#/components/responses/AdminUserForbidden'}
+        '404': {$ref: '#/components/responses/AdminUserNotFound'}
         '422':
           description: DU_LIEU_KHONG_HOP_LE khi page hoặc per_page không hợp lệ.
           content:
@@ -351,6 +369,11 @@ paths:
         default: {$ref: '#/components/responses/CartError'}
 components:
   securitySchemes:
+    adminSession:
+      type: apiKey
+      in: cookie
+      name: shop-xe-dap-session
+      description: Cookie phiên Sanctum SPA của admin đang hoạt động. Tên theo .env.example, có thể đổi bằng SESSION_COOKIE.
     adminToken:
       type: http
       scheme: bearer
@@ -360,6 +383,12 @@ components:
       scheme: bearer
       description: Token Sanctum có quyền `cart` của tài khoản khách hàng đang hoạt động.
   parameters:
+    AdminUserId:
+      name: id
+      in: path
+      required: true
+      description: Mã người dùng trong hồ sơ cần xem.
+      schema: {$ref: '#/components/schemas/Id'}
     CartItemId:
       name: id
       in: path
@@ -367,6 +396,21 @@ components:
       description: Mã dòng giỏ hàng từ trường `ma_chi_tiet_gio_hang`.
       schema: {$ref: '#/components/schemas/Id'}
   responses:
+    AdminUserUnauthorized:
+      description: CHUA_DANG_NHAP
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
+    AdminUserForbidden:
+      description: KHONG_CO_QUYEN khi thiếu quyền hoặc TAI_KHOAN_BI_KHOA khi tài khoản gọi API bị khóa.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
+    AdminUserNotFound:
+      description: KHONG_TIM_THAY khi mã người dùng sai định dạng hoặc không tồn tại.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
     Cart:
       description: Giỏ hàng hiện tại.
       content:
@@ -433,21 +477,83 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/CartError'}
   schemas:
+    AdminUserDetail:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required:
+            - ma_nguoi_dung
+            - ho_ten
+            - ten_dang_nhap
+            - email
+            - co_mat_khau
+            - so_dien_thoai
+            - anh_dai_dien
+            - vai_tro
+            - trang_thai_hoat_dong
+            - thoi_gian_xac_thuc_email
+            - ngay_tao
+            - ngay_cap_nhat
+            - nha_cung_cap_da_lien_ket
+            - socialAccounts
+            - so_dia_chi
+            - so_don_hang
+            - don_hang_gan_day
+            - don_hang_url
+          properties:
+            ma_nguoi_dung: {$ref: '#/components/schemas/Id'}
+            ho_ten: {type: string}
+            ten_dang_nhap: {type: string}
+            email: {type: string, format: email}
+            co_mat_khau: {type: boolean}
+            so_dien_thoai: {type: string, nullable: true}
+            anh_dai_dien: {type: string, nullable: true}
+            vai_tro: {type: string, enum: [user, admin]}
+            trang_thai_hoat_dong: {type: boolean}
+            thoi_gian_xac_thuc_email: {type: string, format: date-time, nullable: true}
+            ngay_tao: {type: string, format: date-time}
+            ngay_cap_nhat: {type: string, format: date-time}
+            nha_cung_cap_da_lien_ket: {type: array, items: {type: string, enum: [google, facebook]}}
+            socialAccounts:
+              type: array
+              items:
+                type: object
+                required: [ma_tai_khoan_mxh, nha_cung_cap, ngay_lien_ket]
+                properties:
+                  ma_tai_khoan_mxh: {$ref: '#/components/schemas/Id'}
+                  nha_cung_cap: {type: string, enum: [google, facebook]}
+                  ngay_lien_ket: {type: string, format: date-time}
+            so_dia_chi: {type: integer, minimum: 0}
+            so_don_hang: {type: integer, minimum: 0, description: Tổng số đơn của tài khoản.}
+            don_hang_gan_day:
+              type: array
+              maxItems: 5
+              description: Các đơn đầu tiên theo thứ tự của lịch sử. Mảng rỗng nếu chưa có đơn.
+              items: {$ref: '#/components/schemas/UserOrderSummary'}
+            don_hang_url:
+              type: string
+              description: Đường dẫn tương đối từ gốc máy chủ đến lịch sử của chính tài khoản này.
+              pattern: '^/api/v1/admin/users/[1-9][0-9]{0,19}/orders$'
+              example: /api/v1/admin/users/101/orders
     UserOrderPage:
       type: object
       required: [data, meta]
       properties:
-        data: {type: array, items: {$ref: '#/components/schemas/UserOrderSummary'}}
+        data: {type: array, maxItems: 50, items: {$ref: '#/components/schemas/UserOrderSummary'}}
         meta:
           type: object
           required: [page, per_page, total, last_page]
           properties:
-            page: {type: integer, minimum: 1}
+            page: {type: integer, minimum: 1, maximum: 2147483647}
             per_page: {type: integer, minimum: 1, maximum: 50}
             total: {type: integer, minimum: 0}
             last_page: {type: integer, minimum: 1}
     UserOrderSummary:
       type: object
+      description: Tóm tắt không chứa khoa_yeu_cau_dat_hang, dia_chi_giao_hang hay thông tin người nhận.
+      additionalProperties: false
       required: [ma_don_hang, ma_hien_thi_don_hang, ma_nguoi_dung, trang_thai_don_hang, trang_thai_thanh_toan, tam_tinh, phi_van_chuyen, tong_tien, don_vi_tien_te, ngay_dat, han_thanh_toan]
       properties:
         ma_don_hang: {$ref: '#/components/schemas/Id'}

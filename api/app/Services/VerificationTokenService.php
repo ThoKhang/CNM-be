@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\AccountServiceUnavailable;
 use App\Exceptions\VerificationTokenException;
 use App\Models\User;
 use App\Models\VerificationToken;
@@ -20,7 +21,10 @@ class VerificationTokenService
 
     public const PASSWORD = 'dat_lai_mat_khau';
 
-    public function __construct(private readonly MailEventDispatcher $dispatcher) {}
+    public function __construct(
+        private readonly MailEventDispatcher $dispatcher,
+        private readonly AccountServiceConfiguration $configuration,
+    ) {}
 
     public function sendEmailVerification(string $email): void
     {
@@ -34,6 +38,11 @@ class VerificationTokenService
 
     private function issue(string $email, string $purpose, int $minutes): void
     {
+        // Kiểm tra trước khi tra email để phản hồi không tiết lộ tài khoản có tồn tại.
+        if (! $this->configuration->canSend(accountMail: true)) {
+            throw new AccountServiceUnavailable('CHUA_CAU_HINH_SMTP', 'Cấu hình gửi thư tài khoản chưa hợp lệ.');
+        }
+
         DB::transaction(function () use ($email, $purpose, $minutes): void {
             $user = User::where('email', $email)->lockForUpdate()->first();
             if (! $user || ($purpose === self::EMAIL

@@ -28,7 +28,7 @@ class AuthSessionController extends Controller
         }
 
         abort_unless(Hash::check($password, $user->getAuthPassword()), 401);
-        throw_unless($user->trang_thai_hoat_dong, AccountLockedException::class);
+        AccountLockedException::ensureActive($user);
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();

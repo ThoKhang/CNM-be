@@ -2,16 +2,18 @@
 
 namespace App\Services;
 
+use App\Exceptions\AccountLockedException;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class AdminUserService
 {
+    public function __construct(private readonly EndSession $sessions) {}
+
     public function create(User $actor, array $data): User
     {
         $data['mat_khau'] = Hash::make($data['mat_khau']);
@@ -53,11 +55,8 @@ class AdminUserService
             }
 
             $this->save($user);
-            if ($disabling || $demoting || $user->wasChanged('mat_khau')) {
-                $user->tokens()->delete();
-                if (Schema::hasTable('sessions')) {
-                    DB::table('sessions')->where('user_id', $user->getKey())->delete();
-                }
+            if ($disabling || $demoting || $user->wasChanged(['mat_khau', 'trang_thai_hoat_dong'])) {
+                $this->sessions->revokeAll($user);
             }
             if ($user->wasChanged(['email', 'mat_khau'])) {
                 $pending = $user->verificationTokens()->whereNull('thoi_gian_su_dung');
@@ -73,7 +72,9 @@ class AdminUserService
 
     private function ensureAdmin(?User $actor): void
     {
-        abort_unless($actor && $actor->vai_tro === 'admin' && $actor->trang_thai_hoat_dong, 403);
+        abort_unless($actor, 403);
+        AccountLockedException::ensureActive($actor);
+        abort_unless($actor->vai_tro === 'admin', 403);
     }
 
     private function protectAdmin(User $actor, User $target, string $field): void

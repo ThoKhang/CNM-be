@@ -1,10 +1,12 @@
 <?php
 
+use App\Exceptions\AccountLockedException;
 use App\Http\Middleware\ChiQuanTri;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Responses\AdminProductError;
 use App\Services\Cart\CartException;
 use App\Services\Chat\ChatConflict;
+use App\Services\EndSession;
 use App\Services\Orders\OrderException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -13,7 +15,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -32,8 +34,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
-        // Hủy phiên bị khóa trước khi kiểm quyền và tra cứu sản phẩm theo ID.
-        $middleware->prependToPriorityList(SubstituteBindings::class, ChiQuanTri::class);
+        // Sau xác thực, chặn tài khoản khóa trước cả giới hạn tần suất và tra cứu theo ID.
+        $middleware->prependToPriorityList(ThrottleRequests::class, ChiQuanTri::class);
         $middleware->prependToPriorityList(ChiQuanTri::class, EnsureUserIsActive::class);
         $middleware->alias(['quan_tri' => ChiQuanTri::class]);
         // Chỉ webhook Stripe bỏ CSRF: route này xác thực bằng chữ ký trên raw body, không dùng cookie.
@@ -74,7 +76,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $response->headers->set('Cache-Control', 'private, no-store');
             }
             // Giữ nguyên mã truy vết của lỗi xác thực và phân quyền, kể cả trên route sản phẩm.
-            if ($request->is('api/*') && in_array($response->getStatusCode(), [401, 403], true) && $response instanceof JsonResponse) {
+            if ($request->is('api/*') && $response instanceof JsonResponse
+                && (in_array($response->getStatusCode(), [401, 403], true)
+                    || ($response->getStatusCode() === 429 && $request->routeIs('auth.resend')))) {
                 $requestId = $response->getData()->request_id ?? null;
                 if (is_string($requestId)) {
                     $response->headers->set('X-Request-Id', $requestId);
@@ -87,6 +91,20 @@ $app = Application::configure(basePath: dirname(__DIR__))
         });
         $exceptions->dontReport(CartException::class);
         $exceptions->dontReport(OrderException::class);
+        // Thu hồi sau khi giao dịch nghiệp vụ đã rollback, trước bộ định dạng lỗi giỏ và đơn.
+        $exceptions->render(function (AccountLockedException $exception, Request $request) {
+            app(EndSession::class)->revokeLocked($request, $exception->user);
+            if ($request->routeIs('oauth.callback')) {
+                return redirect()->away(config('app.frontend_url').'?oauth_error=tai_khoan_bi_khoa');
+            }
+
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'code' => 'TAI_KHOAN_BI_KHOA',
+                'errors' => (object) [],
+                'request_id' => (string) Str::uuid(),
+            ], 403);
+        });
         $exceptions->render(CartException::renderForRequest(...));
         $exceptions->render(OrderException::renderApi(...));
         $exceptions->context(CartException::logContext(...));

@@ -13,9 +13,11 @@ use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -108,6 +110,126 @@ class AccountMailEventTest extends TestCase
         Mail::assertNothingSent();
 
         return User::where('email', $email)->sole();
+    }
+
+    private function assertApiError(TestResponse $response, int $status, string $code): void
+    {
+        $response->assertStatus($status)->assertExactJsonStructure(['message', 'code', 'errors', 'request_id'])
+            ->assertJsonPath('code', $code)->assertHeader('X-Request-Id', $response->json('request_id'));
+        $this->assertNotEmpty($response->json('message'));
+        $this->assertEquals((object) [], $response->getData()->errors);
+        $this->assertTrue(Str::isUuid($response->json('request_id')));
+    }
+
+    public static function unavailableMailers(): array
+    {
+        return [
+            'log' => [['mail.default' => 'log']],
+            'failover' => [['mail.default' => 'failover']],
+            'missing username' => [['mail.default' => 'smtp', 'mail.mailers.smtp.username' => null]],
+            'invalid URL' => [['mail.default' => 'smtp', 'mail.mailers.smtp.url' => 'log://localhost']],
+        ];
+    }
+
+    #[DataProvider('unavailableMailers')]
+    public function test_bad_mail_configuration_returns_a_safe_error_before_issuing_any_code(array $settings): void
+    {
+        Mail::fake();
+        $secret = Str::random(32);
+        config($settings + ['mail.mailers.smtp.host' => 'sandbox.smtp.mailtrap.io', 'mail.mailers.smtp.password' => $secret]);
+        $user = User::factory()->unverified()->create();
+        $newEmail = 'new-account@example.test';
+        $body = ['email' => $newEmail, 'ten_dang_nhap' => 'new.account', 'ho_ten' => 'Tài khoản thử', 'mat_khau' => 'Example!123'];
+        $this->assertApiError($this->postJson('/api/v1/auth/register', $body), 503, 'CHUA_CAU_HINH_SMTP');
+        $this->assertDatabaseMissing('nguoi_dung', ['email' => $newEmail]);
+        foreach (['resend', 'forgot-password'] as $path) {
+            foreach ([$user->email, $newEmail] as $email) {
+                $response = $this->postJson('/api/v1/auth/'.$path, ['email' => $email]);
+                $this->assertApiError($response, 503, 'CHUA_CAU_HINH_SMTP');
+                $response->assertDontSee($secret)->assertDontSee($email);
+            }
+        }
+        $this->assertFalse($user->verificationTokens()->exists());
+        $this->assertDatabaseMissing('su_kien_gui_mail', ['ma_nguoi_nhan' => $user->getKey()]);
+        $this->assertQueueEmpty();
+        Mail::assertNothingSent();
+        $this->assertStringNotContainsString($secret, json_encode($this->logs, JSON_THROW_ON_ERROR));
+    }
+
+    public static function deliveredCodes(): array
+    {
+        return [
+            'email' => ['resend', VerifyEmail::class, 'verify', 60],
+            'password' => ['forgot-password', ResetPasswordMail::class, 'reset-password', 15],
+        ];
+    }
+
+    #[DataProvider('deliveredCodes')]
+    public function test_worker_delivered_code_has_one_purpose_and_one_use(string $issue, string $class, string $action, int $minutes): void
+    {
+        $user = $this->issueViaApi($issue);
+        $this->workOnce();
+        $code = Mail::sent($class)->sole()->token;
+        $body = ['token' => $code, 'mat_khau' => 'NewPassword!2027'];
+        $record = $user->verificationTokens()->sole();
+        $invalid = 'TOKEN_KHONG_HOP_LE_HOAC_DA_DUNG';
+        $other = $action === 'verify' ? 'reset-password' : 'verify';
+        $this->assertApiError($this->postJson('/api/v1/auth/'.$other, $body), 422, $invalid);
+        $this->assertNull($record->refresh()->thoi_gian_su_dung);
+        $this->travel($minutes * 60 - 1)->seconds();
+        $this->postJson('/api/v1/auth/'.$action, $body)->assertOk();
+        $this->assertTrue($record->refresh()->thoi_gian_su_dung->equalTo(now()));
+        $body['mat_khau'] = 'AnotherPassword!2027';
+        $this->assertApiError($this->postJson('/api/v1/auth/'.$action, $body), 422, $invalid);
+        $user->refresh();
+        if ($action === 'verify') {
+            $this->assertNotNull($user->thoi_gian_xac_thuc_email);
+        } else {
+            $this->assertTrue(Hash::check('NewPassword!2027', $user->mat_khau));
+        }
+        $this->assertQueueEmpty();
+    }
+
+    #[DataProvider('deliveredCodes')]
+    public function test_worker_delivered_code_expires_at_the_original_deadline(string $issue, string $class, string $action, int $minutes): void
+    {
+        $user = $this->issueViaApi($issue);
+        $record = $user->verificationTokens()->sole();
+        $deadline = now()->addMinutes($minutes);
+        $this->travel(30)->seconds();
+        $this->workOnce();
+        $body = ['token' => Mail::sent($class)->sole()->token, 'mat_khau' => 'ExpiredPassword!2027'];
+        $this->travelTo($deadline);
+        $this->assertApiError($this->postJson('/api/v1/auth/'.$action, $body), 422, 'TOKEN_DA_HET_HAN');
+        $this->assertNull($record->refresh()->thoi_gian_su_dung);
+        $this->assertTrue($record->thoi_gian_het_han->equalTo($deadline));
+        $this->assertSame($user->mat_khau, $user->fresh()->mat_khau);
+        $this->assertNull($user->fresh()->thoi_gian_xac_thuc_email);
+    }
+
+    public function test_cooldown_does_not_duplicate_mail_and_only_verification_reports_retry_after(): void
+    {
+        $user = $this->issueViaApi('register');
+        $this->workOnce();
+        $body = ['email' => $user->email];
+        $forgot = '/api/v1/auth/forgot-password';
+        $neutral = $this->postJson($forgot, $body)->assertOk()->json();
+        $this->workOnce();
+        $ids = $user->verificationTokens()->orderBy('ma_ban_ghi')->pluck('ma_ban_ghi');
+        $this->travel(59)->seconds();
+        $response = $this->postJson('/api/v1/auth/resend', $body)->assertHeader('Retry-After', '1');
+        $this->assertApiError($response, 429, 'QUA_NHIEU_YEU_CAU');
+        $this->postJson($forgot, $body)->assertOk()->assertExactJson($neutral);
+        $this->assertSame($ids->all(), $user->verificationTokens()->orderBy('ma_ban_ghi')->pluck('ma_ban_ghi')->all());
+        $this->assertQueueEmpty();
+        Mail::assertSentCount(2);
+        $this->travel(1)->second();
+        $this->postJson('/api/v1/auth/resend', $body)->assertOk();
+        $this->workOnce();
+        $this->postJson('/api/v1/auth/resend', $body)->assertTooManyRequests()->assertHeader('Retry-After', '60');
+        Mail::assertSent(VerifyEmail::class, 2);
+        Mail::assertSent(ResetPasswordMail::class, 1);
+        $this->assertQueueEmpty();
     }
 
     #[DataProvider('accountFlows')]
@@ -335,9 +457,13 @@ class AccountMailEventTest extends TestCase
 
         Mail::fake();
         $this->travel(60)->seconds();
+        // Scheduler quét đúng lúc job thử lại đến hạn, trước khi worker nhận lượt.
+        $this->artisan('mail:recover-stuck')->assertSuccessful();
+        $this->assertSame($retry, $this->pendingJob($key, 2));
         $this->workOnce();
         SendMailEvent::dispatch($key, 2);
         $this->workOnce();
+        $this->artisan('mail:recover-stuck')->assertSuccessful();
         $this->assertQueueEmpty();
         Mail::assertSentCount(1);
         $event = MailEvent::findOrFail($key);

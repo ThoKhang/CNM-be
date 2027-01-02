@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\AccountLockedException;
+use App\Exceptions\AccountServiceUnavailable;
 use App\Models\SocialAccount;
 use App\Models\User;
+use App\Services\AccountServiceConfiguration;
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -16,11 +20,11 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class OAuthController extends Controller
 {
+    public function __construct(private readonly AccountServiceConfiguration $configuration) {}
+
     public function redirect(Request $request, string $provider): RedirectResponse
     {
-        if (blank(config("services.$provider.client_id")) || blank(config("services.$provider.client_secret"))) {
-            return $this->failure('chua_cau_hinh_oauth');
-        }
+        $this->checkConfiguration($request, $provider);
 
         // Socialite dùng chung khóa state cho cả hai driver.
         $request->session()->put('oauth_provider', $provider);
@@ -31,6 +35,7 @@ class OAuthController extends Controller
 
     public function callback(Request $request, string $provider): RedirectResponse
     {
+        $this->checkConfiguration($request, $provider);
         $intent = $request->session()->pull(SocialLinkManagementController::INTENT);
         $linking = $request->session()->pull('oauth_linking', false);
         if ($intent !== null || $linking) {
@@ -51,6 +56,14 @@ class OAuthController extends Controller
 
         try {
             $identity = Socialite::driver($provider)->user();
+        } catch (ClientException $error) {
+            // Chỉ đọc mã lỗi. Nội dung phản hồi hoặc ngoại lệ có thể chứa thông tin client.
+            $body = json_decode((string) $error->getResponse()->getBody(), true);
+            if (($body['error'] ?? null) === 'invalid_client') {
+                throw AccountServiceUnavailable::oauth();
+            }
+
+            return $this->failure();
         } catch (InvalidStateException|GuzzleException) {
             return $this->failure();
         }
@@ -92,9 +105,7 @@ class OAuthController extends Controller
             }
         }
 
-        if (! $user->trang_thai_hoat_dong) {
-            return $this->failure('tai_khoan_bi_khoa');
-        }
+        AccountLockedException::ensureActive($user);
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
@@ -102,14 +113,25 @@ class OAuthController extends Controller
         return redirect()->away(config('app.frontend_url').'?oauth_success=1');
     }
 
+    private function checkConfiguration(Request $request, string $provider): void
+    {
+        try {
+            $this->configuration->ensureOAuth($provider);
+        } catch (AccountServiceUnavailable $error) {
+            $request->session()->forget(['state', 'oauth_provider', 'oauth_linking', SocialLinkManagementController::INTENT]);
+            throw $error;
+        }
+    }
+
     private function linkAccount(Request $request, array $key, string $userId): RedirectResponse
     {
         try {
             $error = DB::transaction(function () use ($key, $userId): ?string {
                 $user = User::lockForUpdate()->find($userId);
-                if (! $user || ! $user->trang_thai_hoat_dong) {
+                if (! $user) {
                     return 'tai_khoan_bi_khoa';
                 }
+                AccountLockedException::ensureActive($user);
                 $account = SocialAccount::where($key)->lockForUpdate()->first();
                 if ($account && (string) $account->ma_nguoi_dung !== $userId) {
                     return 'tai_khoan_mxh_da_lien_ket_khac';

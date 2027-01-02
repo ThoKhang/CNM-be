@@ -251,7 +251,12 @@ class SocialLinkManagementTest extends TestCase
         $this->useSession($this->intent()->assertOk());
         $user->trang_thai_hoat_dong = false;
         $user->save();
-        $this->providerCallback()->assertRedirect(self::FRONTEND.'?oauth_error=tai_khoan_bi_khoa');
+        $response = $this->providerCallback()->assertRedirect(self::FRONTEND.'?oauth_error=tai_khoan_bi_khoa');
+        $this->assertGuest('web');
+        $this->useSession($response);
+        $user->trang_thai_hoat_dong = true;
+        $user->save();
+        $this->getJson('/api/v1/me')->assertUnauthorized()->assertJsonPath('code', 'CHUA_DANG_NHAP');
         $this->assertSame(0, $user->socialAccounts()->count());
     }
 

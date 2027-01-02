@@ -3,20 +3,19 @@
 namespace App\Http\Middleware;
 
 use App\Exceptions\AccountLockedException;
-use App\Services\EndSession;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserIsActive
 {
-    public function __construct(private readonly EndSession $endSession) {}
-
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $mode = null): Response
     {
-        if (! $request->user()->trang_thai_hoat_dong) {
-            ($this->endSession)($request);
-            throw new AccountLockedException;
+        $user = $request->user();
+        if ($user) {
+            AccountLockedException::ensureActive($user);
+        } elseif ($mode !== 'optional') {
+            abort(401);
         }
 
         return $next($request);

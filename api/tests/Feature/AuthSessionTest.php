@@ -136,9 +136,12 @@ class AuthSessionTest extends TestCase
     public function test_locked_account_cannot_start_a_session(): void
     {
         $user = $this->account(['trang_thai_hoat_dong' => false]);
+        $user->createToken('tablet');
         $this->login($user->email, 'wrong')->assertUnauthorized();
+        $this->assertSame(1, $user->tokens()->count());
         $response = $this->login($user->email);
         $this->assertApiError($response, 403, 'TAI_KHOAN_BI_KHOA');
+        $this->assertSame(0, $user->tokens()->count());
         $this->assertGuest('web');
         $this->useSession($response);
         $this->assertApiError($this->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
@@ -220,16 +223,51 @@ class AuthSessionTest extends TestCase
         $this->getJson($path)->assertOk();
     }
 
-    public function test_lock_revokes_the_presented_sanctum_token_without_a_session(): void
+    public function test_lock_detected_by_bearer_revokes_all_devices_of_only_that_account(): void
     {
         $user = $this->account();
         $token = $user->createToken('mobile');
+        $tablet = $user->createToken('tablet');
+        $other = User::factory()->create();
+        $other->createToken('other');
+        foreach ([$user, $other] as $owner) {
+            DB::table('sessions')->insert([
+                'id' => Str::random(40), 'user_id' => $owner->getKey(),
+                'payload' => 'test', 'last_activity' => now()->timestamp,
+            ]);
+        }
         User::whereKey($user->getKey())->update(['trang_thai_hoat_dong' => false]);
         $this->withoutHeader('Origin')->withToken($token->plainTextToken);
         $this->assertApiError($this->getJson('/api/v1/me/addresses'), 403, 'TAI_KHOAN_BI_KHOA');
-        $this->assertDatabaseMissing('personal_access_tokens', ['id' => $token->accessToken->id]);
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertDatabaseMissing('sessions', ['user_id' => $user->getKey()]);
+        $this->assertSame(1, $other->tokens()->count());
+        $this->assertDatabaseHas('sessions', ['user_id' => $other->getKey()]);
         Auth::forgetGuards();
         $this->assertApiError($this->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
+        User::whereKey($user->getKey())->update(['trang_thai_hoat_dong' => true]);
+        Auth::forgetGuards();
+        $this->assertApiError($this->withToken($tablet->plainTextToken)->getJson(self::ME), 401, 'CHUA_DANG_NHAP');
+    }
+
+    public function test_locked_login_revokes_the_target_sessions_without_logging_out_a_different_user(): void
+    {
+        config(['session.driver' => 'database']);
+        $user = $this->account();
+        $other = User::factory()->create(['mat_khau' => self::PASSWORD]);
+        $this->useSession($this->login($user->email)->assertOk());
+        $this->assertDatabaseHas('sessions', ['user_id' => $user->getKey()]);
+        User::whereKey($user->getKey())->update(['trang_thai_hoat_dong' => false]);
+        $this->app->forgetInstance('auth.driver');
+        session()->flush();
+        $this->withCookie(config('session.cookie'), Str::random(40));
+        $id = $this->useSession($this->login($other->email)->assertOk());
+        $response = $this->login($user->email);
+        $this->assertApiError($response, 403, 'TAI_KHOAN_BI_KHOA');
+        $this->assertDatabaseMissing('sessions', ['user_id' => $user->getKey()]);
+        $this->assertSame($id, $this->useSession($response));
+        session()->flush();
+        $this->getJson(self::ME)->assertOk()->assertJsonPath('data.ma_nguoi_dung', (string) $other->getKey());
     }
 
     public function test_guest_cannot_read_orders_or_profile(): void
