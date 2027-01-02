@@ -34,7 +34,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->trimStrings(except: ['mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation']);
-        // Sau xác thực, chặn tài khoản khóa trước cả giới hạn tần suất và tra cứu theo ID.
+        // Sau auth:sanctum, kiểm tra tài khoản trước quyền quản trị, giới hạn tần suất và tra cứu ID.
         $middleware->prependToPriorityList(ThrottleRequests::class, ChiQuanTri::class);
         $middleware->prependToPriorityList(ChiQuanTri::class, EnsureUserIsActive::class);
         $middleware->alias(['quan_tri' => ChiQuanTri::class]);
@@ -49,6 +49,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['token', 'mat_khau', 'mat_khau_confirmation', 'mat_khau_hien_tai', 'mat_khau_moi', 'mat_khau_moi_confirmation', 'noi_dung', 'tieu_de_phien']);
         $isConversation = static fn (Request $request): bool => $request->is('api/v1/chat/sessions', 'api/v1/chat/sessions/*');
+        $isAccountRoute = static fn (Request $request): bool => $request->routeIs(
+            'auth.*', 'me', 'me.update', 'me.password', 'me.social.*', 'admin.users.*',
+        );
+        $commonStatuses = [401, 403, 419, 429];
         $exceptions->report(function (Throwable $error) use ($isConversation) {
             if (! app()->bound('request') || ! $isConversation(request())) {
                 return;
@@ -60,8 +64,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
             return false;
         });
-        $exceptions->context(function (): array {
-            if (! app()->bound('request') || ! request()->routeIs('auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*')) {
+        $exceptions->context(function () use ($isAccountRoute): array {
+            if (! app()->bound('request') || ! $isAccountRoute(request())) {
                 return [];
             }
 
@@ -70,24 +74,23 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
             return ['request_id' => $id];
         });
-        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) use ($isConversation): Response {
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) use ($isConversation, $commonStatuses): Response {
             if ($isConversation($request)) {
                 // Các lỗi xác thực, CSRF và giới hạn tốc độ có thể xảy ra trước EnsureChatCustomer.
                 $response->headers->set('Cache-Control', 'private, no-store');
             }
-            // Giữ nguyên mã truy vết của lỗi xác thực và phân quyền, kể cả trên route sản phẩm.
-            if ($request->is('api/*') && $response instanceof JsonResponse
-                && (in_array($response->getStatusCode(), [401, 403], true)
-                    || ($response->getStatusCode() === 429 && $request->routeIs('auth.resend')))) {
+            // Không để bộ định dạng sản phẩm ghi đè lỗi phiên, quyền, CSRF hoặc Retry-After.
+            if (! in_array($response->getStatusCode(), $commonStatuses, true)) {
+                $response = AdminProductError::format($response, $exception, $request);
+            }
+            if ($request->is('api/v1/*') && $response instanceof JsonResponse) {
                 $requestId = $response->getData()->request_id ?? null;
                 if (is_string($requestId)) {
                     $response->headers->set('X-Request-Id', $requestId);
-
-                    return $response;
                 }
             }
 
-            return AdminProductError::format($response, $exception, $request);
+            return $response;
         });
         $exceptions->dontReport(CartException::class);
         $exceptions->dontReport(OrderException::class);
@@ -109,7 +112,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(OrderException::renderApi(...));
         $exceptions->context(CartException::logContext(...));
         $exceptions->context(OrderException::logContext(...));
-        $exceptions->render(function (Throwable $exception, Request $request) {
+        $exceptions->render(function (Throwable $exception, Request $request) use ($isAccountRoute, $commonStatuses) {
             if (! $request->is('api/v1/*')) {
                 return null;
             }
@@ -120,7 +123,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => 500,
             };
-            if (! $request->is('api/v1/chat/*') && ! $request->routeIs('admin.inventory.*', 'auth.*', 'me', 'me.password', 'me.social.*', 'admin.users.*') && ! in_array($status, [401, 403, 419], true)) {
+            if (! $isAccountRoute($request)
+                && ! $request->is('api/v1/chat/*')
+                && ! $request->routeIs('admin.inventory.*')
+                && ! in_array($status, $commonStatuses, true)) {
                 return null;
             }
 
