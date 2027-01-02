@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\SocialLinkManagementController;
 use App\Models\SocialAccount;
 use App\Models\User;
 use GuzzleHttp\Client;
@@ -11,6 +12,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,7 +34,7 @@ class SocialAuthTest extends TestCase
         foreach (['google', 'facebook'] as $provider) {
             config(["services.$provider" => [
                 'client_id' => 'test-client',
-                'client_secret' => 'test-secret',
+                'client_secret' => Str::random(32),
                 'redirect' => "http://localhost:8080/oauth/$provider/callback",
             ]]);
         }
@@ -165,30 +167,86 @@ class SocialAuthTest extends TestCase
         $this->assertGuest('web');
     }
 
-    public static function missingSettings(): array
+    public static function missingSettings(): iterable
     {
-        return [['google', 'client_id'], ['google', 'client_secret'], ['google', 'redirect'], ['facebook', 'redirect']];
+        foreach (self::providers() as [$provider]) {
+            foreach (['client_id', 'client_secret', 'redirect'] as $field) {
+                yield "$provider $field" => [$provider, $field, '  '];
+            }
+            yield "$provider invalid redirect" => [$provider, 'redirect', 'invalid-url'];
+            yield "$provider wrong callback" => [$provider, 'redirect', 'https://example.test/oauth/other/callback'];
+        }
     }
 
     #[DataProvider('missingSettings')]
-    public function test_incomplete_oauth_settings_return_a_configuration_error(string $provider, string $key): void
+    public function test_incomplete_oauth_settings_return_a_configuration_error(string $provider, string $key, string $value): void
     {
-        config(["services.$provider.$key" => '']);
+        $secret = config("services.$provider.client_secret");
+        config(["services.$provider.$key" => $value]);
+        Socialite::shouldReceive('driver')->never();
+        $this->withSession(['state' => 'old-state', 'oauth_provider' => $provider, 'oauth_linking' => true]);
         $this->get("/oauth/$provider/redirect")
             ->assertRedirect(self::FRONTEND.'?oauth_error=chua_cau_hinh_oauth')
-            ->assertSessionMissing('state');
+            ->assertSessionMissing('state')->assertSessionMissing('oauth_provider')->assertSessionMissing('oauth_linking');
+        foreach (['redirect', 'callback'] as $action) {
+            $this->assertConfigurationError($this->getJson("/oauth/$provider/$action"), $secret);
+        }
+        $this->assertGuest('web');
     }
 
-    public function test_matching_email_never_links_or_logs_in_an_existing_user(): void
+    private function assertConfigurationError(TestResponse $response, string $secret): void
     {
-        $this->facebookUser(true);
+        $response->assertStatus(503)->assertExactJsonStructure(['message', 'code', 'errors', 'request_id'])
+            ->assertJsonPath('code', 'CHUA_CAU_HINH_OAUTH')->assertDontSee($secret)
+            ->assertHeader('X-Request-Id', $response->json('request_id'));
+        $this->assertNotEmpty($response->json('message'));
+        $this->assertEquals((object) [], $response->getData()->errors);
+        $this->assertTrue(Str::isUuid($response->json('request_id')));
+    }
+
+    #[DataProvider('providers')]
+    public function test_provider_rejection_of_client_credentials_is_redacted(string $provider): void
+    {
+        $state = $this->begin($provider);
+        $secret = config("services.$provider.client_secret");
+        $handler = new MockHandler([new Response(401, [], json_encode([
+            'error' => 'invalid_client', 'error_description' => $secret,
+        ], JSON_THROW_ON_ERROR))]);
+        $driver = Socialite::driver($provider)->setHttpClient(new Client(['handler' => HandlerStack::create($handler)]));
+        Socialite::shouldReceive('driver')->once()->with($provider)
+            ->andReturnUsing(fn () => $driver->setRequest(request()));
+        $response = $this->withCredentials()->getJson("/oauth/$provider/callback?code=test&state=$state");
+        $this->assertConfigurationError($response, $secret);
+        $response->assertSessionMissing('state')->assertSessionMissing('oauth_provider');
+        $this->assertGuest('web');
+    }
+
+    #[DataProvider('providers')]
+    public function test_missing_oauth_client_cannot_open_link_intent_or_end_the_session(string $provider): void
+    {
+        $user = User::factory()->create()->refresh();
+        config(["services.$provider.client_id" => null]);
+        $response = $this->actingAs($user, 'web')->postJson("/api/v1/me/social/$provider/link", [
+            'mat_khau_hien_tai' => 'password',
+        ]);
+        $this->assertConfigurationError($response, config("services.$provider.client_secret"));
+        $response->assertSessionMissing(SocialLinkManagementController::INTENT);
+        $this->assertAuthenticatedAs($user, 'web');
+        $this->assertFalse($user->socialAccounts()->exists());
+    }
+
+    #[DataProvider('providers')]
+    public function test_matching_email_never_links_or_logs_in_an_existing_user(string $provider): void
+    {
         $existing = User::factory()->unverified()->create(['email' => 'owner@example.test']);
+        $password = $existing->mat_khau;
         $counts = [User::count(), SocialAccount::count()];
-        $this->mockCallback('google', '  OWNER@Example.Test ')
+        $this->mockCallback($provider, '  OWNER@Example.Test ')
             ->assertRedirect(self::FRONTEND.'?oauth_error=email_da_ton_tai');
         $this->assertGuest('web');
         $this->assertSame($counts, [User::count(), SocialAccount::count()]);
         $this->assertFalse($existing->socialAccounts()->exists());
+        $this->assertSame($password, $existing->refresh()->mat_khau);
     }
 
     public function test_locked_facebook_user_cannot_log_in(): void
@@ -202,10 +260,11 @@ class SocialAuthTest extends TestCase
         $this->assertDatabaseMissing('nguoi_dung', ['email' => 'other@example.test']);
     }
 
-    public function test_missing_email_cannot_create_a_new_account(): void
+    #[DataProvider('providers')]
+    public function test_missing_email_cannot_create_a_new_account(string $provider): void
     {
         $counts = [User::count(), SocialAccount::count()];
-        $this->mockCallback('facebook', null)->assertRedirect(self::FRONTEND.'?oauth_error=thieu_email_mxh');
+        $this->mockCallback($provider, null)->assertRedirect(self::FRONTEND.'?oauth_error=thieu_email_mxh');
         $this->assertGuest('web');
         $this->assertSame($counts, [User::count(), SocialAccount::count()]);
     }
@@ -221,6 +280,7 @@ class SocialAuthTest extends TestCase
     #[DataProvider('providers')]
     public function test_cancellation_clears_state_and_rejects_replay(string $provider): void
     {
+        $counts = [User::count(), SocialAccount::count()];
         $state = $this->begin($provider);
         Socialite::shouldReceive('driver')->never();
         $this->get("/oauth/$provider/callback?error=access_denied&state=$state")
@@ -229,6 +289,28 @@ class SocialAuthTest extends TestCase
         $this->get("/oauth/$provider/callback?code=test&state=$state")
             ->assertRedirect(self::FRONTEND.'?oauth_error=xac_thuc_mxh_that_bai');
         $this->assertGuest('web');
+        $this->assertSame($counts, [User::count(), SocialAccount::count()]);
+    }
+
+    #[DataProvider('providers')]
+    public function test_link_and_unlink_are_scoped_to_the_browser_account(string $provider): void
+    {
+        $owner = User::factory()->create()->refresh();
+        $other = User::factory()->create();
+        $foreign = $other->socialAccounts()->create([
+            'nha_cung_cap' => $provider, 'ma_nguoi_dung_nha_cung_cap' => 'other-id',
+        ]);
+        $this->actingAs($owner, 'web')->postJson("/api/v1/me/social/$provider/link", [
+            'mat_khau_hien_tai' => 'password', 'ma_nguoi_dung' => $other->getKey(),
+        ])->assertOk();
+        $this->mockCallback($provider, null)->assertRedirect(self::FRONTEND.'?oauth_linked=1');
+        $this->assertSame(self::PROVIDER_ID, $owner->socialAccounts()->sole()->ma_nguoi_dung_nha_cung_cap);
+        $this->deleteJson("/api/v1/me/social/$provider", ['ma_nguoi_dung' => $other->getKey()])
+            ->assertOk()->assertJsonPath('data.ma_nguoi_dung', (string) $owner->getKey())
+            ->assertJsonPath('data.nha_cung_cap_da_lien_ket', []);
+        $this->assertFalse($owner->socialAccounts()->exists());
+        $this->assertTrue($other->socialAccounts()->sole()->is($foreign));
+        $this->assertAuthenticatedAs($owner, 'web');
     }
 
     public function test_google_state_cannot_be_used_for_facebook(): void

@@ -76,7 +76,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 $response->headers->set('Cache-Control', 'private, no-store');
             }
             // Giữ nguyên mã truy vết của lỗi xác thực và phân quyền, kể cả trên route sản phẩm.
-            if ($request->is('api/*') && in_array($response->getStatusCode(), [401, 403], true) && $response instanceof JsonResponse) {
+            if ($request->is('api/*') && $response instanceof JsonResponse
+                && (in_array($response->getStatusCode(), [401, 403], true)
+                    || ($response->getStatusCode() === 429 && $request->routeIs('auth.resend')))) {
                 $requestId = $response->getData()->request_id ?? null;
                 if (is_string($requestId)) {
                     $response->headers->set('X-Request-Id', $requestId);

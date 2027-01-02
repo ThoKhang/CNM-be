@@ -293,6 +293,7 @@ class SecuritySessionAccessTest extends TestCase
 
     public function test_expired_oauth_link_intent_is_discarded_before_provider_exchange(): void
     {
+        config(['services.google.client_id' => 'test-client', 'services.google.client_secret' => Str::random(32)]);
         $user = User::factory()->create();
         $this->login($user);
         $this->postJson('/api/v1/me/social/google/link', ['mat_khau_hien_tai' => 'password'])
