@@ -22,6 +22,7 @@ Schedule::command('chat:forget-expired')->everyFiveMinutes()
 Schedule::command('thanh-toan:quet')->everyMinute()->withoutOverlapping();
 Schedule::command('don-hang:het-han')->everyMinute()->withoutOverlapping();
 Schedule::command('mail:recover-stuck')->everyMinute()->withoutOverlapping();
+Schedule::command('auth:prune-expired-verification-tokens')->hourly()->withoutOverlapping();
 
 // Đối chiếu cả thay đổi từ SQL, danh mục cha và biến thể. Chạy trực tiếp, không cần worker hay khóa AI.
 Schedule::command('rag:index --catalog --quiet')->everyFiveMinutes()->withoutOverlapping(15)
